@@ -868,3 +868,11 @@ html:has(#sheet.tpl665-home-sheet.open),body:has(#sheet.tpl665-home-sheet.open){
 @media(max-width:350px){
   #settings67-dialog.tpl689-confirm .tpl692-row-text b:not(.tpl692-count){font-size:14px;}
 }
+
+/* 6.104: full case labels, limited to the template picker. Existing skin stays intact. */
+body #premium-list-modal.premium-matter-choice-v1[data-list-target="tpl661-mid"] .premium-list-row{height:auto!important;max-height:none!important;align-items:center!important;}
+body #premium-list-modal.premium-matter-choice-v1[data-list-target="tpl661-mid"] .premium-list-row-copy{min-width:0!important;max-height:none!important;overflow:visible!important;}
+body #premium-list-modal.premium-matter-choice-v1[data-list-target="tpl661-mid"] .premium-list-row-copy b,
+body #premium-list-modal.premium-matter-choice-v1[data-list-target="tpl661-mid"] .premium-list-row-copy small{display:block!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;-webkit-line-clamp:unset!important;max-height:none!important;overflow-wrap:anywhere!important;}
+#sheet.tpl656-sheet .tpl6104-status{margin:0 0 10px;padding:8px 10px;border-radius:9px;border:1px solid #dfc9a7;background:#fff5df;color:#795426;font:500 13px/1.4 -apple-system,BlinkMacSystemFont,Arial,sans-serif;}
+#sheet.tpl656-sheet .tpl6104-status[hidden]{display:none!important;}
