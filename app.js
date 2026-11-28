@@ -6,8 +6,8 @@
 
 /* Read the visible version and build from the same HTML metadata as the app shell.
    This prevents a stale Settings version when a new ZIP updates CSS, JS and SW. */
-var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.104';
-var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6705';
+var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.105';
+var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6706';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -10404,6 +10404,7 @@ var TPL656_GROUPS=[
  ['arbitr','Арбитражные дела','Подготовка арбитражного иска','brief',[14]]
 ];
 function tpl656Count(n,kind){return n+' '+(kind==='group'?plural(n,'шаблон','шаблона','шаблонов'):plural(n,'задача','задачи','задач'));}
+function tpl6105ApplyCount(n){return n+' '+plural(n,'задачу','задачи','задач');}
 function tpl661PointCount(n){return n+' '+plural(n,'пункт','пункта','пунктов');}
 function tpl656Art(icon){return icon==='gavel'?'<img src="calendar-gavel-gold-v6313.png?v='+APP_BUILD+'" alt="">':courts146Icon(icon);}
 function tpl656Card(title,desc,icon,action,value){
@@ -10510,7 +10511,7 @@ function tpl661Refresh(page,ctx){
  var warning=tpl6104StageWarning(d.mid?matter(d.mid):null,tpl6103CaseType(ctx,i));if(warning)notes.push(warning);
  status.textContent=notes.join(' ');status.hidden=!notes.length;
  b.disabled=!d.selected.length||!resolved||!allowed||!count;
- b.querySelector('.tpl684-action-text').textContent=!resolved?'Выберите основание':!allowed?'Выберите дело':!count&&plan.skipped?'Уже в работе':'Добавить '+tpl656Count(count);
+ b.querySelector('.tpl684-action-text').textContent=!resolved?'Выберите основание':!allowed?'Выберите дело':!count&&plan.skipped?'Уже в работе':'Добавить '+tpl6105ApplyCount(count);
 }
 function tpl661All(){var ctx=tpl656State(),page=$('#sheet .tpl656-page');if(!ctx||!page||ctx.route.indexOf('preview:')!==0)return;var boxes=Array.from(page.querySelectorAll('[data-tpl661-item]')),all=boxes.every(function(e){return e.checked;});boxes.forEach(function(e){e.checked=!all;});tpl661Read(page,ctx);tpl661Refresh(page,ctx);}
 function tpl664ItemKey(t,j){return t.itemKeys?t.itemKeys[j]:j;}
@@ -12602,10 +12603,20 @@ document.addEventListener('touchcancel',function(){
 /* =====================================================================
    iPhone-style bottom sheet: pull the top area down = Close
    ===================================================================== */
-var SHEET_SWIPE={on:false,settings:false,x:0,y:0,dx:0,dy:0,moved:false};
+var SHEET_SWIPE={on:false,settings:false,surface:null,picker:null,routeNode:null,x:0,y:0,dx:0,dy:0,moved:false};
+function sheetSwipeReset(){SHEET_SWIPE.on=false;SHEET_SWIPE.settings=false;SHEET_SWIPE.surface=null;SHEET_SWIPE.picker=null;SHEET_SWIPE.routeNode=null;SHEET_SWIPE.moved=false;}
+function sheetSwipeStillCurrent(){return backSwipeSurface()===SHEET_SWIPE.surface&&(!SHEET_SWIPE.picker||LIST_PICKER===SHEET_SWIPE.picker)&&(!SHEET_SWIPE.routeNode||SHEET_SWIPE.routeNode.isConnected);}
 document.addEventListener('touchstart',function(e){
-  SHEET_SWIPE.on=false;SHEET_SWIPE.settings=false;
+  sheetSwipeReset();
   if(!unlocked || !e.touches || e.touches.length!==1) return;
+  var top=backSwipeSurface(),picker=LIST_PICKER&&LIST_PICKER.target==='tpl661-mid'&&top===$('#premium-list-modal');
+  if(picker){
+    // Only the handle dismisses this picker; its list and search keep native scrolling.
+    if(!top.classList.contains('open')||!top.contains(e.target)||!e.target.closest||!e.target.closest('.premium-list-grab'))return;
+    SHEET_SWIPE.on=true;SHEET_SWIPE.settings=true;SHEET_SWIPE.surface=top;SHEET_SWIPE.picker=LIST_PICKER;
+    SHEET_SWIPE.x=e.touches[0].clientX;SHEET_SWIPE.y=e.touches[0].clientY;
+    SHEET_SWIPE.dx=0;SHEET_SWIPE.dy=0;SHEET_SWIPE.moved=false;return;
+  }
   var s=document.getElementById('stage-hearings-overlay')||$('#sheet');
   if(!s || !s.classList.contains('open') || backSwipeSurface()!==s || !s.contains(e.target)) return;
   var isSettings=s.classList.contains('full')&&(s.classList.contains('settings-premium-v57')||s.classList.contains('settings60-child-sheet'));
@@ -12614,18 +12625,18 @@ document.addEventListener('touchstart',function(e){
   if(isSettings){
     // Only a downward pull beginning on the Settings header closes the full
     // screen. A vertical swipe starting on the rows remains a normal scroll.
-    if(s.scrollTop>2 || !(e.target.closest && e.target.closest('.settings57-header,.settings60-head'))) return;
+    if(s.scrollTop>2 || !(e.target.closest && e.target.closest('.settings57-header,.settings60-head,.tpl656-page[data-route="home"] .tpl665-head'))) return;
   }else{
     // Ordinary sheets retain their existing 108 px pull-down handle zone.
     if(t.clientY < r.top || t.clientY > r.top+108) return;
   }
-  SHEET_SWIPE.on=true;SHEET_SWIPE.settings=isSettings;
+  SHEET_SWIPE.on=true;SHEET_SWIPE.settings=isSettings;SHEET_SWIPE.surface=s;SHEET_SWIPE.routeNode=s.querySelector('.tpl656-page');
   SHEET_SWIPE.x=t.clientX;SHEET_SWIPE.y=t.clientY;
   SHEET_SWIPE.dx=0;SHEET_SWIPE.dy=0;SHEET_SWIPE.moved=false;
 },{passive:true,capture:true});
 document.addEventListener('touchmove',function(e){
-  if(!SHEET_SWIPE.on || !e.touches || e.touches.length!==1) return;
-  if(EDGE_SWIPE.moved){SHEET_SWIPE.on=false;return;}
+  if(!SHEET_SWIPE.on)return;
+  if(!e.touches||e.touches.length!==1||!sheetSwipeStillCurrent()||EDGE_SWIPE.moved){sheetSwipeReset();return;}
   var t=e.touches[0];
   SHEET_SWIPE.dx=t.clientX-SHEET_SWIPE.x;SHEET_SWIPE.dy=t.clientY-SHEET_SWIPE.y;
   if(SHEET_SWIPE.dy>10 && SHEET_SWIPE.dy>Math.abs(SHEET_SWIPE.dx)*1.15){
@@ -12635,7 +12646,7 @@ document.addEventListener('touchmove',function(e){
 },{passive:false,capture:true});
 document.addEventListener('touchend',function(e){
   if(!SHEET_SWIPE.on) return;
-  if(Date.now()<SWIPE_CLICK_BLOCK_UNTIL){SHEET_SWIPE.on=false;SHEET_SWIPE.settings=false;return;}
+  if(Date.now()<SWIPE_CLICK_BLOCK_UNTIL||!sheetSwipeStillCurrent()||!e.changedTouches||e.changedTouches.length!==1){sheetSwipeReset();return;}
   if(e.changedTouches && e.changedTouches.length===1){
     var t=e.changedTouches[0];
     SHEET_SWIPE.dx=t.clientX-SHEET_SWIPE.x;
@@ -12643,7 +12654,7 @@ document.addEventListener('touchend',function(e){
   }
   var ok=SHEET_SWIPE.moved && SHEET_SWIPE.dy>=64 && SHEET_SWIPE.dy>Math.abs(SHEET_SWIPE.dx)*1.2;
   var fromSettings=SHEET_SWIPE.settings;
-  SHEET_SWIPE.on=false;SHEET_SWIPE.settings=false;
+  sheetSwipeReset();
   if(ok){
     if(fromSettings){
       SWIPE_CLICK_BLOCK_UNTIL=Date.now()+400;
@@ -12652,7 +12663,7 @@ document.addEventListener('touchend',function(e){
     vib(5);if(typeof stageWizardHearingBack==='function'&&stageWizardHearingBack())return;closeSheet();
   }
 },{passive:true,capture:true});
-document.addEventListener('touchcancel',function(){SHEET_SWIPE.on=false;SHEET_SWIPE.settings=false;},{passive:true,capture:true});
+document.addEventListener('touchcancel',sheetSwipeReset,{passive:true,capture:true});
 
 /* =====================================================================
    4.0.70 — поиск на странице «Задачи» приведён к шапке «Сегодня»
