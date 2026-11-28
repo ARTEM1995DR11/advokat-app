@@ -887,3 +887,17 @@ html:has(#sheet.tpl665-home-sheet.open),body:has(#sheet.tpl665-home-sheet.open){
   #settings67-dialog.tpl689-confirm .tpl692-row:first-child{min-height:51px;}
   #settings67-dialog.tpl689-confirm .settings67-dialog-actions button{min-height:49px;}
 }
+
+/* 6.101 — reference-aligned typography and lower spacing. Keep the original
+   artwork, intrinsic row growth and accessible touch targets. */
+#settings67-dialog.tpl689-confirm .settings67-dialog-card{
+  box-shadow:0 0 0 .6px #a86d20,0 2px 0 #b37a29,0 3px 1px #8d571c66,0 11px 18px #38220f50,inset 0 0 0 .8px #fff9e4;
+}
+#settings67-dialog.tpl689-confirm .tpl692-row-text small{font-size:clamp(12px,3.4vw,14.5px);}
+#settings67-dialog.tpl689-confirm .tpl692-row-text b:not(.tpl692-count){font-size:clamp(14px,3.91vw,18px);line-height:1.18;overflow-wrap:anywhere;}
+#settings67-dialog.tpl689-confirm .tpl689-summary{gap:6px;}
+#settings67-dialog.tpl689-confirm .tpl692-row:nth-child(3){padding-block:5px;}
+#settings67-dialog.tpl689-confirm #tpl689-note{margin-top:12px!important;}
+@media(max-width:350px){
+  #settings67-dialog.tpl689-confirm .tpl692-row-text b:not(.tpl692-count){font-size:14px;}
+}
