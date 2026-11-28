@@ -602,24 +602,14 @@ html:has(#sheet.tpl665-home-sheet.open),body:has(#sheet.tpl665-home-sheet.open){
 #sheet.tpl665-home-sheet .tpl671-preview .tpl684-plus svg{width:17px;height:17px;}
 
 
-/* 6.86 — finish the approved visual style, retain 6.85 readable geometry.
-   The status bar keeps the original artwork; only the detail scroll viewport
-   is inset. Its background is aligned to the full-height backing scrim. */
+/* 6.88 — detail sheet scrolls to the actual viewport edge, like the catalogue.
+   Safe-area padding is part of the scrolling content, never a clipping mask. */
 #sheet.tpl665-home-sheet:has(.tpl671-preview){
-  --tpl686-safe:max(env(safe-area-inset-top,0px),32px);
-  top:var(--tpl686-safe)!important;
-  padding-top:calc(var(--tpl668-top) - var(--tpl686-safe))!important;
-  background-size:100vw 100vh!important;
-  background-position:center calc(-1 * var(--tpl686-safe))!important;
-  scroll-padding-top:4px;
-}
-body:has(#sheet.tpl665-home-sheet.open .tpl671-preview) #scrim.open{
-  background:#f2dfc5 url('templates669-background.webp?v=6674') center top/100vw 100vh no-repeat!important;
-  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
-}
-@supports(height:100lvh){
-  #sheet.tpl665-home-sheet:has(.tpl671-preview){background-size:100vw 100lvh!important;}
-  body:has(#sheet.tpl665-home-sheet.open .tpl671-preview) #scrim.open{background-size:100vw 100lvh!important;}
+  inset:0!important;
+  height:auto!important;max-height:none!important;
+  -webkit-mask-image:none!important;mask-image:none!important;
+  scroll-padding-top:0;
+  -webkit-overflow-scrolling:touch!important;
 }
 #sheet.tpl665-home-sheet .tpl671-preview .tpl684-title>svg.tpl686-art{
   width:100%;max-height:100%;filter:drop-shadow(0 1px 1px #86531d35);
@@ -639,14 +629,43 @@ body:has(#sheet.tpl665-home-sheet.open .tpl671-preview) #scrim.open{
   background:linear-gradient(165deg,#fffdf5 0%,#f9e9c9 60%,#efd3a1 100%);
   box-shadow:inset 0 1px #fffdf5,0 2px 4px #95601d35;
 }
-/* A solid cream surface keeps every toolbar label readable over the notebook. */
+/* 6.88 — one unboxed control line, matching the approved reference.
+   Reserve the longer select-all label so the title and count do not jump. */
 #sheet.tpl665-home-sheet .tpl671-preview .tpl684-toolbar{
-  border-radius:10px;
-  background:linear-gradient(155deg,#fffaf1,#f8ead4);
-  box-shadow:inset 0 1px #fffdf7,0 1px 3px #a16b241a;
+  display:grid;grid-template-columns:minmax(0,1fr) max-content;
+  align-items:center;gap:clamp(4px,1.5vw,9px);
+  padding:0 clamp(3px,1.3vw,8px);margin:0 0 2px;
+  background:transparent;border:0;border-radius:0;box-shadow:none;
+}
+#sheet.tpl665-home-sheet .tpl671-preview .tpl684-toolbar h3{
+  font:700 clamp(13px,4.05vw,23px)/1.18 Georgia,'Times New Roman',serif;
+  margin:0;white-space:normal;word-break:normal;overflow-wrap:normal;
+  text-shadow:0 0 5px #fff8ed,0 1px 2px #fff8ed;
+}
+#sheet.tpl665-home-sheet .tpl671-preview .tpl684-toolbar .tpl661-selection{
+  display:grid;grid-template-columns:max-content max-content;gap:clamp(4px,1.5vw,9px);
+  min-height:44px;margin:0;padding:0;border:0;align-items:center;
+}
+#sheet.tpl665-home-sheet .tpl671-preview .tpl684-toolbar #tpl661-count{
+  font-size:clamp(10px,2.8vw,15px);padding:4px 6px;
+  min-width:calc(12ch + 14px);text-align:center;box-sizing:border-box;
 }
 #sheet.tpl665-home-sheet .tpl671-preview .tpl684-toolbar .tpl661-selection button{
-  color:#79480d;
+  font:600 clamp(10px,2.9vw,16px)/1.2 -apple-system,BlinkMacSystemFont,Arial,sans-serif;
+  color:#79480d;min-height:44px;padding:0 0 0 7px;
+  display:grid;place-items:center;white-space:nowrap;
+  text-shadow:0 0 5px #fff8ed,0 1px 2px #fff8ed;
+}
+/* Invisible sizing text keeps both action states identical in width. */
+#sheet.tpl665-home-sheet .tpl671-preview .tpl684-toolbar .tpl661-selection button::after{
+  content:'Выбрать все';visibility:hidden;grid-area:1/1;pointer-events:none;
+}
+#sheet.tpl665-home-sheet .tpl671-preview .tpl684-toolbar .tpl661-selection button>span{grid-area:1/1;}
+@media(max-width:355px){
+  #sheet.tpl665-home-sheet .tpl671-preview .tpl684-toolbar{gap:4px;padding-inline:2px;}
+  #sheet.tpl665-home-sheet .tpl671-preview .tpl684-toolbar h3{font-size:13px;}
+  #sheet.tpl665-home-sheet .tpl671-preview .tpl684-toolbar #tpl661-count{padding-inline:4px;min-width:0;}
+  #sheet.tpl665-home-sheet .tpl671-preview .tpl684-toolbar .tpl661-selection{gap:4px;}
 }
 #sheet.tpl665-home-sheet .tpl671-preview .tpl684-check-panel .tpl661-checks input:checked{
   border-color:#b77a1b!important;
