@@ -810,3 +810,72 @@ html:has(#sheet.tpl665-home-sheet.open),body:has(#sheet.tpl665-home-sheet.open){
 
 /* 6.90 — a single action creates standard tasks, not a checklist. */
 #sheet.tpl665-home-sheet .tpl671-preview .tpl690-apply-note{margin:7px 0 12px;padding:0 2px 10px;border-bottom:1px solid #dfc9a7;font:400 clamp(13px,3.4vw,16px)/1.4 -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:#705c45;}
+
+
+/* 6.96 — final pixel-fit pass for the template confirmation dialog. */
+
+#settings67-dialog.tpl689-confirm{padding:calc(max(12px,env(safe-area-inset-top,0px)) + 17px) 12px max(18px,env(safe-area-inset-bottom,0px));}
+#settings67-dialog.tpl689-confirm .settings67-dialog-card{
+  position:relative;
+  width:min(100%,444px);
+  padding:15px 12px 18px;
+  border:2px solid transparent;
+  border-radius:26px;
+  background:
+    linear-gradient(180deg,rgba(255,251,243,.18) 0%,rgba(255,247,233,.58) 14%,rgba(255,246,229,.96) 40%,rgba(252,240,220,.98) 100%) padding-box,
+    url('backup102-marble.webp?v=6697') center 24%/100% auto no-repeat padding-box,
+    linear-gradient(139deg,#fff6d3 0%,#d0983c 12%,#fff3cb 29%,#b97f27 46%,#f6d98d 71%,#98611a 88%,#ffe9ae 100%) border-box;
+  box-shadow:0 0 0 1px #a56f20,0 1px 0 1px #e9c67d,0 3px 0 #8f5d18,0 10px 22px rgba(48,29,10,.33),inset 0 0 0 1px rgba(255,250,229,.95),inset 0 0 0 2px rgba(230,191,114,.95);
+  overflow:visible;
+}
+#settings67-dialog.tpl689-confirm .settings67-dialog-card > *{position:relative;z-index:1;}
+#settings67-dialog.tpl689-confirm .settings67-dialog-card::before,
+#settings67-dialog.tpl689-confirm .settings67-dialog-card::after{
+  content:"";position:absolute;top:2px;width:138px;height:84px;pointer-events:none;z-index:0;
+  background:
+    linear-gradient(180deg,rgba(255,241,191,.78) 0%,rgba(255,241,191,.12) 12%,rgba(0,0,0,0) 20%,rgba(255,244,199,.1) 79%,rgba(130,76,11,.10) 100%),
+    linear-gradient(138deg,#fbdf97 0%,#b87b22 17%,#f0c86a 38%,#ffefb1 58%,#c78b30 77%,#9d6419 100%);
+  box-shadow:inset 0 1px 0 rgba(255,249,225,.75),0 1px 0 rgba(255,239,186,.65);
+}
+#settings67-dialog.tpl689-confirm .settings67-dialog-card::before{left:2px;clip-path:polygon(0 0,100% 0,58% 100%,0 100%);border-top-left-radius:22px;}
+#settings67-dialog.tpl689-confirm .settings67-dialog-card::after{right:2px;clip-path:polygon(0 0,100% 0,100% 100%,42% 100%);border-top-right-radius:22px;}
+#settings67-dialog.tpl689-confirm .tpl692-head-art{margin:-39px auto 9px;width:192px;height:73px;gap:3px;align-items:flex-end;}
+#settings67-dialog.tpl689-confirm .tpl692-head-art:before{top:23px;width:192px;height:41px;clip-path:polygon(0 0,100% 0,72% 100%,28% 100%);background:linear-gradient(180deg,rgba(117,68,14,.42) 0%,rgba(255,237,180,.06) 9%,rgba(0,0,0,0) 16%,rgba(255,248,223,.36) 61%,rgba(255,243,187,.82) 100%),linear-gradient(128deg,#ffeeb7 0%,#cb8f33 16%,#a76817 32%,#d49d3f 52%,#ffefb2 77%,#c3892d 100%);filter:drop-shadow(0 1px 0 rgba(255,239,186,.95));}
+#settings67-dialog.tpl689-confirm .tpl692-laurel{width:40px;height:57px;transform:translateY(7px);filter:drop-shadow(0 2px 1px rgba(107,62,11,.45));}
+#settings67-dialog.tpl689-confirm .tpl692-laurel-right{transform:translateY(7px) scaleX(-1);}
+#settings67-dialog.tpl689-confirm .tpl689-confirm-icon{width:68px;height:68px;border-radius:19px;border:1.5px solid #c78f3a;background:linear-gradient(148deg,#fffef8 0%,#fff3da 35%,#efd4a2 100%);box-shadow:0 0 0 1px #fff3cf,0 2px 0 #b17423,0 4px 0 #8d5814,0 8px 10px rgba(117,71,15,.24),inset 0 0 0 1px rgba(255,253,244,.95),inset 0 0 0 2px rgba(232,200,142,.95);}
+#settings67-dialog.tpl689-confirm .tpl689-confirm-icon svg{width:38px;height:38px;filter:drop-shadow(0 1px 0 rgba(255,243,194,.98));}
+#settings67-dialog.tpl689-confirm h2{margin:0 0 12px!important;font-size:clamp(24px,6.7vw,31px)!important;line-height:1.04!important;letter-spacing:-.014em!important;color:#0f2041!important;}
+#settings67-dialog.tpl689-confirm .tpl689-confirm-rule{margin:0 10px 15px;gap:11px;}
+#settings67-dialog.tpl689-confirm .tpl689-confirm-rule i{height:2px;background:linear-gradient(90deg,transparent,#bb8428 70%,#925812 100%);}
+#settings67-dialog.tpl689-confirm .tpl689-confirm-rule span{width:11px;height:11px;background:linear-gradient(135deg,#fbe1a0 0%,#c28724 49%,#986114 100%);}
+#settings67-dialog.tpl689-confirm .tpl689-summary{gap:9px;}
+#settings67-dialog.tpl689-confirm .tpl692-row{grid-template-columns:46px minmax(0,1fr);gap:11px;padding:8px 12px;min-height:57px;border-radius:16px;border-color:#dcc39f;background:linear-gradient(160deg,rgba(255,254,248,.97) 0%,rgba(249,238,221,.98) 100%);box-shadow:inset 0 0 0 1px rgba(255,253,247,.98),0 1px 0 rgba(182,137,72,.32),0 3px 5px rgba(157,105,39,.18);}
+#settings67-dialog.tpl689-confirm .tpl692-row-icon{width:44px;height:44px;border-radius:13px;border-color:#d8b67e;background:linear-gradient(148deg,#fffaf1 0%,#f1d6a5 100%);box-shadow:inset 0 0 0 1px rgba(255,249,233,.96),0 1px 2px rgba(152,113,62,.15);}
+#settings67-dialog.tpl689-confirm .tpl692-row-icon svg{width:28px;height:28px;}
+#settings67-dialog.tpl689-confirm .tpl692-row-text{padding-left:11px;gap:3px;border-left:1px solid #c79548;}
+#settings67-dialog.tpl689-confirm .tpl692-row-text small{font-size:clamp(13px,3.8vw,15px);line-height:1.1;color:#83551c;}
+#settings67-dialog.tpl689-confirm .tpl692-row-text b{font-size:clamp(16px,4.45vw,21px);line-height:1.14;color:#11213e;}
+#settings67-dialog.tpl689-confirm .tpl692-row-text .tpl692-count{padding:2px 13px 3px;border-radius:999px;background:linear-gradient(180deg,#faead0 0%,#efcf9d 100%);box-shadow:inset 0 1px 0 rgba(255,251,238,.95);font-size:clamp(17px,4.9vw,22px);}
+#settings67-dialog.tpl689-confirm #tpl689-note,#settings67-dialog.tpl689-confirm .tpl689-skipped{margin:15px 0 0!important;border-radius:14px;padding:10px 13px;gap:11px;font-size:clamp(12px,3.5vw,14px)!important;line-height:1.28!important;}
+#settings67-dialog.tpl689-confirm #tpl689-note{margin-top:16px!important;background:linear-gradient(180deg,#efedeb 0%,#e6e2de 100%);border:1px solid rgba(255,252,245,.92);box-shadow:inset 0 1px 0 rgba(255,255,255,.56);}
+#settings67-dialog.tpl689-confirm .tpl689-skipped{background:linear-gradient(180deg,#f8ead0 0%,#f2ddb8 100%);}
+#settings67-dialog.tpl689-confirm #tpl689-note .ico{width:24px;height:24px;color:#144774;}
+#settings67-dialog.tpl689-confirm .settings67-dialog-actions{grid-template-columns:minmax(0,.96fr) minmax(0,1.04fr);gap:12px;margin-top:17px;}
+#settings67-dialog.tpl689-confirm .settings67-dialog-actions button{min-height:56px;border:2px solid transparent;border-radius:16px;padding:10px 8px;font-size:clamp(18px,5vw,24px);font-family:Georgia,'Times New Roman',serif;font-weight:700;letter-spacing:-.015em;color:#10213f;}
+#settings67-dialog.tpl689-confirm .settings67-dialog-cancel{background:linear-gradient(155deg,#fffef9 0%,#faf0de 48%,#f2ddb8 100%) padding-box,linear-gradient(145deg,#b88942 0%,#f9e7bb 23%,#b88338 52%,#ffe6a8 78%,#98601b 100%) border-box;box-shadow:inset 0 0 0 1px rgba(255,253,248,.98),inset 0 -1px 2px rgba(207,171,112,.24),0 3px 0 #9b662b,0 5px 0 #734615,0 7px 7px rgba(126,76,29,.23);}
+#settings67-dialog.tpl689-confirm .tpl689-confirm-add{gap:7px;background:radial-gradient(ellipse at 18% 0%,rgba(255,244,196,.72) 0%,rgba(255,244,196,0) 52%) padding-box,linear-gradient(169deg,#ffe9a7 0%,#fdd375 24%,#ecad35 55%,#f0b538 73%,#d78d13 100%) padding-box,linear-gradient(136deg,#fff0b5 0%,#b17820 21%,#ffe6a0 39%,#a36a1a 59%,#f6ca60 80%,#814f0e 100%) border-box;box-shadow:inset 0 0 0 1px rgba(255,241,180,.95),inset 0 -2px 3px rgba(169,102,16,.36),0 3px 0 #8a5515,0 5px 0 #663b0b,0 7px 8px rgba(116,70,22,.31);}
+#settings67-dialog.tpl689-confirm .tpl689-confirm-add svg{width:31px;height:31px;filter:drop-shadow(0 1px 0 rgba(255,240,176,.98)) drop-shadow(0 -1px .35px rgba(128,71,9,.35));}
+@media (max-width:350px){
+  #settings67-dialog.tpl689-confirm .settings67-dialog-card{padding:14px 9px 16px;border-radius:23px;}
+  #settings67-dialog.tpl689-confirm .settings67-dialog-card::before,
+  #settings67-dialog.tpl689-confirm .settings67-dialog-card::after{width:112px;height:70px;}
+  #settings67-dialog.tpl689-confirm .tpl692-head-art{width:172px;height:67px;}
+  #settings67-dialog.tpl689-confirm .tpl692-head-art:before{width:172px;height:38px;}
+  #settings67-dialog.tpl689-confirm .tpl692-laurel{width:36px;height:51px;}
+  #settings67-dialog.tpl689-confirm .tpl689-confirm-icon{width:63px;height:63px;}
+  #settings67-dialog.tpl689-confirm .tpl692-row{grid-template-columns:40px minmax(0,1fr);gap:8px;padding:7px 9px;}
+  #settings67-dialog.tpl689-confirm .tpl692-row-icon{width:38px;height:38px;}
+  #settings67-dialog.tpl689-confirm .settings67-dialog-actions button{min-height:52px;font-size:clamp(16px,4.7vw,21px);}
+  #settings67-dialog.tpl689-confirm .tpl689-confirm-add svg{width:25px;height:25px;}
+}
