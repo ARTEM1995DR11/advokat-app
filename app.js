@@ -6,8 +6,8 @@
 
 /* Read the visible version and build from the same HTML metadata as the app shell.
    This prevents a stale Settings version when a new ZIP updates CSS, JS and SW. */
-var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.88';
-var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6689';
+var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.89';
+var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6690';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -566,6 +566,7 @@ function listPickerMeta(target){
     return {title:pc.title,sub:pc.sub,search:pc.search,icon:pc.icon};
   }
   var map={
+    'tpl661-mid':{title:'Выбор дела',sub:'Привязка шаблона к действующему делу',search:'Поиск по делам…',icon:'folder'},
     'e-mid':{title:'Выбор дела',sub:(ED&&ED.kind==='hearing'?'Выберите дело или оставьте заседание без привязки':'Выберите дело из списка'),search:'Поиск по делам…',icon:'folder'},
     'j-mid-select':{title:'Выбор дела',sub:'Выберите дело из списка',search:'Поиск по делам…',icon:'folder'},
     'pt-mid':{title:'Выбор дела',sub:'Выберите дело из списка',search:'Поиск по делам…',icon:'folder'},
@@ -586,13 +587,14 @@ function listPickerMeta(target){
   return map[target]||{title:'Выбор',sub:'Выберите значение из списка',search:'Поиск…',icon:'list'};
 }
 function premiumListItemExtra(target,value,label){
-  if((target==='e-mid'||target==='j-mid-select'||target==='pt-mid')&&value){
+  if((target==='tpl661-mid'||target==='e-mid'||target==='j-mid-select'||target==='pt-mid')&&value){
     var m=matter(value); if(m){
       var bits=[]; if(m.client)bits.push(m.client); if(m.number)bits.push('№ '+m.number); if(m.court)bits.push(m.court);
       if(!bits.length){var mt=MATTER_TYPES[m.type]||MATTER_TYPES.other;if(mt&&mt.t)bits.push(mt.t);}
       return bits.join(' · ');
     }
   }
+  if(target==='tpl661-mid'&&!value)return 'Добавить в общий список задач';
   if((target==='e-mid'||target==='pt-mid')&&!value) return 'Запись без привязки к конкретному делу';
   if(target==='e-deadline-rule'&&value){
     var dr=legalDeadlineRule(value); if(dr)return dr.article+' · '+legalDeadlineTerm(dr);
@@ -689,7 +691,7 @@ function premiumListMatterMeta(target,value){
     if(courtChoice)return {type:courtChoice.main?'court-city':'court-world',color:'#C9962B',icon:'court'};
   }
   if(target==='e-hjudge-choice'||target==='m-judge-choice') return judgePickerToneMeta(value);
-  if(target!=='e-mid'&&target!=='j-mid-select'&&target!=='pt-mid')return null;
+  if(target!=='tpl661-mid'&&target!=='e-mid'&&target!=='j-mid-select'&&target!=='pt-mid')return null;
   if(!value)return {type:'none',color:'#B78A2F',icon:'folder'};
   var m=matter(value);if(!m)return {type:'other',color:MATTER_TYPES.other.c,icon:'folder'};
   var mt=MATTER_TYPES[m.type]||MATTER_TYPES.other;
@@ -787,7 +789,7 @@ function premiumMatterPickerRow(it){
   var markIcon=mm?(mm.icon||'folder'):(LIST_PICKER.meta.icon||'list');
   var isCourtPicker=!!(LIST_PICKER&&['e-court-choice','m-court-choice'].indexOf(LIST_PICKER.target)>=0);
   var end=selected?(isCourtPicker?'<em class="premium-court-selected-badge">'+ico('check','s')+'<span>Выбрано</span></em>':'<em>Выбрано</em>'):'<span class="premium-list-row-chevron">'+ico('chev','s')+'</span>';
-  var mark=stageChoice?advEmbossIcon(selected?'check':(markIcon==='user'?'person':markIcon)):ico(selected?'check':markIcon,'s');
+  var mark=stageChoice||LIST_PICKER.target==='tpl661-mid'?advEmbossIcon(selected?'check':(markIcon==='user'?'person':markIcon)):ico(selected?'check':markIcon,'s');
   return '<button type="button" class="'+rowClass+'"'+rowStyle+' data-act="list-pick" data-v="'+esc(it.value)+'"'+(it.disabled?' disabled':'')+'>'+ 
     '<span class="premium-list-row-mark"'+(stageChoice?' data-emboss-icon="1"':'')+'>'+mark+'</span>'+ 
     '<span class="premium-list-row-copy"><b>'+esc(it.label||'— выбрать —')+'</b>'+(it.extra?'<small>'+esc(it.extra)+'</small>':'')+'</span>'+ 
@@ -938,6 +940,7 @@ function renderPremiumListPicker(){
   // stage 2 shares the existing premium-matter-picker CSS and markup.
   modal.classList.remove('stage-choice-picker');
   modal.setAttribute('data-list-target',LIST_PICKER.target||'');
+  modal.setAttribute('aria-label',LIST_PICKER.meta.title||'Выбор из списка');
   var hasQuery=!!String(LIST_PICKER.query||'').trim();
   var isCourtPicker=['e-court-choice','m-court-choice'].indexOf(LIST_PICKER.target)>=0;
   var search=noSearch?'':'<div class="premium-list-search">'+ico('search','s')+'<input id="premium-list-search" value="'+esc(LIST_PICKER.query||'')+'" placeholder="'+esc(LIST_PICKER.meta.search||'Поиск…')+'" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="premium-list-search-clear'+(hasQuery?' is-visible':'')+'" data-act="list-search-clear" aria-label="Очистить поиск">'+ico('xmark','s')+'</button></div>';
@@ -10496,15 +10499,36 @@ function tpl661Records(t,d,existing){
  else picked.forEach(function(j){rows.push(rec(title(j),[],tpl664ItemKey(t,j)));});
  return {rows:rows,skipped:skipped};
 }
-function tpl656Apply(i){var ctx=tpl656State(),page=$('#sheet .tpl656-page'),t=TPL[i];if(!ctx||!page||ctx.route!=='preview:'+i||!t)return;tpl661Read(page,ctx);var d=tpl661Draft(ctx,t);if(!d.selected.length)return;
+function tpl656Apply(i,confirmed){var ctx=tpl656State(),page=$('#sheet .tpl656-page'),t=TPL[i];if(!ctx||!page||ctx.route!=='preview:'+i||!t)return;tpl661Read(page,ctx);var d=tpl661Draft(ctx,t);if(!d.selected.length)return;
  if(ctx.locked)d.mid=ctx.mid;
  if(d.mid&&(!matter(d.mid)||matter(d.mid).archived)){toast('Выберите действующее дело');return;}
  var resolved=tpl663Resolved(t,d);if(!resolved){toast('Выберите основание обращения');return;}var out=tpl661Records(t,d,S.tasks);if(!out.rows.length){toast('Такие записи уже есть в работе');return;}
- if(!window.confirm((d.mode==='checklist'?'Добавить один чек-лист?':'Добавить '+tpl656Count(out.rows.length)+'?')+(out.skipped?' Уже в работе: '+out.skipped+'.':'')+' Даты не назначаются.'))return;
+ if(!confirmed){tpl689Confirm(i,d,resolved,out);return;}
  S.tasks.unshift.apply(S.tasks,out.rows);if(d.mid)addJournal(d.mid,'Применён шаблон: '+resolved.n,today(),'task',true);
  var ret=$('#page'),target=ret&&ret.classList.contains('open')&&ret._mid?{mid:ret._mid,tab:ret._matterTab||'general',scroll:ret.scrollTop}:null;
  save();closeSheet();renderPreservingCalendarPosition();if(target&&matter(target.mid)){openMatter(target.mid,target.tab);$('#page').scrollTop=target.scroll;}toast(d.mode==='checklist'?'Чек-лист добавлен':'Добавлено задач: '+out.rows.length);schedule();
 }
+/* 6.89 — template confirmation; shares the existing modal lifecycle and Back handling. */
+function tpl689Confirm(i,d,t,out){
+ if(document.getElementById('settings67-dialog'))return;
+ var checklist=d.mode==='checklist',m=d.mid?matter(d.mid):null;
+ var count=checklist?out.rows[0].steps.length:out.rows.length;
+ var title=checklist?'Добавить чек-лист?':'Добавить задачи?';
+ var summary=checklist?'1 чек-лист · '+count+' '+plural(count,'пункт','пункта','пунктов'):tpl656Count(count);
+ var root=document.createElement('div');root.id='settings67-dialog';root.className='settings67-dialog-root tpl689-confirm';root._returnFocus=document.activeElement;
+ root.innerHTML='<div class="settings67-dialog-veil" data-act="settings67-dialog-cancel" aria-hidden="true"></div>'+ 
+ '<section class="settings67-dialog-card" role="alertdialog" aria-modal="true" aria-labelledby="tpl689-title" aria-describedby="tpl689-note">'+
+ '<span class="tpl689-confirm-icon">'+tpl686Art('doc').replace(/tpl686-doc/g,'tpl689-doc')+'</span><h2 id="tpl689-title">'+title+'</h2>'+ 
+ '<div class="tpl689-confirm-rule" aria-hidden="true"><i></i><span></span><i></i></div>'+ 
+ '<div class="tpl689-summary"><div><small>Шаблон</small><b>'+esc(t.n)+'</b></div><div><small>Дело</small><b>'+esc(m?(m.title||'Дело'):'Без привязки к делу')+'</b></div><div><small>Будет добавлено</small><b>'+esc(summary)+'</b></div></div>'+ 
+ (out.skipped?'<p class="tpl689-skipped">Уже в работе: '+out.skipped+'. Повторно не добавляются.</p>':'')+
+ '<p id="tpl689-note">'+ico('info','s')+'<span>Даты не назначаются. Их можно указать позже в задачах.</span></p>'+ 
+ '<div class="settings67-dialog-actions"><button type="button" class="settings67-dialog-cancel" data-act="settings67-dialog-cancel">Отмена</button><button type="button" class="tpl689-confirm-add" data-act="tpl689-confirm-add">Добавить</button></div></section>';
+ root._tplIndex=i;root._tplContext=tpl656State();document.body.appendChild(root);
+ root.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();settings67DismissDialog();return;}if(e.key==='Tab'){var buttons=root.querySelectorAll('button'),first=buttons[0],last=buttons[buttons.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
+ root.querySelector('.settings67-dialog-cancel').focus({preventScroll:true});
+}
+function tpl689Commit(){var root=$('#settings67-dialog.tpl689-confirm');if(!root)return;var i=root._tplIndex,ctx=root._tplContext;settings67DismissDialog();if(tpl656State()===ctx)tpl656Apply(i,true);}
 function applyTpl(i,mid){if(!TPL[i])return;sheetTemplates(mid);tpl656Go('preview:'+i);}
 function tpl664DossierEntry(id){var m=matter(id);return !m||m.archived?'':'<button type="button" class="tpl664-dossier-entry" data-act="dossier-tasks-templates" data-id="'+esc(id)+'">'+ico('doc','s')+'<span>Применить шаблон</span>'+ico('chev','s')+'</button>';}
 function tpl664DossierChecklist(t){var m=matter(t.mid),readOnly=!m||m.archived,tid=esc(t.id),done=stepsDone(t),total=t.steps.length;return '<article class="tpl664-dossier-check"><div class="tpl664-dossier-check-head"><div><strong>'+esc(t.title||'Чек-лист')+'</strong><small>Выполнено '+done+' из '+total+(t.due?' · до '+esc(fmtD(t.due,true)):'')+'</small></div>'+(!readOnly?'<button type="button" data-act="task" data-id="'+tid+'" aria-label="Редактировать чек-лист">'+ico('edit','s')+'</button>':'')+'</div><div class="tpl664-progress" role="progressbar" aria-label="Выполнение чек-листа" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+done+'"><i style="width:'+Math.round(done/total*100)+'%"></i></div>'+t.steps.map(function(st,j){return '<button type="button" class="tpl664-dossier-step'+(st.d?' is-done':'')+'" role="checkbox" aria-checked="'+!!st.d+'" data-act="tpl664-step" data-id="'+tid+'" data-v="'+j+'"'+(readOnly?' disabled':'')+'><span aria-hidden="true">'+(st.d?'✓':'')+'</span><b>'+esc(st.t)+'</b></button>';}).join('')+'</article>';}
@@ -11668,6 +11692,7 @@ document.addEventListener('click', function(ev){
     }
     case 'settings67-dialog-cancel': settings67DismissDialog();break;
     case 'settings67-dialog-delete': settings67CommitDelete();break;
+    case 'tpl689-confirm-add': tpl689Commit();break;
 
     case 'settings57-wipe-confirm': if(confirm('Удаление базы приведёт к потере всех дел и записей. Вы сохранили резервную копию?'))wipeAll(); break;
     case 'global-search-suggestion': {GQ=v||''; var gqi=$('#gq'); if(gqi){gqi.value=GQ; gqi.focus();} renderGlobalSearch(); break;}
