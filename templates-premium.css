@@ -600,3 +600,56 @@ html:has(#sheet.tpl665-home-sheet.open),body:has(#sheet.tpl665-home-sheet.open){
 }
 #sheet.tpl665-home-sheet .tpl671-preview .tpl684-plus{width:25px;height:25px;}
 #sheet.tpl665-home-sheet .tpl671-preview .tpl684-plus svg{width:17px;height:17px;}
+
+
+/* 6.86 — finish the approved visual style, retain 6.85 readable geometry.
+   The status bar keeps the original artwork; only the detail scroll viewport
+   is inset. Its background is aligned to the full-height backing scrim. */
+#sheet.tpl665-home-sheet:has(.tpl671-preview){
+  --tpl686-safe:max(env(safe-area-inset-top,0px),32px);
+  top:var(--tpl686-safe)!important;
+  padding-top:calc(var(--tpl668-top) - var(--tpl686-safe))!important;
+  background-size:100vw 100vh!important;
+  background-position:center calc(-1 * var(--tpl686-safe))!important;
+  scroll-padding-top:4px;
+}
+body:has(#sheet.tpl665-home-sheet.open .tpl671-preview) #scrim.open{
+  background:#f2dfc5 url('templates669-background.webp?v=6674') center top/100vw 100vh no-repeat!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+@supports(height:100lvh){
+  #sheet.tpl665-home-sheet:has(.tpl671-preview){background-size:100vw 100lvh!important;}
+  body:has(#sheet.tpl665-home-sheet.open .tpl671-preview) #scrim.open{background-size:100vw 100lvh!important;}
+}
+#sheet.tpl665-home-sheet .tpl671-preview .tpl684-title>svg.tpl686-art{
+  width:100%;max-height:100%;filter:drop-shadow(0 1px 1px #86531d35);
+}
+#sheet.tpl665-home-sheet .tpl671-preview .tpl684-case-label svg.tpl686-art{
+  filter:drop-shadow(0 1px 1px #86531d35);
+}
+#sheet.tpl665-home-sheet .tpl671-preview .tpl684-case-panel .premium-select-field,
+#sheet.tpl665-home-sheet .tpl671-preview .tpl684-case-panel select{
+  border-radius:clamp(15px,5vw,27px)!important;
+  border-color:#d4b37d!important;
+  background:linear-gradient(165deg,#fffdf8 0%,#fdf5e6 55%,#f3dfb9 100%)!important;
+  box-shadow:inset 0 1px 2px #ffffff,inset 0 -1px 2px #c89b5340,0 3px 5px #94602038!important;
+}
+#sheet.tpl665-home-sheet .tpl671-preview .tpl684-toolbar #tpl661-count{
+  border-color:#e1c18b;
+  background:linear-gradient(165deg,#fffdf5 0%,#f9e9c9 60%,#efd3a1 100%);
+  box-shadow:inset 0 1px #fffdf5,0 2px 4px #95601d35;
+}
+/* A solid cream surface keeps every toolbar label readable over the notebook. */
+#sheet.tpl665-home-sheet .tpl671-preview .tpl684-toolbar{
+  border-radius:10px;
+  background:linear-gradient(155deg,#fffaf1,#f8ead4);
+  box-shadow:inset 0 1px #fffdf7,0 1px 3px #a16b241a;
+}
+#sheet.tpl665-home-sheet .tpl671-preview .tpl684-toolbar .tpl661-selection button{
+  color:#79480d;
+}
+#sheet.tpl665-home-sheet .tpl671-preview .tpl684-check-panel .tpl661-checks input:checked{
+  border-color:#b77a1b!important;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m5.5 12 4.3 4.5 8.7-10' fill='none' stroke='%23fffdf6' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/20px 20px no-repeat,linear-gradient(145deg,#f6cb69 0%,#d99a32 35%,#ad6e15 78%,#925a10 100%)!important;
+  box-shadow:inset 0 1px #ffe8a7,inset 0 -1px 1px #8f561e40,0 2px 3px #97601935;
+}
