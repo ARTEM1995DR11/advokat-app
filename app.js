@@ -6,8 +6,8 @@
 
 /* Read the visible version and build from the same HTML metadata as the app shell.
    This prevents a stale Settings version when a new ZIP updates CSS, JS and SW. */
-var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.105';
-var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6706';
+var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.106';
+var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6707';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -12603,17 +12603,19 @@ document.addEventListener('touchcancel',function(){
 /* =====================================================================
    iPhone-style bottom sheet: pull the top area down = Close
    ===================================================================== */
-var SHEET_SWIPE={on:false,settings:false,surface:null,picker:null,routeNode:null,x:0,y:0,dx:0,dy:0,moved:false};
-function sheetSwipeReset(){SHEET_SWIPE.on=false;SHEET_SWIPE.settings=false;SHEET_SWIPE.surface=null;SHEET_SWIPE.picker=null;SHEET_SWIPE.routeNode=null;SHEET_SWIPE.moved=false;}
+var SHEET_SWIPE={on:false,settings:false,surface:null,picker:null,routeNode:null,started:0,x:0,y:0,dx:0,dy:0,moved:false};
+function sheetSwipeReset(){SHEET_SWIPE.on=false;SHEET_SWIPE.settings=false;SHEET_SWIPE.surface=null;SHEET_SWIPE.picker=null;SHEET_SWIPE.routeNode=null;SHEET_SWIPE.started=0;SHEET_SWIPE.moved=false;}
 function sheetSwipeStillCurrent(){return backSwipeSurface()===SHEET_SWIPE.surface&&(!SHEET_SWIPE.picker||LIST_PICKER===SHEET_SWIPE.picker)&&(!SHEET_SWIPE.routeNode||SHEET_SWIPE.routeNode.isConnected);}
 document.addEventListener('touchstart',function(e){
   sheetSwipeReset();
   if(!unlocked || !e.touches || e.touches.length!==1) return;
   var top=backSwipeSurface(),picker=LIST_PICKER&&LIST_PICKER.target==='tpl661-mid'&&top===$('#premium-list-modal');
   if(picker){
-    // Only the handle dismisses this picker; its list and search keep native scrolling.
-    if(!top.classList.contains('open')||!top.contains(e.target)||!e.target.closest||!e.target.closest('.premium-list-grab'))return;
-    SHEET_SWIPE.on=true;SHEET_SWIPE.settings=true;SHEET_SWIPE.surface=top;SHEET_SWIPE.picker=LIST_PICKER;
+    // Full-width grip and non-interactive header/ornament. List and search retain native scrolling.
+    if(!top.classList.contains('open')||!top.contains(e.target)||!e.target.closest)return;
+    if(e.target.closest('button,input,textarea,select,[contenteditable],.premium-list-search,.premium-list-body,.premium-matter-clear,.premium-list-sign'))return;
+    if(!e.target.closest('.premium-list-grab,.premium-list-head,.premium-list-ornament'))return;
+    SHEET_SWIPE.on=true;SHEET_SWIPE.settings=true;SHEET_SWIPE.surface=top;SHEET_SWIPE.picker=LIST_PICKER;SHEET_SWIPE.started=Date.now();
     SHEET_SWIPE.x=e.touches[0].clientX;SHEET_SWIPE.y=e.touches[0].clientY;
     SHEET_SWIPE.dx=0;SHEET_SWIPE.dy=0;SHEET_SWIPE.moved=false;return;
   }
@@ -12639,6 +12641,15 @@ document.addEventListener('touchmove',function(e){
   if(!e.touches||e.touches.length!==1||!sheetSwipeStillCurrent()||EDGE_SWIPE.moved){sheetSwipeReset();return;}
   var t=e.touches[0];
   SHEET_SWIPE.dx=t.clientX-SHEET_SWIPE.x;SHEET_SWIPE.dy=t.clientY-SHEET_SWIPE.y;
+  if(SHEET_SWIPE.picker){
+    var dx=SHEET_SWIPE.dx,dy=SHEET_SWIPE.dy;
+    if(!SHEET_SWIPE.moved){
+      if(dy<-10||(Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)*1.3)){sheetSwipeReset();return;}
+      if(dy>=5&&dy>Math.abs(dx)*1.12){SHEET_SWIPE.moved=true;backSwipeReset();}
+    }
+    if(SHEET_SWIPE.moved&&e.cancelable)e.preventDefault();
+    return;
+  }
   if(SHEET_SWIPE.dy>10 && SHEET_SWIPE.dy>Math.abs(SHEET_SWIPE.dx)*1.15){
     SHEET_SWIPE.moved=true;
     if(e.cancelable) e.preventDefault();
@@ -12653,6 +12664,11 @@ document.addEventListener('touchend',function(e){
     SHEET_SWIPE.dy=t.clientY-SHEET_SWIPE.y;
   }
   var ok=SHEET_SWIPE.moved && SHEET_SWIPE.dy>=64 && SHEET_SWIPE.dy>Math.abs(SHEET_SWIPE.dx)*1.2;
+  if(SHEET_SWIPE.picker){
+    // Use the final touch coordinate: fast iOS flicks may have no touchmove.
+    var elapsed=Math.max(1,Date.now()-SHEET_SWIPE.started),dy=SHEET_SWIPE.dy,ax=Math.abs(SHEET_SWIPE.dx);
+    ok=(dy>=30&&dy>ax*1.15)||(elapsed<=380&&dy>=18&&dy>ax*1.2);
+  }
   var fromSettings=SHEET_SWIPE.settings;
   sheetSwipeReset();
   if(ok){

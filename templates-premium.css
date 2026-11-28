@@ -879,3 +879,18 @@ body #premium-list-modal.premium-matter-choice-v1[data-list-target="tpl661-mid"]
 
 /* 6.105: the template case-picker handle owns the dismissal gesture only. */
 #premium-list-modal[data-list-target="tpl661-mid"] .premium-list-grab{touch-action:none!important;}
+
+/* 6.106: enlarge the touch target without changing the visible grip or header geometry. */
+#premium-list-modal[data-list-target="tpl661-mid"] :is(.premium-list-grab,.premium-list-head,.premium-list-ornament){touch-action:none!important;}
+#premium-list-modal[data-list-target="tpl661-mid"] .premium-list-grab{
+  position:relative!important;width:100%!important;height:19px!important;margin:0!important;
+  background:transparent!important;border-radius:0!important;
+}
+#premium-list-modal[data-list-target="tpl661-mid"] .premium-list-grab::before{
+  content:"";position:absolute;top:1px;left:50%;transform:translateX(-50%);
+  width:44px;height:5px;border-radius:999px;background:rgba(91,102,112,.20);pointer-events:none;
+}
+body:not(.light) #premium-list-modal[data-list-target="tpl661-mid"] .premium-list-grab::before{background:rgba(200,213,224,.20);}
+body.light #premium-list-modal.premium-matter-picker[data-list-target="tpl661-mid"] .premium-list-grab{height:25px!important;}
+body.light #premium-list-modal.premium-matter-picker[data-list-target="tpl661-mid"] .premium-list-grab::before{top:4px;background:rgba(167,151,123,.42);}
+#premium-list-modal[data-list-target="tpl661-mid"] .premium-list-grab::after{content:"";position:absolute;inset:-8px -14px 0;}
