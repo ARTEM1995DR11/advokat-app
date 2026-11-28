@@ -6,8 +6,8 @@
 
 /* Read the visible version and build from the same HTML metadata as the app shell.
    This prevents a stale Settings version when a new ZIP updates CSS, JS and SW. */
-var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.91';
-var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6692';
+var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.92';
+var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6693';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -10517,21 +10517,28 @@ function tpl656Apply(i,confirmed){var ctx=tpl656State(),page=$('#sheet .tpl656-p
  var ret=$('#page'),target=ret&&ret.classList.contains('open')&&ret._mid?{mid:ret._mid,tab:ret._matterTab||'general',scroll:ret.scrollTop}:null;
  save();closeSheet();renderPreservingCalendarPosition();if(target&&matter(target.mid)){openMatter(target.mid,target.tab);$('#page').scrollTop=target.scroll;}toast('Добавлено задач: '+out.rows.length);schedule();
 }
-/* 6.89 — template confirmation; shares the existing modal lifecycle and Back handling. */
+/* 6.92 — approved premium template confirmation; shares the existing modal lifecycle and Back handling. */
 function tpl689Confirm(i,d,t,out){
  if(document.getElementById('settings67-dialog'))return;
  var m=d.mid?matter(d.mid):null;
  var title='Добавить задачи?';
  var summary=tpl656Count(out.rows.length);
  var root=document.createElement('div');root.id='settings67-dialog';root.className='settings67-dialog-root tpl689-confirm';root._returnFocus=document.activeElement;
- root.innerHTML='<div class="settings67-dialog-veil" data-act="settings67-dialog-cancel" aria-hidden="true"></div>'+ 
+ function art(kind,slot){
+  if(kind==='doc'||kind==='folder')return tpl686Art(kind).replace(/tpl686-(doc|folder)/g,'tpl692-'+slot);
+  if(kind==='tasks')return '<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 4 4 6-7M17 10h12M3 22l4 4 6-7M17 23h12"/></svg>';
+  return '<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="13"/><path d="m9 16 5 5 9-10"/></svg>';
+ }
+ function laurel(){return '<svg viewBox="0 0 50 68" aria-hidden="true"><path d="M45 64C20 55 11 37 16 8" fill="none" stroke="#a66b16" stroke-width="1.5"/><g fill="#e7bd62" stroke="#ab731f" stroke-width=".7"><path d="M16 19C6 15 7 6 15 1c5 7 6 13 1 18Z"/><path d="M15 29C2 29 0 20 2 15c9 1 14 7 13 14Z"/><path d="M18 39C4 39 2 32 2 26c10 0 16 4 16 13Z"/><path d="M25 49C11 52 5 44 5 39c10-2 17 2 20 10Z"/><path d="M35 58C23 64 15 57 13 51c11-3 18 0 22 7Z"/><path d="M16 29c1-11 7-16 15-16-1 9-6 15-15 16Z"/><path d="M20 42c1-10 8-15 15-15-1 9-6 14-15 15Z"/><path d="M28 52c2-10 9-13 16-12-3 9-8 12-16 12Z"/></g></svg>';}
+ function line(kind,label,value,slot){return '<div class="tpl692-row"><span class="tpl692-row-icon" aria-hidden="true">'+art(kind,slot)+'</span><div class="tpl692-row-text"><small>'+label+'</small><b'+(kind==='tasks'?' class="tpl692-count"':'')+'>'+esc(value)+'</b></div></div>';}
+ root.innerHTML='<div class="settings67-dialog-veil" data-act="settings67-dialog-cancel" aria-hidden="true"></div>'+
  '<section class="settings67-dialog-card" role="alertdialog" aria-modal="true" aria-labelledby="tpl689-title" aria-describedby="tpl689-note">'+
- '<span class="tpl689-confirm-icon">'+tpl686Art('doc').replace(/tpl686-doc/g,'tpl689-doc')+'</span><h2 id="tpl689-title">'+title+'</h2>'+ 
- '<div class="tpl689-confirm-rule" aria-hidden="true"><i></i><span></span><i></i></div>'+ 
- '<div class="tpl689-summary"><div><small>Шаблон</small><b>'+esc(t.n)+'</b></div><div><small>Дело</small><b>'+esc(m?(m.title||'Дело'):'Без привязки к делу')+'</b></div><div><small>Будет добавлено</small><b>'+esc(summary)+'</b></div></div>'+ 
+ '<div class="tpl692-head-art" aria-hidden="true"><span class="tpl692-laurel">'+laurel()+'</span><span class="tpl689-confirm-icon">'+art('doc','head')+'</span><span class="tpl692-laurel tpl692-laurel-right">'+laurel()+'</span></div><h2 id="tpl689-title">'+title+'</h2>'+
+ '<div class="tpl689-confirm-rule" aria-hidden="true"><i></i><span></span><i></i></div>'+
+ '<div class="tpl689-summary">'+line('doc','Шаблон',t.n,'template')+line('folder','Дело',m?(m.title||'Дело'):'Без привязки к делу','matter')+line('tasks','Будет добавлено',summary,'count')+'</div>'+
  (out.skipped?'<p class="tpl689-skipped">Уже в работе: '+out.skipped+'. Повторно не добавляются.</p>':'')+
- '<p id="tpl689-note">'+ico('info','s')+'<span>Даты не назначаются. Их можно указать позже в задачах.</span></p>'+ 
- '<div class="settings67-dialog-actions"><button type="button" class="settings67-dialog-cancel" data-act="settings67-dialog-cancel">Отмена</button><button type="button" class="tpl689-confirm-add" data-act="tpl689-confirm-add">Добавить</button></div></section>';
+ '<p id="tpl689-note">'+ico('info','s')+'<span>Даты не назначаются. Их можно указать позже в задачах.</span></p>'+
+ '<div class="settings67-dialog-actions"><button type="button" class="settings67-dialog-cancel" data-act="settings67-dialog-cancel">Отмена</button><button type="button" class="tpl689-confirm-add" data-act="tpl689-confirm-add">'+art('check','add')+'<span>Добавить</span></button></div></section>';
  root._tplIndex=i;root._tplContext=tpl656State();document.body.appendChild(root);
  root.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();settings67DismissDialog();return;}if(e.key==='Tab'){var buttons=root.querySelectorAll('button'),first=buttons[0],last=buttons[buttons.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
  root.querySelector('.settings67-dialog-cancel').focus({preventScroll:true});
