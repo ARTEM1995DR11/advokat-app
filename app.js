@@ -6,8 +6,8 @@
 
 /* Read the visible version and build from the same HTML metadata as the app shell.
    This prevents a stale Settings version when a new ZIP updates CSS, JS and SW. */
-var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.90';
-var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6691';
+var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.91';
+var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6692';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -8502,7 +8502,7 @@ function dossierIndexStage1008(id,current,openCount,m,events){
         '<div class="dossier-tasks-first-blank" data-dossier-layer="tasks-summary-approved">'+
           dossierTasksSummaryLive(id)+
         '</div>'+
-        '<div class="dossier-tasks-stack" aria-label="Списки задач дела">'+tpl664DossierEntry(id)+
+        '<div class="dossier-tasks-stack" aria-label="Списки задач дела">'+
           // 5.0.1170: all three physical paper layers remain in the folder
           // even in a completely empty case. Empty layers have only their
           // approved headings and blank parchment, never synthetic tasks.
@@ -9275,7 +9275,7 @@ function openMatter(id,tab){
       dossierSection('Предстоящие события',dossierEventRows(future,m),menu)+
       dossierSection('Прошедшие события',dossierEventRows(past,m));
   }else if(tab==='tasks'){
-    data=tpl664DossierEntry(id)+dossierSection('Актуальные задачи',dossierTaskRows(active,m),menu)+
+    data=dossierSection('Актуальные задачи',dossierTaskRows(active,m),menu)+
       dossierSection('Выполнено',dossierTaskRows(completed,m));
   }else{
     data=dossierSection('Журнал действий',dossierJournalList(js),addLog);
@@ -10538,7 +10538,6 @@ function tpl689Confirm(i,d,t,out){
 }
 function tpl689Commit(){var root=$('#settings67-dialog.tpl689-confirm');if(!root)return;var i=root._tplIndex,ctx=root._tplContext;settings67DismissDialog();if(tpl656State()===ctx)tpl656Apply(i,true);}
 function applyTpl(i,mid){if(!TPL[i])return;sheetTemplates(mid);tpl656Go('preview:'+i);}
-function tpl664DossierEntry(id){var m=matter(id);return !m||m.archived?'':'<button type="button" class="tpl664-dossier-entry" data-act="dossier-tasks-templates" data-id="'+esc(id)+'">'+ico('doc','s')+'<span>Применить шаблон</span>'+ico('chev','s')+'</button>';}
 /* =====================================================================
    КАЛЬКУЛЯТОР СРОКОВ
    ===================================================================== */
@@ -11803,16 +11802,6 @@ document.addEventListener('click', function(ev){
       dossierRestoreTaskScroll(scrollBefore,currentId);
       break;
     }
-    case 'dossier-tasks-templates': {
-      var templatePage=$('#page');
-      if(!templatePage || templatePage._matterTab!=='tasks' ||
-         !sameRecordId(templatePage._mid,id))break;
-      var templateMatter=matter(id);
-      if(!templateMatter)break;
-      if(templateMatter.archived){toast('Сначала верните дело в работу');break;}
-      sheetTemplates(id,true);
-      break;
-    }
     case 'dossier-done-reopen':
     case 'dossier-done-open': {
       var completedPage=$('#page');
@@ -11940,7 +11929,6 @@ document.addEventListener('click', function(ev){
     case 'm-add': {var ma=matter(id);if(!ma){toast('Дело не найдено');break;}if(ma.archived){toast('Сначала верните дело в работу');break;}editTask(null,{mid:String(ma.id),due:today()});break;}
     case 'm-hearing': {var mh=matter(id);if(mh&&mh.archived){toast('Сначала верните дело в работу');break;}editTask(null,{mid:id,kind:'hearing',pri:'mid',due:'',time:''});break;}
     case 'm-deadline': {var md=matter(id);if(md&&md.archived){toast('Сначала верните дело в работу');break;}sheetDeadline(id);break;}
-    case 'm-tpl': sheetTemplates(id);break;
     case 'm-part': sheetParticipation(id);break;
     case 'm-investigation': stageInvestigationSheet(id||$('#page')._mid);break;
     case 'm-journal': {var mj=matter(id);if(!mj){toast('Дело не найдено');break;}if(mj.archived){toast('Сначала верните дело в работу');break;}sheetJournal(String(mj.id));break;}

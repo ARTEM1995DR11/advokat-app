@@ -87,9 +87,7 @@ html:has(#sheet.tpl656-sheet.open){background:#f3e5d1!important}
 #sheet .tpl661-editor-row span{min-width:0;overflow-wrap:anywhere}
 
 /* 6.64 — checklist controls in actual dossier paper rows. */
-#page .tpl664-dossier-entry{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:46px;margin:0 0 7px;padding:8px 12px;box-sizing:border-box;border:1px solid #b9995c;border-radius:12px;background:linear-gradient(180deg,#fff8e8,#eddbb6);color:#60421b;font:700 15px/1.2 Georgia,serif;cursor:pointer;position:relative;z-index:2;}
-#page .tpl664-dossier-entry span{flex:1;text-align:center;min-width:0;}
-#page .tpl664-dossier-entry svg,#page .tpl664-dossier-check-head svg{width:20px;height:20px;flex:none;}
+#page .tpl664-dossier-check-head svg{width:20px;height:20px;flex:none;}
 #page .tpl664-dossier-check{position:relative;display:block;box-sizing:border-box;width:100%;min-width:0;flex:0 0 auto;margin:5px 0;padding:10px 8px;border:1px solid #d5bb8c;border-radius:11px;background:#fffaf0;color:#192d44;text-align:left;}
 #page .tpl664-dossier-check-head{display:flex;align-items:flex-start;gap:6px;justify-content:space-between;}
 #page .tpl664-dossier-check-head div{min-width:0;flex:1;}
