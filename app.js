@@ -6,8 +6,8 @@
 
 /* Read the visible version and build from the same HTML metadata as the app shell.
    This prevents a stale Settings version when a new ZIP updates CSS, JS and SW. */
-var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.102';
-var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6703';
+var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.103';
+var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6704';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -739,7 +739,7 @@ function openPremiumListPicker(target,inputId){
   // Пустые служебные варианты («выбрать судью», «выбрать меру», «выбрать вопрос» и т.п.)
   // остаются только техническим состоянием поля и не показываются отдельной строкой premium-списка.
   if(matterEditorPickerWithoutEmptyRow(target))items=items.filter(function(it){return !!String(it.value||'').trim();});
-  if(target==='tpl661-mid')items=items.filter(function(it){var m=matter(it.value);return m&&!m.archived;});
+  if(target==='tpl661-mid')items=items.filter(function(it){return tpl6103MatterAllowed(matter(it.value),sel.getAttribute('data-template-case-type')||'');});
   var selectedValue=premiumListSelectedValue(sel,inputId||'');
   var selectedBasis=isMatterPicker?premiumMatterPickerBasis(selectedValue):null;
   LIST_PICKER={target:target,inputId:inputId||'',selected:selectedValue,query:'',items:items,meta:meta};
@@ -949,7 +949,8 @@ function renderPremiumListPicker(){
   if(rows.length){
     list=isMatterPicker?premiumMatterPickerGroups(rows):rows.map(premiumMatterPickerRow).join('');
   }else{
-    list='<div class="premium-list-empty">'+ico('search')+'<b>Ничего не найдено</b><small>Измените поисковый запрос.</small></div>';
+    var noTemplateCases=LIST_PICKER.target==='tpl661-mid'&&!LIST_PICKER.items.length;
+    list='<div class="premium-list-empty">'+ico('search')+'<b>'+(noTemplateCases?'Нет подходящих дел':'Ничего не найдено')+'</b><small>'+(noTemplateCases?'Можно добавить задачи без привязки к делу.':'Измените поисковый запрос.')+'</small></div>';
   }
   // Для необязательной привязки дела действие «без дела» остаётся отдельной
   // спокойной командой и не смешивается с реальными делами и их категориями.
@@ -1035,6 +1036,7 @@ setTimeout(function(){upgradePremiumSelects(document);startPremiumSelectObserver
 function applyPremiumListChoice(value){
   if(!LIST_PICKER)return;var lp=LIST_PICKER,sel=$('#'+lp.target);if(!sel)return;
   var item=lp.items.filter(function(x){return String(x.value)===String(value);})[0];if(!item||item.disabled)return;
+  if(lp.target==='tpl661-mid'&&!tpl6103MatterAllowed(matter(item.value),sel.getAttribute('data-template-case-type')||'')){toast('Выберите действующее дело подходящей категории');return;}
   LIST_PICKER.selected=item.value;
   sel.value=item.value;
   if(lp.inputId&&!item.value){var inp=$('#'+lp.inputId);if(inp){inp.value='';inp.dispatchEvent(new Event('input',{bubbles:true}));}}
@@ -10467,12 +10469,21 @@ function tpl686Art(kind){
  var shapes=folder?'<path d="M3 7V5.5A2.5 2.5 0 0 1 5.5 3H12l3 3h10a3 3 0 0 1 3 3v17H3Z" fill="'+g+'" stroke="#936019" stroke-width="1.1"/><path d="M5 8h19v13H5Z" fill="#fff0c5"/><path d="M3 11h25a2 2 0 0 1 2 2l-2.5 12a2.5 2.5 0 0 1-2.5 2H5a2.5 2.5 0 0 1-2.5-2L1 14a3 3 0 0 1 2-3Z" fill="'+g+'" stroke="#99621b" stroke-width="1"/><path d="M4 12h23" stroke="#fff0bd" stroke-width="1.2" stroke-linecap="round"/>':'<path d="M7 2h12l7 7v20a1 1 0 0 1-1 1H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z" fill="'+l+'" stroke="#a36b20" stroke-width="2.3" stroke-linejoin="round"/><path d="M19 2v8h7" fill="'+g+'" stroke="#a36b20" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 13h11M10 18h11M10 23h7" stroke="#a36b20" stroke-width="2" stroke-linecap="round"/><path d="M8 4v23" stroke="#fff8e0" stroke-width=".9"/>';
  return '<svg class="tpl686-art" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="'+id+'-gold" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#ffe8a3"/><stop offset=".35" stop-color="#dba23b"/><stop offset=".76" stop-color="#a36a15"/><stop offset="1" stop-color="#80500f"/></linearGradient><linearGradient id="'+id+'-light" x2="0" y2="1"><stop stop-color="#fffdf3"/><stop offset="1" stop-color="#f7dca2"/></linearGradient></defs>'+shapes+'</svg>';
 }
+/* 6.103: use the template's actual catalogue context (including shared costs).
+   Arbitration has no separate matter type; enforcement spans categories. */
+function tpl6103CaseType(ctx,i){
+ var group=tpl684Category(ctx,i);
+ return ({civil:'civil',admin:'admin',sentence:'criminal'})[group&&group[0]]||'';
+}
+function tpl6103MatterAllowed(m,type){return !!(m&&!m.archived&&(!type||m.type===type));}
 function tpl661Preview(ctx,t,i){
- var d=tpl661Draft(ctx,t),opts='<option value=""'+(!d.mid?' selected':'')+'>Без привязки к делу</option>'+activeM().map(function(m){return '<option value="'+esc(m.id)+'"'+(sameRecordId(m.id,d.mid)?' selected':'')+'>'+esc(m.title||'Дело')+'</option>';}).join('');
- if(d.mid&&!activeM().some(function(m){return sameRecordId(m.id,d.mid);}))opts+='<option value="'+esc(d.mid)+'" selected>Недоступное дело</option>';
+ var d=tpl661Draft(ctx,t),type=tpl6103CaseType(ctx,i),eligible=activeM().filter(function(m){return tpl6103MatterAllowed(m,type);});
+ if(!ctx.locked&&d.mid&&!eligible.some(function(m){return sameRecordId(m.id,d.mid);}))d.mid='';
+ var opts='<option value=""'+(!d.mid?' selected':'')+'>Без привязки к делу</option>'+eligible.map(function(m){return '<option value="'+esc(m.id)+'"'+(sameRecordId(m.id,d.mid)?' selected':'')+'>'+esc(m.title||'Дело')+'</option>';}).join('');
+ if(d.mid&&!eligible.some(function(m){return sameRecordId(m.id,d.mid);}))opts+='<option value="'+esc(d.mid)+'" selected>Недоступное дело</option>';
  var display=i===0?'Исковое заявление':t.n;
  return '<div class="tpl684-title">'+tpl686Art('doc')+'<div><h1>'+esc(display.toLocaleUpperCase('ru'))+'</h1>'+(t.law?'<p>'+esc(t.law)+'</p>':'')+'</div></div>'+
- '<section class="tpl656-panel tpl684-case-panel"><div class="tpl661-case"><span class="tpl684-case-label">'+tpl686Art('folder')+'<label for="tpl661-mid">Дело</label></span><select id="tpl661-mid" aria-label="Дело"'+(ctx.locked?' disabled':'')+'>'+opts+'</select></div></section>'+tpl663Basis(t,d)+
+ '<section class="tpl656-panel tpl684-case-panel"><div class="tpl661-case"><span class="tpl684-case-label">'+tpl686Art('folder')+'<label for="tpl661-mid">Дело</label></span><select id="tpl661-mid" aria-label="Дело" data-template-case-type="'+esc(type)+'"'+(ctx.locked?' disabled':'')+'>'+opts+'</select></div></section>'+tpl663Basis(t,d)+
  '<section class="tpl684-items" aria-labelledby="tpl684-items-title"><div class="tpl684-toolbar"><h3 id="tpl684-items-title">Пункты шаблона</h3><div class="tpl661-selection"><span id="tpl661-count" aria-live="polite"></span><button type="button" data-act="tpl661-all"><span>Снять все</span></button></div></div><div class="tpl656-panel tpl684-check-panel"><div class="tpl661-checks">'+t.items.map(function(it,j){return '<label><input type="checkbox" data-tpl661-item="'+j+'"'+(d.selected.includes(j)?' checked':'')+'><span>'+esc(it[0])+'</span></label>';}).join('')+'</div></div></section>'+
  '<section class="tpl656-panel tpl656-apply"><h3>Добавление</h3><p class="tpl690-apply-note">Каждый выбранный пункт будет добавлен как самостоятельная задача. Сроки можно назначить позже.</p><button type="button" id="tpl661-apply" class="settings60-gold-action" data-act="tpl656-apply" data-v="'+i+'"><span class="tpl684-plus" aria-hidden="true">'+ico('plus')+'</span><span class="tpl684-action-text">Добавить</span></button></section>';
 }
@@ -10511,7 +10522,7 @@ function tpl661Records(t,d,existing){
 }
 function tpl656Apply(i,confirmed){var ctx=tpl656State(),page=$('#sheet .tpl656-page'),t=TPL[i];if(!ctx||!page||ctx.route!=='preview:'+i||!t)return;tpl661Read(page,ctx);var d=tpl661Draft(ctx,t);if(!d.selected.length)return;
  if(ctx.locked)d.mid=ctx.mid;
- if(d.mid&&(!matter(d.mid)||matter(d.mid).archived)){toast('Выберите действующее дело');return;}
+ if(d.mid&&!tpl6103MatterAllowed(matter(d.mid),tpl6103CaseType(ctx,i))){toast('Выберите действующее дело подходящей категории');return;}
  var resolved=tpl663Resolved(t,d);if(!resolved){toast('Выберите основание обращения');return;}var out=tpl661Records(t,d,S.tasks);if(!out.rows.length){toast('Такие записи уже есть в работе');return;}
  if(!confirmed){tpl689Confirm(i,d,resolved,out);return;}
  S.tasks.unshift.apply(S.tasks,out.rows);if(d.mid)out.rows.forEach(function(t){addJournal(d.mid,'Добавлена задача: '+t.title,today(),'task',true);});
