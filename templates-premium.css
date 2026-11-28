@@ -671,40 +671,7 @@ html:has(#sheet.tpl665-home-sheet.open),body:has(#sheet.tpl665-home-sheet.open){
   box-shadow:inset 0 1px #ffe8a7,inset 0 -1px 1px #8f561e40,0 2px 3px #97601935;
 }
 
-/* 6.89 — companion surfaces, scoped to template case selection and confirmation. */
-#premium-list-modal[data-list-target="tpl661-mid"]{
-  max-height:min(82dvh,740px)!important;
-  padding:9px 14px 12px!important;
-  background:linear-gradient(155deg,#fffaf1,#f7e9d4)!important;
-  border:1px solid #d5b381!important;
-  box-shadow:0 20px 55px #39250c50,inset 0 1px 0 #fff!important;
-}
-#premium-list-modal[data-list-target="tpl661-mid"] .premium-list-head-icon,
-#premium-list-modal[data-list-target="tpl661-mid"] .premium-list-close{
-  background:linear-gradient(150deg,#fffdf6,#f2dfb7)!important;
-  border-color:#d5b381!important;box-shadow:0 2px 4px #94602025,inset 0 1px #fff!important;
-}
-#premium-list-modal[data-list-target="tpl661-mid"] .premium-list-head h3{color:#11213e!important;font-size:clamp(22px,6.4vw,29px)!important;}
-#premium-list-modal[data-list-target="tpl661-mid"] .premium-list-head p{color:#725e47!important;}
-#premium-list-modal[data-list-target="tpl661-mid"] .premium-list-search{background:#fffaf2!important;border-color:#d7bc94!important;}
-#premium-list-modal[data-list-target="tpl661-mid"] .premium-list-search input{font-size:16px!important;}
-#premium-list-modal[data-list-target="tpl661-mid"] .premium-list-body{flex:1 1 auto!important;padding:2px 2px 9px!important;}
-#premium-list-modal[data-list-target="tpl661-mid"] .premium-list-row{
-  grid-template-columns:38px minmax(0,1fr) auto!important;gap:10px!important;
-  padding:11px 10px!important;min-height:61px!important;
-  background:linear-gradient(150deg,#fffdf8,#fbf1e1)!important;border:1px solid #dfc6a3!important;
-  box-shadow:0 2px 5px #95601d20,inset 0 1px #fff!important;
-}
-#premium-list-modal[data-list-target="tpl661-mid"] .premium-list-row-mark{width:38px!important;height:38px!important;background:linear-gradient(145deg,#fffaf0,#f0ddb7)!important;border-color:#e0c59a!important;}
-#premium-list-modal[data-list-target="tpl661-mid"] .premium-list-row-copy b{
-  color:#11213e!important;display:block!important;-webkit-line-clamp:unset!important;max-height:none!important;overflow:visible!important;
-  font:600 15px/1.24 -apple-system,BlinkMacSystemFont,Arial,sans-serif!important;white-space:normal!important;overflow-wrap:anywhere!important;
-}
-#premium-list-modal[data-list-target="tpl661-mid"] .premium-list-row-copy small{color:#78644d!important;}
-#premium-list-modal[data-list-target="tpl661-mid"] .premium-list-row.selected{border-color:#b88b3d!important;background:linear-gradient(145deg,#fff9e8,#f3dfb2)!important;}
-#premium-list-modal[data-list-target="tpl661-mid"] .premium-list-row-end em{padding:4px 6px!important;font-size:10px!important;}
-#premium-list-modal[data-list-target="tpl661-mid"] .premium-list-sign{margin:3px 12px 0!important;opacity:.9!important;}
-#premium-list-modal[data-list-target="tpl661-mid"] .premium-list-sign-logo{width:44px!important;height:44px!important;object-fit:contain;}
+/* 6.102 — template case selection uses the shared premium matter picker; no local skin. */
 /* 6.93 — reference confirmation: raised crest, sculptural gilding, readable cards.
    Scroll the overlay, not the card, so the crest never gets clipped. */
 #settings67-dialog.tpl689-confirm{z-index:10020;align-items:flex-start;overflow-y:auto;overscroll-behavior:contain;padding:calc(max(12px,env(safe-area-inset-top,0px)) + 19px) 14px max(19px,env(safe-area-inset-bottom,0px));scrollbar-width:none;}

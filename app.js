@@ -6,8 +6,8 @@
 
 /* Read the visible version and build from the same HTML metadata as the app shell.
    This prevents a stale Settings version when a new ZIP updates CSS, JS and SW. */
-var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.101';
-var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6702';
+var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.102';
+var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6703';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -566,7 +566,7 @@ function listPickerMeta(target){
     return {title:pc.title,sub:pc.sub,search:pc.search,icon:pc.icon};
   }
   var map={
-    'tpl661-mid':{title:'Выбор дела',sub:'Привязка шаблона к действующему делу',search:'Поиск по делам…',icon:'folder'},
+    'tpl661-mid':{title:'Выбор дела',sub:'Выберите дело или оставьте задачи без привязки',search:'Поиск по делам…',icon:'folder'},
     'e-mid':{title:'Выбор дела',sub:(ED&&ED.kind==='hearing'?'Выберите дело или оставьте заседание без привязки':'Выберите дело из списка'),search:'Поиск по делам…',icon:'folder'},
     'j-mid-select':{title:'Выбор дела',sub:'Выберите дело из списка',search:'Поиск по делам…',icon:'folder'},
     'pt-mid':{title:'Выбор дела',sub:'Выберите дело из списка',search:'Поиск по делам…',icon:'folder'},
@@ -698,10 +698,10 @@ function premiumListMatterMeta(target,value){
   return {type:m.type||'other',color:mt.c||MATTER_TYPES.other.c,icon:matterCardIconName(m)||'folder'};
 }
 function premiumListIsMatterPicker(target){
-  return ['e-mid','j-mid-select','pt-mid'].indexOf(target)>=0;
+  return ['e-mid','j-mid-select','pt-mid','tpl661-mid'].indexOf(target)>=0;
 }
 function premiumListUsesApprovedMarble(target){
-  return ['e-mid','j-mid-select','pt-mid','e-hjudge-choice','m-judge-choice','e-court-choice','m-court-choice','m-stage','m-execution-issue','m-restraint-choice','m-type','m-basis','m-role','e-deadline-code','e-deadline-rule','pt-kind','st-new-stage'].indexOf(target)>=0;
+  return ['e-mid','j-mid-select','pt-mid','tpl661-mid','e-hjudge-choice','m-judge-choice','e-court-choice','m-court-choice','m-stage','m-execution-issue','m-restraint-choice','m-type','m-basis','m-role','e-deadline-code','e-deadline-rule','pt-kind','st-new-stage'].indexOf(target)>=0;
 }
 function premiumMatterPickerBasis(value){
   if(!value)return null;
@@ -718,7 +718,7 @@ function premiumListSelectedValue(sel,inputId){
   return sel?sel.value:'';
 }
 function openPremiumListPicker(target,inputId){
-  var sel=target?$('#'+target):null;if(!sel||sel.tagName!=='SELECT')return;
+  var sel=target?$('#'+target):null;if(!sel||sel.tagName!=='SELECT'||sel.disabled)return;
   if(target==='m-judge-choice'){
     var courtNow=(($('#m-court')||{}).value||((MED&&MED.court)||'')).trim();
     var judgeNow=(($('#m-judge')||{}).value||((MED&&MED.judge)||'')).trim();
@@ -739,6 +739,7 @@ function openPremiumListPicker(target,inputId){
   // Пустые служебные варианты («выбрать судью», «выбрать меру», «выбрать вопрос» и т.п.)
   // остаются только техническим состоянием поля и не показываются отдельной строкой premium-списка.
   if(matterEditorPickerWithoutEmptyRow(target))items=items.filter(function(it){return !!String(it.value||'').trim();});
+  if(target==='tpl661-mid')items=items.filter(function(it){var m=matter(it.value);return m&&!m.archived;});
   var selectedValue=premiumListSelectedValue(sel,inputId||'');
   var selectedBasis=isMatterPicker?premiumMatterPickerBasis(selectedValue):null;
   LIST_PICKER={target:target,inputId:inputId||'',selected:selectedValue,query:'',items:items,meta:meta};
@@ -775,7 +776,7 @@ function closePremiumListPicker(){
   document.body.classList.remove('premium-list-open','premium-matter-picker-open');LIST_PICKER=null;
 }
 function matterEditorPickerWithoutEmptyRow(target){
-  return ['m-type','m-basis','m-stage','m-role','m-court-choice','e-court-choice','m-judge-choice','e-hjudge-choice','m-restraint-choice','m-execution-issue','e-mid','j-mid-select','pt-mid','st-close-result','st-new-stage'].indexOf(target)>=0;
+  return ['m-type','m-basis','m-stage','m-role','m-court-choice','e-court-choice','m-judge-choice','e-hjudge-choice','m-restraint-choice','m-execution-issue','e-mid','j-mid-select','pt-mid','tpl661-mid','st-close-result','st-new-stage'].indexOf(target)>=0;
 }
 function matterEditorPickerWithoutSearch(target){
   // Для вопроса исполнения приговора поиск оставляем: вариантов много.
@@ -789,7 +790,7 @@ function premiumMatterPickerRow(it){
   var markIcon=mm?(mm.icon||'folder'):(LIST_PICKER.meta.icon||'list');
   var isCourtPicker=!!(LIST_PICKER&&['e-court-choice','m-court-choice'].indexOf(LIST_PICKER.target)>=0);
   var end=selected?(isCourtPicker?'<em class="premium-court-selected-badge">'+ico('check','s')+'<span>Выбрано</span></em>':'<em>Выбрано</em>'):'<span class="premium-list-row-chevron">'+ico('chev','s')+'</span>';
-  var mark=stageChoice||LIST_PICKER.target==='tpl661-mid'?advEmbossIcon(selected?'check':(markIcon==='user'?'person':markIcon)):ico(selected?'check':markIcon,'s');
+  var mark=stageChoice?advEmbossIcon(selected?'check':(markIcon==='user'?'person':markIcon)):ico(selected?'check':markIcon,'s');
   return '<button type="button" class="'+rowClass+'"'+rowStyle+' data-act="list-pick" data-v="'+esc(it.value)+'"'+(it.disabled?' disabled':'')+'>'+ 
     '<span class="premium-list-row-mark"'+(stageChoice?' data-emboss-icon="1"':'')+'>'+mark+'</span>'+ 
     '<span class="premium-list-row-copy"><b>'+esc(it.label||'— выбрать —')+'</b>'+(it.extra?'<small>'+esc(it.extra)+'</small>':'')+'</span>'+ 
@@ -952,7 +953,7 @@ function renderPremiumListPicker(){
   }
   // Для необязательной привязки дела действие «без дела» остаётся отдельной
   // спокойной командой и не смешивается с реальными делами и их категориями.
-  var canClear=isMatterPicker&&LIST_PICKER.target==='e-mid'&&!!String(LIST_PICKER.selected||'').trim();
+  var canClear=isMatterPicker&&['e-mid','tpl661-mid'].includes(LIST_PICKER.target)&&!!String(LIST_PICKER.selected||'').trim();
   var clearMatter=canClear?'<button type="button" class="premium-matter-clear" data-act="list-matter-clear">'+ico('xmark','s')+'<span>Снять привязку к делу</span></button>':'';
   var headIconHtml=isCourtPicker?'<span class="premium-list-head-icon premium-court-head-scales"><img src="scale-gold.webp?v=5966" alt="Весы правосудия"></span>':'<span class="premium-list-head-icon">'+ico(LIST_PICKER.meta.icon||'list')+'</span>';
   modal.innerHTML='<div class="premium-list-grab"></div>'+ 
@@ -1058,7 +1059,7 @@ function applyPremiumListChoice(value){
   closePremiumListPicker();vib(5);
 }
 function clearPremiumMatterChoice(){
-  if(!LIST_PICKER||LIST_PICKER.target!=='e-mid')return;
+  if(!LIST_PICKER||!['e-mid','tpl661-mid'].includes(LIST_PICKER.target))return;
   var lp=LIST_PICKER,sel=$('#'+lp.target);if(!sel)return;
   sel.value='';
   if(lp.inputId){var inp=$('#'+lp.inputId);if(inp){inp.value='';inp.dispatchEvent(new Event('input',{bubbles:true}));}}

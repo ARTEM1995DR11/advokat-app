@@ -37297,6 +37297,7 @@ body.light .premium-list-modal.premium-matter-choice-v1 .premium-list-row.matter
    «Выбор судьи» ставим отдельный мраморный фон по присланному образцу.
    ================================================================ */
 body.light .premium-list-modal.premium-matter-picker[data-list-target="e-mid"],
+body.light .premium-list-modal.premium-matter-picker[data-list-target="tpl661-mid"],
 body.light .premium-list-modal.premium-matter-picker[data-list-target="j-mid-select"],
 body.light .premium-list-modal.premium-matter-picker[data-list-target="pt-mid"],
 body.light .premium-list-modal.premium-matter-picker[data-list-target="e-court-choice"],
@@ -37308,6 +37309,7 @@ body.light .premium-list-modal.premium-matter-picker[data-list-target="m-judge-c
     url('picker-choice-marble-v5333.png') center top / cover no-repeat!important;
 }
 body.light .premium-list-modal.premium-matter-picker[data-list-target="e-mid"]::before,
+body.light .premium-list-modal.premium-matter-picker[data-list-target="tpl661-mid"]::before,
 body.light .premium-list-modal.premium-matter-picker[data-list-target="j-mid-select"]::before,
 body.light .premium-list-modal.premium-matter-picker[data-list-target="pt-mid"]::before,
 body.light .premium-list-modal.premium-matter-picker[data-list-target="e-court-choice"]::before,
@@ -37325,11 +37327,17 @@ body.light .premium-list-modal.premium-matter-picker[data-list-target="m-judge-c
   z-index:0!important;
 }
 body.light .premium-list-modal.premium-matter-picker[data-list-target="e-mid"] > .premium-list-grab,
+body.light .premium-list-modal.premium-matter-picker[data-list-target="tpl661-mid"] > .premium-list-grab,
 body.light .premium-list-modal.premium-matter-picker[data-list-target="e-mid"] > .premium-list-head,
+body.light .premium-list-modal.premium-matter-picker[data-list-target="tpl661-mid"] > .premium-list-head,
 body.light .premium-list-modal.premium-matter-picker[data-list-target="e-mid"] > .premium-list-ornament,
+body.light .premium-list-modal.premium-matter-picker[data-list-target="tpl661-mid"] > .premium-list-ornament,
 body.light .premium-list-modal.premium-matter-picker[data-list-target="e-mid"] > .premium-list-search,
+body.light .premium-list-modal.premium-matter-picker[data-list-target="tpl661-mid"] > .premium-list-search,
 body.light .premium-list-modal.premium-matter-picker[data-list-target="e-mid"] > .premium-list-body,
+body.light .premium-list-modal.premium-matter-picker[data-list-target="tpl661-mid"] > .premium-list-body,
 body.light .premium-list-modal.premium-matter-picker[data-list-target="e-mid"] > .premium-matter-clear,
+body.light .premium-list-modal.premium-matter-picker[data-list-target="tpl661-mid"] > .premium-matter-clear,
 body.light .premium-list-modal.premium-matter-picker[data-list-target="j-mid-select"] > .premium-list-grab,
 body.light .premium-list-modal.premium-matter-picker[data-list-target="j-mid-select"] > .premium-list-head,
 body.light .premium-list-modal.premium-matter-picker[data-list-target="j-mid-select"] > .premium-list-ornament,
