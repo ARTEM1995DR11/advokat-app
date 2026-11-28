@@ -705,40 +705,41 @@ html:has(#sheet.tpl665-home-sheet.open),body:has(#sheet.tpl665-home-sheet.open){
 #premium-list-modal[data-list-target="tpl661-mid"] .premium-list-row-end em{padding:4px 6px!important;font-size:10px!important;}
 #premium-list-modal[data-list-target="tpl661-mid"] .premium-list-sign{margin:3px 12px 0!important;opacity:.9!important;}
 #premium-list-modal[data-list-target="tpl661-mid"] .premium-list-sign-logo{width:44px!important;height:44px!important;object-fit:contain;}
-/* 6.92 — approved marble and gold confirmation, isolated from settings dialogs. */
-#settings67-dialog.tpl689-confirm{z-index:10020;padding:max(12px,env(safe-area-inset-top,0px)) 13px max(12px,env(safe-area-inset-bottom,0px));}
-#settings67-dialog.tpl689-confirm .settings67-dialog-card{width:min(100%,440px);padding:13px 12px 19px;max-height:calc(100vh - 30px);max-height:calc(100dvh - max(12px,env(safe-area-inset-top,0px)) - max(12px,env(safe-area-inset-bottom,0px)));overscroll-behavior:contain;border:3px double #c18a32;border-radius:23px;background:linear-gradient(180deg,#fff5e32e,#fff9edb8 45%,#fef3e0a3),url('bg-matters-marble-tail-v6428.webp?v=6428') center/cover;box-shadow:0 3px 0 #a56c20,0 15px 35px #25190c65,inset 0 0 0 1px #fff9e8;scrollbar-width:none;}
-#settings67-dialog.tpl689-confirm .settings67-dialog-card::-webkit-scrollbar{display:none;}
-#settings67-dialog.tpl689-confirm .tpl692-head-art{position:relative;display:flex;justify-content:center;align-items:flex-end;gap:1px;margin:0 auto 9px;width:156px;height:58px;isolation:isolate;}
-#settings67-dialog.tpl689-confirm .tpl692-head-art:before{content:"";position:absolute;z-index:-1;top:-13px;left:50%;width:174px;height:49px;transform:translateX(-50%);clip-path:polygon(0 0,100% 0,72% 72%,50% 100%,28% 72%);background:linear-gradient(130deg,#e7b955,#a96a16 47%,#ffdf91 72%,#c99237);}
-#settings67-dialog.tpl689-confirm .tpl692-laurel{width:33px;height:46px;filter:drop-shadow(0 2px 1px #80531b50);}
+/* 6.93 — reference confirmation: raised crest, sculptural gilding, readable cards.
+   Scroll the overlay, not the card, so the crest never gets clipped. */
+#settings67-dialog.tpl689-confirm{z-index:10020;align-items:flex-start;overflow-y:auto;overscroll-behavior:contain;padding:calc(max(12px,env(safe-area-inset-top,0px)) + 19px) 14px max(19px,env(safe-area-inset-bottom,0px));scrollbar-width:none;}
+#settings67-dialog.tpl689-confirm .settings67-dialog-veil{position:fixed;inset:0;}
+#settings67-dialog.tpl689-confirm .settings67-dialog-card{flex:none;margin:auto;width:min(100%,440px);max-height:none;overflow:visible;isolation:isolate;padding:16px 12px 20px;border:3px solid transparent;border-radius:23px;background:linear-gradient(180deg,#fff5e018,#fff9edb8 45%,#fff4e2a6),url('bg-matters-marble-tail-v6428.webp?v=6428') center top/100% auto;border-color:#c79743;box-shadow:0 0 0 1px #9b691e,0 2px 0 1px #c99b4b,0 4px 0 #93601b,0 13px 23px #25190c66,inset 0 0 0 1px #fff6d0,inset 0 0 0 2px #b97c23;}
+#settings67-dialog.tpl689-confirm .tpl692-head-art{position:relative;display:flex;justify-content:center;align-items:flex-end;gap:1px;margin:-36px auto 10px;width:170px;height:65px;isolation:isolate;}
+#settings67-dialog.tpl689-confirm .tpl692-head-art:before{content:"";position:absolute;z-index:-1;top:20px;left:50%;width:174px;height:37px;transform:translateX(-50%);clip-path:polygon(0 0,100% 0,69% 100%,31% 100%);background:linear-gradient(144deg,#fce2a1 0%,#c28a36 22%,#a66d1a 44%,#ffe6a3 77%,#bc8130 100%);filter:drop-shadow(0 1px 0 #fff4d1);}
+#settings67-dialog.tpl689-confirm .tpl692-laurel{width:37px;height:49px;flex:none;filter:drop-shadow(0 2px 1px #80531b65);transform:translateY(3px);}
 #settings67-dialog.tpl689-confirm .tpl692-laurel svg{display:block;width:100%;height:100%;}
-#settings67-dialog.tpl689-confirm .tpl692-laurel-right{transform:scaleX(-1);}
-#settings67-dialog.tpl689-confirm .tpl689-confirm-icon{display:grid;place-items:center;width:57px;height:57px;flex:none;border:3px double #c48a2d;border-radius:16px;background:linear-gradient(145deg,#fffdf6,#f2d39c);box-shadow:0 3px 0 #9b691c,0 5px 8px #75470f38,inset 0 0 0 1px #fff;}
-#settings67-dialog.tpl689-confirm .tpl689-confirm-icon svg{width:31px;height:31px;}
-#settings67-dialog.tpl689-confirm h2{margin:0 0 10px!important;font-size:clamp(23px,6.3vw,29px)!important;letter-spacing:-.025em!important;}
-#settings67-dialog.tpl689-confirm .tpl689-confirm-rule{display:flex;align-items:center;gap:9px;margin:0 6px 13px;}
-#settings67-dialog.tpl689-confirm .tpl689-confirm-rule i{flex:1;height:1.5px;background:linear-gradient(90deg,transparent,#ad741b);}
+#settings67-dialog.tpl689-confirm .tpl692-laurel-right{transform:translateY(3px) scaleX(-1);}
+#settings67-dialog.tpl689-confirm .tpl689-confirm-icon{display:grid;place-items:center;width:61px;height:61px;flex:none;border:2px solid #bd8736;border-radius:16px;background:linear-gradient(145deg,#fffdf6 0%,#f9e8c8 57%,#efd09b 100%);box-shadow:0 0 0 1px #fff3ce,0 3px 0 1px #9a641b,0 5px 7px #75470f60,inset 0 0 0 1px #fffdf3,inset 0 0 0 2px #d7b471;}
+#settings67-dialog.tpl689-confirm .tpl689-confirm-icon svg{width:35px;height:35px;filter:drop-shadow(0 1px 0 #fff2c5);}
+#settings67-dialog.tpl689-confirm h2{margin:0 0 12px!important;font-size:clamp(23px,6.3vw,29px)!important;letter-spacing:-.018em!important;}
+#settings67-dialog.tpl689-confirm .tpl689-confirm-rule{display:flex;align-items:center;gap:9px;margin:0 8px 15px;}
+#settings67-dialog.tpl689-confirm .tpl689-confirm-rule i{flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#bd892e 72%,#9c6011);box-shadow:0 1px 0 #fff9e8;}
 #settings67-dialog.tpl689-confirm .tpl689-confirm-rule i:last-child{transform:rotate(180deg);}
-#settings67-dialog.tpl689-confirm .tpl689-confirm-rule span{width:8px;height:8px;transform:rotate(45deg);background:linear-gradient(135deg,#efc568,#a96a13);}
+#settings67-dialog.tpl689-confirm .tpl689-confirm-rule span{width:9px;height:9px;transform:rotate(45deg);background:linear-gradient(135deg,#ffe5a1,#c08828 52%,#996014);}
 #settings67-dialog.tpl689-confirm .tpl689-summary{display:grid;gap:7px;text-align:left;}
-#settings67-dialog.tpl689-confirm .tpl692-row{display:grid;grid-template-columns:43px minmax(0,1fr);align-items:center;gap:9px;padding:8px 9px;border:1px solid #d8bb8c;border-radius:14px;background:linear-gradient(145deg,#fffdf6f5,#f7ead7ed);box-shadow:inset 0 0 0 1px #fff9ef,0 2px 4px #9d69272c;}
-#settings67-dialog.tpl689-confirm .tpl692-row-icon{display:grid;place-items:center;width:41px;height:41px;border:1px solid #d7b57a;border-radius:11px;background:linear-gradient(145deg,#fff9e9,#efd29b);box-shadow:inset 0 0 0 1px #fff9e9;color:#9a6216;}
-#settings67-dialog.tpl689-confirm .tpl692-row-icon svg{width:25px;height:25px;display:block;}
+#settings67-dialog.tpl689-confirm .tpl692-row{display:grid;grid-template-columns:43px minmax(0,1fr);align-items:center;gap:9px;padding:8px 10px;min-height:54px;box-sizing:border-box;border:1px solid #ddc49f;border-radius:14px;background:linear-gradient(150deg,#fffdf6f5,#f6e9d7ed);box-shadow:inset 0 0 0 1px #fffdfa,0 2px 0 #b88d534d,0 4px 5px #9d69273d;}
+#settings67-dialog.tpl689-confirm .tpl692-row-icon{display:grid;place-items:center;width:41px;height:41px;border:1px solid #d5b27a;border-radius:11px;background:linear-gradient(145deg,#fff9e9,#efd29b);box-shadow:inset 0 0 0 1px #fff9e9,inset 0 -1px 1px #c3954b35,0 1px 1px #98713e24;color:#9a6216;}
+#settings67-dialog.tpl689-confirm .tpl692-row-icon svg{width:27px;height:27px;display:block;}
 #settings67-dialog.tpl689-confirm .tpl692-row-text{min-width:0;border-left:1px solid #c69b59;padding-left:10px;display:grid;gap:4px;align-content:center;}
 #settings67-dialog.tpl689-confirm .tpl692-row-text small{font:400 clamp(12px,3.8vw,15px)/1.15 Georgia,'Times New Roman',serif;color:#80521b;}
 #settings67-dialog.tpl689-confirm .tpl692-row-text b{font:700 clamp(15px,4.25vw,19px)/1.18 Georgia,'Times New Roman',serif;color:#11213e;overflow-wrap:anywhere;}
 #settings67-dialog.tpl689-confirm .tpl692-row-text .tpl692-count{justify-self:start;background:linear-gradient(180deg,#f9e7c8,#ebc58b);border-radius:20px;padding:3px 12px;font-size:clamp(17px,4.9vw,22px);}
-#settings67-dialog.tpl689-confirm #tpl689-note,#settings67-dialog.tpl689-confirm .tpl689-skipped{display:flex;align-items:center;gap:8px;text-align:left;margin:12px 0!important;font-size:clamp(12px,3.55vw,14px)!important;line-height:1.35!important;max-width:none;padding:9px 10px;border-radius:12px;}
-#settings67-dialog.tpl689-confirm #tpl689-note{background:#e9e5dfc9;border:1px solid #fffdf5;color:#182b46!important;}
+#settings67-dialog.tpl689-confirm #tpl689-note,#settings67-dialog.tpl689-confirm .tpl689-skipped{display:flex;align-items:center;gap:10px;text-align:left;margin:14px 0!important;font-size:clamp(12px,3.55vw,14px)!important;line-height:1.35!important;max-width:none;padding:9px 10px;border-radius:12px;}
+#settings67-dialog.tpl689-confirm #tpl689-note{background:linear-gradient(145deg,#efede9,#e6e0d9);border:1px solid #fffdf5;color:#182b46!important;}
 #settings67-dialog.tpl689-confirm .tpl689-skipped{background:#f5e2bd;color:#73501b!important;margin-bottom:0!important;}
 #settings67-dialog.tpl689-confirm #tpl689-note .ico{color:#17466e;width:22px;height:22px;flex:none;}
-#settings67-dialog.tpl689-confirm .settings67-dialog-actions{gap:9px;}
-#settings67-dialog.tpl689-confirm .settings67-dialog-actions button{min-height:49px;border:2px double #b27b2b;border-radius:13px;font-size:clamp(15px,4.5vw,20px);gap:6px;padding:9px 6px;color:#11213e;}
+#settings67-dialog.tpl689-confirm .settings67-dialog-actions{grid-template-columns:minmax(0,.93fr) minmax(0,1.07fr);gap:9px;}
+#settings67-dialog.tpl689-confirm .settings67-dialog-actions button{min-height:49px;border:2px solid #b27b2b;border-radius:13px;font-size:clamp(15px,4.5vw,20px);gap:6px;padding:9px 6px;color:#11213e;}
 #settings67-dialog.tpl689-confirm .settings67-dialog-cancel{background:linear-gradient(145deg,#fffdf7,#f1d9b3);box-shadow:inset 0 0 0 1px #fff7e5,0 3px 0 #94601e,0 5px 5px #8f5a2130;}
-#settings67-dialog.tpl689-confirm .tpl689-confirm-add{background:linear-gradient(160deg,#ffdf91,#e9ac3c 62%,#c5811b);box-shadow:inset 0 0 0 1px #fff0b7,0 3px 0 #805015,0 5px 6px #80501536;}
-#settings67-dialog.tpl689-confirm .tpl689-confirm-add svg{width:24px;height:24px;flex:none;color:#70430f;}
-@media(max-width:350px){#settings67-dialog.tpl689-confirm .settings67-dialog-card{padding:11px 9px 16px;}#settings67-dialog.tpl689-confirm .tpl692-row{grid-template-columns:36px minmax(0,1fr);gap:7px;padding:7px;}#settings67-dialog.tpl689-confirm .tpl692-row-icon{width:35px;height:35px;}#settings67-dialog.tpl689-confirm .tpl692-row-text{padding-left:8px;}#settings67-dialog.tpl689-confirm .tpl689-confirm-add svg{width:20px;height:20px;}}
+#settings67-dialog.tpl689-confirm .tpl689-confirm-add{background:linear-gradient(160deg,#ffe6a4 0%,#f7c65c 44%,#e5a02a 75%,#cb8312 100%);box-shadow:inset 0 0 0 1px #fff0b7,0 3px 0 #805015,0 5px 6px #80501536;}
+#settings67-dialog.tpl689-confirm .tpl689-confirm-add svg{width:25px;height:25px;flex:none;color:#70430f;filter:drop-shadow(0 1px 0 #ffdf86);}
+@media(max-width:350px){#settings67-dialog.tpl689-confirm .settings67-dialog-card{padding:15px 9px 17px;}#settings67-dialog.tpl689-confirm .tpl692-row{grid-template-columns:36px minmax(0,1fr);gap:7px;padding:7px;}#settings67-dialog.tpl689-confirm .tpl692-row-icon{width:35px;height:35px;}#settings67-dialog.tpl689-confirm .tpl692-row-text{padding-left:8px;}#settings67-dialog.tpl689-confirm .tpl689-confirm-add svg{width:20px;height:20px;}}
 
 /* 6.90 — a single action creates standard tasks, not a checklist. */
 #sheet.tpl665-home-sheet .tpl671-preview .tpl690-apply-note{margin:7px 0 12px;padding:0 2px 10px;border-bottom:1px solid #dfc9a7;font:400 clamp(13px,3.4vw,16px)/1.4 -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:#705c45;}

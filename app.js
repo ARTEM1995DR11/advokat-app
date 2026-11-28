@@ -6,8 +6,8 @@
 
 /* Read the visible version and build from the same HTML metadata as the app shell.
    This prevents a stale Settings version when a new ZIP updates CSS, JS and SW. */
-var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.92';
-var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6693';
+var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.93';
+var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6694';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -10517,7 +10517,7 @@ function tpl656Apply(i,confirmed){var ctx=tpl656State(),page=$('#sheet .tpl656-p
  var ret=$('#page'),target=ret&&ret.classList.contains('open')&&ret._mid?{mid:ret._mid,tab:ret._matterTab||'general',scroll:ret.scrollTop}:null;
  save();closeSheet();renderPreservingCalendarPosition();if(target&&matter(target.mid)){openMatter(target.mid,target.tab);$('#page').scrollTop=target.scroll;}toast('Добавлено задач: '+out.rows.length);schedule();
 }
-/* 6.92 — approved premium template confirmation; shares the existing modal lifecycle and Back handling. */
+/* 6.93 — refined premium template confirmation; shares the existing modal lifecycle and Back handling. */
 function tpl689Confirm(i,d,t,out){
  if(document.getElementById('settings67-dialog'))return;
  var m=d.mid?matter(d.mid):null;
@@ -10529,11 +10529,11 @@ function tpl689Confirm(i,d,t,out){
   if(kind==='tasks')return '<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 4 4 6-7M17 10h12M3 22l4 4 6-7M17 23h12"/></svg>';
   return '<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="13"/><path d="m9 16 5 5 9-10"/></svg>';
  }
- function laurel(){return '<svg viewBox="0 0 50 68" aria-hidden="true"><path d="M45 64C20 55 11 37 16 8" fill="none" stroke="#a66b16" stroke-width="1.5"/><g fill="#e7bd62" stroke="#ab731f" stroke-width=".7"><path d="M16 19C6 15 7 6 15 1c5 7 6 13 1 18Z"/><path d="M15 29C2 29 0 20 2 15c9 1 14 7 13 14Z"/><path d="M18 39C4 39 2 32 2 26c10 0 16 4 16 13Z"/><path d="M25 49C11 52 5 44 5 39c10-2 17 2 20 10Z"/><path d="M35 58C23 64 15 57 13 51c11-3 18 0 22 7Z"/><path d="M16 29c1-11 7-16 15-16-1 9-6 15-15 16Z"/><path d="M20 42c1-10 8-15 15-15-1 9-6 14-15 15Z"/><path d="M28 52c2-10 9-13 16-12-3 9-8 12-16 12Z"/></g></svg>';}
+ function laurel(side){return '<svg viewBox="0 0 50 68" aria-hidden="true"><defs><linearGradient id="tpl693-leaf-SIDE" x1="0" y1="0" x2="1" y2=".8"><stop stop-color="#fff5ce"/><stop offset=".28" stop-color="#f7db91"/><stop offset=".56" stop-color="#d9a64b"/><stop offset="1" stop-color="#98611c"/></linearGradient></defs><path d="M47 66C28 60 12 41 16 8" fill="none" stroke="#8e5918" stroke-width="2" stroke-linecap="round"/><path d="M47 65C28 59 13 41 17 8" fill="none" stroke="#ffe4a0" stroke-width=".65"/><g fill="url(#tpl693-leaf-SIDE)" stroke="#b17a2c" stroke-width=".5"><path d="M17 16C19.7,10.3 18.1,3.9 15 1C12.2,5.9 13.7,12.2 17 16Z"/><path d="M17 16Q16.6 8.4 15 1" fill="none" stroke="#fff0b5" stroke-width=".65" opacity=".86"/><path d="M16 26C15.0,18.2 9.2,12.3 4 11C4.4,18.1 10.1,23.8 16 26Z"/><path d="M16 26Q10.6 18.0 4 11" fill="none" stroke="#fff0b5" stroke-width=".65" opacity=".86"/><path d="M18 37C15.4,28.7 7.9,23.4 2 23C3.8,30.6 11.1,35.8 18 37Z"/><path d="M18 37Q10.5 29.4 2 23" fill="none" stroke="#fff0b5" stroke-width=".65" opacity=".86"/><path d="M23 47C18.9,39.6 10.7,36.1 5 37C8.2,43.9 16.2,47.3 23 47Z"/><path d="M23 47Q14.4 41.3 5 37" fill="none" stroke="#fff0b5" stroke-width=".65" opacity=".86"/><path d="M32 56C26.1,49.8 17.3,48.5 12 51C16.9,57.0 25.5,58.2 32 56Z"/><path d="M32 56Q22.2 52.7 12 51" fill="none" stroke="#fff0b5" stroke-width=".65" opacity=".86"/><path d="M16 27C23.7,23.9 28.6,16.5 29 11C22.0,13.3 17.2,20.5 16 27Z"/><path d="M16 27Q23.1 19.5 29 11" fill="none" stroke="#fff0b5" stroke-width=".65" opacity=".86"/><path d="M19 39C27.3,36.3 33.2,28.8 34 23C26.4,24.9 20.7,32.2 19 39Z"/><path d="M19 39Q27.1 31.5 34 23" fill="none" stroke="#fff0b5" stroke-width=".65" opacity=".86"/><path d="M25 49C33.2,48.3 39.6,42.5 41 37C33.6,37.1 27.4,42.8 25 49Z"/><path d="M25 49Q33.5 43.6 41 37" fill="none" stroke="#fff0b5" stroke-width=".65" opacity=".86"/><path d="M35 58C41.1,58.1 45.9,54.1 47 50C41.5,49.5 36.8,53.4 35 58Z"/><path d="M35 58Q41.3 54.5 47 50" fill="none" stroke="#fff0b5" stroke-width=".65" opacity=".86"/></g></svg>'.replace(/SIDE/g,side);}
  function line(kind,label,value,slot){return '<div class="tpl692-row"><span class="tpl692-row-icon" aria-hidden="true">'+art(kind,slot)+'</span><div class="tpl692-row-text"><small>'+label+'</small><b'+(kind==='tasks'?' class="tpl692-count"':'')+'>'+esc(value)+'</b></div></div>';}
  root.innerHTML='<div class="settings67-dialog-veil" data-act="settings67-dialog-cancel" aria-hidden="true"></div>'+
  '<section class="settings67-dialog-card" role="alertdialog" aria-modal="true" aria-labelledby="tpl689-title" aria-describedby="tpl689-note">'+
- '<div class="tpl692-head-art" aria-hidden="true"><span class="tpl692-laurel">'+laurel()+'</span><span class="tpl689-confirm-icon">'+art('doc','head')+'</span><span class="tpl692-laurel tpl692-laurel-right">'+laurel()+'</span></div><h2 id="tpl689-title">'+title+'</h2>'+
+ '<div class="tpl692-head-art" aria-hidden="true"><span class="tpl692-laurel">'+laurel('left')+'</span><span class="tpl689-confirm-icon">'+art('doc','head')+'</span><span class="tpl692-laurel tpl692-laurel-right">'+laurel('right')+'</span></div><h2 id="tpl689-title">'+title+'</h2>'+
  '<div class="tpl689-confirm-rule" aria-hidden="true"><i></i><span></span><i></i></div>'+
  '<div class="tpl689-summary">'+line('doc','Шаблон',t.n,'template')+line('folder','Дело',m?(m.title||'Дело'):'Без привязки к делу','matter')+line('tasks','Будет добавлено',summary,'count')+'</div>'+
  (out.skipped?'<p class="tpl689-skipped">Уже в работе: '+out.skipped+'. Повторно не добавляются.</p>':'')+
