@@ -1,3 +1,3 @@
-6.94
-Build: 6695
-Legacy-Version: 5.0.1297.41.66.253
+6.95
+Build: 6696
+Legacy-Version: 5.0.1297.41.66.254
