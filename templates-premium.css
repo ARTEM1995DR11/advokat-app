@@ -741,5 +741,39 @@ html:has(#sheet.tpl665-home-sheet.open),body:has(#sheet.tpl665-home-sheet.open){
 #settings67-dialog.tpl689-confirm .tpl689-confirm-add svg{width:25px;height:25px;flex:none;color:#70430f;filter:drop-shadow(0 1px 0 #ffdf86);}
 @media(max-width:350px){#settings67-dialog.tpl689-confirm .settings67-dialog-card{padding:15px 9px 17px;}#settings67-dialog.tpl689-confirm .tpl692-row{grid-template-columns:36px minmax(0,1fr);gap:7px;padding:7px;}#settings67-dialog.tpl689-confirm .tpl692-row-icon{width:35px;height:35px;}#settings67-dialog.tpl689-confirm .tpl692-row-text{padding-left:8px;}#settings67-dialog.tpl689-confirm .tpl689-confirm-add svg{width:20px;height:20px;}}
 
+/* 6.94 — final proportion and surface refinement of the approved confirmation.
+   All rules are local to this dialog; the existing full-overlay scrolling is retained. */
+#settings67-dialog.tpl689-confirm .settings67-dialog-card{
+  border:2px solid #be934d;border-radius:clamp(20px,5.2vw,26px);
+  padding:15px 11px 19px;
+  background:linear-gradient(180deg,rgba(255,249,237,.32) 0%,rgba(255,249,237,.52) 15%,#fff9ed 39%,#fff3e0 100%) padding-box,
+    url('backup102-marble.webp?v=6695') center 22%/100% auto padding-box,
+    linear-gradient(135deg,#fff1bc 0%,#bd852b 18%,#fff4cc 39%,#c48a31 65%,#f9db91 86%,#9e671d 100%) border-box;
+  box-shadow:0 0 0 1px #aa7428,0 2px 0 1px #e6bf72,0 3px 1px #9c691f,0 11px 19px #38220f55,inset 0 0 0 1px #fff9dc,inset 0 0 0 2px #e2bb72;
+}
+#settings67-dialog.tpl689-confirm .tpl692-head-art{margin:-36px auto 7px;height:65px;gap:2px;}
+#settings67-dialog.tpl689-confirm .tpl692-head-art:before{top:21px;width:174px;height:38px;clip-path:polygon(0 0,100% 0,70% 100%,30% 100%);background:linear-gradient(148deg,#fff3c6 0%,#ca943b 17%,#a66b18 34%,#d5a447 60%,#ffe9aa 81%,#c08a2f 100%);}
+#settings67-dialog.tpl689-confirm .tpl692-laurel{width:34px;height:49px;transform:translateY(4px);filter:drop-shadow(0 1.5px 1px #70420c70);}
+#settings67-dialog.tpl689-confirm .tpl692-laurel-right{transform:translateY(4px) scaleX(-1);}
+#settings67-dialog.tpl689-confirm .tpl689-confirm-icon{border:1.5px solid #c28c3d;border-radius:16px;background:linear-gradient(145deg,#fffdf6,#faeccc 57%,#efd39f);box-shadow:0 0 0 1px #fff2cb,0 2px 0 #ac7124,0 4px 6px #75470f55,inset 0 0 0 1px #fffdf5,inset 0 0 0 2px #e8c88e;}
+#settings67-dialog.tpl689-confirm h2{margin:0 0 10px!important;font-size:clamp(23px,6.3vw,29px)!important;letter-spacing:-.012em!important;}
+#settings67-dialog.tpl689-confirm .tpl689-confirm-rule{margin:0 8px 12px;gap:10px;}
+#settings67-dialog.tpl689-confirm .tpl689-confirm-rule span{width:10px;height:10px;background:linear-gradient(135deg,#f5d38a 0%,#c18a29 47%,#946016 100%);}
+#settings67-dialog.tpl689-confirm .tpl689-summary{gap:7px;}
+#settings67-dialog.tpl689-confirm .tpl692-row{grid-template-columns:43px minmax(0,1fr);gap:9px;padding:7px 10px;min-height:54px;border-color:#ddc5a1;background:linear-gradient(155deg,#fffdf7f9,#f8ecdbf7);box-shadow:inset 0 0 0 1px #fffdf9,0 1px 1px #b88d5340,0 3px 5px #9d692731;}
+#settings67-dialog.tpl689-confirm .tpl692-row-icon{background:linear-gradient(145deg,#fffaf0,#f1d5a3);border-color:#d8b982;box-shadow:inset 0 0 0 1px #fff9e9,0 1px 2px #98713e22;}
+#settings67-dialog.tpl689-confirm .tpl692-row-text{gap:3px;}
+#settings67-dialog.tpl689-confirm .tpl692-row-text small{font-size:clamp(12px,3.55vw,15px);}
+#settings67-dialog.tpl689-confirm .tpl692-row-text b{font-size:clamp(15px,4.15vw,19px);line-height:1.16;}
+#settings67-dialog.tpl689-confirm .tpl692-row-text .tpl692-count{font-size:clamp(17px,4.65vw,22px);padding:1px 11px 2px;line-height:1.08;background:linear-gradient(180deg,#fae9cc,#efcf9c);}
+#settings67-dialog.tpl689-confirm #tpl689-note{margin:13px 0 12px!important;padding:8px 10px;font-size:clamp(12px,3.45vw,14px)!important;line-height:1.25!important;background:linear-gradient(150deg,#eeece9,#e7e1db);}
+#settings67-dialog.tpl689-confirm #tpl689-note .ico{width:23px;height:23px;}
+#settings67-dialog.tpl689-confirm .settings67-dialog-actions{grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:10px;}
+#settings67-dialog.tpl689-confirm .settings67-dialog-actions button{border-width:1.5px;min-height:48px;border-radius:13px;}
+#settings67-dialog.tpl689-confirm .settings67-dialog-cancel{border-color:#c09550;background:linear-gradient(145deg,#fffdf7 0%,#f9ecd8 55%,#f0d9b4 100%);box-shadow:inset 0 0 0 1px #fffdf6,0 2px 0 #b27f38,0 4px 5px #8f5a2128;}
+#settings67-dialog.tpl689-confirm .tpl689-confirm-add{border-color:#ad7524;background:linear-gradient(165deg,#ffe9a7 0%,#fbd47a 32%,#efb63e 62%,#df941b 88%,#ce8411 100%);box-shadow:inset 0 0 0 1px #fff1b9,inset 0 -2px 3px #b5710d38,0 3px 0 #805015,0 5px 6px #80501536;}
+#settings67-dialog.tpl689-confirm .tpl689-confirm-add svg{width:28px;height:28px;}
+@media(max-width:350px){#settings67-dialog.tpl689-confirm .settings67-dialog-card{padding:15px 9px 16px;}#settings67-dialog.tpl689-confirm .tpl692-row{grid-template-columns:36px minmax(0,1fr);gap:7px;padding:7px;}#settings67-dialog.tpl689-confirm .tpl689-confirm-add svg{width:22px;height:22px;}}
+
 /* 6.90 — a single action creates standard tasks, not a checklist. */
 #sheet.tpl665-home-sheet .tpl671-preview .tpl690-apply-note{margin:7px 0 12px;padding:0 2px 10px;border-bottom:1px solid #dfc9a7;font:400 clamp(13px,3.4vw,16px)/1.4 -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:#705c45;}
