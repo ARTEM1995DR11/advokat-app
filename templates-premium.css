@@ -860,3 +860,30 @@ html:has(#sheet.tpl665-home-sheet.open),body:has(#sheet.tpl665-home-sheet.open){
 #settings67-dialog.tpl689-confirm .settings67-dialog-actions button{min-height:53px;}
 #settings67-dialog.tpl689-confirm .settings67-dialog-cancel{box-shadow:0 2px 0 #98652d,0 4px 5px #74461632;}
 @media(max-width:350px){#settings67-dialog.tpl689-confirm .tpl689-confirm-rule{margin-inline:12px;}#settings67-dialog.tpl689-confirm .tpl692-row{min-height:48px;}#settings67-dialog.tpl689-confirm .settings67-dialog-actions button{min-height:48px;}}
+
+/* 6.100 — reference-normalized finishing pass. Original decorative artwork
+   remains unchanged; only the template confirmation's live layout is adjusted. */
+#settings67-dialog.tpl689-confirm .settings67-dialog-card{
+  padding-bottom:19px;
+  border-radius:20px;
+  box-shadow:0 0 0 .7px #b17a2c,0 1px 0 .5px #f4d08a,0 2px 0 #a66b22,0 10px 17px #38220f50,inset 0 0 0 .8px #fff9df,inset 0 0 0 1.5px #e8c58a;
+}
+#settings67-dialog.tpl689-confirm .tpl692-head-art{margin-bottom:-1px;}
+#settings67-dialog.tpl689-confirm .settings67-dialog-card h2{margin:0 0 8px!important;}
+#settings67-dialog.tpl689-confirm .tpl689-confirm-rule{margin:0 17px 9px;gap:10px;}
+#settings67-dialog.tpl689-confirm .tpl689-confirm-rule i{height:2px;background:linear-gradient(90deg,transparent 0%,#d1aa67 47%,#a66b15 78%,#94580b 100%);box-shadow:0 .5px 0 #fff7df;}
+#settings67-dialog.tpl689-confirm .tpl689-confirm-rule span{width:10.5px;height:10.5px;background:linear-gradient(135deg,#f7d998 0%,#d19a37 42%,#a66b13 76%,#8e5411 100%);}
+#settings67-dialog.tpl689-confirm .tpl689-summary{gap:7px;}
+#settings67-dialog.tpl689-confirm .tpl692-row{min-height:52px;padding-block:6px;}
+#settings67-dialog.tpl689-confirm .tpl692-row:first-child{min-height:56px;}
+#settings67-dialog.tpl689-confirm .tpl692-row-text .tpl692-count{padding:2px 9px 3px;line-height:1.07;background:linear-gradient(180deg,#fff0da,#efcd9c);}
+#settings67-dialog.tpl689-confirm #tpl689-note{margin:13px 0 13px!important;padding:5px 10px!important;line-height:1.26!important;background:linear-gradient(135deg,#efedeb,#e8e3df);}
+#settings67-dialog.tpl689-confirm .settings67-dialog-actions button{min-height:54px;box-shadow:0 2px 4px #7446162e;}
+#settings67-dialog.tpl689-confirm .tpl689-confirm-add::before{filter:brightness(1.035);}
+@media(max-width:350px){
+  #settings67-dialog.tpl689-confirm .settings67-dialog-card{padding-bottom:17px;}
+  #settings67-dialog.tpl689-confirm .tpl689-confirm-rule{margin-inline:12px;}
+  #settings67-dialog.tpl689-confirm .tpl692-row{min-height:48px;}
+  #settings67-dialog.tpl689-confirm .tpl692-row:first-child{min-height:51px;}
+  #settings67-dialog.tpl689-confirm .settings67-dialog-actions button{min-height:49px;}
+}
