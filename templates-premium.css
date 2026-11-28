@@ -534,3 +534,69 @@ html:has(#sheet.tpl665-home-sheet.open),body:has(#sheet.tpl665-home-sheet.open){
 #sheet.tpl665-home-sheet .tpl671-preview .tpl684-toolbar .tpl661-selection button::before{
   content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);height:17px;width:1px;background:#c9a875;pointer-events:none;
 }
+
+/* 6.85 — visual refinement of the approved detail layout only.
+   Keep the shared header controls anchored; retain real touch targets and full text. */
+#sheet.tpl665-home-sheet .tpl671-preview .tpl684-detail-head.settings60-head{
+  margin-bottom:clamp(6px,1.65vw,10px)!important;
+}
+#sheet.tpl665-home-sheet .tpl671-preview .tpl684-detail-head .settings60-head-copy{
+  margin-top:calc((var(--tpl680-band) - clamp(16px,4.7vw,29px)*1.08 + clamp(9px,2.55vw,15px)*1.15 + 1px)/2);
+}
+#sheet.tpl665-home-sheet .tpl671-preview .tpl684-detail-head .settings60-overline{padding-bottom:2px;}
+#sheet.tpl665-home-sheet .tpl671-preview .tpl684-detail-head .settings60-head-copy::after{
+  top:calc(-1 * (clamp(9px,2.55vw,15px)*1.15 + 2px));bottom:0;
+}
+#sheet.tpl665-home-sheet .tpl671-preview .tpl684-title{
+  gap:clamp(7px,1.9vw,11px);margin:0 6px clamp(7px,1.9vw,11px);
+}
+#sheet.tpl665-home-sheet .tpl671-preview .tpl684-title>svg{
+  width:88%;justify-self:center;stroke-width:1.7;
+}
+#sheet.tpl665-home-sheet .tpl671-preview .tpl684-title>div{border-bottom:1px solid #a87329;padding-bottom:3px;}
+#sheet.tpl665-home-sheet .tpl671-preview .tpl684-title h1{
+  font-size:clamp(17px,5.15vw,30px)!important;line-height:1.1!important;
+}
+#sheet.tpl665-home-sheet .tpl671-preview .tpl684-case-panel{
+  padding:6px clamp(9px,2.6vw,15px);margin-bottom:clamp(4px,1.4vw,8px);
+}
+#sheet.tpl665-home-sheet .tpl671-preview .tpl684-case-panel .tpl661-case{gap:clamp(6px,1.7vw,10px);}
+#sheet.tpl665-home-sheet .tpl671-preview .tpl684-case-label{gap:5px;}
+#sheet.tpl665-home-sheet .tpl671-preview .tpl684-case-label svg{width:clamp(18px,5.6vw,30px);}
+#sheet.tpl665-home-sheet .tpl671-preview .tpl684-case-panel .premium-select-field,
+#sheet.tpl665-home-sheet .tpl671-preview .tpl684-case-panel select{
+  min-height:44px!important;padding:5px 9px!important;align-items:center;
+}
+#sheet.tpl665-home-sheet .tpl671-preview .tpl684-case-panel .premium-select-field-arrow{align-self:center;}
+#sheet.tpl665-home-sheet .tpl671-preview .tpl684-toolbar{
+  padding:0 6px;column-gap:5px;align-items:center;
+}
+#sheet.tpl665-home-sheet .tpl671-preview .tpl684-toolbar h3{font-size:clamp(14px,4.1vw,23px);line-height:1.2;}
+#sheet.tpl665-home-sheet .tpl671-preview .tpl684-toolbar .tpl661-selection{align-items:center;gap:6px;min-height:44px;}
+#sheet.tpl665-home-sheet .tpl671-preview .tpl684-toolbar #tpl661-count{padding:3px 6px;line-height:1.2;}
+#sheet.tpl665-home-sheet .tpl671-preview .tpl684-toolbar .tpl661-selection button{display:flex;align-items:center;justify-content:center;padding-left:7px;line-height:1.2;}
+#sheet.tpl665-home-sheet .tpl671-preview .tpl684-check-panel{padding:2px clamp(9px,2.8vw,16px);margin-bottom:clamp(9px,2.6vw,15px);}
+#sheet.tpl665-home-sheet .tpl671-preview .tpl684-check-panel .tpl661-checks label{
+  display:grid;grid-template-columns:19px minmax(0,1fr);align-items:center;gap:clamp(11px,3.4vw,18px);
+  min-height:40px;padding:4px 2px;box-sizing:border-box;
+  font:500 clamp(13px,3.3vw,17px)/1.23 -apple-system,BlinkMacSystemFont,Arial,sans-serif;
+  border-bottom-color:#dac6a6;cursor:pointer;
+}
+#sheet.tpl665-home-sheet .tpl671-preview .tpl684-check-panel .tpl661-checks input{
+  width:19px!important;height:19px!important;min-height:19px!important;margin:0!important;align-self:center;
+}
+#sheet.tpl665-home-sheet .tpl671-preview .tpl684-check-panel .tpl661-checks label>span{position:relative;padding-left:3px;}
+#sheet.tpl665-home-sheet .tpl671-preview .tpl684-check-panel .tpl661-checks label>span::before{
+  content:'';position:absolute;left:calc(-1 * clamp(5px,1.7vw,9px));top:50%;transform:translateY(-50%);height:min(100%,22px);width:1px;background:#d8bc90;pointer-events:none;
+}
+#sheet.tpl665-home-sheet .tpl671-preview .tpl656-apply{padding:clamp(10px,3vw,17px);}
+#sheet.tpl665-home-sheet .tpl671-preview .tpl656-apply h3{font-size:clamp(18px,4.8vw,26px)!important;margin:0 0 5px!important;}
+#sheet.tpl665-home-sheet .tpl671-preview .tpl656-apply .tpl661-modes label{gap:10px;padding:7px 2px;min-height:44px;align-items:flex-start;}
+#sheet.tpl665-home-sheet .tpl671-preview .tpl656-apply .tpl661-modes label span{gap:2px;}
+#sheet.tpl665-home-sheet .tpl671-preview .tpl656-apply .tpl661-modes small{font-size:clamp(11.5px,3.05vw,15px);line-height:1.28;}
+#sheet.tpl665-home-sheet .tpl671-preview .tpl656-apply .settings60-gold-action{
+  min-height:44px;gap:8px;margin:10px 0 4px;padding:8px 10px;
+  font-size:clamp(17px,4.5vw,25px)!important;
+}
+#sheet.tpl665-home-sheet .tpl671-preview .tpl684-plus{width:25px;height:25px;}
+#sheet.tpl665-home-sheet .tpl671-preview .tpl684-plus svg{width:17px;height:17px;}
