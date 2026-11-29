@@ -49,3 +49,44 @@
 @media(max-width:370px){#sheet.pin-premium-v59{padding-left:12px!important;padding-right:12px!important;}#sheet.pin-premium-v59 .pin59-emblem{flex-basis:54px;width:54px;height:54px;}#sheet.pin-premium-v59 .pin59-emblem img{width:50px;height:50px;}#sheet.pin-premium-v59 .pin59-title h2{font-size:25px!important;}#sheet.pin-premium-v59 .pin59-warning{padding:10px;}}
 @media(max-height:680px){#sheet.pin-premium-v59 .pin59-header{margin-bottom:10px;}#sheet.pin-premium-v59 .pin59-form-caption{margin:8px 0 12px;}#sheet.pin-premium-v59 .pin59-input-wrap{height:52px;}}
 @media(prefers-reduced-motion:reduce){#sheet.pin-premium-v59{transition:none!important;}}
+
+/* 6.108 — unified opaque PIN lock and confirmation. No content visible behind the shield. */
+html:has(body.vault6107-covered),body.vault6107-covered{background:#f7ecda!important;}
+body.vault6107-covered::before,body.vault6107-covered::after{visibility:hidden!important;}
+body #lock,body.light #lock{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;min-height:100dvh!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;padding:calc(env(safe-area-inset-top,0px) + 22px) 22px calc(env(safe-area-inset-bottom,0px) + 22px)!important;overflow:auto!important;overscroll-behavior:contain;background:#f7ecda linear-gradient(145deg,#fffaf1 0%,#f7ecda 65%,#f4e5ce 100%)!important;color:#11213e!important;align-items:center;justify-content:flex-start;gap:0!important;box-sizing:border-box;}
+#lock .vault6108-lock-content{flex:none;margin:auto;width:min(100%,345px);display:flex;flex-direction:column;align-items:center;gap:0;text-align:center;}
+body #lock .lg,body.light #lock .lg{width:76px;height:76px;border-radius:21px;border:1.5px solid #b78942;color:#8f5817;background:linear-gradient(145deg,#fff8df,#f0ce88 65%,#d7a757);box-shadow:inset 0 0 0 3px #fff5d7,0 5px 0 #ad7838,0 10px 17px #79532228;margin:0 0 19px;}
+#lock .lg svg{width:42px;height:42px;stroke-width:1.6;}
+#lock .vault6108-lock-kicker,#settings67-dialog .vault6108-confirm-kicker{font:700 10px/1.4 -apple-system,BlinkMacSystemFont,Arial,sans-serif;letter-spacing:.19em;color:#875b28;}
+body #lock h2{font:700 clamp(24px,6.5vw,31px)/1.14 Georgia,'Times New Roman',serif!important;color:#11213e!important;margin:7px 0 0!important;letter-spacing:-.02em;}
+.vault6108-rule{display:flex;align-items:center;gap:10px;width:70%;max-width:220px;margin:15px auto;}
+.vault6108-rule i{flex:1;height:1px;background:linear-gradient(90deg,transparent,#b78a45);}.vault6108-rule i:last-child{transform:rotate(180deg)}.vault6108-rule span{width:7px;height:7px;transform:rotate(45deg);background:#bd9148;}
+body #lock #lock-msg{font:400 15px/1.42 -apple-system,BlinkMacSystemFont,Arial,sans-serif!important;color:#40516a!important;margin:0 0 18px!important;min-height:22px;max-width:320px;}
+body #lock #lock-dots{gap:14px;margin:0 0 21px;}body #lock #lock-dots i{width:14px;height:14px;border:1.7px solid #b89a6c;background:#fffaf2;}body #lock #lock-dots i.f{background:#a76e24;border-color:#a76e24;}
+body #lock #lock-pad{grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,286px);gap:12px 14px;}
+body #lock #lock-pad button{display:flex;align-items:center;justify-content:center;min-width:0;height:clamp(49px,8.3vh,68px);border:1.5px solid #d5b47c;border-radius:19px;background:linear-gradient(145deg,#fffdf7,#f8e9d1)!important;color:#13243d;font:600 28px/1 -apple-system,BlinkMacSystemFont,Arial,sans-serif;box-shadow:inset 0 1px #fff,0 3px 0 #ccb081,0 5px 9px #9b713a18;touch-action:manipulation;}
+body #lock #lock-pad button:active{background:#efdaaa!important;transform:translateY(2px);box-shadow:inset 0 1px 3px #a87c3e33;}
+body #lock #lock-pad button:focus-visible{outline:2px solid #956521;outline-offset:3px;}
+body #lock #lock-pad .vault6108-del{color:#946321;}body #lock #lock-pad .vault6108-del svg{width:25px;height:25px;stroke-width:2.1;}
+#lock .vault6108-lock-footer{display:flex;align-items:center;justify-content:center;gap:7px;color:#6a5b48;font:400 12px/1.4 -apple-system,BlinkMacSystemFont,Arial,sans-serif;margin:25px 0 0;}
+#lock .vault6108-lock-footer svg{width:15px;height:15px;color:#9a6c2d;}
+@media(max-height:690px){body #lock .lg{width:61px;height:61px;margin-bottom:13px;}body #lock .lg svg{width:34px;height:34px;}body #lock .vault6108-rule{margin:10px auto;}body #lock #lock-msg{margin-bottom:13px!important;}body #lock #lock-dots{margin-bottom:14px;}body #lock #lock-pad{gap:9px 12px;}body #lock .vault6108-lock-footer{margin-top:18px;}}
+@media(max-height:440px) and (orientation:landscape){body #lock .vault6108-lock-content{margin:0 auto;}body #lock #lock-pad button{height:48px;}}
+/* Scope settings styles only to disable form and its own confirmation. */
+#sheet.vault6108-pin-off .vault6108-pin-form{padding:12px 0 15px;}
+#sheet.vault6108-pin-off .vault6108-field{display:flex;align-items:center;gap:0;border:1px solid #d6b47d;border-radius:15px;background:#fffaf2;min-height:55px;overflow:hidden;box-shadow:inset 0 1px 3px #9a78331a;}
+#sheet.vault6108-pin-off .vault6108-field:focus-within{border-color:#ac7933;box-shadow:0 0 0 2px #dbba7d70;}
+#sheet.vault6108-pin-off .vault6108-field svg{width:22px;height:22px;margin:0 14px;flex:none;color:#9d702b;}
+#sheet.vault6108-pin-off .vault6108-field input{flex:1;min-width:0;margin:0!important;padding:0 16px 0 0!important;border:0!important;box-shadow:none!important;outline:none!important;background:transparent!important;font-size:24px!important;letter-spacing:.45em;text-align:center;}
+#sheet.vault6108-pin-off .vault6108-field input::placeholder{color:#9b8d7a;opacity:1;}
+#sheet.vault6108-pin-off #vault6108-pin-status{margin:10px 0 0;color:#923c2e;font:500 14px/1.4 -apple-system,BlinkMacSystemFont,Arial,sans-serif;}
+#sheet.vault6108-pin-off .vault6108-pin-cancel{width:100%;min-height:48px;margin:12px 0 0;border:1px solid #d6b47c;border-radius:14px;background:linear-gradient(145deg,#fffaf2,#f2e3cd);color:#18304b;font:700 16px Georgia,serif;}
+#settings67-dialog.vault6108-pin-confirm{z-index:10020;overflow-y:auto;overscroll-behavior:contain;}
+#settings67-dialog.vault6108-pin-confirm .settings67-dialog-card{margin:auto;flex:none;padding:22px 18px 19px;}
+#settings67-dialog.vault6108-pin-confirm .vault6108-confirm-emblem{width:66px;height:66px;margin:0 auto 12px;display:grid;place-items:center;border:1px solid #cda368;border-radius:17px;background:linear-gradient(145deg,#fffaf0,#f1d4a0);box-shadow:inset 0 1px #fff,0 4px 10px #90632629;}
+#settings67-dialog.vault6108-pin-confirm .vault6108-confirm-emblem img{width:59px;height:59px;object-fit:contain;}
+#settings67-dialog.vault6108-pin-confirm h2{margin:7px 0 0!important;}
+#settings67-dialog.vault6108-pin-confirm p{margin:0 0 15px!important;}
+#settings67-dialog.vault6108-pin-confirm .vault6108-confirm-warning{display:flex;align-items:center;text-align:left;gap:9px;padding:11px 12px;margin:0 0 18px;border:1px solid #dfc18d;background:#f7e8cf;border-radius:12px;color:#71502c;font:500 13px/1.4 -apple-system,BlinkMacSystemFont,Arial,sans-serif;}
+#settings67-dialog.vault6108-pin-confirm .vault6108-confirm-warning svg{width:22px;height:22px;flex:none;}
+#settings67-dialog.vault6108-pin-confirm .vault6108-confirm-off{color:#281c0b;border:1.3px solid #b78537;background:linear-gradient(145deg,#ffdf90,#d6a143);box-shadow:inset 0 1px #fff1ca,0 3px 0 #a16e26;}

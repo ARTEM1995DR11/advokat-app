@@ -6,8 +6,8 @@
 
 /* Read the visible version and build from the same HTML metadata as the app shell.
    This prevents a stale Settings version when a new ZIP updates CSS, JS and SW. */
-var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.107';
-var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6708';
+var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.108';
+var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6709';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -33,7 +33,7 @@ var DBP = null, META = null, SESSION_KEY = null, saveTimer = null, unlocked = fa
 /* 5.0.1297.41.9: serialize encrypted writes; never let two saves finish
    out of order or silently claim that a failed IndexedDB write succeeded. */
 var PERSIST_QUEUE=Promise.resolve(), PERSIST_ERROR_NOTIFIED=false;
-// 6.107: authoritative key metadata and revision live in the same IndexedDB
+// 6.108: authoritative key metadata and revision live in the same IndexedDB
 // record as ciphertext. localStorage is only a compatibility mirror.
 var VAULT_REV=null, VAULT_RECOVERY=false, VAULT_BUSY=false, VAULT_LOCK_AFTER=false;
 var VAULT_UNSAVED_LOCK=false, VAULT_PIN_BUSY=false, VAULT_INERT=[];
@@ -377,6 +377,9 @@ function vaultValidateState(data){
    Never discard the decrypted state until pending writes are safely flushed. */
 var SETTINGS60_LAST_ACTIVITY=Date.now(), SETTINGS60_LOCK_PENDING=false;
 function vaultCover(message,wait){
+  var active=document.activeElement;if(active&&typeof active.blur==='function')active.blur();
+  var dialog=$('#settings67-dialog');if(dialog&&dialog.classList.contains('vault6108-pin-confirm'))settings67DismissDialog(true);
+  if(typeof vault6108ClearPinFields==='function')vault6108ClearPinFields();
   if(!document.body.classList.contains('vault6107-covered')){
     VAULT_INERT=Array.from(document.body.children).filter(function(el){return el.id!=='lock'&&!el.hasAttribute('inert')&&el.tagName!=='SCRIPT'&&el.tagName.toLowerCase()!=='svg';});
     VAULT_INERT.forEach(function(el){el.setAttribute('inert','');});
@@ -2868,7 +2871,7 @@ function openSheet(html){
     MATTER_ACTIONS_OUTLINE_OBSERVER=null;
   }
   document.body.classList.remove('stage-hearings-backdrop-open','journal-sheet-open','matter-archive-backdrop-open','matter-export-backdrop-open');
-  s.classList.remove('full','quick-sheet','task-editor-sheet','hearing-premium-sheet','entry-premium-sheet','journal-premium-sheet','journal-paper-v1259','editor-create-mode','editor-edit-mode','qe190-sheet','qe192-hearing-sheet','editor-inline-foot','hearing-result-sheet','filter-premium-sheet','task-filter-premium','matter-filter-premium','matter-editor-sheet','task-actions-premium','matter-actions-premium','matter-event-choice-sheet','matter-event-stage1-open','matter-export-choice-sheet','matter-export-paper-stage1','matter-position-sheet','matter-finish-sheet','matter-archive-sheet','matter-archive-paper-stage1','matter-finish-paper-stage1','sheet-premium-form','sheet-premium-search','notify-premium-sheet','reminders-approved-v107-sheet','reminders-approved-v108-sheet','reminders-approved-v114-sheet','reminders-approved-v116-sheet','reminders-approved-v117-sheet','global-search-premium-v166-sheet','case-stage-sheet','stage-finish-choice-sheet','stage-wizard-first-sheet','stage-wizard-second-sheet','stage-hearings-sheet','hearing-result-v355','profile-premium-v51','settings-premium-v57','pin-premium-v59','settings60-child-sheet','courts73-sheet','courts76-home-sheet','courts139-mine-sheet','courts146-detail-sheet','tpl656-sheet','tpl665-home-sheet','backup97-sheet');
+  s.classList.remove('full','quick-sheet','task-editor-sheet','hearing-premium-sheet','entry-premium-sheet','journal-premium-sheet','journal-paper-v1259','editor-create-mode','editor-edit-mode','qe190-sheet','qe192-hearing-sheet','editor-inline-foot','hearing-result-sheet','filter-premium-sheet','task-filter-premium','matter-filter-premium','matter-editor-sheet','task-actions-premium','matter-actions-premium','matter-event-choice-sheet','matter-event-stage1-open','matter-export-choice-sheet','matter-export-paper-stage1','matter-position-sheet','matter-finish-sheet','matter-archive-sheet','matter-archive-paper-stage1','matter-finish-paper-stage1','sheet-premium-form','sheet-premium-search','notify-premium-sheet','reminders-approved-v107-sheet','reminders-approved-v108-sheet','reminders-approved-v114-sheet','reminders-approved-v116-sheet','reminders-approved-v117-sheet','global-search-premium-v166-sheet','case-stage-sheet','stage-finish-choice-sheet','stage-wizard-first-sheet','stage-wizard-second-sheet','stage-hearings-sheet','hearing-result-v355','profile-premium-v51','settings-premium-v57','pin-premium-v59','vault6108-pin-off','settings60-child-sheet','courts73-sheet','courts76-home-sheet','courts139-mine-sheet','courts146-detail-sheet','tpl656-sheet','tpl665-home-sheet','backup97-sheet');
   s.innerHTML = '<div class="grab"></div>'+html;
   var kids = Array.prototype.slice.call(s.children).filter(function(n){ return !n.classList.contains('grab'); });
   var foot = kids.filter(function(n){ return n.tagName === 'BUTTON'; });
@@ -6089,12 +6092,16 @@ function settings67DeleteDialog(kind,count){
   var cancel=root.querySelector('.settings67-dialog-cancel');
   if(cancel)try{cancel.focus({preventScroll:true});}catch(_){cancel.focus();}
 }
-function settings67DismissDialog(){
+function settings67DismissDialog(noFocus){
   var root=document.getElementById('settings67-dialog');
   if(!root)return;
   var focusTarget=root._returnFocus;
+  if(root.classList.contains('vault6108-pin-confirm')){
+    (root._vaultInert||[]).forEach(function(el){el.removeAttribute('inert');});
+    vault6108ClearPinFields();
+  }
   root.remove();
-  if(focusTarget&&focusTarget.isConnected&&typeof focusTarget.focus==='function'){
+  if(!noFocus&&focusTarget&&focusTarget.isConnected&&typeof focusTarget.focus==='function'){
     try{focusTarget.focus({preventScroll:true});}catch(_){focusTarget.focus();}
   }
 }
@@ -6286,6 +6293,7 @@ function appBack(){
     }
   }
   var sheet=$('#sheet'), page=$('#page');
+  if(sheet.classList.contains('open')&&(sheet.querySelector('#vault6107-current-pin')||sheet.querySelector('#settings60-old-pin'))){sheetPin();vib(5);return true;}
   if(sheet.classList.contains('open')&&sheet.classList.contains('tpl656-sheet')&&tpl656Back()){vib(5);return true;}
   if(sheet.classList.contains('open')&&sheet.classList.contains('courts73-sheet')&&courts73Back()){vib(5);return true;}
   if(typeof stageWizardHearingBack==='function'&&stageWizardHearingBack()){vib(5);return true;}
@@ -11399,10 +11407,46 @@ function sheetPin(){
   $('#sheet').setAttribute('aria-label',pinEnabled()?'Управление PIN-шифрованием':'Включение PIN-шифрования');
 }
 
+function vault6108ClearPinFields(){
+  ['#vault6107-current-pin','#settings60-old-pin','#settings60-new-pin','#settings60-again-pin','#pin1','#pin2'].forEach(function(sel){var field=$(sel);if(field&&typeof field.value==='string')field.value='';});
+}
+function vault6108PinStatus(message){var status=$('#vault6108-pin-status');if(status){status.textContent=message||'';status.hidden=!message;}}
+function vault6108PinOffDialog(trigger){
+  if(!unlocked||!pinEnabled()||VAULT_BUSY||SETTINGS60_LOCK_PENDING||$('#settings67-dialog'))return;
+  var field=$('#vault6107-current-pin');if(!field)return;
+  if(!/^\d{4}$/.test(field.value)){vault6108PinStatus('Введите действующий PIN из четырёх цифр.');return;}
+  vault6108PinStatus('');field.blur();
+  var root=document.createElement('div');root.id='settings67-dialog';root.className='settings67-dialog-root vault6108-pin-confirm';root._returnFocus=trigger;
+  root.innerHTML='<div class="settings67-dialog-veil" data-act="settings67-dialog-cancel" aria-hidden="true"></div>'+
+    '<section class="settings67-dialog-card" role="alertdialog" aria-modal="true" aria-labelledby="vault6108-confirm-title" aria-describedby="vault6108-confirm-desc">'+
+    '<div class="vault6108-confirm-emblem" aria-hidden="true"><img src="settings57-pin.webp?v='+APP_BUILD+'" alt=""></div><div class="vault6108-confirm-kicker">БЕЗОПАСНОСТЬ ДАННЫХ</div>'+
+    '<h2 id="vault6108-confirm-title">Отключить PIN-код?</h2><div class="vault6108-rule" aria-hidden="true"><i></i><span></span><i></i></div>'+
+    '<p id="vault6108-confirm-desc">База останется зашифрованной локальным ключом устройства. Для открытия приложения код больше не потребуется.</p>'+
+    '<div class="vault6108-confirm-warning">'+ico('alert','s')+'<span>Защита сведений доверителей будет снижена.</span></div>'+
+    '<div class="settings67-dialog-actions"><button type="button" class="settings67-dialog-cancel" data-act="settings67-dialog-cancel">Отмена</button><button type="button" class="vault6108-confirm-off" data-act="vault-pin-off-confirm">Отключить</button></div></section>';
+  document.body.appendChild(root);
+  root._vaultInert=Array.from(document.body.children).filter(function(el){return el!==root&&el.id!=='lock'&&el.tagName!=='SCRIPT'&&el.tagName.toLowerCase()!=='svg'&&!el.hasAttribute('inert');});
+  root._vaultInert.forEach(function(el){el.setAttribute('inert','');});
+  root.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();settings67DismissDialog();return;}
+    if(e.key==='Tab'){var buttons=root.querySelectorAll('button'),first=buttons[0],last=buttons[buttons.length-1];if((e.shiftKey&&document.activeElement===first)||(!e.shiftKey&&document.activeElement===last)){e.preventDefault();(e.shiftKey?last:first).focus();}}
+  });
+  try{root.querySelector('.settings67-dialog-cancel').focus({preventScroll:true});}catch(_){root.querySelector('.settings67-dialog-cancel').focus();}
+}
+async function vault6108PinOffCommit(){
+  var root=$('#settings67-dialog.vault6108-pin-confirm'),field=$('#vault6107-current-pin');
+  if(!root||!field||!unlocked||!pinEnabled()||VAULT_BUSY||SETTINGS60_LOCK_PENDING||document.hidden)return;
+  var currentPin=field.value;settings67DismissDialog(true);
+  if(!/^\d{4}$/.test(currentPin)){vault6108PinStatus('Введите действующий PIN из четырёх цифр.');return;}
+  try{await disablePinEncryption(currentPin);if(unlocked&&!SETTINGS60_LOCK_PENDING&&!document.hidden){sheetPin();render();toast('PIN отключён');}}
+  catch(e){vault6108PinStatus(e.message||'Не удалось отключить PIN');}
+  finally{currentPin='';}
+}
 function sheetVaultDisablePin(){
   if(!pinEnabled()){sheetPin();return;}
-  var html='<div class="settings60-minihead"><span>ОТКЛЮЧЕНИЕ КОДА ДОСТУПА</span><i></i></div>'+settings60Card('<div class="settings60-form"><label for="vault6107-current-pin">Действующий PIN</label><input id="vault6107-current-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"><button type="button" class="settings60-gold-action" data-act="vault-pin-off-apply">Подтвердить отключение</button><button type="button" class="btn ghost" data-act="pin">Отмена</button></div>')+settings60Info('После отключения PIN ключ будет храниться на устройстве. Доступ к данным без кода станет возможным.','warning');
+  var html='<div class="settings60-minihead"><span>ОТКЛЮЧЕНИЕ КОДА ДОСТУПА</span><i></i></div>'+settings60Card('<div class="settings60-form vault6108-pin-form"><label for="vault6107-current-pin">Действующий PIN</label><div class="vault6108-field">'+ico('lock','s')+'<input id="vault6107-current-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="••••" aria-describedby="vault6108-pin-status"></div><p id="vault6108-pin-status" role="status" hidden></p><button type="button" class="settings60-gold-action" data-act="vault-pin-off-apply">Продолжить</button><button type="button" class="vault6108-pin-cancel" data-act="pin">Отмена</button></div>')+settings60Info('После отключения PIN ключ будет храниться на устройстве. Доступ к данным без кода станет возможным.','warning');
   settings60Page('Отключение PIN','Подтвердите действующий код','pin',html);
+  $('#sheet').classList.add('vault6108-pin-off');
 }
 function sheetSettings60ChangePin(){
   if(!pinEnabled()){sheetPin();return;}
@@ -11422,7 +11466,8 @@ async function settings60ChangePinApply(){
   if(!/^\d{4}$/.test(a.value)||!/^\d{4}$/.test(b.value)){toast('Введите четырёхзначные PIN-коды');return;}
   if(b.value!==c.value){toast('Новые коды не совпадают');return;}
   if(a.value===b.value){toast('Новый PIN должен отличаться от прежнего');return;}
-  try{await vaultRotate('pin',b.value,a.value);if(unlocked&&!SETTINGS60_LOCK_PENDING){sheetPin();toast('PIN-код изменён');}}
+  var oldPin=a.value,newPin=b.value;[a,b,c].forEach(function(el){el.blur();el.value='';});
+  try{await vaultRotate('pin',newPin,oldPin);if(unlocked&&!SETTINGS60_LOCK_PENDING&&!document.hidden){sheetPin();toast('PIN-код изменён');}}
   catch(e){toast(e.message||'Не удалось изменить PIN');}
 }
 
@@ -11533,23 +11578,24 @@ function toggleNotify(){
    ===================================================================== */
 var pinBuf='';
 function drawPad(){
-  $('#lock-pad').innerHTML=[1,2,3,4,5,6,7,8,9].map(function(n){return '<button data-n="'+n+'">'+n+'</button>';}).join('')+'<button class="f"></button><button data-n="0">0</button><button class="f" data-n="del">←</button>';
+  $('#lock-pad').innerHTML=[1,2,3,4,5,6,7,8,9].map(function(n){return '<button type="button" data-n="'+n+'">'+n+'</button>';}).join('')+'<span class="vault6108-pad-space" aria-hidden="true"></span><button type="button" data-n="0">0</button><button type="button" class="vault6108-del" data-n="del" aria-label="Удалить последнюю цифру">'+ico('left')+'</button>';
 }
-function lockShow(msg){pinBuf='';paintDots();$('#lock-msg').textContent=msg||'Введите PIN для расшифровки базы';$('#lock').classList.add('on');}
+function lockShow(msg){pinBuf='';paintDots();$('#lock-msg').textContent=msg||'Введите PIN для расшифровки базы';$('#lock').classList.add('on');$('#lock').removeAttribute('aria-busy');$('#lock-dots').classList.remove('shake');}
 function paintDots(){document.querySelectorAll('#lock-dots i').forEach(function(d,i){d.classList.toggle('f',i<pinBuf.length);});}
 function pinPress(n){
-  if(VAULT_PIN_BUSY||SETTINGS60_LOCK_PENDING||VAULT_BUSY||!pinEnabled())return;
+  if(VAULT_PIN_BUSY||SETTINGS60_LOCK_PENDING||VAULT_BUSY||!pinEnabled()||document.hidden||!$('#lock').classList.contains('on')||$('#lock-pad').style.display==='none')return;
   if(n==='del'){pinBuf=pinBuf.slice(0,-1);paintDots();return;}
   if(!/^\d$/.test(String(n))||pinBuf.length>=4)return;
   pinBuf+=n;paintDots();vib(6);
   if(pinBuf.length===4){
     var attempt=pinBuf,hadUnsaved=VAULT_UNSAVED_LOCK;VAULT_PIN_BUSY=true;
-    $('#lock-msg').textContent='Проверка…';
+    $('#lock-msg').textContent='Проверяем код…';$('#lock').setAttribute('aria-busy','true');
     unlockWithPin(attempt).then(function(ok){
       pinBuf='';paintDots();
+      if(ok&&document.hidden){settings60LockVault('Введите PIN для продолжения');return;}
       if(ok){vaultUncover();if(hadUnsaved){SETTINGS60_LAST_ACTIVITY=Date.now();schedule();toast('Изменения ещё не сохранены. Создайте резервную копию.');}else afterUnlock();}
       else{$('#lock-dots').classList.add('shake');$('#lock-msg').textContent='Неверный PIN или база недоступна';vib([40,60,40]);setTimeout(function(){$('#lock-dots').classList.remove('shake');},420);}
-    }).finally(function(){VAULT_PIN_BUSY=false;});
+    }).finally(function(){VAULT_PIN_BUSY=false;$('#lock').removeAttribute('aria-busy');});
   }
 }
 
@@ -12293,9 +12339,10 @@ document.addEventListener('click', function(ev){
     case 'p-save': profileSave();break;
     case 'p-photo-select': {var picker=$('#p-photo-file');if(picker)picker.click();break;}
     case 'pin': sheetPin();break;
-    case 'pin-set': {var a1=$('#pin1').value,b1=$('#pin2').value;if(!/^\d{4}$/.test(a1)){toast('Нужны 4 цифры');break;}if(a1!==b1){toast('Коды не совпадают');break;}enablePinEncryption(a1).then(function(){if(unlocked&&!SETTINGS60_LOCK_PENDING){closeSheet();render();toast('PIN-шифрование включено');}}).catch(function(e){toast(e.message||'Не удалось включить PIN');});break;}
+    case 'pin-set': {var a1=$('#pin1').value,b1=$('#pin2').value;if(!/^\d{4}$/.test(a1)){toast('Нужны 4 цифры');break;}if(a1!==b1){toast('Коды не совпадают');break;}$('#pin1').blur();$('#pin2').blur();vault6108ClearPinFields();enablePinEncryption(a1).then(function(){if(unlocked&&!SETTINGS60_LOCK_PENDING&&!document.hidden){sheetPin();render();toast('PIN-шифрование включено');}}).catch(function(e){toast(e.message||'Не удалось включить PIN');});break;}
     case 'pin-off': sheetVaultDisablePin();break;
-    case 'vault-pin-off-apply': {var currentPin=$('#vault6107-current-pin').value;if(!/^\d{4}$/.test(currentPin)){toast('Введите действующий PIN из 4 цифр');break;}if(confirm('Отключить PIN? База останется зашифрованной локальным ключом устройства.'))disablePinEncryption(currentPin).then(function(){if(unlocked&&!SETTINGS60_LOCK_PENDING){closeSheet();render();toast('PIN отключён');}}).catch(function(e){toast(e.message||'Не удалось отключить PIN');});break;}
+    case 'vault-pin-off-apply': vault6108PinOffDialog(el);break;
+    case 'vault-pin-off-confirm': vault6108PinOffCommit();break;
     case 'notify': toggleNotify();break;
     case 'export': exportText();break;
     case 'backup-sheet': sheetBackup();break;
@@ -12536,6 +12583,10 @@ document.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){if(!u
 $('#fab').onclick=function(){if(!unlocked)return;vib(); if(S.ui.tab==='matters' && !$('#page').classList.contains('open')){ closeSheet(); editMatter(null); } else sheetQuickAdd();};
 $('#scrim').onclick=function(){if(typeof stageWizardHearingBack==='function'&&stageWizardHearingBack())return;if(MATTER_ACTION_RETURN && $('#sheet').classList.contains('open')){appBack();return;}if($('#page').classList.contains('open')&&$('#sheet').classList.contains('open'))closeSheet();else closeAll();};
 $('#lock-pad').onclick=function(e){var b=e.target.closest('button');if(b&&b.dataset.n)pinPress(b.dataset.n);};
+document.addEventListener('keydown',function(e){
+  if(!$('#lock').classList.contains('on')||$('#lock-pad').style.display==='none'||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(/^\d$/.test(e.key)||e.key==='Backspace'||e.key==='Delete'){e.preventDefault();if(!e.repeat)pinPress(/^\d$/.test(e.key)?e.key:'del');}
+});
 $('#file').onchange=function(e){
   var f=e.target.files[0];if(!f)return;var r=new FileReader();
   r.onload=async function(){
