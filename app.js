@@ -6,8 +6,8 @@
 
 /* Read the visible version and build from the same HTML metadata as the app shell.
    This prevents a stale Settings version when a new ZIP updates CSS, JS and SW. */
-var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.110';
-var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6711';
+var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.111';
+var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6712';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -230,11 +230,11 @@ async function idbGet(k){
   });
 }
 
-async function deriveKey(secret,saltB64){
+async function deriveKey(secret,saltB64,extractable){
   var enc=new TextEncoder();
   var base=await crypto.subtle.importKey('raw',enc.encode(secret),'PBKDF2',false,['deriveKey']);
   return crypto.subtle.deriveKey({name:'PBKDF2',salt:unb64(saltB64),iterations:180000,hash:'SHA-256'},base,
-    {name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+    {name:'AES-GCM',length:256},extractable===true,['encrypt','decrypt']);
 }
 async function encryptObj(obj,key){
   var iv=new Uint8Array(12); crypto.getRandomValues(iv);
@@ -377,6 +377,7 @@ function vaultValidateState(data){
    Never discard the decrypted state until pending writes are safely flushed. */
 var SETTINGS60_LAST_ACTIVITY=Date.now(), SETTINGS60_LOCK_PENDING=false;
 function vaultCover(message,wait){
+  if(typeof vaultBioClearSetup==='function')vaultBioClearSetup();
   var active=document.activeElement;if(active&&typeof active.blur==='function')active.blur();
   var dialog=$('#settings67-dialog');if(dialog&&dialog.classList.contains('vault6108-pin-confirm'))settings67DismissDialog(true);
   if(typeof vault6108ClearPinFields==='function')vault6108ClearPinFields();
@@ -398,21 +399,22 @@ function vaultForgetScreens(){
   if(typeof STAGE_WIZARD!=='undefined')STAGE_WIZARD=null;
   if(typeof STAGE_HEARING_NAV!=='undefined')STAGE_HEARING_NAV=null;
 }
-function settings60LockVault(message){
+function settings60LockVault(message,autoBio){
   if(SETTINGS60_LOCK_PENDING||VAULT_UNSAVED_LOCK||!pinEnabled()||!unlocked)return Promise.resolve(false);
-  if(VAULT_BUSY||vaultOtherBusy()){VAULT_LOCK_AFTER=true;vaultCover('Завершается сохранение данных…',true);return Promise.resolve(false);}
+  if(VAULT_BUSY||vaultOtherBusy()){if(autoBio)BIO_AUTO_ON_LOCK=true;VAULT_LOCK_AFTER=true;vaultCover('Завершается сохранение данных…',true);return Promise.resolve(false);}
+  autoBio=!!(autoBio||BIO_AUTO_ON_LOCK);BIO_AUTO_ON_LOCK=false;
   SETTINGS60_LOCK_PENDING=true;vaultCover('Сохраняем данные перед блокировкой…',true);
   timers.forEach(clearTimeout);timers=[];
   return flushSave().then(function(ok){
     if(!ok)throw new Error('save');
     courts74ForgetReturn();COURTS623_JUR_RETURN=null;closeAll();vaultForgetScreens();
     S=clone(DEF);mem=null;SESSION_KEY=null;unlocked=false;
-    vaultCover(message||'Введите PIN для продолжения',false);return true;
+    BIO_AUTO_TRIED=false;vaultCover(message||'Введите PIN для продолжения',false);return true;
   }).catch(function(){
     VAULT_UNSAVED_LOCK=true;
     vaultCover('Не удалось сохранить изменения. Введите PIN, чтобы вернуться к несохранённым данным и создать копию.',false);
     return false;
-  }).finally(function(){SETTINGS60_LOCK_PENDING=false;SETTINGS60_LAST_ACTIVITY=Date.now();lock6110Refresh();});
+  }).finally(function(){SETTINGS60_LOCK_PENDING=false;SETTINGS60_LAST_ACTIVITY=Date.now();lock6110Refresh();if(autoBio&&typeof vaultBioAuto==='function')vaultBioAuto();});
 }
 
 function settings60Activity(){SETTINGS60_LAST_ACTIVITY=Date.now();}
@@ -2851,6 +2853,7 @@ function matterActionReturnBack(){
 /* Шторка: содержимое прокручивается, а кнопки действий закреплены внизу —
    их всегда видно и не нужно доскролливать до конца длинной формы. */
 function openSheet(html){
+  vaultBioClearSetup();
   if(typeof stageWizardHearingOverlayRemove==='function')stageWizardHearingOverlayRemove();
   var s = $('#sheet');
   if(JOURNAL_FOUNDATION_OBSERVER){JOURNAL_FOUNDATION_OBSERVER.disconnect();JOURNAL_FOUNDATION_OBSERVER=null;}
@@ -2889,6 +2892,7 @@ function openSheet(html){
 function openPage(html){ var p = $('#page'); p.innerHTML = html; p._mid = null; p._navType = 'page';
   p.classList.remove('dossier-page');p.classList.add('open'); $('#scrim').classList.add('open'); p.scrollTop = 0; requestAnimationFrame(function(){advUpgradeIconSurfaces(p);}); }
 function closeAll(){
+  vaultBioClearSetup();
   COURTS146_RETURN=null;
   settings67DismissDialog();
   SETTINGS57_CHILD_ACTIVE=false;
@@ -2899,7 +2903,7 @@ function closeAll(){
   matterActionReturnReset();
   document.body.classList.remove('stage-hearings-backdrop-open','dossier-status-masked','matter-actions-open','matter-event-backdrop-open','matter-event-dossier-backdrop-open','matter-finish-backdrop-open','matter-archive-backdrop-open','matter-export-backdrop-open'); if(LIST_PICKER)closePremiumListPicker(); if(TIME_PICKER)closePremiumTimePicker(); if(DATE_PICKER)closePremiumDatePicker(); document.body.classList.remove('journal-sheet-open','premium-matter-picker-open','task-filter-open','matter-filter-open'); $('#sheet').classList.remove('open'); $('#page').classList.remove('open');
   $('#page')._mid=null; $('#page')._navType=''; $('#scrim').classList.remove('open'); }
-function closeSheet(){ settings67DismissDialog(); SETTINGS57_CHILD_ACTIVE=false; if(typeof stageWizardHearingOverlayRemove==='function')stageWizardHearingOverlayRemove(); if(JOURNAL_FOUNDATION_OBSERVER){JOURNAL_FOUNDATION_OBSERVER.disconnect();JOURNAL_FOUNDATION_OBSERVER=null;} if(FINISH_OUTCOME_OPEN)closeMatterFinishOutcomePicker();matterActionReturnReset(); document.body.classList.remove('stage-hearings-backdrop-open','journal-sheet-open','task-filter-open','matter-filter-open','premium-matter-picker-open','matter-actions-open','matter-event-backdrop-open','matter-event-dossier-backdrop-open','matter-finish-backdrop-open','matter-archive-backdrop-open','matter-export-backdrop-open'); var sh=$('#sheet');
+function closeSheet(){ vaultBioClearSetup();settings67DismissDialog(); SETTINGS57_CHILD_ACTIVE=false; if(typeof stageWizardHearingOverlayRemove==='function')stageWizardHearingOverlayRemove(); if(JOURNAL_FOUNDATION_OBSERVER){JOURNAL_FOUNDATION_OBSERVER.disconnect();JOURNAL_FOUNDATION_OBSERVER=null;} if(FINISH_OUTCOME_OPEN)closeMatterFinishOutcomePicker();matterActionReturnReset(); document.body.classList.remove('stage-hearings-backdrop-open','journal-sheet-open','task-filter-open','matter-filter-open','premium-matter-picker-open','matter-actions-open','matter-event-backdrop-open','matter-event-dossier-backdrop-open','matter-finish-backdrop-open','matter-archive-backdrop-open','matter-export-backdrop-open'); var sh=$('#sheet');
   sh.style.removeProperty('transform');
   sh.style.removeProperty('opacity');
   sh.classList.remove('open');
@@ -5012,7 +5016,7 @@ var SETTINGS57_CHILD_ACTIVE=false;
 /* Settings v66: two groups, four distinct rows; reminders and backup are accessed from More only. */
 function settings57Row(icon,title,desc,act){
   return '<button class="settings57-row" type="button" data-act="'+esc(act)+'" aria-label="'+esc(title)+'">'+
-    '<span class="settings57-art" aria-hidden="true"><img src="settings57-'+esc(icon)+'.webp?v='+APP_BUILD+'" alt="" draggable="false"></span>'+
+    '<span class="settings57-art'+(icon==='bio'?' vault6111-bio-art':'')+'" aria-hidden="true">'+(icon==='bio'?vaultBioIcon():'<img src="settings57-'+esc(icon)+'.webp?v='+APP_BUILD+'" alt="" draggable="false">')+'</span>'+
     '<span class="settings57-copy"><strong>'+esc(title)+'</strong><small>'+esc(desc)+'</small></span>'+
     '<span class="settings57-chevron" aria-hidden="true">'+ico('chev','s')+'</span></button>';
 }
@@ -5029,6 +5033,7 @@ function sheetMoreService(){
       '<div class="settings57-heading"><h2>Настройки</h2><p>Параметры и управление приложением</p></div></header>'+
     settings57Section('Безопасность и конфиденциальность','lock',
       settings57Row('pin','Код доступа','Установка, изменение и отключение PIN-кода','pin')+
+      settings57Row('bio','Face ID',vaultBioRecord(META)?'Автоматическая разблокировка включена':'Настройка биометрического доступа','bio-settings')+
       settings57Row('lock','Автоматическая блокировка','Блокировка приложения при бездействии','settings57-auto')+
       settings57Row('privacy','Конфиденциальность','Скрытие персональных данных в уведомлениях','settings57-privacy'))+
     settings57Section('Управление данными','arch',
@@ -11438,8 +11443,8 @@ function sheetPin(){
   var foot='';
   if(pinEnabled()){
     foot='<div class="pin59-status pin59-status-on"><span class="pin59-status-dot"></span><b>PIN-шифрование включено</b></div>'+
-      '<div class="pin59-current-note"><span class="pin59-note-icon" aria-hidden="true">'+ico('lock','s')+'</span><p>База данных зашифрована. Для её открытия при новом запуске требуется установленный PIN. Сам код в базе не хранится.</p></div>'+
-      '<div class="pin59-warning" role="note"><span aria-hidden="true">'+ico('alert','s')+'</span><p>Отключение PIN переведёт базу на локальный ключ устройства. Подтвердите действие перед продолжением.</p></div>';
+      '<div class="pin59-current-note"><span class="pin59-note-icon" aria-hidden="true">'+ico('lock','s')+'</span><p>База данных зашифрована. Для её открытия при новом запуске требуется PIN или настроенный системный ключ доступа. Сам PIN в базе не хранится.</p></div>'+
+      '<div class="pin59-warning" role="note"><span aria-hidden="true">'+ico('alert','s')+'</span><p>Отключение PIN переведёт базу на локальный ключ устройства и отключит Face ID. После смены PIN настройте Face ID заново.</p></div>';
     foot += '<button class="settings60-change-link" type="button" data-act="settings60-pin-change">Сменить PIN-код '+ico('chev','s')+'</button>';
     openSheet('<div class="pin59-content">'+head+foot+'</div>'+
       '<button class="btn ghost pin59-disable" type="button" data-act="pin-off">Отключить PIN-шифрование</button>');
@@ -11463,7 +11468,7 @@ function sheetPin(){
 }
 
 function vault6108ClearPinFields(){
-  ['#vault6107-current-pin','#settings60-old-pin','#settings60-new-pin','#settings60-again-pin','#pin1','#pin2'].forEach(function(sel){var field=$(sel);if(field&&typeof field.value==='string')field.value='';});
+  ['#vault6107-current-pin','#settings60-old-pin','#settings60-new-pin','#settings60-again-pin','#pin1','#pin2','#vault6111-bio-pin'].forEach(function(sel){var field=$(sel);if(field&&typeof field.value==='string')field.value='';});
 }
 function vault6108PinStatus(message){var status=$('#vault6108-pin-status');if(status){status.textContent=message||'';status.hidden=!message;}}
 function vault6108PinOffDialog(trigger){
@@ -11631,6 +11636,150 @@ function toggleNotify(){
 /* =====================================================================
    LOCK
    ===================================================================== */
+/* 6.111 — opt-in WebAuthn PRF: wrap the existing PIN-derived AES key,
+   never store the PIN, an unwrapped key, or the PRF output. No server calls. */
+var BIO_SETUP=null,BIO_REQUEST=null,BIO_AUTO_TRIED=false,BIO_AUTO_ON_LOCK=false;
+function vaultBioSupported(){return !!(window.isSecureContext&&window.PublicKeyCredential&&navigator.credentials&&navigator.credentials.create&&navigator.credentials.get&&location.hostname);}
+function vaultBioRecord(meta){
+  try{var b=meta&&meta.mode==='pin'&&meta.bio;
+    return b&&b.v===1&&b.origin===location.origin&&b.scope===meta.salt&&typeof b.id==='string'&&b.id.length<=4096&&unb64(b.id).length>0&&unb64(b.prfSalt).length===32&&b.wrapped&&b.wrapped.v===3&&unb64(b.wrapped.iv).length===12&&typeof b.wrapped.data==='string'&&b.wrapped.data.length<8192?b:null;
+  }catch(e){return null;}
+}
+function vaultBioRandom(){return crypto.getRandomValues(new Uint8Array(32));}
+function vaultBioUrl(bytes){return b64(bytes).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function vaultBioIcon(){return '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3m-8 0H5a2 2 0 0 1-2-2v-3M8 9v2m8-2v2m-4-1v4h-1m-3 2c2 2 6 2 8 0"/></svg>';}
+function vaultBioGet(record,signal){
+  var challenge=vaultBioRandom();
+  // Invoke synchronously from the gesture on retry; automatic modal requests
+  // are best effort because Safari may require transient user activation.
+  var result=navigator.credentials.get({publicKey:{challenge:challenge,rpId:location.hostname,allowCredentials:[{type:'public-key',id:unb64(record.id),transports:['internal']}],userVerification:'required',timeout:25000,extensions:{prf:{eval:{first:unb64(record.prfSalt)}}}},signal:signal});
+  return Promise.resolve(result).then(async function(cred){
+    if(!cred||cred.type!=='public-key'||b64(cred.rawId)!==record.id)throw new Error('Не найден настроенный ключ доступа');
+    var response=cred.response,client=JSON.parse(new TextDecoder().decode(response.clientDataJSON)),auth=new Uint8Array(response.authenticatorData);
+    if(client.type!=='webauthn.get'||client.challenge!==vaultBioUrl(challenge)||client.origin!==location.origin||client.crossOrigin===true||auth.length<37||(auth[32]&5)!==5)throw new Error('Не подтверждена личность');
+    var rpHash=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(location.hostname)));
+    if(b64(auth.slice(0,32))!==b64(rpHash))throw new Error('Неверный домен ключа доступа');
+    var ext=cred.getClientExtensionResults(),prf=ext&&ext.prf&&ext.prf.results&&ext.prf.results.first;
+    if(!prf||prf.byteLength!==32)throw new Error('Устройство не предоставило ключ шифрования PRF. Используйте PIN.');
+    try{return await crypto.subtle.importKey('raw',prf,'AES-GCM',false,['encrypt','decrypt']);}
+    finally{try{new Uint8Array(prf).fill(0);}catch(e){}}
+  });
+}
+async function vaultBioWrap(key,record,wrappingKey){
+  var raw=new Uint8Array(await crypto.subtle.exportKey('raw',key));
+  try{return await encryptObj({key:b64(raw),origin:record.origin,scope:record.scope,id:record.id},wrappingKey);}
+  finally{raw.fill(0);}
+}
+async function vaultBioUnwrap(record,wrappingKey){
+  var data=await decryptObj(record.wrapped,wrappingKey);
+  if(!data||data.origin!==record.origin||data.scope!==record.scope||data.id!==record.id)throw new Error('Ключ доступа не соответствует базе');
+  var raw=unb64(data.key);if(raw.length!==32)throw new Error('Повреждён ключ доступа');
+  try{return await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);}finally{raw.fill(0);data.key='';}
+}
+function vaultBioRetryVisibility(){
+  var b=$('#vault6111-bio-retry'),space=$('#vault6111-bio-space');if(!b&&!space)return;
+  var visible=!!(vaultBioRecord(META)&&vaultBioSupported()&&!VAULT_UNSAVED_LOCK&&!unlocked&&!SETTINGS60_LOCK_PENDING&&$('#lock').classList.contains('on')&&$('#lock-pad').style.display!=='none'&&!BIO_REQUEST&&BIO_AUTO_TRIED);
+  if(visible&&space){space.outerHTML='<button type="button" id="vault6111-bio-retry" aria-label="Повторить Face ID">'+vaultBioIcon()+'</button>';b=$('#vault6111-bio-retry');}
+  else if(!visible&&b){b.outerHTML='<span id="vault6111-bio-space" class="vault6108-pad-space" aria-hidden="true"></span>';b=null;}
+  if(b)b.disabled=VAULT_PIN_BUSY;
+}
+function vaultBioCancel(){
+  var request=BIO_REQUEST;BIO_REQUEST=null;
+  if(request){clearTimeout(request.timer);try{request.controller.abort();}catch(e){}$('#lock').removeAttribute('aria-busy');}
+  vaultBioRetryVisibility();
+}
+function vaultBioAuto(){
+  if(BIO_AUTO_TRIED||!vaultBioRecord(META)||!vaultBioSupported()||document.hidden||unlocked||VAULT_UNSAVED_LOCK||SETTINGS60_LOCK_PENDING||VAULT_BUSY||VAULT_PIN_BUSY||pinBuf||!$('#lock').classList.contains('on')||$('#lock-pad').style.display==='none')return;
+  BIO_AUTO_TRIED=true;void vaultBioUnlock();
+}
+async function vaultBioUnlock(){
+  var record=vaultBioRecord(META);
+  if(!record||!vaultBioSupported()||BIO_REQUEST||unlocked||VAULT_UNSAVED_LOCK||SETTINGS60_LOCK_PENDING||VAULT_BUSY||VAULT_PIN_BUSY||document.hidden||!$('#lock').classList.contains('on')||$('#lock-pad').style.display==='none')return false;
+  BIO_AUTO_TRIED=true;pinBuf='';paintDots();
+  var request={controller:new AbortController(),timer:null};BIO_REQUEST=request;vaultBioRetryVisibility();
+  $('#lock').setAttribute('aria-busy','true');$('#lock-msg').textContent='Подтвердите личность через Face ID';
+  request.timer=setTimeout(function(){if(BIO_REQUEST!==request)return;vaultBioCancel();$('#lock-msg').textContent='Введите PIN или повторите Face ID';lock6110Refresh();},27000);
+  try{
+    var wrappingKey=await vaultBioGet(record,request.controller.signal);
+    if(BIO_REQUEST!==request||document.hidden||unlocked)return false;
+    var key=await vaultBioUnwrap(record,wrappingKey),payload=await idbGet('state'),meta=await vaultReadMeta(payload),actual=vaultBioRecord(meta);
+    if(!payload||!payload.revision||!actual||JSON.stringify(actual)!==JSON.stringify(record))throw new Error('Настройки доступа изменились. Введите PIN.');
+    var data=await decryptObj(payload,key);vaultValidateState(data);var next=mergeState(clone(data));
+    // A cancelled prompt, PIN input, hidden screen or changed lock must never
+    // publish decrypted data even if the system delivers a late assertion.
+    if(BIO_REQUEST!==request||document.hidden||unlocked||VAULT_PIN_BUSY||VAULT_UNSAVED_LOCK||SETTINGS60_LOCK_PENDING||VAULT_BUSY||!$('#lock').classList.contains('on'))return false;
+    vaultAdoptCommit(payload);META=meta;SESSION_KEY=key;S=next;mem=clone(next);unlocked=true;putMeta();
+    vault6110PinReset();vaultBioCancel();hiddenAt=0;vaultUncover();
+    try{afterUnlock();}catch(e){console.error('UI refresh after biometric unlock failed',e);refreshFixedChrome();}
+    return true;
+  }catch(e){if(BIO_REQUEST===request)$('#lock-msg').textContent='Введите PIN или повторите Face ID';return false;}
+  finally{if(BIO_REQUEST===request){vaultBioCancel();if(!unlocked&&!document.hidden)$('#lock-msg').textContent='Введите PIN или повторите Face ID';lock6110Refresh();}}
+}
+function vaultBioClearSetup(){
+  var p=BIO_SETUP;BIO_SETUP=null;if(!p)return;clearTimeout(p.timer);if(p.controller)try{p.controller.abort();}catch(e){}p.key=null;
+}
+function vaultBioStatus(msg){var e=$('#vault6111-bio-status');if(e){e.hidden=!msg;e.textContent=msg||'';}}
+function vaultBioSetupValid(p){return !!(p&&BIO_SETUP===p&&p.key&&p.root&&p.root.isConnected&&$('#sheet').classList.contains('open')&&p.session===SESSION_KEY&&p.scope===META.salt&&unlocked&&!document.hidden&&!VAULT_LOCK_AFTER);}
+function sheetVaultBio(){
+  var enabled=!!vaultBioRecord(META),supported=vaultBioSupported();
+  var text=enabled?'При запуске и после автоблокировки автоматически запрашивается подтверждение личности. Для каждого возврата выберите в настройках автоблокировки «Сразу при возвращении». PIN остаётся резервным способом.':!pinEnabled()?'Сначала установите PIN-код. Он необходим для резервного доступа.':!supported?'Биометрический доступ недоступен в этом браузере. PIN продолжит работать.':'Настройте ключ доступа один раз. Face ID будет запрашиваться при запуске и сразу при возвращении в приложение, если это разрешено iOS. Интервал блокировки можно изменить в настройках.';
+  var inner='<div class="settings60-minihead"><span>БИОМЕТРИЧЕСКИЙ ДОСТУП</span><i></i></div>'+settings60Card('<div id="vault6111-bio-form" class="settings60-form vault6111-bio-form"><div class="vault6111-bio-head">'+vaultBioIcon()+'<b>'+(enabled?'Face ID настроен':'Face ID не настроен')+'</b></div><p class="vault6111-bio-copy">'+esc(text)+'</p>'+
+    (pinEnabled()&&(supported||enabled)?'<div id="vault6111-bio-controls"><label for="vault6111-bio-pin">Действующий PIN</label><input id="vault6111-bio-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••"><button type="button" class="settings60-gold-action" data-act="'+(enabled?'bio-disable':'bio-prepare')+'">'+(enabled?'Отключить Face ID':'Подтвердить PIN')+'</button></div>':'')+'<p id="vault6111-bio-status" role="status" hidden></p></div>')+settings60Info('Используется системный ключ доступа. iOS может запросить код устройства или дополнительное подтверждение. При отсутствии криптографической поддержки PRF доступ по PIN сохраняется.','warning');
+  settings60Page('Face ID','Автоматическая разблокировка','pin',inner);var art=$('#sheet .settings60-head-icon');if(art){art.classList.add('vault6111-bio-art');art.innerHTML=vaultBioIcon();}
+}
+async function vaultBioVerifyPin(pin,extractable){
+  if(!/^\d{4}$/.test(pin))throw new Error('Введите действующий PIN из четырёх цифр.');
+  if(vault6110PinState().until>Date.now())throw new Error('Слишком много попыток PIN. Повторите позже.');
+  var key=await deriveKey(pin,META.salt,extractable);
+  try{await decryptObj(await encryptObj({ok:true},SESSION_KEY),key);}catch(e){vault6110PinFailure();throw new Error('Неверный действующий PIN');}
+  vault6110PinReset();return key;
+}
+function vaultBioControls(action,label,note){var c=$('#vault6111-bio-controls');if(c)c.innerHTML='<p class="vault6111-bio-copy">'+esc(note)+'</p><button type="button" class="settings60-gold-action" data-act="'+action+'">'+esc(label)+'</button>';}
+async function vaultBioPrepare(){
+  var field=$('#vault6111-bio-pin'),root=$('#vault6111-bio-form');if(!field||!root||!pinEnabled()||!vaultBioSupported()||vaultBioRecord(META))return;
+  var pin=field.value;field.value='';field.blur();vaultBioClearSetup();var begun=false;
+  try{vaultBegin();begun=true;var session=SESSION_KEY,scope=META.salt,key=await vaultBioVerifyPin(pin,true);pin='';
+    if(!root.isConnected||document.hidden||VAULT_LOCK_AFTER||SESSION_KEY!==session)throw new Error('Настройка прервана. Повторите ввод PIN.');
+    var p={key:key,scope:scope,session:session,root:root,record:null,controller:null,timer:null};BIO_SETUP=p;
+    p.timer=setTimeout(function(){if(BIO_SETUP===p){vaultBioClearSetup();if(root.isConnected&&unlocked&&!document.hidden){sheetVaultBio();vaultBioStatus('Время настройки истекло. Повторите ввод PIN.');}}},120000);
+    vaultBioStatus('');vaultBioControls('bio-create','Включить Face ID','PIN подтверждён. Создайте системный ключ доступа.');
+  }catch(e){vaultBioStatus(e.message||'Не удалось подтвердить PIN');}finally{pin='';if(begun)vaultEnd();}
+}
+async function vaultBioCreate(){
+  var p=BIO_SETUP;if(!vaultBioSetupValid(p)||p.record){if(unlocked&&!document.hidden){sheetVaultBio();vaultBioStatus('Настройка прервана. Повторите ввод PIN.');}return;}var begun=false;
+  try{vaultBegin();begun=true;p.controller=new AbortController();var salt=vaultBioRandom();
+    var credential=await navigator.credentials.create({publicKey:{challenge:vaultBioRandom(),rp:{id:location.hostname,name:'Ежедневник адвоката'},user:{id:vaultBioRandom(),name:'Личный кабинет',displayName:'Ежедневник адвоката'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',residentKey:'required',userVerification:'required'},attestation:'none',timeout:60000,extensions:{prf:{eval:{first:salt}}}},signal:p.controller.signal});
+    if(!vaultBioSetupValid(p)||!credential||credential.type!=='public-key'||!credential.rawId||!credential.rawId.byteLength)throw new Error('Настройка прервана');
+    var ext=credential.getClientExtensionResults();if(ext&&ext.prf&&ext.prf.enabled===false)throw new Error('Ключ доступа не поддерживает PRF. Используйте PIN.');
+    // Require a successful assertion, not just registration, before committing.
+    var first=ext&&ext.prf&&ext.prf.results&&ext.prf.results.first;if(first)try{new Uint8Array(first).fill(0);}catch(e){}
+    p.record={v:1,origin:location.origin,scope:p.scope,id:b64(credential.rawId),prfSalt:b64(salt)};p.controller=null;
+    vaultBioControls('bio-finish','Проверить Face ID','Подтвердите созданный ключ. Это проверит, что он может расшифровать базу.');vaultBioStatus('');
+  }catch(e){vaultBioClearSetup();if(p.root.isConnected&&unlocked&&!document.hidden){sheetVaultBio();vaultBioStatus('Face ID не включён. '+(e.name==='NotAllowedError'?'Запрос отменён или недоступен.':e.message||'Не удалось создать ключ.'));}}finally{if(begun)vaultEnd();}
+}
+async function vaultBioCommitMeta(next,immediate){
+  if(!(await flushSave()))throw new Error('Не удалось сохранить текущую базу');
+  var snapshot=clone(S);if(immediate){snapshot.settings.lockOnReturn=true;snapshot.settings.autoLockMinutes=0;}
+  var payload=await encryptObj(snapshot,SESSION_KEY),committed=await vaultCommit(payload,next,VAULT_REV);
+  vaultAdoptCommit(committed);META=next;if(immediate)S=snapshot;mem=snapshot;putMeta();
+}
+async function vaultBioFinish(){
+  var p=BIO_SETUP;if(!vaultBioSetupValid(p)||!p.record){if(unlocked&&!document.hidden){sheetVaultBio();vaultBioStatus('Настройка прервана. Повторите ввод PIN.');}return;}var begun=false;
+  try{vaultBegin();begun=true;p.controller=new AbortController();var wrappingKey=await vaultBioGet(p.record,p.controller.signal);
+    if(!vaultBioSetupValid(p))throw new Error('Настройка прервана');
+    p.record.wrapped=await vaultBioWrap(p.key,p.record,wrappingKey);
+    var key=await vaultBioUnwrap(p.record,wrappingKey);await decryptObj(await encryptObj({ok:true},SESSION_KEY),key);
+    if(!vaultBioSetupValid(p))throw new Error('Настройка прервана');
+    var next=clone(META);next.bio=clone(p.record);await vaultBioCommitMeta(next,true);
+    vaultBioClearSetup();if(!document.hidden&&!VAULT_LOCK_AFTER){sheetVaultBio();toast('Face ID настроен');}
+  }catch(e){vaultBioClearSetup();if(p.root.isConnected&&unlocked&&!document.hidden){sheetVaultBio();vaultBioStatus('Face ID не включён. '+(e.name==='NotAllowedError'?'Запрос отменён или недоступен.':e.message||'Не удалось проверить ключ.'));}}finally{if(begun)vaultEnd();}
+}
+async function vaultBioDisable(){
+  var field=$('#vault6111-bio-pin');if(!field||!vaultBioRecord(META))return;var pin=field.value;field.value='';field.blur();var begun=false;
+  try{vaultBegin();begun=true;await vaultBioVerifyPin(pin,false);pin='';if(document.hidden||VAULT_LOCK_AFTER)throw new Error('Операция прервана');var next=clone(META);delete next.bio;await vaultBioCommitMeta(next);if(!document.hidden&&!VAULT_LOCK_AFTER){sheetVaultBio();toast('Face ID отключён');}}
+  catch(e){vaultBioStatus(e.message||'Не удалось отключить Face ID');}finally{pin='';if(begun)vaultEnd();}
+}
+
 var pinBuf='';
 var VAULT6110_PIN_KEY='advokat_pin_attempts_v1',VAULT6110_PIN_STATE=null,VAULT6110_PIN_TIMER=null;
 function vault6110PinState(){
@@ -11651,25 +11800,27 @@ function vault6110PinWait(){
   var lock=$('#lock'),pad=$('#lock-pad');if(!lock||!pad)return false;
   var seconds=pinEnabled()?Math.max(0,Math.ceil((vault6110PinState().until-Date.now())/1000)):0;
   var show=seconds>0&&lock.classList.contains('on')&&pad.style.display!=='none'&&!SETTINGS60_LOCK_PENDING&&!VAULT_BUSY;
-  pad.querySelectorAll('button').forEach(function(b){b.disabled=show;});
-  if(show){lock.classList.add('vault6110-wait');$('#lock-msg').textContent='Повторите ввод через '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');VAULT6110_PIN_TIMER=setTimeout(vault6110PinWait,250);return true;}
+  pad.querySelectorAll('button[data-n]').forEach(function(b){b.disabled=show;});
+  if(show){lock.classList.add('vault6110-wait');if(!BIO_REQUEST)$('#lock-msg').textContent='Повторите ввод через '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');VAULT6110_PIN_TIMER=setTimeout(vault6110PinWait,250);return true;}
   if(lock.classList.contains('vault6110-wait')){lock.classList.remove('vault6110-wait');if(lock.classList.contains('on')&&pad.style.display!=='none'&&!VAULT_PIN_BUSY&&!SETTINGS60_LOCK_PENDING&&!VAULT_BUSY)$('#lock-msg').textContent='Введите PIN для продолжения';}
   return false;
 }
 function drawPad(){
-  $('#lock-pad').innerHTML=[1,2,3,4,5,6,7,8,9].map(function(n){return '<button type="button" data-n="'+n+'">'+n+'</button>';}).join('')+'<span class="vault6108-pad-space" aria-hidden="true"></span><button type="button" data-n="0">0</button><button type="button" class="vault6108-del" data-n="del" aria-label="Удалить последнюю цифру">'+ico('left')+'</button>';
+  $('#lock-pad').innerHTML=[1,2,3,4,5,6,7,8,9].map(function(n){return '<button type="button" data-n="'+n+'">'+n+'</button>';}).join('')+'<span id="vault6111-bio-space" class="vault6108-pad-space" aria-hidden="true"></span><button type="button" data-n="0">0</button><button type="button" class="vault6108-del" data-n="del" aria-label="Удалить последнюю цифру">'+ico('left')+'</button>';
 }
 function lockShow(msg){pinBuf='';paintDots();$('#lock-msg').textContent=msg||'Введите PIN для расшифровки базы';$('#lock').classList.add('on');$('#lock').removeAttribute('aria-busy');$('#lock-dots').classList.remove('shake');lock6110Refresh();}
-function lock6110Refresh(){if(typeof vault6110PinWait==='function')vault6110PinWait();}
+function lock6110Refresh(){if(typeof vault6110PinWait==='function')vault6110PinWait();if(typeof vaultBioRetryVisibility==='function')vaultBioRetryVisibility();}
 function paintDots(){document.querySelectorAll('#lock-dots i').forEach(function(d,i){d.classList.toggle('f',i<pinBuf.length);});}
 function pinPress(n){
   if(VAULT_PIN_BUSY||SETTINGS60_LOCK_PENDING||VAULT_BUSY||!pinEnabled()||document.hidden||!$('#lock').classList.contains('on')||$('#lock-pad').style.display==='none')return;
   if(vault6110PinWait())return;
+  if(BIO_REQUEST){vaultBioCancel();$('#lock-msg').textContent='Введите PIN для продолжения';}
+  BIO_AUTO_TRIED=true;vaultBioRetryVisibility();
   if(n==='del'){pinBuf=pinBuf.slice(0,-1);paintDots();return;}
   if(!/^\d$/.test(String(n))||pinBuf.length>=4)return;
   pinBuf+=n;paintDots();vib(6);
   if(pinBuf.length===4){
-    var attempt=pinBuf,hadUnsaved=VAULT_UNSAVED_LOCK;VAULT_PIN_BUSY=true;
+    var attempt=pinBuf,hadUnsaved=VAULT_UNSAVED_LOCK;VAULT_PIN_BUSY=true;vaultBioRetryVisibility();
     $('#lock-msg').textContent='Проверяем код…';$('#lock').setAttribute('aria-busy','true');
     unlockWithPin(attempt).then(function(ok){
       pinBuf='';paintDots();
@@ -11677,7 +11828,7 @@ function pinPress(n){
       if(ok&&document.hidden){settings60LockVault('Введите PIN для продолжения');return;}
       if(ok){vaultUncover();if(hadUnsaved){SETTINGS60_LAST_ACTIVITY=Date.now();schedule();toast('Изменения ещё не сохранены. Создайте резервную копию.');}else afterUnlock();}
       else{$('#lock-dots').classList.add('shake');$('#lock-msg').textContent='Неверный PIN или база недоступна';vib([40,60,40]);setTimeout(function(){$('#lock-dots').classList.remove('shake');},420);}
-    }).finally(function(){VAULT_PIN_BUSY=false;$('#lock').removeAttribute('aria-busy');vault6110PinWait();});
+    }).finally(function(){VAULT_PIN_BUSY=false;$('#lock').removeAttribute('aria-busy');lock6110Refresh();});
   }
 }
 
@@ -11989,7 +12140,7 @@ document.addEventListener('click', function(ev){
   // Remember the parent only when a Settings row opens a nested screen.
   // Other entry points (including the main «Ещё» tools) remain unchanged.
   if(el.closest && el.closest('#sheet.settings-premium-v57') &&
-     ['pin','settings57-auto','settings57-privacy','notify-sheet',
+     ['pin','bio-settings','settings57-auto','settings57-privacy','notify-sheet',
       'backup-sheet','settings57-clear','settings60-pin-change'].indexOf(a)>=0){
     SETTINGS57_CHILD_ACTIVE=true;
   }
@@ -12421,6 +12572,11 @@ document.addEventListener('click', function(ev){
     case 'p-save': profileSave();break;
     case 'p-photo-select': {var picker=$('#p-photo-file');if(picker)picker.click();break;}
     case 'pin': sheetPin();break;
+    case 'bio-settings': sheetVaultBio();break;
+    case 'bio-prepare': void vaultBioPrepare();break;
+    case 'bio-create': void vaultBioCreate();break;
+    case 'bio-finish': void vaultBioFinish();break;
+    case 'bio-disable': void vaultBioDisable();break;
     case 'pin-set': {var a1=$('#pin1').value,b1=$('#pin2').value;if(!/^\d{4}$/.test(a1)){toast('Нужны 4 цифры');break;}if(a1!==b1){toast('Коды не совпадают');break;}$('#pin1').blur();$('#pin2').blur();vault6108ClearPinFields();enablePinEncryption(a1).then(function(){if(unlocked&&!SETTINGS60_LOCK_PENDING&&!document.hidden){sheetPin();render();toast('PIN-шифрование включено');}}).catch(function(e){toast(e.message||'Не удалось включить PIN');});break;}
     case 'pin-off': sheetVaultDisablePin();break;
     case 'vault-pin-off-apply': vault6108PinOffDialog(el);break;
@@ -12664,7 +12820,7 @@ document.addEventListener('keydown',function(e){
 document.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){if(!unlocked)return;go(b.dataset.tab);vib(5);};});
 $('#fab').onclick=function(){if(!unlocked)return;vib(); if(S.ui.tab==='matters' && !$('#page').classList.contains('open')){ closeSheet(); editMatter(null); } else sheetQuickAdd();};
 $('#scrim').onclick=function(){if(typeof stageWizardHearingBack==='function'&&stageWizardHearingBack())return;if(MATTER_ACTION_RETURN && $('#sheet').classList.contains('open')){appBack();return;}if($('#page').classList.contains('open')&&$('#sheet').classList.contains('open'))closeSheet();else closeAll();};
-$('#lock-pad').onclick=function(e){var b=e.target.closest('button');if(b&&b.dataset.n)pinPress(b.dataset.n);};
+$('#lock-pad').onclick=function(e){var b=e.target.closest('button');if(!b)return;if(b.id==='vault6111-bio-retry')void vaultBioUnlock();else if(b.dataset.n)pinPress(b.dataset.n);};
 document.addEventListener('keydown',function(e){
   if(!$('#lock').classList.contains('on')||$('#lock-pad').style.display==='none'||e.ctrlKey||e.metaKey||e.altKey)return;
   if(/^\d$/.test(e.key)||e.key==='Backspace'||e.key==='Delete'){e.preventDefault();if(!e.repeat)pinPress(/^\d$/.test(e.key)?e.key:'del');}
@@ -13176,7 +13332,7 @@ async function boot(){
   drawPad();
   try{
     var payload=await idbGet('state');META=await vaultReadMeta(payload);
-    if(pinEnabled()){if(!payload)throw new Error('Защищённая база отсутствует');vaultCover('Введите PIN для расшифровки базы',false);return;}
+    if(pinEnabled()){if(!payload)throw new Error('Защищённая база отсутствует');vaultCover('Введите PIN для расшифровки базы',false);vaultBioAuto();return;}
     await bootLoadDevice(payload,META);vaultUncover();
   }catch(e){
     /* 5.0.91 DATA-SAFETY: никогда не подменяем ошибку чтения пустой базой.
@@ -13198,13 +13354,13 @@ async function boot(){
 boot();
 
 document.addEventListener('visibilitychange',function(){
-  if(document.hidden){if($('#settings67-dialog.vault6110-backup-dialog'))settings67DismissDialog(true);COURTS74_RESTORED_AT=0;hiddenAt=Date.now();if(pinEnabled()&&unlocked&&!VAULT_UNSAVED_LOCK)vaultCover('Защита данных',true);if(unlocked&&!VAULT_BUSY&&!SETTINGS60_LOCK_PENDING)flushSave();return;}
-  if(!unlocked||VAULT_UNSAVED_LOCK)lock6110Refresh();
+  if(document.hidden){if(!unlocked&&!BIO_REQUEST&&!VAULT_PIN_BUSY){BIO_AUTO_TRIED=false;pinBuf='';paintDots();}if($('#settings67-dialog.vault6110-backup-dialog'))settings67DismissDialog(true);COURTS74_RESTORED_AT=0;hiddenAt=Date.now();if(pinEnabled()&&unlocked&&!VAULT_UNSAVED_LOCK)vaultCover('Защита данных',true);if(unlocked&&!VAULT_BUSY&&!SETTINGS60_LOCK_PENDING)flushSave();return;}
+  if(!unlocked||VAULT_UNSAVED_LOCK){lock6110Refresh();vaultBioAuto();}
   if(VAULT_UNSAVED_LOCK||SETTINGS60_LOCK_PENDING)return;
   var awayMs=hiddenAt?Date.now()-hiddenAt:0;
   var mins=settings60LockValue();
   if(pinEnabled()&&unlocked&&mins!=='off'&&hiddenAt&&awayMs >= (mins===0?0:mins*60000)){
-    hiddenAt=0;settings60LockVault('Введите PIN после возврата в приложение');return;
+    hiddenAt=0;settings60LockVault('Введите PIN после возврата в приложение',true);return;
   }
   if(VAULT_BUSY)return;
   if(unlocked&&!SETTINGS60_LOCK_PENDING){
@@ -13235,10 +13391,12 @@ document.addEventListener('visibilitychange',function(){
    pageshow can occur without a normal cold boot. Force the main page to «Сегодня». */
 window.addEventListener('pageshow',function(event){
   /* 5.0.926: initial load is already rendered by boot(); only BFCache restores need a refresh. */
-  if(!event.persisted || !unlocked || SETTINGS60_LOCK_PENDING||VAULT_BUSY||VAULT_UNSAVED_LOCK)return;
+  if(!event.persisted)return;
+  if(!unlocked){vaultBioAuto();return;}
+  if(SETTINGS60_LOCK_PENDING||VAULT_BUSY||VAULT_UNSAVED_LOCK)return;
   var mins=settings60LockValue();
   if(pinEnabled()&&mins!=='off'&&hiddenAt&&Date.now()-hiddenAt>=(mins===0?0:mins*60000)){
-    hiddenAt=0;settings60LockVault('Введите PIN после возврата в приложение');return;
+    hiddenAt=0;settings60LockVault('Введите PIN после возврата в приложение',true);return;
   }
   vaultUncover();
   if(courts74RestoreReturn()||courts74JustRestored()){hiddenAt=0;schedule();settleFixedChrome();return;}
@@ -13358,7 +13516,7 @@ if('serviceWorker' in navigator){
   window.addEventListener('online',function(){app659Probe(true);vaultRefreshOffline();});
 }
 if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(function(){});}
-window.addEventListener('pagehide',function(){if($('#settings67-dialog.vault6110-backup-dialog'))settings67DismissDialog(true);if(unlocked){if(!hiddenAt)hiddenAt=Date.now();if(pinEnabled()&&!VAULT_UNSAVED_LOCK)vaultCover('Защита данных',true);if(!VAULT_BUSY&&!SETTINGS60_LOCK_PENDING)flushSave();}});
+window.addEventListener('pagehide',function(){vaultBioCancel();vaultBioClearSetup();if($('#settings67-dialog.vault6110-backup-dialog'))settings67DismissDialog(true);if(unlocked){if(!hiddenAt)hiddenAt=Date.now();if(pinEnabled()&&!VAULT_UNSAVED_LOCK)vaultCover('Защита данных',true);if(!VAULT_BUSY&&!SETTINGS60_LOCK_PENDING)flushSave();}});
 window.addEventListener('offline',function(){vaultRefreshOffline();if(unlocked)toast('Нет подключения к интернету');});
 window.addEventListener('online',function(){if(unlocked)toast('Подключение восстановлено');});
 

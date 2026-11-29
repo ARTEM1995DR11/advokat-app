@@ -93,9 +93,9 @@ body #lock #lock-pad .vault6108-del{color:#946321;}body #lock #lock-pad .vault61
 
 /* 6.109 — approved premium PIN composition. Decorations are local assets; all controls remain live. */
 html:has(body.vault6107-covered),body.vault6107-covered{background:#f6ead5!important;}
-body #lock,body.light #lock{background:#f6ead5 url('pin6109-marble.webp?v=6711') center/100% 100% no-repeat!important;padding:calc(env(safe-area-inset-top,0px) + 12px) 18px calc(env(safe-area-inset-bottom,0px) + 18px)!important;}
+body #lock,body.light #lock{background:#f6ead5 url('pin6109-marble.webp?v=6712') center/100% 100% no-repeat!important;padding:calc(env(safe-area-inset-top,0px) + 12px) 18px calc(env(safe-area-inset-bottom,0px) + 18px)!important;}
 body #lock .vault6108-lock-content{width:min(100%,420px);}
-body #lock .lg.vault6109-emblem,body.light #lock .lg.vault6109-emblem{width:min(65vw,235px);height:auto;aspect-ratio:481/292;margin:0 0 7px;border:0;border-radius:0;background:transparent url('pin6109-emblem.webp?v=6711') center/contain no-repeat;box-shadow:none;position:relative;flex:none;}
+body #lock .lg.vault6109-emblem,body.light #lock .lg.vault6109-emblem{width:min(65vw,235px);height:auto;aspect-ratio:481/292;margin:0 0 7px;border:0;border-radius:0;background:transparent url('pin6109-emblem.webp?v=6712') center/contain no-repeat;box-shadow:none;position:relative;flex:none;}
 body #lock .lg.vault6109-emblem svg{visibility:hidden;}
 #lock .vault6108-lock-kicker{font:700 clamp(10px,3vw,13px)/1.4 Georgia,'Times New Roman',serif;letter-spacing:.24em;color:#704617;}
 body #lock h2{font:700 clamp(22px,7.2vw,33px)/1.14 Georgia,'Times New Roman',serif!important;letter-spacing:-.025em;margin:10px 0 0!important;color:#102039!important;}
@@ -129,3 +129,16 @@ body #lock.vault6110-wait #lock-pad button:disabled{opacity:.53;cursor:default;t
 #settings67-dialog .vault6110-passform input:focus{outline:2px solid #b78a45;outline-offset:2px;}
 #settings67-dialog .vault6110-error{color:#923c2e;font-size:13px;margin:8px 0 0!important;}
 #settings67-dialog.vault6110-backup-dialog .settings67-dialog-actions button{min-height:48px;white-space:normal;font-size:15px;}
+
+/* 6.111 — fallback biometric retry occupies the previously empty key slot. */
+body #lock #lock-pad #vault6111-bio-retry{color:#956321;}
+body #lock #lock-pad #vault6111-bio-retry svg{width:30px;height:30px;}
+body #lock #lock-pad #vault6111-bio-retry:disabled{opacity:.5;}
+#sheet .vault6111-bio-head{display:flex;align-items:center;gap:12px;color:#182a44;font:700 18px/1.35 Georgia,serif;margin-bottom:12px;}
+#sheet .vault6111-bio-head svg{width:38px;height:38px;flex:none;color:#a6732a;}
+#sheet .vault6111-bio-copy{font:400 14px/1.55 -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:#40516a;margin:0 0 15px;}
+#sheet #vault6111-bio-status{font:500 14px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:#923c2e;margin:12px 0 0;overflow-wrap:anywhere;}
+#sheet #vault6111-bio-status[hidden]{display:none;}
+
+#sheet .vault6111-bio-art{box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:15px;border:1px solid #c29b55;background:linear-gradient(145deg,#fff9e9,#f0d4a2);box-shadow:inset 0 0 0 2px #fff6de,0 2px 4px #996d3033;color:#9f6c28;}
+#sheet .vault6111-bio-art svg{width:58%;height:58%;color:#9f6c28;}
