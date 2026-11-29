@@ -6,8 +6,8 @@
 
 /* Read the visible version and build from the same HTML metadata as the app shell.
    This prevents a stale Settings version when a new ZIP updates CSS, JS and SW. */
-var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.111';
-var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6712';
+var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.112';
+var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6713';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -5015,9 +5015,9 @@ function renderMore(){
 var SETTINGS57_CHILD_ACTIVE=false;
 /* Settings v66: two groups, four distinct rows; reminders and backup are accessed from More only. */
 function settings57Row(icon,title,desc,act){
-  return '<button class="settings57-row" type="button" data-act="'+esc(act)+'" aria-label="'+esc(title)+'">'+
-    '<span class="settings57-art'+(icon==='bio'?' vault6111-bio-art':'')+'" aria-hidden="true">'+(icon==='bio'?vaultBioIcon():'<img src="settings57-'+esc(icon)+'.webp?v='+APP_BUILD+'" alt="" draggable="false">')+'</span>'+
-    '<span class="settings57-copy"><strong>'+esc(title)+'</strong><small>'+esc(desc)+'</small></span>'+
+  return '<button class="settings57-row" type="button" data-act="'+esc(act)+'" aria-label="'+esc(title+(icon==='bio'?', '+vaultBioUiState().label:''))+'">'+
+    '<span class="settings57-art" aria-hidden="true">'+settings60Icon(icon)+'</span>'+
+    '<span class="settings57-copy">'+(icon==='bio'?'<span class="vault6112-row-title"><strong>'+esc(title)+'</strong>'+vaultBioBadge()+'</span>':'<strong>'+esc(title)+'</strong>')+'<small>'+esc(desc)+'</small></span>'+
     '<span class="settings57-chevron" aria-hidden="true">'+ico('chev','s')+'</span></button>';
 }
 function settings57Section(label,icon,rows){
@@ -5033,7 +5033,7 @@ function sheetMoreService(){
       '<div class="settings57-heading"><h2>Настройки</h2><p>Параметры и управление приложением</p></div></header>'+
     settings57Section('Безопасность и конфиденциальность','lock',
       settings57Row('pin','Код доступа','Установка, изменение и отключение PIN-кода','pin')+
-      settings57Row('bio','Face ID',vaultBioRecord(META)?'Автоматическая разблокировка включена':'Настройка биометрического доступа','bio-settings')+
+      settings57Row('bio','Face ID','Вход по биометрии устройства','bio-settings')+
       settings57Row('lock','Автоматическая блокировка','Блокировка приложения при бездействии','settings57-auto')+
       settings57Row('privacy','Конфиденциальность','Скрытие персональных данных в уведомлениях','settings57-privacy'))+
     settings57Section('Управление данными','arch',
@@ -5045,7 +5045,7 @@ function sheetMoreService(){
 /* SETTINGS V60+: themed child screens for the remaining settings.
    Notifications themselves keep the existing, already-approved screen. */
 function settings60Icon(name){
-  return '<img src="settings57-'+esc(name)+'.webp?v='+APP_BUILD+'" alt="" draggable="false">';
+  return '<img src="settings57-'+esc(name)+(name==='bio'?'.svg':'.webp')+'?v='+APP_BUILD+'" alt="" draggable="false">';
 }
 function settings60Head(title,subtitle,icon){
   return '<header class="settings60-head">'+
@@ -11716,16 +11716,53 @@ async function vaultBioUnlock(){
   finally{if(BIO_REQUEST===request){vaultBioCancel();if(!unlocked&&!document.hidden)$('#lock-msg').textContent='Введите PIN или повторите Face ID';lock6110Refresh();}}
 }
 function vaultBioClearSetup(){
+  if(BIO_SETTINGS_TEST){var t=BIO_SETTINGS_TEST;BIO_SETTINGS_TEST=null;clearTimeout(t.timer);try{t.controller.abort();}catch(e){}}
   var p=BIO_SETUP;BIO_SETUP=null;if(!p)return;clearTimeout(p.timer);if(p.controller)try{p.controller.abort();}catch(e){}p.key=null;
 }
-function vaultBioStatus(msg){var e=$('#vault6111-bio-status');if(e){e.hidden=!msg;e.textContent=msg||'';}}
+function vaultBioStatus(msg,ok){var e=$('#vault6111-bio-status');if(e){e.hidden=!msg;e.textContent=msg||'';e.classList.toggle('is-ok',!!ok);}}
 function vaultBioSetupValid(p){return !!(p&&BIO_SETUP===p&&p.key&&p.root&&p.root.isConnected&&$('#sheet').classList.contains('open')&&p.session===SESSION_KEY&&p.scope===META.salt&&unlocked&&!document.hidden&&!VAULT_LOCK_AFTER);}
-function sheetVaultBio(){
+// Configured is not the same as verified/available: a browser cannot tell
+// whether the system will use Face ID or device PIN, or whether a passkey was deleted.
+function vaultBioUiState(){
   var enabled=!!vaultBioRecord(META),supported=vaultBioSupported();
-  var text=enabled?'При запуске и после автоблокировки автоматически запрашивается подтверждение личности. Для каждого возврата выберите в настройках автоблокировки «Сразу при возвращении». PIN остаётся резервным способом.':!pinEnabled()?'Сначала установите PIN-код. Он необходим для резервного доступа.':!supported?'Биометрический доступ недоступен в этом браузере. PIN продолжит работать.':'Настройте ключ доступа один раз. Face ID будет запрашиваться при запуске и сразу при возвращении в приложение, если это разрешено iOS. Интервал блокировки можно изменить в настройках.';
-  var inner='<div class="settings60-minihead"><span>БИОМЕТРИЧЕСКИЙ ДОСТУП</span><i></i></div>'+settings60Card('<div id="vault6111-bio-form" class="settings60-form vault6111-bio-form"><div class="vault6111-bio-head">'+vaultBioIcon()+'<b>'+(enabled?'Face ID настроен':'Face ID не настроен')+'</b></div><p class="vault6111-bio-copy">'+esc(text)+'</p>'+
-    (pinEnabled()&&(supported||enabled)?'<div id="vault6111-bio-controls"><label for="vault6111-bio-pin">Действующий PIN</label><input id="vault6111-bio-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••"><button type="button" class="settings60-gold-action" data-act="'+(enabled?'bio-disable':'bio-prepare')+'">'+(enabled?'Отключить Face ID':'Подтвердить PIN')+'</button></div>':'')+'<p id="vault6111-bio-status" role="status" hidden></p></div>')+settings60Info('Используется системный ключ доступа. iOS может запросить код устройства или дополнительное подтверждение. При отсутствии криптографической поддержки PRF доступ по PIN сохраняется.','warning');
-  settings60Page('Face ID','Автоматическая разблокировка','pin',inner);var art=$('#sheet .settings60-head-icon');if(art){art.classList.add('vault6111-bio-art');art.innerHTML=vaultBioIcon();}
+  if(!pinEnabled())return {code:'pin',label:'Выкл.',title:'Требуется PIN',desc:'Сначала установите код доступа. Он останется резервным способом входа.',enabled:false};
+  if(!supported)return {code:'unavailable',label:'Недоступен',title:'Face ID недоступен',desc:'В этом режиме браузер не предоставляет системные ключи доступа. Вход по PIN остаётся доступным.',enabled:enabled};
+  if(enabled)return {code:'on',label:'Вкл.',title:'Face ID включён',desc:'При открытии приложение автоматически запрашивает системное подтверждение. Если запрос отменён или недоступен, введите PIN.',enabled:true};
+  return {code:'off',label:'Выкл.',title:'Face ID выключен',desc:'Настройте системный ключ доступа один раз. При следующем открытии приложение автоматически запросит подтверждение личности, если это разрешено iOS.',enabled:false};
+}
+function vaultBioBadge(){var st=vaultBioUiState();return '<span class="vault6112-badge is-'+st.code+'">'+esc(st.label)+'</span>';}
+function vaultBioPinControls(action,label){return '<label for="vault6111-bio-pin">Действующий PIN</label><div class="vault6108-field">'+ico('lock','s')+'<input id="vault6111-bio-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="••••" aria-describedby="vault6111-bio-status"></div><button type="button" class="'+(action==='bio-disable'?'vault6112-secondary':'settings60-gold-action')+'" data-act="'+action+'">'+esc(label)+'</button>';}
+function sheetVaultBio(){
+  var st=vaultBioUiState(),enabled=st.enabled,supported=vaultBioSupported(),immediate=settings60LockValue()===0;
+  var controls=!pinEnabled()?'<button type="button" class="settings60-gold-action" data-act="pin">Установить PIN-код</button>':enabled?vaultBioPinControls('bio-disable','Отключить Face ID'):supported?vaultBioPinControls('bio-prepare','Подтвердить PIN'):'';
+  var inner='<div class="settings60-minihead"><span>БИОМЕТРИЧЕСКИЙ ДОСТУП</span><i></i></div>'+settings60Card('<div id="vault6111-bio-form" class="settings60-form vault6111-bio-form"><div class="vault6111-bio-head"><span class="vault6112-art">'+settings60Icon('bio')+'</span><b>'+esc(st.title)+'</b>'+vaultBioBadge()+'</div><p class="vault6111-bio-copy">'+esc(st.desc)+'</p>'+
+    (enabled&&supported?'<button type="button" class="settings60-gold-action" data-act="bio-test">Проверить Face ID</button>':'')+
+    '<p id="vault6111-bio-status" role="status" aria-live="polite" hidden></p><div id="vault6111-bio-controls"'+(enabled?' class="vault6112-disable"':'')+'>'+controls+'</div></div>');
+  if(enabled)inner+='<div class="settings60-minihead"><span>АВТОМАТИЧЕСКИЙ ВХОД</span><i></i></div>'+settings60Card('<div class="vault6112-mode"><strong>При открытии приложения</strong><small>Запрос выполняется автоматически, если разрешён системой.</small></div><div class="vault6112-mode"><strong>При возвращении из фона</strong><small>'+(immediate?'Сразу при возвращении':'По выбранному интервалу автоматической блокировки')+'</small>'+(immediate?'':'<button type="button" class="vault6112-secondary" data-act="bio-immediate">Запрашивать сразу</button>')+'</div>');
+  inner+='<div class="settings60-minihead"><span>РЕЗЕРВНЫЙ ДОСТУП</span><i></i></div>'+settings60Info('PIN остаётся резервным способом входа. iOS может запросить код устройства или дополнительное подтверждение. Если системный ключ удалён или не работает, отключите Face ID с помощью PIN и настройте заново.','');
+  settings60Page('Face ID','Автоматическая разблокировка','bio',inner);
+}
+// Verify the existing PRF key against the current session without modifying
+// the encrypted database or attempting to authenticate by a mere UI flag.
+var BIO_SETTINGS_TEST=null;
+async function vaultBioTest(){
+  var record=vaultBioRecord(META),root=$('#vault6111-bio-form');if(!record||!root||!vaultBioSupported()||BIO_SETTINGS_TEST||document.hidden)return;
+  var begun=false,req=null;
+  try{vaultBegin();begun=true;req={controller:new AbortController(),session:SESSION_KEY,root:root};BIO_SETTINGS_TEST=req;
+    req.timer=setTimeout(function(){req.controller.abort();},27000);
+    vaultBioStatus('Подтвердите личность в системном окне…');
+    var wrappingKey=await vaultBioGet(record,req.controller.signal);
+    var key=await vaultBioUnwrap(record,wrappingKey);
+    await decryptObj(await encryptObj({ok:true},req.session),key);
+    if(BIO_SETTINGS_TEST!==req||document.hidden||!unlocked||VAULT_LOCK_AFTER||SESSION_KEY!==req.session||!root.isConnected)return;
+    vaultBioStatus('Проверка пройдена. Ключ доступа расшифровывает базу.',true);
+  }catch(e){if(root.isConnected&&unlocked&&!document.hidden&&(!req||BIO_SETTINGS_TEST===req))vaultBioStatus(e.name==='NotAllowedError'||e.name==='AbortError'?'Запрос отменён или недоступен. PIN остаётся доступным.':'Не удалось проверить ключ доступа. При необходимости отключите Face ID и настройте заново.');}
+  finally{if(req){clearTimeout(req.timer);if(BIO_SETTINGS_TEST===req)BIO_SETTINGS_TEST=null;}if(begun)vaultEnd();}
+}
+async function vaultBioImmediate(){
+  if(!vaultBioRecord(META)||!unlocked||document.hidden)return;var begun=false;
+  try{vaultBegin();begun=true;await vaultBioCommitMeta(clone(META),true);if(!document.hidden&&!VAULT_LOCK_AFTER){sheetVaultBio();toast('Блокировка сразу при возвращении');}}
+  catch(e){vaultBioStatus(e.message||'Не удалось сохранить настройку');}finally{if(begun)vaultEnd();}
 }
 async function vaultBioVerifyPin(pin,extractable){
   if(!/^\d{4}$/.test(pin))throw new Error('Введите действующий PIN из четырёх цифр.');
@@ -12573,6 +12610,8 @@ document.addEventListener('click', function(ev){
     case 'p-photo-select': {var picker=$('#p-photo-file');if(picker)picker.click();break;}
     case 'pin': sheetPin();break;
     case 'bio-settings': sheetVaultBio();break;
+    case 'bio-test': void vaultBioTest();break;
+    case 'bio-immediate': void vaultBioImmediate();break;
     case 'bio-prepare': void vaultBioPrepare();break;
     case 'bio-create': void vaultBioCreate();break;
     case 'bio-finish': void vaultBioFinish();break;

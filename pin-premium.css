@@ -142,3 +142,25 @@ body #lock #lock-pad #vault6111-bio-retry:disabled{opacity:.5;}
 
 #sheet .vault6111-bio-art{box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:15px;border:1px solid #c29b55;background:linear-gradient(145deg,#fff9e9,#f0d4a2);box-shadow:inset 0 0 0 2px #fff6de,0 2px 4px #996d3033;color:#9f6c28;}
 #sheet .vault6111-bio-art svg{width:58%;height:58%;color:#9f6c28;}
+
+/* 6.112: same tile geometry as other Settings icons; status never crowds the arrow. */
+#sheet.settings-premium-v57 .vault6112-row-title{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0;}
+#sheet .vault6112-badge{display:inline-block;flex:none;white-space:nowrap;box-sizing:border-box;padding:3px 7px;border-radius:7px;border:1px solid #d9c6a4;background:#f7efe2;color:#69563b;font:600 11px/1.2 -apple-system,BlinkMacSystemFont,Arial,sans-serif;}
+#sheet .vault6112-badge.is-on{background:#f0f3e7;border-color:#c7d0b7;color:#38563a;}
+#sheet .vault6112-badge.is-unavailable{white-space:normal;overflow-wrap:anywhere;}
+#sheet .vault6112-art{width:48px;height:48px;flex:none;display:grid;place-items:center;}
+#sheet .vault6112-art img{width:100%;height:100%;object-fit:contain;display:block;}
+#sheet .vault6111-bio-head{flex-wrap:wrap;gap:8px;}
+#sheet .vault6111-bio-head b{flex:1;min-width:90px;}
+#sheet .vault6112-disable{border-top:1px solid #e5d5bc;margin-top:18px;padding-top:8px;}
+#sheet .vault6112-secondary{display:block;width:100%;box-sizing:border-box;min-height:46px;padding:11px 12px;margin:8px 0 0;border:1px solid #d2b27c;border-radius:13px;background:linear-gradient(135deg,#fffaf0,#f4e5cc);color:#283953;font:600 14px/1.3 -apple-system,BlinkMacSystemFont,Arial,sans-serif;cursor:pointer;}
+#sheet .vault6112-mode{padding:14px 2px;color:#182a44;}
+#sheet .vault6112-mode+.vault6112-mode{border-top:1px solid #e5d5bc;}
+#sheet .vault6112-mode strong{display:block;font:700 16px/1.3 Georgia,serif;}
+#sheet .vault6112-mode small{display:block;font:400 13px/1.45 -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:#40516a;margin-top:5px;}
+#sheet #vault6111-bio-status.is-ok{color:#38563a;}
+@media(max-width:370px){#sheet .vault6112-badge{font-size:10px;padding:3px 5px;}#sheet .vault6112-art{width:40px;height:40px;}}
+#sheet .vault6111-bio-form .vault6108-field{display:flex;align-items:center;border:1px solid #d6b47d;border-radius:15px;background:#fffaf2;min-height:55px;overflow:hidden;margin-bottom:12px;}
+#sheet .vault6111-bio-form .vault6108-field:focus-within{border-color:#ac7933;box-shadow:0 0 0 2px #dbba7d70;}
+#sheet .vault6111-bio-form .vault6108-field svg{width:22px;height:22px;margin:0 12px;flex:none;color:#9d702b;}
+#sheet .vault6111-bio-form .vault6108-field input{flex:1;min-width:0;margin:0!important;padding:0 16px 0 0!important;border:0!important;box-shadow:none!important;outline:none!important;background:transparent!important;font-size:24px!important;letter-spacing:.45em;text-align:center;}
