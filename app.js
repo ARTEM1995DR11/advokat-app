@@ -6,8 +6,8 @@
 
 /* Read the visible version and build from the same HTML metadata as the app shell.
    This prevents a stale Settings version when a new ZIP updates CSS, JS and SW. */
-var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.113';
-var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6714';
+var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.114';
+var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6715';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -689,6 +689,8 @@ function listPickerMeta(target){
     'm-restraint-choice':{title:'Мера пресечения',sub:'Выберите меру пресечения',search:'Поиск…',icon:'lock'},
     'm-type':{title:'Тип производства',sub:'Выберите категорию дела',search:'Поиск…',icon:'folder'},
     'm-basis':{title:'Основание ведения',sub:'Выберите основание работы по делу',search:'Поиск…',icon:'brief'},
+    'e-inv-type':{title:'Вид следственного действия',sub:'Выберите действие',search:'Поиск по видам действий…',icon:'brief'},
+    'e-inv-status':{title:'Результат',sub:'Укажите результат действия',search:'',icon:'check'},
     'e-deadline-code':{title:'Производство / кодекс',sub:'Выберите применимый кодекс',search:'Поиск…',icon:'doc'},
     'e-deadline-rule':{title:'Процессуальный срок',sub:'Выберите правило расчёта · '+legalDeadlineCount()+' сроков в базе',search:'Поиск по сроку или статье…',icon:'clock'},
     'pt-kind':{title:'Вид участия',sub:'Выберите вид процессуального действия',search:'Поиск…',icon:'gavel'},
@@ -2761,6 +2763,22 @@ function hearingNeedsResult(t){
   var at=hearingStartTime(t);
   return !!(at&&Date.now()>=at.getTime());
 }
+function meeting6114Category(t){return t&&t.kind==='investigation'?'meeting':(t&&t.kind||'task');}
+function meeting6114IsMeeting(t){return !!t&&meeting6114Category(t)==='meeting';}
+function meeting6114Subtype(t){return t&&t.kind==='investigation'?'investigation':t&&t.meetingType==='consultation'?'consultation':'other';}
+function meeting6114Label(t){return ({investigation:'Следственное действие',consultation:'Консультация',other:'Встреча'})[meeting6114Subtype(t)];}
+function meeting6114NeedsResult(t){
+  if(!t||t.kind!=='investigation'||t.done||!t.due)return false;
+  if(t.due<today())return true;if(t.due!==today()||!t.time)return false;
+  var at=new Date(t.due+'T'+t.time+':00');return !isNaN(at.getTime())&&Date.now()>=at.getTime();
+}
+function meeting6114EditorInvestigation(t){return !!t&&t.kind==='meeting'&&t.meetingType==='investigation';}
+function meeting6114CaseAllowed(m,t){
+  if(!m||m.archived||m.type!=='criminal')return false;
+  if(stageInvestigationApplicable(m))return true;
+  var old=t&&t.id&&S.tasks.find(function(x){return sameRecordId(x.id,t.id);});
+  return !!(old&&old.kind==='investigation'&&sameRecordId(old.mid,m.id));
+}
 function meetingStartTime(t){
   if(!t||t.kind!=='meeting'||!t.due||!t.time)return null;
   var d=new Date(t.due+'T'+t.time+':00');
@@ -3170,10 +3188,11 @@ function todayTaskRow(t){
 function todayMeetingRow(t){
   var m=todayMatter(t);
   var context=m?(m.title+(m.number?' · '+m.number:'')):'';
-  var typeLine='<small class="today-kindline"><span class="today-kind-badge meeting">Встреча</span>'+(context?'<span class="today-kind-context">'+esc(context)+'</span>':'')+'</small>';
+  var typeLine='<small class="today-kindline"><span class="today-kind-badge meeting">'+esc(meeting6114Label(t))+'</span>'+(context?'<span class="today-kind-context">'+esc(context)+'</span>':'')+'</small>';
   return '<div class="today-row task-row meeting-row kind-meeting" data-act="task" data-id="'+t.id+'">'+
-    '<button class="today-check" data-act="toggle" data-id="'+t.id+'">'+ico('check','s')+'</button><span class="today-row-main"><b>'+esc(t.title||'Встреча')+'</b>'+
+    '<button class="today-check" data-act="'+(t.kind==='investigation'?'task':'toggle')+'" data-id="'+t.id+'" aria-label="'+(t.kind==='investigation'?'Открыть следственное действие':'Отметить встречу')+'">'+ico(t.kind==='investigation'?'brief':'check','s')+'</button><span class="today-row-main"><b>'+esc(t.title||'Встреча')+'</b>'+
     typeLine+
+    (meeting6114NeedsResult(t)?'<small class="hearing-result-call">Указать результат · '+esc(fmtD(t.due,true))+' →</small>':'')+
     (t.place?'<small class="meeting-place">'+esc(t.place)+'</small>':'')+
     (t.note?'<small class="today-note">'+esc(t.note)+'</small>':'')+'</span>'+
     (t.time?'<span class="today-row-time mono">'+esc(t.time)+'</span>':'')+'</div>';
@@ -3189,7 +3208,7 @@ function todayUpcomingRow(t){
 
 function todayNext7Row(t){
   var m=todayMatter(t), d=parseD(t.due), context=m?(m.title+(m.number?' · '+m.number:'')):'';
-  var cls='kind-'+(t.kind||'task'), badge='', title='', line2='', line3='';
+  var cls='kind-'+meeting6114Category(t), badge='', title='', line2='', line3='';
   var wd=new Intl.DateTimeFormat('ru-RU',{weekday:'short'}).format(d).replace('.','');
   if(t.kind==='hearing'){
     var judge=hearingJudgeName(t,m), court=hearingPlace(t,m)||'Суд не указан';
@@ -3198,8 +3217,8 @@ function todayNext7Row(t){
     line2=hearingCaseBasisLine(t,m)+
       (judge?'<small class="hearing-unified-judge">'+esc(judge)+'</small>':'');
     line3='<small class="hearing-unified-court">'+esc(court)+'</small>';
-  }else if(t.kind==='meeting'){
-    badge='<span class="today-kind-badge meeting">Встреча</span>';
+  }else if(meeting6114IsMeeting(t)){
+    badge='<span class="today-kind-badge meeting">'+esc(meeting6114Label(t))+'</span>';
     title=t.title||'Встреча';
     if(t.place) line2=next7PlaceLine(t.place);
     else if(t.note) line2='<small class="today-note">'+esc(t.note)+'</small>';
@@ -3248,11 +3267,11 @@ function todayQuoteOfDay(){
 }
 function renderToday(){
   var d=new Date(), allOpen=S.tasks.filter(function(t){return matterTaskVisible(t)&&!t.done;});
-  var pendingHearingResults=allOpen.filter(hearingNeedsResult).sort(sortT);
+  var pendingHearingResults=allOpen.filter(function(t){return hearingNeedsResult(t)||meeting6114NeedsResult(t);}).sort(sortT);
   var overdueDeadlines=allOpen.filter(function(t){return t.kind==='deadline'&&t.due&&dd(t.due)<0;}).sort(sortT);
   var overdueTasks=allOpen.filter(function(t){return t.kind==='task'&&t.due&&dd(t.due)<0;}).sort(sortT);
   var hearingsToday=allOpen.filter(function(t){return t.kind==='hearing'&&t.due===today()&&!hearingNeedsResult(t);}).sort(sortT);
-  var meetingsToday=allOpen.filter(function(t){return t.kind==='meeting'&&t.due===today()&&!meetingOccurred(t);}).sort(sortT);
+  var meetingsToday=allOpen.filter(function(t){return meeting6114IsMeeting(t)&&t.due===today()&&!meetingOccurred(t)&&!meeting6114NeedsResult(t);}).sort(sortT);
   var tasksToday=allOpen.filter(function(t){return t.kind==='task'&&(t.due===today()||urgentTaskNeedsToday(t));}).sort(sortTodayTasks);
   var deadlinesToday=allOpen.filter(function(t){return t.kind==='deadline'&&t.due===today();}).sort(sortT);
 
@@ -3293,7 +3312,7 @@ function renderToday(){
   /* Финальный приоритет экрана «Сегодня»: сроки → заседания → встречи → задачи → ближайшее. */
   html += block('danger','flag','Просроченные процессуальные сроки',overdueDeadlines,todayDeadlineRow);
   html += block('gold','clock','Процессуальные сроки сегодня',deadlinesToday,todayDeadlineRow);
-  html += block('gold','clock','Требуют результата',pendingHearingResults,todayPendingHearingRow);
+  html += block('gold','clock','Требуют результата',pendingHearingResults,function(t){return t.kind==='investigation'?todayMeetingRow(t):todayPendingHearingRow(t);});
   html += block('blue','gavel','Заседания сегодня',hearingsToday,todayHearingRow);
   html += block('purple','user','Встречи сегодня',meetingsToday,todayMeetingRow);
   if(overdueTasks.length){
@@ -3372,6 +3391,7 @@ function moveTaskToDate(id,date,label){
 }
 function premiumDeleteCopy(t){
   var m={
+    investigation:{title:'Удалить следственное действие?',text:'Это действие нельзя отменить.'},
     task:{title:'Удалить задачу?',text:'Это действие нельзя отменить.'},
     meeting:{title:'Удалить встречу?',text:'Это действие нельзя отменить.'},
     deadline:{title:'Удалить процессуальный срок?',text:'Это действие нельзя отменить.'},
@@ -3563,6 +3583,7 @@ function toggleTaskDone(id){
   var t=S.tasks.filter(function(x){return x.id===id;})[0];
   if(!t) return;
   /* Заседание закрывается только через фиксацию результата. */
+  if(t.kind==='investigation'){editTask(t);return;}
   if(t.kind==='hearing'){
     if(hearingNeedsResult(t)) sheetHearingResult(t.id);
     else if(hearingHasResult(t)) completedHearingFeedback(t);
@@ -3718,19 +3739,19 @@ function taskTypeMeta(){
     '':{name:'Все типы', short:'Все типы', hint:'Показывать задачи, заседания, встречи и сроки'},
     task:{name:'Задачи', short:'Задачи', hint:'Только обычные задачи'},
     hearing:{name:'Заседания', short:'Заседания', hint:'Только судебные заседания'},
-    meeting:{name:'Встречи', short:'Встречи', hint:'Только встречи с доверителями и иные встречи'},
+    meeting:{name:'Встречи', short:'Встречи', hint:'Консультации, следственные действия и иные встречи'},
     deadline:{name:'Сроки', short:'Сроки', hint:'Только процессуальные сроки'}
   };
   return map[type]||map[''];
 }
-function taskTypeMatch(t,type){ return !type || (t&&t.kind===type); }
+function taskTypeMatch(t,type){ return !type || (t&&meeting6114Category(t)===type); }
 function sheetTaskTypeFilters(){
   var base=taskProjectBase();
   var counts={
     all:base.length,
     task:base.filter(function(t){return t.kind==='task';}).length,
     hearing:base.filter(function(t){return t.kind==='hearing';}).length,
-    meeting:base.filter(function(t){return t.kind==='meeting';}).length,
+    meeting:base.filter(meeting6114IsMeeting).length,
     deadline:base.filter(function(t){return t.kind==='deadline';}).length
   };
   function fr(v,icon,title,sub,count,tone){
@@ -3746,7 +3767,7 @@ function sheetTaskTypeFilters(){
     fr('','list','Все типы','Задачи, заседания, встречи и сроки',counts.all,'all')+
     fr('task','check','Задачи','Обычные рабочие задачи',counts.task,'task')+
     fr('hearing','gavel','Заседания','Судебные заседания и их история',counts.hearing,'hearing')+
-    fr('meeting','user','Встречи','Встречи с доверителями и иные встречи',counts.meeting,'meeting')+
+    fr('meeting','user','Встречи','Консультации, следственные действия и иные встречи',counts.meeting,'meeting')+
     fr('deadline','clock','Сроки','Процессуальные сроки',counts.deadline,'deadline');
 
   openSheet(
@@ -4037,7 +4058,7 @@ function taskProjectGroups(list){
       if(t.kind==='hearing' && hearingHasResult(t)){out[9].items.push(t);return;}
       out[10].items.push(t);return;
     }
-    if(hearingNeedsResult(t)){out[0].items.push(t);return;}
+    if(hearingNeedsResult(t)||meeting6114NeedsResult(t)){out[0].items.push(t);return;}
     if(t.kind==='deadline'){
       if(t.due && dd(t.due)<0){out[1].items.push(t);return;}
       out[2].items.push(t);return;
@@ -4058,10 +4079,11 @@ function taskProjectBadge(t){
   var ri=hearingResultInfo(t);
   if(ri) return '<span class="pt-badge hearing-result '+ri.tone+'">'+esc(ri.label)+'</span>';
   if(hearingNeedsResult(t)) return '<span class="pt-badge hearing-result pending">Результат</span>';
+  if(t.kind==='investigation')return '<span class="pt-badge meeting'+(meeting6114NeedsResult(t)?' past':'')+'">'+esc(t.investigationStatus==='cancelled'?'Отменено':t.investigationStatus==='held'&&t.done?'Состоялось':meeting6114NeedsResult(t)?'Результат':'Встреча')+'</span>';
   if(t.done) return '<span class="pt-badge done">Готово</span>';
   if(meetingOccurred(t)) return '<span class="pt-badge meeting past">Прошло</span>';
   if(t.kind==='hearing') return '<span class="pt-badge hearing">Заседание</span>';
-  if(t.kind==='meeting') return '<span class="pt-badge meeting">Встреча</span>';
+  if(t.kind==='meeting') return '<span class="pt-badge meeting">'+esc(meeting6114Label(t))+'</span>';
   if(t.kind==='deadline') return '<span class="pt-badge deadline">Срок</span>';
   if(t.pri==='high') return '<span class="pt-badge high">Срочно</span>';
   if(t.pri==='mid') return '<span class="pt-badge mid">Средний</span>';
@@ -4070,8 +4092,8 @@ function taskProjectBadge(t){
 }
 function taskDoneKindBadge(t){
   if(!t || !t.done) return '';
-  var kind=t.kind||'task', label='Задача';
-  if(kind==='meeting') label='Встреча';
+  var kind=meeting6114Category(t), label='Задача';
+  if(kind==='meeting') label=meeting6114Label(t);
   else if(kind==='hearing') label='Заседание';
   else if(kind==='deadline') label='Срок';
   return '<span class="pt-done-kind '+esc(kind)+'">'+esc(label)+'</span>';
@@ -4079,7 +4101,7 @@ function taskDoneKindBadge(t){
 function taskDueText(t){
   if(!t.due) return '';
   var d=dd(t.due);
-  if(hearingNeedsResult(t)) return '<small class="pt-result-due">Требуется результат · '+fmtD(t.due)+'</small>';
+  if(hearingNeedsResult(t)||meeting6114NeedsResult(t)) return '<small class="pt-result-due">Требуется результат · '+fmtD(t.due)+'</small>';
   if(t.done) return '<small>'+fmtD(t.due)+'</small>';
   if(meetingOccurred(t)) return '<small class="pt-past-meeting">Прошло'+(t.time?' · '+esc(t.time):'')+' · '+fmtD(t.due)+'</small>';
   if(d<0) return '<small class="pt-overdue">'+(t.kind==='deadline'?'Срок просрочен':'Просрочено')+' на '+Math.abs(d)+' '+plural(Math.abs(d),'день','дня','дней')+'</small>';
@@ -4102,7 +4124,7 @@ function taskProjectRow(t){
     ? (hearingNeedsResult(t)
         ? '<button class="pt-hearing-state pending'+(pendingInvestigation?' investigation':'')+'" data-act="hearing-result" data-id="'+t.id+'">'+ico(pendingInvestigation?'brief':'clock','s')+'</button>'
         : '<span class="pt-hearing-state '+(hearingHasResult(t)?'completed':'scheduled')+'">'+ico(hearingHasResult(t)?'check':'gavel','s')+'</span>')
-    : (meetingOccurred(t)
+    : (t.kind==='investigation'?'<button type="button" class="pt-check" data-act="task" data-id="'+esc(t.id)+'" aria-label="Открыть следственное действие">'+ico(t.done?'check':'brief','s')+'</button>':meetingOccurred(t)
         ? '<span class="pt-hearing-state past meeting-past">'+ico('clock','s')+'</span>'
         : '<button class="pt-check" data-act="toggle" data-id="'+t.id+'">'+ico('check','s')+'</button>');
   var swipeAllowed=(t.kind==='task'||t.kind==='meeting'||t.kind==='deadline'||(t.kind==='hearing'&&!hearingHasResult(t)));
@@ -4159,7 +4181,7 @@ function taskProjectRow(t){
   }
   return '<div class="pt-item" data-id="'+t.id+'">'+
     (swipeAllowed?'<div class="pt-swipe-bg'+((t.kind==='hearing'&&hearingNeedsResult(t))?' result':'')+'"><span></span><span class="pt-swipe-more">'+swipeCaption+ico((t.kind==='hearing'&&hearingNeedsResult(t))?'gavel':'more','s')+'</span></div>':'')+
-    '<div class="pt-row'+(t.done?' done':'')+(hearingHasResult(t)?' hearing-result-done':'')+(hearingNeedsResult(t)?' needs-result':'')+(t.kind==='deadline'?' deadline-record':'')+'" data-id="'+t.id+'" data-kind="'+esc(t.kind||'task')+'">'+
+    '<div class="pt-row'+(t.done?' done':'')+(hearingHasResult(t)?' hearing-result-done':'')+(hearingNeedsResult(t)?' needs-result':'')+(t.kind==='deadline'?' deadline-record':'')+'" data-id="'+t.id+'" data-kind="'+esc(meeting6114Category(t))+'">'+
       leadIcon+
       '<div class="pt-main">'+mainHtml+'</div>'+ 
       '<div class="pt-side">'+right+'</div><button class="pt-chev" data-act="task" data-id="'+t.id+'" aria-label="Открыть запись">'+ico('chev','s')+'</button>'+
@@ -4390,8 +4412,7 @@ function calAgendaLabel(t){
   if(ri) return ri.label;
   if(hearingNeedsResult(t)) return 'Результат';
   if(t.kind==='hearing') return 'Заседание';
-  if(t.kind==='meeting') return 'Встреча';
-  if(t.kind==='investigation')return 'Следственное действие';
+  if(meeting6114IsMeeting(t))return meeting6114Label(t);
   if(t.kind==='deadline') return 'Срок';
   if(t.done) return 'Готово';
   if(t.pri==='high') return 'Срочно';
@@ -4470,7 +4491,7 @@ function calMonthBadge(t){
   if(t.kind==='investigation'){
     if(t.investigationStatus==='cancelled')return {label:'Отменено',tone:'cancelled'};
     if(t.done&&t.investigationStatus==='held')return {label:'Состоялось',tone:'held'};
-    if(t.due&&t.due<today())return {label:'Без отметки',tone:'attention'};
+    if(meeting6114NeedsResult(t))return {label:'Без отметки',tone:'attention'};
     return {label:'Запланировано',tone:'planned'};
   }
   if(t.done)return {label:t.kind==='meeting'?'Завершено':'Выполнено',tone:'held'};
@@ -4539,7 +4560,7 @@ function calCompactAgendaInfo(t,m){
   }else if(kind==='investigation'){
     heading='Следственное действие';narrative=calBriefClean(t.title||t.note);
   }else if(kind==='meeting'){
-    heading=/^встреча(?:\s|$)/i.test(title)&&title.length<=35?title:'Встреча';
+    heading=t.meetingType==='consultation'?'Консультация':/^встреча(?:\s|$)/i.test(title)&&title.length<=35?title:'Встреча';
     narrative=calBriefClean(t.note);
     if(!narrative&&!calBriefGeneric(title,kind)&&heading!==title)narrative=title;
   }else if(kind==='deadline'){
@@ -4576,7 +4597,7 @@ function calCompactAgendaInfo(t,m){
   // are shortened or changed; tapping the row still opens its existing editor.
   var fullBrief=number?('Дело № '+number+(narrative?' · '+narrative:'')):
     (narrative||calBriefClean(t.place)||'Без уточнения дела');
-  return {kind:kind,heading:heading,brief:subject,fullBrief:fullBrief,
+  return {kind:kind==='investigation'?'meeting':kind,heading:heading,brief:subject,fullBrief:fullBrief,
     fullHeading:title||hearingCaption(t,m)};
 }
 function calMonthAgendaRow(t){
@@ -4627,7 +4648,7 @@ function calDayPresentation(t,m){
   }else if(kind==='meeting'){
     // A short meeting title can itself describe the action, like the mockup's
     // 'Встреча с клиентом'. The note then becomes its useful short purpose.
-    head=/^встреча(?:\s|$)/i.test(title)&&title.length<=36?title:'Встреча';
+    head=t.meetingType==='consultation'?'Консультация':/^встреча(?:\s|$)/i.test(title)&&title.length<=36?title:'Встреча';
     subject=calBriefClean(t.note)||(!calBriefGeneric(title,kind)&&title!==head?title:'');
   }else if(kind==='deadline'){
     head='Процессуальный срок';
@@ -4669,7 +4690,7 @@ function calDayPresentation(t,m){
   var brief=calBriefShort(displaySubject,155);
   var accessibleDetail=number&&!calDayContextContains(fullSubject,number)
     ?'Дело № '+number+' · '+fullSubject : fullSubject;
-  return {kind:kind,head:head,detail:brief,fullDetail:accessibleDetail,
+  return {kind:kind==='investigation'?'meeting':kind,head:head,detail:brief,fullDetail:accessibleDetail,
     venue:venue,caseMeta:''};
 }
 function calDayTimelineRow(t){
@@ -6603,7 +6624,14 @@ function editTask(t,preset){
   ED = t ? JSON.parse(JSON.stringify(t))
     : Object.assign({ id:null,title:'',mid:'',note:'',due:'',time:'',place:'',pri:'mid',kind:'task',sourceDate:'',sourceTime:'',rule:'',ruleCode:'',ruleArticle:'',deadlineCode:'GPK',deadlineRuleId:'gpk-appeal',hearingClient:'',hearingNumber:'',hearingJudge:'',
         done:false,steps:[] }, preset||{});
+  if(ED.kind==='investigation'){
+    ED.kind='meeting';ED.meetingType='investigation';
+    ED.investigationType=STAGE_INV_TYPES.includes(ED.investigationType)?ED.investigationType:(STAGE_INV_TYPES.includes(ED.title)?ED.title:'Иное следственное действие');
+    ED.investigationOther=ED.investigationType==='Иное следственное действие'?ED.title:'';
+    ED.investigationStatus=['planned','held','cancelled'].includes(ED.investigationStatus)?ED.investigationStatus:'planned';
+  }
   if(EDITOR_KINDS.indexOf(ED.kind)<0) ED.kind='task';
+  if(ED.kind==='meeting'&&!['consultation','investigation','other'].includes(ED.meetingType))ED.meetingType='other';
   /* 5.0.249: new task/meeting title is always manual-only. */
   if(!t && (ED.kind==='task'||ED.kind==='meeting')){
     ED.title='';
@@ -6637,7 +6665,7 @@ function renderHearingPremiumTypeCards(currentKind){
   var map={
     task:{title:'Задача',sub:'Личные дела и заметки',icon:'qe-task'},
     hearing:{title:'Заседание',sub:'Судебное заседание',icon:'qe-hearing'},
-    meeting:{title:'Встреча',sub:'Клиенты и переговоры',icon:'qe-meeting'},
+    meeting:{title:'Встреча',sub:'Консультации и встречи',icon:'qe-meeting'},
     deadline:{title:'<span class="qe190-deadline-word">Процессуальный</span><span class="qe190-deadline-word qe190-deadline-word-last">срок</span>',sub:'Контроль сроков',icon:'qe-deadline'}
   };
   return EDITOR_KINDS.map(function(k){
@@ -6665,7 +6693,7 @@ function renderQuickEntryTop190(title,currentKind){
 function renderHearingPremiumEditor(t,isNew){
   var title=isNew?'Новое заседание':'<span class="qe-edit-title-main">Редактирование</span><span class="qe-edit-title-kind">заседания</span>';
   var opts='<option value="">Выберите дело</option>'+activeM().map(function(m){
-    return '<option value="'+m.id+'"'+(t.mid===m.id?' selected':'')+'>'+esc(m.title)+'</option>';
+    return '<option value="'+m.id+'"'+(sameRecordId(t.mid,m.id)?' selected':'')+'>'+esc(m.title)+'</option>';
   }).join('');
   return ''+
   '<div class="qe192-hearing">'+
@@ -6714,12 +6742,29 @@ function renderHearingPremiumEditor(t,isNew){
   (isNew?'':'<button class="btn ghost" data-act="ics-task" data-id="'+t.id+'" style="margin-top:8px">Добавить в календарь iPhone</button><button class="btn danger task-editor-delete" data-act="e-del">'+ico('trash','s')+'Удалить</button>');
 }
 
+function meeting6114Fields(t){
+  var subtype=t.meetingType||'other', inv=meeting6114EditorInvestigation(t), original=t.id&&S.tasks.find(function(x){return sameRecordId(x.id,t.id);});
+  var fixed=!!(original&&original.kind==='investigation');
+  var types=[['consultation','Консультация','user'],['investigation','Следственное действие','brief'],['other','Иная встреча','events-people']];
+  var html='<div class="fld meeting6114-type-field"><label>Вид встречи</label><div class="meeting6114-types" role="group" aria-label="Вид встречи">'+types.map(function(x){
+    var disabled=(fixed&&x[0]!=='investigation')||(!fixed&&original&&original.done&&x[0]==='investigation');
+    return '<button type="button" class="meeting6114-type'+(subtype===x[0]?' is-active':'')+'" data-act="e-meeting-type" data-v="'+x[0]+'" aria-pressed="'+(subtype===x[0]?'true':'false')+'"'+(disabled?' disabled':'')+'><span class="meeting6114-mark">'+ico(x[2],'s')+'</span><b>'+x[1]+'</b><span class="meeting6114-check">'+(subtype===x[0]?ico('check','s'):'')+'</span></button>';
+  }).join('')+'</div></div>';
+  if(!inv)return html;
+  var type=STAGE_INV_TYPES.includes(t.investigationType)?t.investigationType:'Допрос';
+  return html+'<div class="fld meeting6114-inv-field"><label for="e-inv-type">Вид следственного действия *</label><select id="e-inv-type">'+STAGE_INV_TYPES.map(function(v){return '<option value="'+esc(v)+'"'+(type===v?' selected':'')+'>'+esc(v)+'</option>';}).join('')+'</select></div>'+
+    (type==='Иное следственное действие'?'<div class="fld"><label for="e-inv-other">Название действия *</label><input id="e-inv-other" maxlength="180" value="'+esc(t.investigationOther||'')+'" placeholder="Укажите действие"></div>':'');
+}
+function meeting6114ResultField(t){
+  return '<div class="fld meeting6114-result"><label for="e-inv-status">Результат</label><select id="e-inv-status">'+[['planned','Запланировано'],['held','Состоялось'],['cancelled','Отменено / не проводилось']].map(function(o){return '<option value="'+o[0]+'"'+((t.investigationStatus||'planned')===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select><small class="fieldhint">Для оплаты по назначению состоявшееся действие подтверждается отдельно.</small></div>';
+}
 function drawEditor(preserveScroll){
   var previousBody=$('#sheet .shbody');
   var previousScroll=(preserveScroll&&previousBody)?previousBody.scrollTop:0;
   var t = ED, isNew = !t.id, hearing=t.kind==='hearing', meeting=t.kind==='meeting', timedEvent=(t.kind==='hearing'||t.kind==='meeting');
-  var opts = '<option value="">— без дела —</option>' + activeM().map(function(m){
-    return '<option value="'+m.id+'"'+(t.mid===m.id?' selected':'')+'>'+esc(m.title)+'</option>'; }).join('');
+  var inv=meeting6114EditorInvestigation(t);
+  var opts = '<option value="">'+(inv?'Выберите уголовное дело':'— без дела —')+'</option>' + activeM().filter(function(m){return !inv||meeting6114CaseAllowed(m,t);}).map(function(m){
+    return '<option value="'+m.id+'"'+(sameRecordId(t.mid,m.id)?' selected':'')+'>'+esc(m.title)+'</option>'; }).join('');
   var kindIcons={task:'tpl',hearing:'cal',meeting:'user',deadline:'clock'};
   var kindSubs={task:'Личные дела и заметки',hearing:'Судебное заседание',meeting:'Клиенты и переговоры',deadline:'Контроль сроков'};
   var kindSaveLabels={task:'Сохранить задачу',hearing:'Сохранить заседание',meeting:'Сохранить встречу',deadline:'Сохранить срок'};
@@ -6747,13 +6792,14 @@ function drawEditor(preserveScroll){
   } else openSheet(
   '<div class="hearing-premium-editor standard-premium-editor kind-'+t.kind+'-editor">'+
   renderQuickEntryTop190(title,t.kind)+
-  (!hearing&&t.kind!=='deadline'?'<div class="fld task-editor-title-field qe193-title-field"><label>'+(meeting?'Тема встречи':'Что нужно сделать')+'</label><div class="qe193-title-shell"><span class="qe193-title-icon">'+ico('qe-document','s')+'</span><input id="e-title" name="advokat-manual-entry-title-5264" placeholder="'+(meeting?'Встреча с доверителем':'Подготовить апелляционную жалобу')+'" value="'+esc(t.title)+'" autocomplete="off" autocapitalize="sentences" autocorrect="on" spellcheck="true" data-form-type="other" ><button type="button" class="qe193-title-clear'+(t.title?' is-visible':'')+'" data-act="e-title-clear" aria-label="Очистить поле">'+ico('xmark','s')+'</button></div></div>':'')+
-  '<div class="fld editor-select-field"><label>'+(hearing?'Дело (необязательно)':(meeting?'Дело / доверитель (необязательно)':'Дело / доверитель'))+'</label><select id="e-mid">'+opts+'</select></div>'+calendarEditorCaseShortcut(t)+
+  (meeting?meeting6114Fields(t):'')+
+  (!hearing&&t.kind!=='deadline'&&!inv?'<div class="fld task-editor-title-field qe193-title-field"><label>'+(meeting?(t.meetingType==='consultation'?'Тема консультации':'Тема встречи'):'Что нужно сделать')+'</label><div class="qe193-title-shell"><span class="qe193-title-icon">'+ico('qe-document','s')+'</span><input id="e-title" name="advokat-manual-entry-title-5264" placeholder="'+(meeting?(t.meetingType==='consultation'?'Например: консультация по делу':'Встреча с доверителем'):'Подготовить апелляционную жалобу')+'" value="'+esc(t.title)+'" autocomplete="off" autocapitalize="sentences" autocorrect="on" spellcheck="true" data-form-type="other" ><button type="button" class="qe193-title-clear'+(t.title?' is-visible':'')+'" data-act="e-title-clear" aria-label="Очистить поле">'+ico('xmark','s')+'</button></div></div>':'')+
+  '<div class="fld editor-select-field"><label>'+(hearing?'Дело (необязательно)':(inv?'Уголовное дело *':meeting?'Дело / доверитель (необязательно)':'Дело / доверитель'))+'</label><select id="e-mid">'+opts+'</select>'+(inv?'<small class="fieldhint">Для новой записи — действующее уголовное дело на досудебной стадии.</small>':'')+'</div>'+calendarEditorCaseShortcut(t)+
   (hearing?'<div id="hearing-topic-field" class="fld hearing-topic-field"'+(t.mid?' style="display:none"':'')+'><label>Что за заседание *</label><input id="e-hearing-topic" placeholder="Например: мера пресечения, продление стражи" value="'+esc(t.hearingTopic||'')+'"><small class="fieldhint">Для разового заседания без дела укажите краткое пояснение.</small></div>':'')+
   (hearing?'<div id="hearing-standalone" class="hearing-standalone"'+(t.mid?' style="display:none"':'')+'><div class="two hearing-party-grid"><div class="fld"><label>Доверитель / подзащитный</label><input id="e-hclient" placeholder="Фамилия или ФИО" value="'+esc(t.hearingClient||'')+'"></div><div class="fld"><label>№ дела / материала</label><input id="e-hnumber" placeholder="Например: 1-123/2026" value="'+esc(t.hearingNumber||'')+'"></div></div><div class="fld hearing-judge-field"><label>Судья / председательствующий</label>'+inlineChoiceField('e-hjudge','e-hjudge-choice',t.hearingJudge||'','Фамилия И.О.',hearingJudgeChoiceOptions(t.hearingJudge||''),'judge-options')+'<small class="fieldhint">Стрелкой справа можно выбрать судью; для известного судьи суд подставится автоматически.</small>'+judgeDatalist(t.place||'')+'</div></div>':'')+
   (t.kind!=='deadline'?('<div class="two task-datetime'+(hearing?' hearing-datetime':'')+'">'+
     '<div class="fld"><label>Дата'+(timedEvent?' *':'')+'</label>'+premiumDateControl('e-due',t.due||'','Выберите дату',true)+'</div>'+
-    '<div class="fld"><label>Время'+(timedEvent?' *':'')+'</label>'+premiumTimeControl('e-time',t.time||'',hearing?'hearing':'default','Выберите время')+'</div>'+
+    '<div class="fld"><label>Время'+(timedEvent&&!inv?' *':inv?' (при наличии)':'')+'</label>'+premiumTimeControl('e-time',t.time||'',hearing?'hearing':'default','Выберите время')+'</div>'+
   '</div>'+
   '<div class="chips task-quick-dates">'+quickDates.map(function(x){
       return '<button class="chip" data-act="e-quick" data-v="'+x[0]+'">'+x[1]+'</button>'; }).join('')+'</div>'):'')+
@@ -6762,7 +6808,8 @@ function drawEditor(preserveScroll){
     '<div class="fld task-attention-control-field"><label>Статус контроля</label><select id="e-attention-status"><option value=""'+(t.attentionStatus==='control'?'':' selected')+'>В работе</option><option value="control"'+(t.attentionStatus==='control'?' selected':'')+'>На контроле</option></select></div>':'')+
   (hearing
     ? '<div class="fld hearing-court-field"><label>Суд / место заседания *</label>'+inlineChoiceField('e-place','e-court-choice',t.place||'','Суд или место заседания',courtChoiceOptions(t.place||''),'court-options')+'<small class="fieldhint">Можно выбрать Кинешемский городской суд или мировой участок стрелкой справа либо ввести любой другой суд вручную.</small>'+courtDatalist()+'</div>'
-    : (meeting?'<div class="fld hearing-court-field"><label>Место встречи</label><input id="e-place" placeholder="Офис, СИЗО, адрес, кафе" value="'+esc(t.place||'')+'"></div>':''))+
+    : (meeting?'<div class="fld hearing-court-field"><label>'+(inv?'Следственный орган / место':'Место встречи')+'</label><input id="e-place" placeholder="'+(inv?'СК, МВД, место проведения':'Офис, СИЗО, адрес')+'" value="'+esc(t.place||'')+'"></div>':''))+
+  (inv?meeting6114ResultField(t):'')+
   (t.kind==='deadline' ? '<div class="deadline-calculator">'+
     '<div class="deadline-calculator-title"><span>'+ico('qe-clock','s')+'</span><div><b>Юридический калькулятор срока</b><small>Правила расчёта встроены по выбранной норме</small></div></div>'+
     '<div class="deadline-premium-status"><span class="deadline-premium-shield">'+ico('check','s')+'</span><div><b>'+legalDeadlineCount()+' процессуальных сроков</b><small>Правовая база проверена '+LEGAL_DEADLINE_REVIEWED+'</small></div><em>PRO</em></div>'+
@@ -6773,8 +6820,8 @@ function drawEditor(preserveScroll){
     '<div id="e-deadline-result">'+deadlineCalcResultHTML(deadlineRule,deadlineRes)+'</div>'+
     '<div class="deadline-calc-footnote">Расчёт учитывает режим конкретной нормы: рабочие и календарные дни, перенос окончания срока, обратные сроки, точный 24-часовой период и производственный календарь 2026. Для специальных норм всегда сверяйте событие, с которого начинается срок.</div>'+
     '</div>' : '')+
-  '<div class="fld task-editor-note-field"><label>'+(hearing?'Примечание (необязательно)':(meeting?'Комментарий':'Примечание'))+'</label>'+
-    '<div class="qe194-note-shell"><span class="qe194-note-icon">'+ico('qe-document','s')+'</span><textarea id="e-note" class="task-note-editor" rows="5" placeholder="'+(hearing?'Например: зал 3, взять оригиналы документов':(meeting?'Например: обсудить позицию, взять документы':'Нормы права, документы, что взять с собой…'))+'">'+esc(t.note||'')+'</textarea></div></div>'+
+  '<div class="fld task-editor-note-field"><label>'+(hearing?'Примечание (необязательно)':(inv?'Примечание / документ':meeting?'Комментарий':'Примечание'))+'</label>'+
+    '<div class="qe194-note-shell"><span class="qe194-note-icon">'+ico('qe-document','s')+'</span><textarea id="e-note" class="task-note-editor" rows="5" placeholder="'+(hearing?'Например: зал 3, взять оригиналы документов':(inv?'Протокол, отметка, описание':meeting?'Например: обсудить позицию, взять документы':'Нормы права, документы, что взять с собой…'))+'">'+esc(t.note||'')+'</textarea></div></div>'+
   '<div class="hearing-save-divider"><i></i><span></span><i></i></div>'+
   '</div>'+
   '<button class="btn task-editor-save hearing-premium-save" data-act="e-save"><span class="save-icon">'+ico('qe-save','s')+'</span><span class="save-label">'+(kindSaveLabels[t.kind]||'Сохранить')+'</span></button>'+
@@ -6821,6 +6868,9 @@ function pullEditor(){
   var g = function(id){ var e = $(id); return e ? e.value : undefined; };
   if(g('#e-title')!==undefined) ED.title = $('#e-title').value.trim();
   if(g('#e-mid')!==undefined) ED.mid = $('#e-mid').value;
+  if(g('#e-inv-type')!==undefined) ED.investigationType=g('#e-inv-type');
+  if(g('#e-inv-other')!==undefined) ED.investigationOther=g('#e-inv-other').trim();
+  if(g('#e-inv-status')!==undefined) ED.investigationStatus=g('#e-inv-status');
   if(g('#e-due')!==undefined) ED.due = $('#e-due').value;
   if(g('#e-time')!==undefined) ED.time = $('#e-time').value;
   if(g('#e-place')!==undefined) ED.place = $('#e-place').value.trim();
@@ -6860,6 +6910,7 @@ function enforceHearingStageCompatibilityInEditor(){
 }
 
 function saveTask(){
+  if(typeof STAGE_INV_SAVE_BUSY!=='undefined'&&STAGE_INV_SAVE_BUSY)return;
   /* 5.0.425: "Заседание" is strictly a judicial event. */
   try{
     var kindEl=$('#e-kind');
@@ -6882,6 +6933,8 @@ function saveTask(){
     if(targetCase.archived){toast('Дело в архиве: сначала верните его в работу');return;}
   }
   var hearing=ED.kind==='hearing', meeting=ED.kind==='meeting';
+  if(meeting6114EditorInvestigation(ED)){meeting6114SaveInvestigation(ED);return;}
+  if(ED.id&&S.tasks.some(function(x){return sameRecordId(x.id,ED.id)&&x.kind==='investigation';})){toast('Следственное действие сохраняется в категории «Встреча»');return;}
   if(hearing){
     if(!ED.mid && !String(ED.hearingTopic||'').trim()){
       toast('Укажите, что за заседание');
@@ -6906,9 +6959,12 @@ function saveTask(){
     if(!dc.res){toast('Не удалось рассчитать срок');return;}
     ED.due=dc.res.end;ED.title=dc.rule.name;ED.rule=dc.rule.article;ED.ruleCode=legalDeadlineCode(dc.rule.code).name;ED.ruleArticle=dc.rule.article;ED.pri='high';ED.time=dc.res.endTime||'';ED.steps=[];
   }else if(!ED.title){ toast('Введите текст задачи'); var e=$('#e-title'); if(e) e.focus(); return; }
+  if(meeting){ED.meetingType=ED.meetingType==='consultation'?'consultation':'other';}
+  else delete ED.meetingType;
+  delete ED.investigationType;delete ED.investigationOther;delete ED.investigationStatus;
   var isNew=!ED.id;
   if(ED.id){
-    var t = S.tasks.filter(function(x){ return x.id===ED.id; })[0]; if(!t){toast('Задача не найдена');return;} Object.assign(t, ED);
+    var t = S.tasks.filter(function(x){ return x.id===ED.id; })[0]; if(!t){toast('Задача не найдена');return;} Object.assign(t, ED);if(!meeting)delete t.meetingType;
   } else {
     ED.id=uid();ED.created=new Date().toISOString();ED.done=false;S.tasks.unshift(ED);
   }
@@ -6925,7 +6981,7 @@ function saveTask(){
   if(ED.mid && (isNew || ED.kind==='hearing' || ED.kind==='meeting' || ED.kind==='deadline')){
     var label='';
     if(ED.kind==='hearing') label='Назначено заседание'+(ED.due?' — '+fmtD(ED.due,true):'')+(ED.time?' в '+ED.time:'')+(ED.place?' · '+ED.place:'');
-    else if(ED.kind==='meeting') label='Назначена встреча: '+ED.title+(ED.due?' — '+fmtD(ED.due,true):'')+(ED.time?' в '+ED.time:'')+(ED.place?' · '+ED.place:'');
+    else if(ED.kind==='meeting') label=(ED.meetingType==='consultation'?'Консультация: ':'Назначена встреча: ')+ED.title+(ED.due?' — '+fmtD(ED.due,true):'')+(ED.time?' в '+ED.time:'')+(ED.place?' · '+ED.place:'');
     else if(ED.kind==='deadline') label='Поставлен процессуальный срок: '+ED.title+(ED.due?' — '+fmtD(ED.due,true):'')+(ED.time?' в '+ED.time:'');
     else label='Добавлена задача: '+ED.title+(ED.due?' — '+fmtD(ED.due,true):'');
     addJournal(ED.mid,label,today(),'task',true);
@@ -7303,12 +7359,9 @@ function sheetMatterEventKind(id,origin){
           '<span class="matter-event-stage4-copy"><b>Судебное заседание</b><small>Дата, время, суд и судья</small></span>'+
           '<span class="matter-event-stage4-arrow">'+ico('chev','s')+'</span>'+
         '</button>'+ 
-        (m.type==='criminal'&&stageInvestigationApplicable(m)?
-        '<button class="matter-event-stage4-card event-investigation" type="button" data-act="m-event-kind" data-id="'+esc(id)+'" data-v="investigation" aria-label="Следственное действие — допрос, очная ставка, ознакомление и другие действия">'+
-          '<span class="matter-event-stage4-icon">'+ico('brief','s')+'</span><span class="matter-event-stage4-copy"><b>Следственное действие</b><small>Дата, вид, следователь и результат</small></span><span class="matter-event-stage4-arrow">'+ico('chev','s')+'</span></button>':'' )+
-        '<button class="matter-event-stage4-card event-meeting" type="button" data-act="m-event-kind" data-id="'+esc(id)+'" data-v="meeting" aria-label="Встреча с доверителем — время, место и цель встречи">'+
+        '<button class="matter-event-stage4-card event-meeting" type="button" data-act="m-event-kind" data-id="'+esc(id)+'" data-v="meeting" aria-label="Встреча — консультация, следственное действие или иная встреча">'+
           '<span class="matter-event-stage4-icon">'+ico('user','s')+'</span>'+
-          '<span class="matter-event-stage4-copy"><b>Встреча с доверителем</b><small>Время, место и цель встречи</small></span>'+
+          '<span class="matter-event-stage4-copy"><b>Встреча</b><small>Консультация, следственное действие или иная встреча</small></span>'+
           '<span class="matter-event-stage4-arrow">'+ico('chev','s')+'</span>'+
         '</button>'+ 
         '<button class="matter-event-stage4-card event-deadline" type="button" data-act="m-event-kind" data-id="'+esc(id)+'" data-v="deadline" aria-label="Процессуальный срок — контроль срока и правовое основание">'+
@@ -7467,7 +7520,7 @@ function dossierEventPast(t){
   if(t.due>today())return false;
   if(t.kind==='hearing')return hearingNeedsResult(t);
   if(t.kind==='meeting')return meetingOccurred(t);
-  if(t.kind==='investigation')return false;
+  if(t.kind==='investigation')return meeting6114NeedsResult(t);
   return false;
 }
 function dossierEventFuture(t){
@@ -7894,22 +7947,22 @@ var DOSSIER_EVENT_FILTER_STATE = Object.create(null);
 function dossierEventFilterOf(id){
   var key=String(id||'');
   var value=DOSSIER_EVENT_FILTER_STATE[key]||'all';
-  return ['all','hearing','deadline','meeting','investigation'].indexOf(value)>=0?value:'all';
+  if(value==='investigation')return 'meeting';
+  return ['all','hearing','deadline','meeting'].indexOf(value)>=0?value:'all';
 }
 function dossierFilteredEventsOf(id,events){
   var kind=dossierEventFilterOf(id);
   var source=events||tasksOf(id).filter(function(t){return ['hearing','deadline','meeting','investigation'].indexOf(t.kind)>=0;});
-  return kind==='all'?source:source.filter(function(t){return t.kind===kind;});
+  return kind==='all'?source:source.filter(function(t){return taskTypeMatch(t,kind);});
 }
 function dossierEventsFiltersRow(id,events){
-  var mm=matter(id),hasInv=mm&&mm.type==='criminal'&&stageInvestigationApplicable(mm);
+  var hasInv=false;
   var types=[['all','Все'],['hearing','Заседания'],['deadline','Сроки'],['meeting','Встречи']];
-  if(hasInv)types.push(['investigation','Следств.']);
   var source=(events||[]).filter(function(t){return ['hearing','deadline','meeting','investigation'].indexOf(t.kind)>=0;});
   var current=dossierEventFilterOf(id);
   return '<div class="dossier-events-filter-row'+(hasInv?' has-investigation':'')+'" role="group" aria-label="Фильтры событий по виду" data-events-filter="'+current+'">'+
     types.map(function(pair){
-      var key=pair[0],qty=key==='all'?source.length:source.filter(function(t){return t.kind===key;}).length;
+      var key=pair[0],qty=key==='all'?source.length:source.filter(function(t){return taskTypeMatch(t,key);}).length;
       var selected=key===current;
       return '<button type="button" class="dossier-events-filter'+(selected?' is-active':'')+'" data-act="dossier-events-filter" data-id="'+esc(id)+'" data-v="'+key+'"'+
         ' aria-pressed="'+(selected?'true':'false')+'" aria-label="'+esc(pair[1])+', событий: '+qty+'">'+
@@ -10809,7 +10862,7 @@ function globalSearchData(q){
   q=(q||'').trim().toLowerCase(); if(!q)return {m:[],t:[],j:[]};
   function has(x){return String(x||'').toLowerCase().replace(/ё/g,'е').indexOf(q.replace(/ё/g,'е'))>=0;}
   var ms=S.matters.filter(function(m){return [m.title,m.client,m.phone,m.number,m.court,m.judge,m.investigator,m.article,m.role,m.notes].some(has);}).slice(0,8);
-  var ts=S.tasks.filter(function(t){var m=t.mid?matter(t.mid):null;return [t.title,t.note,t.place,t.rule,t.hearingClient,t.hearingNumber,t.hearingJudge,m&&m.title,m&&m.client,m&&m.number].some(has);}).sort(sortT).slice(0,12);
+  var ts=S.tasks.filter(function(t){var m=t.mid?matter(t.mid):null;return [t.title,t.note,t.place,t.rule,meeting6114IsMeeting(t)?'Встреча '+meeting6114Label(t):'',t.hearingClient,t.hearingNumber,t.hearingJudge,m&&m.title,m&&m.client,m&&m.number].some(has);}).sort(sortT).slice(0,12);
   var js=S.journal.filter(function(j){var m=matter(j.mid);return [j.text,m&&m.title,m&&m.client].some(has);}).slice(0,10);
   return {m:ms,t:ts,j:js};
 }
@@ -10859,9 +10912,9 @@ function renderSearchPremiumTask(t){
   if(t.due) meta.push(fmtShort(t.due)+(t.time?' · '+t.time:''));
   if(t.place) meta.push(t.place);
   if(m&&m.title) meta.push(m.title);
-  var label=t.kind==='hearing'?'Судебное заседание':(t.kind==='meeting'?'Встреча':(t.kind==='deadline'?'Процессуальный срок':'Задача'));
+  var label=t.kind==='hearing'?'Судебное заседание':(meeting6114IsMeeting(t)?meeting6114Label(t):(t.kind==='deadline'?'Процессуальный срок':'Задача'));
   var title=t.kind==='hearing'?hearingCaption(t,m):(t.title||label);
-  var icoName=t.kind==='hearing'?'gavel':(t.kind==='meeting'?'user':(t.kind==='deadline'?'flag':'check'));
+  var icoName=t.kind==='hearing'?'gavel':(meeting6114IsMeeting(t)?'user':(t.kind==='deadline'?'flag':'check'));
   return '<button class="search-premium-result" data-act="task" data-id="'+esc(t.id)+'">'+
     '<span class="search-premium-result-ico tone-blue">'+ico(icoName,'s')+'</span>'+
     '<span class="search-premium-result-copy"><b>'+esc(title)+'</b>'+
@@ -12392,7 +12445,20 @@ document.addEventListener('click', function(ev){
     }
     case 'task-group': setTaskGroupOpen(v,!taskGroupOpen(v)); renderTaskList(); break;
     case 'ics-task': {var it=S.tasks.filter(function(x){return x.id===id;})[0];if(it)shareICS(it);break;}
-    case 'e-kind': {pullEditor();var prevKind=ED.kind;ED.kind=v;if(v==='hearing'){ED.pri='mid';ED.steps=[];if(prevKind!=='hearing')syncHearingCourt(true);}if(v==='meeting'){ED.pri='mid';ED.steps=[];ED.due=ED.due||today();}if(v==='deadline'){ED.pri='high';ED.deadlineCode=ED.deadlineCode||'GPK';ED.deadlineRuleId=legalDeadlineRule(ED.deadlineRuleId)?ED.deadlineRuleId:((legalDeadlineRules(ED.deadlineCode)[0]||{}).id||'gpk-appeal');ED.sourceDate=ED.sourceDate||today();var rr=legalDeadlineRule(ED.deadlineRuleId),cr=calculateLegalDeadline(rr,ED.sourceDate);if(rr){ED.title=rr.name;ED.rule=rr.article;ED.ruleArticle=rr.article;}if(cr)ED.due=cr.end;}if(!ED.id&&(v==='task'||v==='meeting')){ED.title='';NEW_TITLE_USER_EDITED=false;}if(prevKind==='deadline'&&(v==='task'||v==='meeting')){ED.title='';ED.rule='';ED.ruleArticle='';ED.ruleCode='';ED.due=ED.due||today();}drawEditor(true);if(!ED.id&&(v==='task'||v==='meeting'))armNewTitleManualGuard();break;}
+    case 'e-kind': {if(!ED)break;var invOriginal=ED.id&&S.tasks.find(function(x){return sameRecordId(x.id,ED.id)&&x.kind==='investigation';});if(invOriginal&&v!=='meeting'){toast('Следственное действие сохраняется в категории «Встреча»');break;}pullEditor();var prevKind=ED.kind;ED.kind=v;if(v==='hearing'){ED.pri='mid';ED.steps=[];if(prevKind!=='hearing')syncHearingCourt(true);}if(v==='meeting'){ED.pri='mid';ED.steps=[];ED.due=ED.due||today();}if(v==='deadline'){ED.pri='high';ED.deadlineCode=ED.deadlineCode||'GPK';ED.deadlineRuleId=legalDeadlineRule(ED.deadlineRuleId)?ED.deadlineRuleId:((legalDeadlineRules(ED.deadlineCode)[0]||{}).id||'gpk-appeal');ED.sourceDate=ED.sourceDate||today();var rr=legalDeadlineRule(ED.deadlineRuleId),cr=calculateLegalDeadline(rr,ED.sourceDate);if(rr){ED.title=rr.name;ED.rule=rr.article;ED.ruleArticle=rr.article;}if(cr)ED.due=cr.end;}if(!ED.id&&(v==='task'||v==='meeting')){ED.title='';NEW_TITLE_USER_EDITED=false;}if(prevKind==='deadline'&&(v==='task'||v==='meeting')){ED.title='';ED.rule='';ED.ruleArticle='';ED.ruleCode='';ED.due=ED.due||today();}drawEditor(true);if(!ED.id&&(v==='task'||v==='meeting'))armNewTitleManualGuard();break;}
+    case 'e-meeting-type': {
+      if(!ED||ED.kind!=='meeting'||!['consultation','investigation','other'].includes(v))break;
+      var mo=ED.id&&S.tasks.find(function(x){return sameRecordId(x.id,ED.id);});
+      if(mo&&((mo.kind==='investigation'&&v!=='investigation')||(mo.kind!=='investigation'&&mo.done&&v==='investigation')))break;
+      pullEditor();ED.meetingType=v;
+      if(v==='investigation'){
+        if(!meeting6114CaseAllowed(matter(ED.mid),ED))ED.mid='';
+        if(ED.mid&&!ED.place)ED.place=(matter(ED.mid)||{}).court||'';
+        if(!STAGE_INV_TYPES.includes(ED.investigationType))ED.investigationType='Допрос';
+        ED.investigationStatus=ED.investigationStatus||'planned';
+      }
+      drawEditor(true);break;
+    }
     case 'e-title-clear': {
       var et=$('#e-title');
       if(et){
@@ -12741,6 +12807,7 @@ document.addEventListener('change',function(e){
   }
   if(e.target.id==='m-restraint-choice'){ var rr=e.target.value, i3=$('#m-restraint'); if(rr&&i3){ i3.value=rr; MED&& (MED.restraint=rr); vib(5);} e.target.value=''; return; }
   if(e.target.id==='m-judge-choice'){ var jv=e.target.value, ji=$('#m-judge'); if(jv){ if(ji)ji.value=jv; MED&& (MED.judge=jv); applyKnownJudgeCourt(jv,'matter'); vib(5);} e.target.value=''; return; }
+  if(e.target.id==='e-inv-type'&&meeting6114EditorInvestigation(ED)){pullEditor();drawEditor(true);return;}
   if(e.target.id==='e-deadline-code'){
     ED.deadlineCode=e.target.value;
     var rs=legalDeadlineRules(ED.deadlineCode),sel=$('#e-deadline-rule');
@@ -12751,6 +12818,7 @@ document.addEventListener('change',function(e){
   if(e.target.id==='e-deadline-rule'||e.target.id==='e-source'||e.target.id==='e-source-time'){pullEditor();applyDeadlineRuleFromDom();return;}
   if(e.target.id&&e.target.id.indexOf('e-')===0){
     pullEditor();
+    if(e.target.id==='e-mid'&&meeting6114EditorInvestigation(ED)&&ED.mid&&!ED.place){ED.place=(matter(ED.mid)||{}).court||'';if($('#e-place'))$('#e-place').value=ED.place;}
     if(e.target.id==='e-mid' && ED && ED.kind==='hearing'){
       var st=$('#hearing-standalone'); if(st) st.style.display='';
       var topicField=$('#hearing-topic-field'); if(topicField) topicField.style.display=ED.mid?'none':'';
