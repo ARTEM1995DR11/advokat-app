@@ -6,8 +6,8 @@
 
 /* Read the visible version and build from the same HTML metadata as the app shell.
    This prevents a stale Settings version when a new ZIP updates CSS, JS and SW. */
-var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.115';
-var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6716';
+var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.116';
+var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6717';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -689,8 +689,8 @@ function listPickerMeta(target){
     'm-restraint-choice':{title:'Мера пресечения',sub:'Выберите меру пресечения',search:'Поиск…',icon:'lock'},
     'm-type':{title:'Тип производства',sub:'Выберите категорию дела',search:'Поиск…',icon:'folder'},
     'm-basis':{title:'Основание ведения',sub:'Выберите основание работы по делу',search:'Поиск…',icon:'brief'},
-    'e-meeting-type':{title:'Вид встречи',sub:'Выберите вид встречи',search:'',icon:'user'},
-    'e-inv-type':{title:'Вид следственного действия',sub:'Выберите действие',search:'Поиск по видам действий…',icon:'brief'},
+    'e-meeting-type':{title:'Вид встречи',sub:'Выберите вид встречи',search:'',icon:'calendar'},
+    'e-inv-type':{title:'Вид следственного действия',sub:'Выберите действие',search:'Поиск по видам действий…',icon:'gavel'},
     'e-inv-status':{title:'Результат',sub:'Укажите результат действия',search:'',icon:'check'},
     'e-deadline-code':{title:'Производство / кодекс',sub:'Выберите применимый кодекс',search:'Поиск…',icon:'doc'},
     'e-deadline-rule':{title:'Процессуальный срок',sub:'Выберите правило расчёта · '+legalDeadlineCount()+' сроков в базе',search:'Поиск по сроку или статье…',icon:'clock'},
@@ -741,7 +741,30 @@ function judgePickerToneMeta(value){
   if(/судебный участок/i.test(court)||/миров/i.test(court)) return {type:'judge-green',color:'#2FA36B',icon:'user'};
   return {type:'judge-blue',color:'#4E86C6',icon:'user'};
 }
+// 6.116: only meeting pickers share the approved production-category visual grammar.
+function meeting6116Picker(target){return target==='e-meeting-type'||target==='e-inv-type';}
+function meeting6116PickerMeta(target,value){
+  var map=target==='e-meeting-type'?{
+    consultation:['consultation','#C9962B','scale'],
+    investigation:['investigation','#38A398','document-check'],
+    other:['other','#D96464','people']
+  }:{
+    'Допрос':['questioning','#C9962B','person'],
+    'Очная ставка':['confrontation','#009B91','meeting'],
+    'Ознакомление с материалами':['materials','#64B6A0','folder'],
+    'Предъявление обвинения':['charge','#D96464','document-check'],
+    'Следственный эксперимент':['experiment','#4E86C6','list'],
+    'Проверка показаний на месте':['verification','#38A398','pin'],
+    'Обыск':['search','#D18D40','search'],
+    'Выемка':['seizure','#B9882D','archive'],
+    'Освидетельствование':['inspection','#9069B8','person'],
+    'Иное следственное действие':['other','#9A8A70','brief']
+  };
+  var item=map[value]||['other','#9A8A70','brief'];
+  return {type:'meeting-'+item[0],color:item[1],icon:item[2]};
+}
 function premiumListMatterMeta(target,value){
+  if(meeting6116Picker(target))return meeting6116PickerMeta(target,value);
   // 6466 — Stage 2 deliberately reuses the same row palette/icon mechanism as
   // «Тип производства» / «Основание ведения», not a second bespoke template.
     if(target==='st-new-stage'&&value){
@@ -815,7 +838,7 @@ function premiumListIsMatterPicker(target){
   return ['e-mid','j-mid-select','pt-mid','tpl661-mid'].indexOf(target)>=0;
 }
 function premiumListUsesApprovedMarble(target){
-  return ['e-mid','j-mid-select','pt-mid','tpl661-mid','e-hjudge-choice','m-judge-choice','e-court-choice','m-court-choice','m-stage','m-execution-issue','m-restraint-choice','m-type','m-basis','m-role','e-deadline-code','e-deadline-rule','pt-kind','st-new-stage'].indexOf(target)>=0;
+  return meeting6116Picker(target)||['e-mid','j-mid-select','pt-mid','tpl661-mid','e-hjudge-choice','m-judge-choice','e-court-choice','m-court-choice','m-stage','m-execution-issue','m-restraint-choice','m-type','m-basis','m-role','e-deadline-code','e-deadline-rule','pt-kind','st-new-stage'].indexOf(target)>=0;
 }
 function premiumMatterPickerBasis(value){
   if(!value)return null;
@@ -908,9 +931,10 @@ function premiumMatterPickerRow(it){
   var markIcon=mm?(mm.icon||'folder'):(LIST_PICKER.meta.icon||'list');
   var isCourtPicker=!!(LIST_PICKER&&['e-court-choice','m-court-choice'].indexOf(LIST_PICKER.target)>=0);
   var end=selected?(isCourtPicker?'<em class="premium-court-selected-badge">'+ico('check','s')+'<span>Выбрано</span></em>':'<em>Выбрано</em>'):'<span class="premium-list-row-chevron">'+ico('chev','s')+'</span>';
-  var mark=stageChoice?advEmbossIcon(selected?'check':(markIcon==='user'?'person':markIcon)):ico(selected?'check':markIcon,'s');
+  var meetingChoice=meeting6116Picker(LIST_PICKER.target);
+  var mark=meetingChoice?advEmbossIcon(markIcon):stageChoice?advEmbossIcon(selected?'check':(markIcon==='user'?'person':markIcon)):ico(selected?'check':markIcon,'s');
   return '<button type="button" class="'+rowClass+'"'+rowStyle+' data-act="list-pick" data-v="'+esc(it.value)+'"'+(it.disabled?' disabled':'')+'>'+ 
-    '<span class="premium-list-row-mark"'+(stageChoice?' data-emboss-icon="1"':'')+'>'+mark+'</span>'+ 
+    '<span class="premium-list-row-mark"'+((stageChoice||meetingChoice)?' data-emboss-icon="1"':'')+'>'+mark+'</span>'+ 
     '<span class="premium-list-row-copy"><b>'+esc(it.label||'— выбрать —')+'</b>'+(it.extra?'<small>'+esc(it.extra)+'</small>':'')+'</span>'+ 
     '<span class="premium-list-row-end">'+end+'</span></button>';
 }
@@ -13178,7 +13202,7 @@ function sheetSwipeStillCurrent(){return backSwipeSurface()===SHEET_SWIPE.surfac
 document.addEventListener('touchstart',function(e){
   sheetSwipeReset();
   if(!unlocked || !e.touches || e.touches.length!==1) return;
-  var top=backSwipeSurface(),picker=LIST_PICKER&&LIST_PICKER.target==='tpl661-mid'&&top===$('#premium-list-modal');
+  var top=backSwipeSurface(),picker=LIST_PICKER&&(LIST_PICKER.target==='tpl661-mid'||meeting6116Picker(LIST_PICKER.target))&&top===$('#premium-list-modal');
   if(picker){
     // Full-width grip and non-interactive header/ornament. List and search retain native scrolling.
     if(!top.classList.contains('open')||!top.contains(e.target)||!e.target.closest)return;
