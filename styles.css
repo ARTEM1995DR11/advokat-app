@@ -49477,16 +49477,7 @@ body.vault6107-covered #lock{z-index:2147483646!important;visibility:visible!imp
 body.vault6107-covered #lock-msg{max-width:320px;text-align:center;line-height:1.45;overflow-wrap:anywhere;}
 @media print{body.vault6107-covered #printarea{display:none!important;}}
 
-/* 6.114 — meeting subtypes, within the approved quick entry form. */
-#sheet .meeting6114-types{display:grid;gap:7px;min-width:0}
-#sheet .meeting6114-type{display:grid;grid-template-columns:34px minmax(0,1fr) 20px;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 11px;border:1px solid #d8c5a0;border-radius:13px;background:linear-gradient(155deg,#fffcf5,#f5ead6);color:#20324b;text-align:left;box-shadow:0 2px 5px #8f6b3220;white-space:normal;touch-action:manipulation}
-#sheet .meeting6114-type b{font-size:15px;line-height:1.22;font-weight:650;overflow-wrap:anywhere}
-#sheet .meeting6114-mark{display:grid;place-items:center;width:34px;height:34px;border:1px solid #d5b77d;border-radius:10px;background:linear-gradient(145deg,#fff7df,#eddbb6);color:#a6752d}
-#sheet .meeting6114-mark svg,#sheet .meeting6114-check svg{width:21px;height:21px}
-#sheet .meeting6114-check{display:grid;place-items:center;width:20px;height:20px;border:1px solid #c6ad81;border-radius:50%;color:#8c6226}
-#sheet .meeting6114-type.is-active{border-color:#b78a42;background:linear-gradient(135deg,#fff7e6,#f0dfb9);box-shadow:inset 0 0 0 1px #cba56655,0 2px 5px #8f6b3220}
-#sheet .meeting6114-type.is-active .meeting6114-check{background:#e9ca8e;border-color:#bd8f43}
-#sheet .meeting6114-type:disabled{opacity:.53;cursor:default}
-#sheet .meeting6114-type:focus-visible{outline:2px solid #996b28;outline-offset:2px}
-#sheet .meeting6114-inv-field,#sheet .meeting6114-result{min-width:0}
+/* 6.115 — meeting subtype uses the shared premium list field, not a second card grid. */
+#sheet .meeting6115-type-field,#sheet .meeting6114-inv-field,#sheet .meeting6114-result{min-width:0}
 #sheet .meeting6114-result .fieldhint{line-height:1.4;white-space:normal}
+#sheet .meeting6115-type-field .premium-select-field-copy b,#sheet .meeting6114-inv-field .premium-select-field-copy b,#sheet .meeting6114-result .premium-select-field-copy b{white-space:normal;overflow-wrap:anywhere;line-height:1.25}

@@ -6,8 +6,8 @@
 
 /* Read the visible version and build from the same HTML metadata as the app shell.
    This prevents a stale Settings version when a new ZIP updates CSS, JS and SW. */
-var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.114';
-var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6715';
+var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.115';
+var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6716';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -689,6 +689,7 @@ function listPickerMeta(target){
     'm-restraint-choice':{title:'Мера пресечения',sub:'Выберите меру пресечения',search:'Поиск…',icon:'lock'},
     'm-type':{title:'Тип производства',sub:'Выберите категорию дела',search:'Поиск…',icon:'folder'},
     'm-basis':{title:'Основание ведения',sub:'Выберите основание работы по делу',search:'Поиск…',icon:'brief'},
+    'e-meeting-type':{title:'Вид встречи',sub:'Выберите вид встречи',search:'',icon:'user'},
     'e-inv-type':{title:'Вид следственного действия',sub:'Выберите действие',search:'Поиск по видам действий…',icon:'brief'},
     'e-inv-status':{title:'Результат',sub:'Укажите результат действия',search:'',icon:'check'},
     'e-deadline-code':{title:'Производство / кодекс',sub:'Выберите применимый кодекс',search:'Поиск…',icon:'doc'},
@@ -1043,7 +1044,7 @@ function renderPremiumListPicker(){
   if(!LIST_PICKER)return;var modal=$('#premium-list-modal');if(!modal)return;
   if(LIST_PICKER.target==='st-close-result'){renderStageOutcomePicker(modal);return;}
   modal.classList.remove('stage-outcome-picker','stage-choice-folder','stage-choice-picker');
-  var noSearch=matterEditorPickerWithoutSearch(LIST_PICKER.target);
+  var noSearch=LIST_PICKER.target==='e-meeting-type'||matterEditorPickerWithoutSearch(LIST_PICKER.target);
   var q=noSearch?'':(LIST_PICKER.query||'').trim().toLowerCase().replace(/ё/g,'е');
   var rows=LIST_PICKER.items.filter(function(it){
     if(!q)return true;
@@ -6745,11 +6746,11 @@ function renderHearingPremiumEditor(t,isNew){
 function meeting6114Fields(t){
   var subtype=t.meetingType||'other', inv=meeting6114EditorInvestigation(t), original=t.id&&S.tasks.find(function(x){return sameRecordId(x.id,t.id);});
   var fixed=!!(original&&original.kind==='investigation');
-  var types=[['consultation','Консультация','user'],['investigation','Следственное действие','brief'],['other','Иная встреча','events-people']];
-  var html='<div class="fld meeting6114-type-field"><label>Вид встречи</label><div class="meeting6114-types" role="group" aria-label="Вид встречи">'+types.map(function(x){
+  var types=[['consultation','Консультация'],['investigation','Следственное действие'],['other','Иная встреча']];
+  var html='<div class="fld meeting6115-type-field"><label for="e-meeting-type">Вид встречи</label><select id="e-meeting-type">'+types.map(function(x){
     var disabled=(fixed&&x[0]!=='investigation')||(!fixed&&original&&original.done&&x[0]==='investigation');
-    return '<button type="button" class="meeting6114-type'+(subtype===x[0]?' is-active':'')+'" data-act="e-meeting-type" data-v="'+x[0]+'" aria-pressed="'+(subtype===x[0]?'true':'false')+'"'+(disabled?' disabled':'')+'><span class="meeting6114-mark">'+ico(x[2],'s')+'</span><b>'+x[1]+'</b><span class="meeting6114-check">'+(subtype===x[0]?ico('check','s'):'')+'</span></button>';
-  }).join('')+'</div></div>';
+    return '<option value="'+x[0]+'"'+(subtype===x[0]?' selected':'')+(disabled?' disabled':'')+'>'+x[1]+'</option>';
+  }).join('')+'</select></div>';
   if(!inv)return html;
   var type=STAGE_INV_TYPES.includes(t.investigationType)?t.investigationType:'Допрос';
   return html+'<div class="fld meeting6114-inv-field"><label for="e-inv-type">Вид следственного действия *</label><select id="e-inv-type">'+STAGE_INV_TYPES.map(function(v){return '<option value="'+esc(v)+'"'+(type===v?' selected':'')+'>'+esc(v)+'</option>';}).join('')+'</select></div>'+
@@ -6794,7 +6795,7 @@ function drawEditor(preserveScroll){
   renderQuickEntryTop190(title,t.kind)+
   (meeting?meeting6114Fields(t):'')+
   (!hearing&&t.kind!=='deadline'&&!inv?'<div class="fld task-editor-title-field qe193-title-field"><label>'+(meeting?(t.meetingType==='consultation'?'Тема консультации':'Тема встречи'):'Что нужно сделать')+'</label><div class="qe193-title-shell"><span class="qe193-title-icon">'+ico('qe-document','s')+'</span><input id="e-title" name="advokat-manual-entry-title-5264" placeholder="'+(meeting?(t.meetingType==='consultation'?'Например: консультация по делу':'Встреча с доверителем'):'Подготовить апелляционную жалобу')+'" value="'+esc(t.title)+'" autocomplete="off" autocapitalize="sentences" autocorrect="on" spellcheck="true" data-form-type="other" ><button type="button" class="qe193-title-clear'+(t.title?' is-visible':'')+'" data-act="e-title-clear" aria-label="Очистить поле">'+ico('xmark','s')+'</button></div></div>':'')+
-  '<div class="fld editor-select-field"><label>'+(hearing?'Дело (необязательно)':(inv?'Уголовное дело *':meeting?'Дело / доверитель (необязательно)':'Дело / доверитель'))+'</label><select id="e-mid">'+opts+'</select>'+(inv?'<small class="fieldhint">Для новой записи — действующее уголовное дело на досудебной стадии.</small>':'')+'</div>'+calendarEditorCaseShortcut(t)+
+  '<div class="fld editor-select-field"><label>'+(hearing?'Дело (необязательно)':(inv?'Уголовное дело *':meeting?'Дело / доверитель (необязательно)':'Дело / доверитель'))+'</label><select id="e-mid">'+opts+'</select>'+(inv?'<small class="fieldhint">Для новых записей — уголовные дела на досудебной стадии.</small>':'')+'</div>'+calendarEditorCaseShortcut(t)+
   (hearing?'<div id="hearing-topic-field" class="fld hearing-topic-field"'+(t.mid?' style="display:none"':'')+'><label>Что за заседание *</label><input id="e-hearing-topic" placeholder="Например: мера пресечения, продление стражи" value="'+esc(t.hearingTopic||'')+'"><small class="fieldhint">Для разового заседания без дела укажите краткое пояснение.</small></div>':'')+
   (hearing?'<div id="hearing-standalone" class="hearing-standalone"'+(t.mid?' style="display:none"':'')+'><div class="two hearing-party-grid"><div class="fld"><label>Доверитель / подзащитный</label><input id="e-hclient" placeholder="Фамилия или ФИО" value="'+esc(t.hearingClient||'')+'"></div><div class="fld"><label>№ дела / материала</label><input id="e-hnumber" placeholder="Например: 1-123/2026" value="'+esc(t.hearingNumber||'')+'"></div></div><div class="fld hearing-judge-field"><label>Судья / председательствующий</label>'+inlineChoiceField('e-hjudge','e-hjudge-choice',t.hearingJudge||'','Фамилия И.О.',hearingJudgeChoiceOptions(t.hearingJudge||''),'judge-options')+'<small class="fieldhint">Стрелкой справа можно выбрать судью; для известного судьи суд подставится автоматически.</small>'+judgeDatalist(t.place||'')+'</div></div>':'')+
   (t.kind!=='deadline'?('<div class="two task-datetime'+(hearing?' hearing-datetime':'')+'">'+
@@ -12446,19 +12447,6 @@ document.addEventListener('click', function(ev){
     case 'task-group': setTaskGroupOpen(v,!taskGroupOpen(v)); renderTaskList(); break;
     case 'ics-task': {var it=S.tasks.filter(function(x){return x.id===id;})[0];if(it)shareICS(it);break;}
     case 'e-kind': {if(!ED)break;var invOriginal=ED.id&&S.tasks.find(function(x){return sameRecordId(x.id,ED.id)&&x.kind==='investigation';});if(invOriginal&&v!=='meeting'){toast('Следственное действие сохраняется в категории «Встреча»');break;}pullEditor();var prevKind=ED.kind;ED.kind=v;if(v==='hearing'){ED.pri='mid';ED.steps=[];if(prevKind!=='hearing')syncHearingCourt(true);}if(v==='meeting'){ED.pri='mid';ED.steps=[];ED.due=ED.due||today();}if(v==='deadline'){ED.pri='high';ED.deadlineCode=ED.deadlineCode||'GPK';ED.deadlineRuleId=legalDeadlineRule(ED.deadlineRuleId)?ED.deadlineRuleId:((legalDeadlineRules(ED.deadlineCode)[0]||{}).id||'gpk-appeal');ED.sourceDate=ED.sourceDate||today();var rr=legalDeadlineRule(ED.deadlineRuleId),cr=calculateLegalDeadline(rr,ED.sourceDate);if(rr){ED.title=rr.name;ED.rule=rr.article;ED.ruleArticle=rr.article;}if(cr)ED.due=cr.end;}if(!ED.id&&(v==='task'||v==='meeting')){ED.title='';NEW_TITLE_USER_EDITED=false;}if(prevKind==='deadline'&&(v==='task'||v==='meeting')){ED.title='';ED.rule='';ED.ruleArticle='';ED.ruleCode='';ED.due=ED.due||today();}drawEditor(true);if(!ED.id&&(v==='task'||v==='meeting'))armNewTitleManualGuard();break;}
-    case 'e-meeting-type': {
-      if(!ED||ED.kind!=='meeting'||!['consultation','investigation','other'].includes(v))break;
-      var mo=ED.id&&S.tasks.find(function(x){return sameRecordId(x.id,ED.id);});
-      if(mo&&((mo.kind==='investigation'&&v!=='investigation')||(mo.kind!=='investigation'&&mo.done&&v==='investigation')))break;
-      pullEditor();ED.meetingType=v;
-      if(v==='investigation'){
-        if(!meeting6114CaseAllowed(matter(ED.mid),ED))ED.mid='';
-        if(ED.mid&&!ED.place)ED.place=(matter(ED.mid)||{}).court||'';
-        if(!STAGE_INV_TYPES.includes(ED.investigationType))ED.investigationType='Допрос';
-        ED.investigationStatus=ED.investigationStatus||'planned';
-      }
-      drawEditor(true);break;
-    }
     case 'e-title-clear': {
       var et=$('#e-title');
       if(et){
@@ -12807,6 +12795,22 @@ document.addEventListener('change',function(e){
   }
   if(e.target.id==='m-restraint-choice'){ var rr=e.target.value, i3=$('#m-restraint'); if(rr&&i3){ i3.value=rr; MED&& (MED.restraint=rr); vib(5);} e.target.value=''; return; }
   if(e.target.id==='m-judge-choice'){ var jv=e.target.value, ji=$('#m-judge'); if(jv){ if(ji)ji.value=jv; MED&& (MED.judge=jv); applyKnownJudgeCourt(jv,'matter'); vib(5);} e.target.value=''; return; }
+  if(e.target.id==='e-meeting-type'){
+    if(!ED||ED.kind!=='meeting')return;
+    var v=e.target.value, mo=ED.id&&S.tasks.find(function(x){return sameRecordId(x.id,ED.id);});
+    if(!['consultation','investigation','other'].includes(v)||(mo&&((mo.kind==='investigation'&&v!=='investigation')||(mo.kind!=='investigation'&&mo.done&&v==='investigation')))){
+      e.target.value=ED.meetingType||'other';syncPremiumSelectButton('e-meeting-type');return;
+    }
+    if(v===ED.meetingType)return;
+    pullEditor();ED.meetingType=v;
+    if(v==='investigation'){
+      if(!meeting6114CaseAllowed(matter(ED.mid),ED))ED.mid='';
+      if(ED.mid&&!ED.place)ED.place=(matter(ED.mid)||{}).court||'';
+      if(!STAGE_INV_TYPES.includes(ED.investigationType))ED.investigationType='Допрос';
+      ED.investigationStatus=ED.investigationStatus||'planned';
+    }
+    drawEditor(true);return;
+  }
   if(e.target.id==='e-inv-type'&&meeting6114EditorInvestigation(ED)){pullEditor();drawEditor(true);return;}
   if(e.target.id==='e-deadline-code'){
     ED.deadlineCode=e.target.value;
