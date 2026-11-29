@@ -49470,3 +49470,9 @@ body.light .premium-list-modal[data-list-target="st-new-basis"] .premium-list-ro
   transform-origin:50% 50%!important;
   flex:none!important;margin:auto!important;
 }
+
+/* 6.107: opaque privacy shield above every application surface. */
+body.vault6107-covered > :not(#lock):not(script):not(svg){visibility:hidden!important;}
+body.vault6107-covered #lock{z-index:2147483646!important;visibility:visible!important;}
+body.vault6107-covered #lock-msg{max-width:320px;text-align:center;line-height:1.45;overflow-wrap:anywhere;}
+@media print{body.vault6107-covered #printarea{display:none!important;}}

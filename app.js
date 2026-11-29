@@ -6,8 +6,8 @@
 
 /* Read the visible version and build from the same HTML metadata as the app shell.
    This prevents a stale Settings version when a new ZIP updates CSS, JS and SW. */
-var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.106';
-var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6707';
+var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.107';
+var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6708';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -33,6 +33,10 @@ var DBP = null, META = null, SESSION_KEY = null, saveTimer = null, unlocked = fa
 /* 5.0.1297.41.9: serialize encrypted writes; never let two saves finish
    out of order or silently claim that a failed IndexedDB write succeeded. */
 var PERSIST_QUEUE=Promise.resolve(), PERSIST_ERROR_NOTIFIED=false;
+// 6.107: authoritative key metadata and revision live in the same IndexedDB
+// record as ciphertext. localStorage is only a compatibility mirror.
+var VAULT_REV=null, VAULT_RECOVERY=false, VAULT_BUSY=false, VAULT_LOCK_AFTER=false;
+var VAULT_UNSAVED_LOCK=false, VAULT_PIN_BUSY=false, VAULT_INERT=[];
 /* 5.0.553 AUDIT: duplicate runtime/event block removed. Keep boot guard as a safety net. */
 var BOOT_ONCE=false;
 
@@ -142,12 +146,70 @@ function unb64(s){
   var x=atob(s), a=new Uint8Array(x.length); for(var i=0;i<x.length;i++) a[i]=x.charCodeAt(i); return a;
 }
 function randomB64(n){ var a=new Uint8Array(n); crypto.getRandomValues(a); return b64(a); }
-function getMeta(){
-  try{ var m=JSON.parse(localStorage.getItem(META_KEY)||'null'); if(m&&m.v===3) return m; }catch(e){}
-  var m={v:3,mode:'device',salt:randomB64(16),deviceSecret:randomB64(32),created:new Date().toISOString()};
-  localStorage.setItem(META_KEY,JSON.stringify(m)); return m;
+function vaultNewMeta(mode){
+  var m={v:3,mode:mode,salt:randomB64(16),created:(META&&META.created)||new Date().toISOString(),changed:new Date().toISOString()};
+  if(mode==='device')m.deviceSecret=randomB64(32);
+  return m;
 }
-function putMeta(){ try{ localStorage.setItem(META_KEY,JSON.stringify(META)); }catch(e){} }
+function vaultValidMeta(m){
+  if(!m||m.v!==3||['pin','device'].indexOf(m.mode)<0)return false;
+  try{return unb64(m.salt).length===16&&(m.mode==='pin'||unb64(m.deviceSecret).length===32);}catch(e){return false;}
+}
+async function vaultReadMeta(payload){
+  if(payload&&Object.prototype.hasOwnProperty.call(payload,'vaultMeta')){
+    if(!vaultValidMeta(payload.vaultMeta))throw new Error('Повреждены параметры защищённой базы');
+    return clone(payload.vaultMeta);
+  }
+  // Legacy 6.106: a missing or broken metadata record must not generate a
+  // different key for an existing database.
+  var raw=localStorage.getItem(META_KEY), m=raw?JSON.parse(raw):null;
+  if(m&&vaultValidMeta(m))return m;
+  if(payload||raw)throw new Error('Не найдены корректные параметры ключа');
+  return vaultNewMeta('device');
+}
+function putMeta(){
+  // Failure to write this mirror cannot invalidate the committed vault.
+  try{localStorage.setItem(META_KEY,JSON.stringify(META));return true;}catch(e){return false;}
+}
+function vaultRevision(payload){return payload&&payload.revision||null;}
+async function vaultCommit(payload,meta,expected,recovery){
+  var db=await openDB(),next=Object.assign({},payload,{vaultMeta:clone(meta),revision:randomB64(16),hasRecovery:recovery===undefined?VAULT_RECOVERY:!!recovery});
+  return new Promise(function(resolve,reject){
+    var tx=db.transaction(DB_STORE,'readwrite'),store=tx.objectStore(DB_STORE),failure=null;
+    tx.oncomplete=function(){resolve(next);};
+    tx.onerror=tx.onabort=function(){reject(failure||tx.error||new Error('Запись защищённой базы прервана'));};
+    var r=store.get('state');
+    r.onsuccess=function(){
+      try{
+        if(vaultRevision(r.result)!==expected)throw new Error('База изменилась в другом окне. Сохраните отдельную копию и перезапустите приложение.');
+        store.put(next,'state');
+        if(recovery!==undefined){if(recovery)store.put(recovery,'preRestore');else store.delete('preRestore');}
+      }catch(e){failure=e;try{tx.abort();}catch(_e){};}
+    };
+  });
+}
+function vaultAdoptCommit(committed){VAULT_REV=committed.revision;VAULT_RECOVERY=!!committed.hasRecovery;}
+function vaultOtherBusy(){
+  return (typeof MATTER_LIFECYCLE_BUSY!=='undefined'&&MATTER_LIFECYCLE_BUSY)||(typeof MATTER_DELETE_BUSY!=='undefined'&&MATTER_DELETE_BUSY)||
+    (typeof STAGE_WIZARD_COMMIT_BUSY!=='undefined'&&STAGE_WIZARD_COMMIT_BUSY)||(typeof STAGE_PAYMENT_SAVE_BUSY!=='undefined'&&STAGE_PAYMENT_SAVE_BUSY)||
+    (typeof COURTS143_PENDING!=='undefined'&&COURTS143_PENDING)||(typeof COURTS146_PENDING!=='undefined'&&COURTS146_PENDING)||
+    (typeof NOTIFY_TOGGLE_BUSY!=='undefined'&&NOTIFY_TOGGLE_BUSY);
+}
+function vaultBegin(){
+  if(VAULT_BUSY||SETTINGS60_LOCK_PENDING||!unlocked||!SESSION_KEY||vaultOtherBusy())throw new Error('Дождитесь завершения текущей операции');
+  VAULT_BUSY=true;
+}
+function vaultEnd(){
+  VAULT_BUSY=false;
+  if(VAULT_LOCK_AFTER&&pinEnabled()){VAULT_LOCK_AFTER=false;settings60LockVault('Введите PIN для продолжения');}
+  else if(unlocked&&!document.hidden&&!SETTINGS60_LOCK_PENDING&&!VAULT_UNSAVED_LOCK){VAULT_LOCK_AFTER=false;vaultUncover();}
+}
+// Prevent edits, duplicate submissions and navigation during an exclusive write.
+['click','keydown','pointerdown','touchstart','touchmove','touchend','submit','change','input'].forEach(function(type){
+  document.addEventListener(type,function(e){
+    if((VAULT_BUSY||SETTINGS60_LOCK_PENDING)&&e.isTrusted){if(e.cancelable)e.preventDefault();e.stopImmediatePropagation();}
+  },{capture:true,passive:false});
+});
 function pinEnabled(){ return !!(META && META.mode==='pin'); }
 
 function openDB(){
@@ -155,9 +217,10 @@ function openDB(){
   DBP = new Promise(function(resolve,reject){
     var req=indexedDB.open(DB_NAME,DB_VER);
     req.onupgradeneeded=function(){ var db=req.result; if(!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE); };
-    req.onsuccess=function(){ resolve(req.result); };
+    req.onsuccess=function(){ var db=req.result;db.onversionchange=function(){db.close();DBP=null;};resolve(db); };
     req.onerror=function(){ reject(req.error||new Error('IndexedDB')); };
   });
+  DBP=DBP.catch(function(e){DBP=null;throw e;});
   return DBP;
 }
 async function idbGet(k){
@@ -166,18 +229,7 @@ async function idbGet(k){
     r.onsuccess=function(){ resolve(r.result||null); }; r.onerror=function(){ reject(r.error); };
   });
 }
-async function idbSet(k,v){
-  var db=await openDB(); return new Promise(function(resolve,reject){
-    var tx=db.transaction(DB_STORE,'readwrite'); tx.objectStore(DB_STORE).put(v,k);
-    tx.oncomplete=function(){ resolve(); }; tx.onerror=function(){ reject(tx.error); };
-  });
-}
-async function idbDel(k){
-  var db=await openDB(); return new Promise(function(resolve,reject){
-    var tx=db.transaction(DB_STORE,'readwrite'); tx.objectStore(DB_STORE).delete(k);
-    tx.oncomplete=function(){ resolve(); }; tx.onerror=function(){ reject(tx.error); };
-  });
-}
+
 async function deriveKey(secret,saltB64){
   var enc=new TextEncoder();
   var base=await crypto.subtle.importKey('raw',enc.encode(secret),'PBKDF2',false,['deriveKey']);
@@ -197,23 +249,17 @@ async function decryptObj(payload,key){
 }
 function persistNow(){
   if(!SESSION_KEY || !unlocked) return Promise.resolve(false);
-  // Capture the state at save time, not after a later asynchronous write.
-  var snapshot=clone(S), activeKey=SESSION_KEY;
+  var snapshot=clone(S),activeKey=SESSION_KEY,activeMeta=clone(META);
   var write=async function(){
-    // Pending writes must never overwrite a database re-encrypted with a new key.
-    if(activeKey!==SESSION_KEY) return false;
+    if(activeKey!==SESSION_KEY)return false;
     try{
-      await idbSet('state',await encryptObj(snapshot,activeKey));
-      mem=snapshot;
-      PERSIST_ERROR_NOTIFIED=false;
+      var payload=await encryptObj(snapshot,activeKey);
+      var committed=await vaultCommit(payload,activeMeta,VAULT_REV);
+      vaultAdoptCommit(committed);mem=snapshot;PERSIST_ERROR_NOTIFIED=false;
       return true;
     }catch(e){
-      mem=clone(S);
       try{console.error('Encrypted local save failed',e);}catch(_e){}
-      if(!PERSIST_ERROR_NOTIFIED && unlocked){
-        PERSIST_ERROR_NOTIFIED=true;
-        try{toast('Данные не сохранены на устройстве. Проверьте свободное место и создайте резервную копию.');}catch(_e){}
-      }
+      if(!PERSIST_ERROR_NOTIFIED&&unlocked){PERSIST_ERROR_NOTIFIED=true;try{toast('Не удалось сохранить данные. Не закрывайте приложение; создайте отдельную резервную копию.');}catch(_e){}}
       return false;
     }
   };
@@ -221,10 +267,13 @@ function persistNow(){
   return PERSIST_QUEUE;
 }
 function save(){
-  mem=clone(S); clearTimeout(saveTimer); saveTimer=setTimeout(function(){ persistNow(); },70);
+  // Start durable writes immediately rather than waiting for a background timer.
+  // Explicit operations own their snapshot until commit.
+  if(VAULT_BUSY||SETTINGS60_LOCK_PENDING||!unlocked)return Promise.resolve(false);
+  clearTimeout(saveTimer);saveTimer=null;return persistNow();
 }
 function flushSave(){
-  clearTimeout(saveTimer); saveTimer=null; return persistNow();
+  clearTimeout(saveTimer);saveTimer=null;return persistNow();
 }
 function cleanupOldCompletedTasks(days){
   days=+days||30;
@@ -240,80 +289,137 @@ function cleanupOldCompletedTasks(days){
   });
   return before-S.tasks.length;
 }
-async function loadForSecret(secret){
-  META = getMeta();
-  var key=await deriveKey(secret,META.salt);
-  var payload=await idbGet('state');
-  if(payload){
-    var d=await decryptObj(payload,key); S=mergeState(d); SESSION_KEY=key; unlocked=true;
-    return S;
+async function loadForSecret(secret,payload,meta){
+  if(payload===undefined)payload=await idbGet('state');
+  meta=meta||await vaultReadMeta(payload);
+  var key=await deriveKey(secret,meta.salt),data;
+  if(payload){data=await decryptObj(payload,key);vaultValidateState(data);}
+  else{
+    if(meta.mode==='pin')throw new Error('Защищённая база отсутствует');
+    var legacyRaw=localStorage.getItem(KEY);
+    data=legacyRaw?JSON.parse(legacyRaw):clone(DEF);vaultValidateState(data);
   }
-  // one-time migration from the old unencrypted localStorage version
-  var legacy=null;
-  try{ legacy=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){}
-  S=mergeState(legacy||DEF); SESSION_KEY=key; unlocked=true;
-  // Never delete the last plaintext copy until encrypted migration is verified.
-  if(!(await persistNow()))throw new Error('Не удалось перенести локальную базу в защищённое хранилище');
-  try{ localStorage.removeItem(KEY); }catch(e){}
+  var next=mergeState(clone(data));
+  // Upgrade legacy metadata atomically, even if localStorage cannot be written.
+  if(!payload||!payload.vaultMeta||!payload.revision){
+    var packed=await encryptObj(next,key);
+    var committed=await vaultCommit(packed,meta,vaultRevision(payload),null);
+    vaultAdoptCommit(committed);
+  }else{vaultAdoptCommit(payload);}
+  META=meta;SESSION_KEY=key;S=next;mem=clone(next);unlocked=true;putMeta();
+  // Only remove a legacy plaintext database after the encrypted transaction.
+  try{localStorage.removeItem(KEY);}catch(e){}
   return S;
 }
-async function bootLoadDevice(){
-  META=getMeta();
-  if(META.mode==='pin') return false;
-  if(!META.deviceSecret){ META.deviceSecret=randomB64(32); putMeta(); }
-  await loadForSecret(META.deviceSecret); return true;
+async function bootLoadDevice(payload,meta){
+  if(meta.mode==='pin')return false;
+  await loadForSecret(meta.deviceSecret,payload,meta);return true;
 }
 async function unlockWithPin(pin){
-  META=getMeta();
-  if(META.mode!=='pin') return false;
-  try{ await loadForSecret(pin); return true; }catch(e){ SESSION_KEY=null; unlocked=false; return false; }
+  if(VAULT_UNSAVED_LOCK){
+    // Failed auto-lock save: verify the PIN against an encrypted challenge
+    // using the in-memory session key. Keep unsaved changes, never reload stale data.
+    try{var check=await encryptObj({ok:true},SESSION_KEY);await decryptObj(check,await deriveKey(pin,META.salt));VAULT_UNSAVED_LOCK=false;return true;}catch(e){return false;}
+  }
+  try{
+    var payload=await idbGet('state'),meta=await vaultReadMeta(payload);
+    if(meta.mode!=='pin'||!payload)return false;
+    await loadForSecret(pin,payload,meta);return true;
+  }catch(e){SESSION_KEY=null;unlocked=false;return false;}
 }
-async function enablePinEncryption(pin){
-  if(!(await flushSave()))throw new Error('Текущие данные не сохранены');
-  META=getMeta();
-  var oldState=clone(S), oldKey=SESSION_KEY;
-  var next={v:3,mode:'pin',salt:randomB64(16),created:META.created||new Date().toISOString(),changed:new Date().toISOString()};
-  var key=await deriveKey(pin,next.salt);
-  var payload=await encryptObj(oldState,key);
-  await idbSet('state',payload);
-  META=next; SESSION_KEY=key; unlocked=true; putMeta();
-  return true;
+async function vaultRotate(mode,secret,currentPin){
+  vaultBegin();
+  try{
+    if(mode==='pin'&&!/^\d{4}$/.test(secret))throw new Error('Нужны 4 цифры');
+    if(pinEnabled()){
+      if(!/^\d{4}$/.test(currentPin||''))throw new Error('Подтвердите действующий PIN');
+      try{await decryptObj(await encryptObj({ok:true},SESSION_KEY),await deriveKey(currentPin,META.salt));}
+      catch(e){throw new Error('Неверный действующий PIN');}
+    }
+    if(!(await flushSave()))throw new Error('Текущие данные не сохранены');
+    var next=vaultNewMeta(mode),key=await deriveKey(mode==='pin'?secret:next.deviceSecret,next.salt),snapshot=clone(S);
+    var payload=await encryptObj(snapshot,key),recovery=null;
+    // Re-encrypt the rollback copy under the new key within the same transaction.
+    if(VAULT_RECOVERY){
+      var previous=await idbGet('preRestore');if(!previous)throw new Error('Защитная копия недоступна');
+      var old=await decryptObj(previous,SESSION_KEY);vaultValidateState(old);recovery=await encryptObj(old,key);
+    }
+    await decryptObj(payload,key);
+    var committed=await vaultCommit(payload,next,VAULT_REV,recovery);
+    vaultAdoptCommit(committed);META=next;SESSION_KEY=key;mem=snapshot;putMeta();
+    return true;
+  }finally{vaultEnd();}
 }
-async function disablePinEncryption(){
-  if(!(await flushSave()))throw new Error('Текущие данные не сохранены');
-  var next={v:3,mode:'device',salt:randomB64(16),deviceSecret:randomB64(32),created:(META&&META.created)||new Date().toISOString(),changed:new Date().toISOString()};
-  var key=await deriveKey(next.deviceSecret,next.salt);
-  await idbSet('state',await encryptObj(S,key));
-  META=next; SESSION_KEY=key; unlocked=true; putMeta();
-}
+async function enablePinEncryption(pin){if(pinEnabled())throw new Error('PIN уже включён');return vaultRotate('pin',pin);}
+async function disablePinEncryption(pin){if(!pinEnabled())throw new Error('PIN не включён');return vaultRotate('device',null,pin);}
 async function clearSecureStorage(){
-  clearTimeout(saveTimer);saveTimer=null;
-  await PERSIST_QUEUE; // finish any pending write before deliberately deleting the vault
-  await idbDel('state');
-  META={v:3,mode:'device',salt:randomB64(16),deviceSecret:randomB64(32),created:new Date().toISOString()}; putMeta();
-  SESSION_KEY=await deriveKey(META.deviceSecret,META.salt); S=clone(DEF); unlocked=true;
-  if(!(await persistNow()))throw new Error('Не удалось создать пустое защищённое хранилище');
+  vaultBegin();
+  try{
+    if(!(await flushSave()))throw new Error('Текущие данные не сохранены');
+    var next=vaultNewMeta('device'),key=await deriveKey(next.deviceSecret,next.salt),snapshot=clone(DEF);
+    var committed=await vaultCommit(await encryptObj(snapshot,key),next,VAULT_REV,null);
+    vaultAdoptCommit(committed);META=next;SESSION_KEY=key;S=snapshot;mem=clone(S);putMeta();
+    try{localStorage.removeItem(KEY);}catch(e){}
+  }finally{vaultEnd();}
+}
+function vaultValidateState(data){
+  if(!data||typeof data!=='object'||Array.isArray(data)||!Array.isArray(data.matters)||!Array.isArray(data.tasks))throw new Error('Некорректная структура базы');
+  var stack=[data];while(stack.length){var obj=stack.pop();Object.keys(obj).forEach(function(k){if(k==='__proto__')throw new Error('Некорректное свойство базы');if(obj[k]&&typeof obj[k]==='object')stack.push(obj[k]);});}
+  ['matters','tasks','participation','journal','time','stagePayments'].forEach(function(k){
+    if(k in data&&(!Array.isArray(data[k])||data[k].some(function(r){return !r||typeof r!=='object'||Array.isArray(r); })))throw new Error('Некорректный раздел базы: '+k);
+  });
+  ['settings','ui','courtProfiles'].forEach(function(k){if(k in data&&(!data[k]||typeof data[k]!=='object'||Array.isArray(data[k])))throw new Error('Некорректные параметры базы: '+k);});
+  if('savedCourts' in data&&!Array.isArray(data.savedCourts))throw new Error('Некорректный список судов');
+  return data;
 }
 
 /* V60: configurable lock on resume and while app is inactive.
    Never discard the decrypted state until pending writes are safely flushed. */
 var SETTINGS60_LAST_ACTIVITY=Date.now(), SETTINGS60_LOCK_PENDING=false;
-function settings60LockVault(message){
-  if(SETTINGS60_LOCK_PENDING||!pinEnabled()||!unlocked)return;
-  SETTINGS60_LOCK_PENDING=true;
-  flushSave().then(function(ok){
-    if(!ok){try{toast('Данные не сохранены: блокировка отложена');}catch(e){}return;}
-    courts74ForgetReturn();COURTS623_JUR_RETURN=null;var jurPage=$('#sheet .courts619-jurisdiction');if(jurPage){jurPage.querySelectorAll('input').forEach(function(el){el.value='';});var jurResult=jurPage.querySelector('#courts620-result');if(jurResult)jurResult.textContent='';jurPage.querySelectorAll('.courts622-suggestions').forEach(function(el){el.textContent='';el.hidden=true;});}closeAll(); S=clone(DEF);SESSION_KEY=null;unlocked=false;
-    lockShow(message||'Введите PIN для продолжения');
-  }).catch(function(){try{toast('Не удалось сохранить изменения перед блокировкой');}catch(e){}})
-    .finally(function(){SETTINGS60_LOCK_PENDING=false;SETTINGS60_LAST_ACTIVITY=Date.now();});
+function vaultCover(message,wait){
+  if(!document.body.classList.contains('vault6107-covered')){
+    VAULT_INERT=Array.from(document.body.children).filter(function(el){return el.id!=='lock'&&!el.hasAttribute('inert')&&el.tagName!=='SCRIPT'&&el.tagName.toLowerCase()!=='svg';});
+    VAULT_INERT.forEach(function(el){el.setAttribute('inert','');});
+    document.body.classList.add('vault6107-covered');
+  }
+  lockShow(message);$('#lock-pad').style.display=wait?'none':'';$('#lock-dots').style.display=wait?'none':'';
 }
+function vaultUncover(){
+  document.body.classList.remove('vault6107-covered');VAULT_INERT.forEach(function(el){el.removeAttribute('inert');});VAULT_INERT=[];
+  $('#lock').classList.remove('on');$('#lock-pad').style.display='';$('#lock-dots').style.display='';
+}
+function vaultForgetScreens(){
+  // Clear rendered client data and ordinary editor/report drafts, not just the visible screen.
+  ['#sc-today','#sc-tasks','#sc-matters','#sc-cal','#sc-more','#sheet','#page','#printarea','#premium-list-modal','#premium-date-modal','#premium-time-modal','#toast','#pill-n'].forEach(function(sel){var el=$(sel);if(el)el.textContent='';});
+  ED=MED=HR=REPORT=PROFILE_PHOTO_DRAFT=null;TXT='';GQ='';
+  if(typeof STAGE_WIZARD!=='undefined')STAGE_WIZARD=null;
+  if(typeof STAGE_HEARING_NAV!=='undefined')STAGE_HEARING_NAV=null;
+}
+function settings60LockVault(message){
+  if(SETTINGS60_LOCK_PENDING||VAULT_UNSAVED_LOCK||!pinEnabled()||!unlocked)return Promise.resolve(false);
+  if(VAULT_BUSY||vaultOtherBusy()){VAULT_LOCK_AFTER=true;vaultCover('Завершается сохранение данных…',true);return Promise.resolve(false);}
+  SETTINGS60_LOCK_PENDING=true;vaultCover('Сохраняем данные перед блокировкой…',true);
+  timers.forEach(clearTimeout);timers=[];
+  return flushSave().then(function(ok){
+    if(!ok)throw new Error('save');
+    courts74ForgetReturn();COURTS623_JUR_RETURN=null;closeAll();vaultForgetScreens();
+    S=clone(DEF);mem=null;SESSION_KEY=null;unlocked=false;
+    vaultCover(message||'Введите PIN для продолжения',false);return true;
+  }).catch(function(){
+    VAULT_UNSAVED_LOCK=true;
+    vaultCover('Не удалось сохранить изменения. Введите PIN, чтобы вернуться к несохранённым данным и создать копию.',false);
+    return false;
+  }).finally(function(){SETTINGS60_LOCK_PENDING=false;SETTINGS60_LAST_ACTIVITY=Date.now();});
+}
+
 function settings60Activity(){SETTINGS60_LAST_ACTIVITY=Date.now();}
 document.addEventListener('touchstart',settings60Activity,{passive:true,capture:true});
 document.addEventListener('pointerdown',settings60Activity,{passive:true,capture:true});
 document.addEventListener('keydown',settings60Activity,{capture:true});
 setInterval(function(){
-  if(document.hidden||!unlocked||!pinEnabled()||!S.settings.lockOnReturn)return;
+  if(!unlocked||!pinEnabled())return;
+  if(VAULT_LOCK_AFTER&&!VAULT_BUSY&&!vaultOtherBusy()){VAULT_LOCK_AFTER=false;settings60LockVault('Введите PIN для продолжения');return;}
+  if(document.hidden||VAULT_BUSY||VAULT_UNSAVED_LOCK||!S.settings.lockOnReturn)return;
   var mins=settings60LockValue();
   if(mins==='off'||mins===0)return;
   if(Date.now()-SETTINGS60_LAST_ACTIVITY>=mins*60000)
@@ -1176,8 +1282,8 @@ function toast(m){
   if(low.indexOf('напоминания выключены')>=0){iconName='bell';extra=' is-bell-off';}
   else if(low.indexOf('напоминания включены')>=0){iconName='bell';extra=' is-bell-on';}
   else if(low.indexOf('удален')>=0||low.indexOf('удалён')>=0){iconName='trash';extra=' is-danger';}
+  else if(low.indexOf('нельзя')>=0||low.indexOf('не удалось')>=0||low.indexOf('не сохран')>=0||low.indexOf('не подтвержд')>=0||low.indexOf('не записан')>=0||low.indexOf('отмен')>=0||low.indexOf('укажите')>=0||low.indexOf('просроч')>=0||low.indexOf('разрешение не')>=0){iconName='alert';extra=' is-warning';}
   else if(low.indexOf('сохран')>=0||low.indexOf('добавлен')>=0||low.indexOf('выполнено')>=0||low.indexOf('восстановлен')>=0){iconName='check';extra=' is-success';}
-  else if(low.indexOf('нельзя')>=0||low.indexOf('не удалось')>=0||low.indexOf('укажите')>=0||low.indexOf('просроч')>=0||low.indexOf('разрешение не')>=0){iconName='alert';extra=' is-warning';}
   else if(low.indexOf('офлайн')>=0){iconName='info';extra=' is-offline';}
   t.className='toast premium-toast'+extra+(msg.length>38?' is-long':'');
   t.innerHTML='<span class="premium-toast-icon">'+ico(iconName,'s')+'</span><span class="premium-toast-sep" aria-hidden="true"></span><span class="premium-toast-text">'+esc(msg)+'</span>';
@@ -4787,11 +4893,32 @@ function iphoneInstallHint(){
   if(!isIOS()||isStandalone())return '';
   return '<div class="hint" style="margin:0 0 14px"><b>Установите на iPhone для офлайн-работы:</b><br>Откройте ссылку в браузере, выберите «На экран Домой». Если браузер не предлагает установку веб-приложения — используйте Safari.</div>';
 }
+var VAULT_OFFLINE_STATUS=null,VAULT_OFFLINE_BUSY=false;
 function offlineStatusText(){
-  if(isStandalone())return 'Установлено на экран «Домой» · офлайн-режим готов';
-  if(isIOS())return 'Добавьте приложение на экран «Домой», чтобы запускать его автономно';
-  return navigator.onLine?'Приложение готово к автономной работе после установки':'Сейчас работает без подключения к интернету';
+  var x=VAULT_OFFLINE_STATUS;
+  if(!('serviceWorker' in navigator))return 'Офлайн-хранилище недоступно в этом режиме';
+  if(!x)return 'Готовность офлайн-режима ещё не подтверждена';
+  if(x.build!==APP_BUILD)return 'Офлайн-готовность текущей версии не подтверждена';
+  if(x.ready)return 'Офлайн-режим готов';
+  if(x.coreReady)return 'Основные файлы готовы · не все ресурсы загружены';
+  return 'Офлайн-режим не готов · требуется загрузка файлов';
 }
+async function vaultRefreshOffline(){
+  if(VAULT_OFFLINE_BUSY||!('serviceWorker' in navigator))return;
+  VAULT_OFFLINE_BUSY=true;
+  try{
+    var worker=navigator.serviceWorker.controller;
+    VAULT_OFFLINE_STATUS=worker?await new Promise(function(resolve){
+      var channel=new MessageChannel(),done=false;
+      var timer=setTimeout(function(){finish(null);},4000);
+      function finish(v){if(done)return;done=true;clearTimeout(timer);channel.port1.close();resolve(v);}
+      channel.port1.onmessage=function(e){finish(e.data||null);};
+      try{worker.postMessage({type:'GET_OFFLINE_STATUS'},[channel.port2]);}catch(e){finish(null);}
+    }):null;
+  }catch(e){VAULT_OFFLINE_STATUS=null;}
+  finally{VAULT_OFFLINE_BUSY=false;var el=$('#sc-more .more50-foot>p');if(el&&unlocked)el.textContent=offlineStatusText();}
+}
+
 function applyTheme(){
   // 5.0.59: единственная тема приложения — светлая.
   document.body.classList.add('light');
@@ -4869,11 +4996,11 @@ function renderMore(){
     (backupDue()?'<p class="more50-backup-warning">Рекомендуется обновить резервную копию</p>':'')+
     '<footer class="more50-foot">'+
       '<div class="more50-version"><i></i><span>'+ico('info','s')+'</span><b>Версия '+esc(APP_VERSION)+'</b><em>·</em><button type="button" data-act="app-update-check">Проверить обновление</button><i></i></div>'+
-      '<p>'+esc(isStandalone()?'Офлайн-режим готов':offlineStatusText())+'</p>'+
+      '<p>'+esc(offlineStatusText())+'</p>'+
 
     '</footer>'+
   '</div>';
-  $('#sc-more').innerHTML=html;
+  $('#sc-more').innerHTML=html;vaultRefreshOffline();
 }
 /* v6498: keep the Settings -> child -> Settings route when the user
    returns with the Back arrow or a horizontal swipe. This is in-memory UI
@@ -6041,7 +6168,8 @@ function sheetBackup(){
     backup97Password('bk-pass2','Повторите пароль','Введите пароль ещё раз')+
     '<button type="button" class="backup97-save" data-act="backup-create">'+backup97SaveArt()+'<span>Сохранить обе копии</span></button></section>'+
     '<aside class="backup97-card backup97-warning" role="note">'+'<img class="backup97-art" src="backup137-warning.svg?v='+APP_BUILD+'" alt="" aria-hidden="true" draggable="false">'+'<p>Храните пароль отдельно. Без него нельзя восстановить зашифрованную базу. Печатная сводка содержит сведения о делах — сохраняйте её в защищённом месте.</p></aside>'+
-    '<button type="button" class="backup97-card backup97-restore" data-act="restore">'+backup97Tile('restore-tile')+'<span class="backup97-copy"><strong>Восстановить из копии</strong><span class="backup138-restore-description">Открыть сохранённый зашифрованный файл</span></span><span class="backup97-arrow" aria-hidden="true">'+ico('chev','s')+'</span></button>';
+    '<button type="button" class="backup97-card backup97-restore" data-act="restore">'+backup97Tile('restore-tile')+'<span class="backup97-copy"><strong>Восстановить из копии</strong><span class="backup138-restore-description">Открыть сохранённый зашифрованный файл</span></span><span class="backup97-arrow" aria-hidden="true">'+ico('chev','s')+'</span></button>'+
+    (VAULT_RECOVERY?'<button type="button" class="backup97-card backup97-restore" data-act="vault-previous">'+backup97Tile('restore-tile')+'<span class="backup97-copy"><strong>Вернуть предыдущую базу</strong><span class="backup138-restore-description">Локальная защитная копия до восстановления</span></span><span class="backup97-arrow" aria-hidden="true">'+ico('chev','s')+'</span></button>':'');
   // .107: mirror courts76Home: the sheet is the only scroller. Its background
   // is anchored to the sheet box; the content moves over it without a mask.
   openSheet('<main class="backup97-page">'+head+body+'</main>');
@@ -6116,6 +6244,7 @@ function go(tab,replaceHistory,transition,preserveCalendarDate){
   var e = $('#sc-'+tab); if(e) e.scrollTop = 0;
 }
 function appBack(){
+  if(VAULT_BUSY||SETTINGS60_LOCK_PENDING||VAULT_UNSAVED_LOCK||!unlocked)return;
   var practicePicker=$('#sheet.open .courts632-picker[open]');if(practicePicker){practicePicker.open=false;practicePicker.querySelector('summary').focus({preventScroll:true});vib(5);return true;}
   var courtMenu=$('#sheet.open .courts64-page .courts64-select.is-open');if(courtMenu){courts64CloseSelects(courtMenu.closest('.courts64-page'),'');vib(5);return true;}
   if(document.getElementById('settings67-dialog')){settings67DismissDialog();vib(5);return true;}
@@ -10931,32 +11060,69 @@ function openBackupReadableReport(returnToSettings){
 
 async function createBackupFile(){
   var a=$('#bk-pass').value,b=$('#bk-pass2').value;if(a.length<6){toast('Минимум 6 символов');return;}if(a!==b){toast('Пароли не совпадают');return;}
+  if(VAULT_BUSY||SETTINGS60_LOCK_PENDING||!unlocked||VAULT_UNSAVED_LOCK||vaultOtherBusy()){toast('Дождитесь завершения текущей операции');return;}
+  // Export current in-memory state even if a local save failed: this can be
+  // the only way to preserve unsaved work. No false confirmation of file storage.
+  VAULT_BUSY=true;
   try{
-    var salt=randomB64(16),key=await deriveKey(a,salt),payload=await encryptObj(S,key);
+    var snapshot=clone(S),salt=randomB64(16),key=await deriveKey(a,salt),payload=await encryptObj(snapshot,key);
     var wrap={app:'Ежедневник адвоката',version:3,encrypted:true,salt:salt,created:new Date().toISOString(),payload:payload};
-    var txt=JSON.stringify(wrap),name='advokat-backup-'+today()+'.advokat.json';
-    var shared=false;
+    var txt=JSON.stringify(wrap),name='advokat-backup-'+today()+'.advokat.json',shared=false;
     try{
       var blob=new Blob([txt],{type:'application/json'}),file=new File([blob],name,{type:'application/json'});
-      if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){
-        await navigator.share({files:[file],title:'Резервная копия — Ежедневник адвоката'}); shared=true;
-      }
-    }catch(shareErr){ if(shareErr&&shareErr.name==='AbortError') return; }
-    if(!shared) dl(name,txt,'application/json');
-    var backupFromSettings=!!SETTINGS57_CHILD_ACTIVE;
-    S.settings.lastBackup=new Date().toISOString();save();closeSheet();render();
-    openBackupReadableReport(backupFromSettings);
-    toast('Копии подготовлены');
+      if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){await navigator.share({files:[file],title:'Резервная копия — Ежедневник адвоката'});shared=true;}
+    }catch(shareErr){if(shareErr&&shareErr.name==='AbortError')return;}
+    if(!shared&&!dl(name,txt,'application/json',true))return;
+    if(!confirm('Убедитесь, что зашифрованный файл сохранён в выбранной папке или на внешнем носителе. Подтвердить сохранение копии?')){toast('Создание файла не подтверждено');return;}
+    var backupFromSettings=!!SETTINGS57_CHILD_ACTIVE,old=S.settings.lastBackup;
+    S.settings.lastBackup=new Date().toISOString();
+    if(!(await flushSave())){S.settings.lastBackup=old;toast('Файл подтверждён, но отметка о копии не записана в базу');return;}
+    closeSheet();render();openBackupReadableReport(backupFromSettings);toast('Сохранение копии подтверждено вами');
   }catch(e){toast('Не удалось создать копию');}
+  finally{vaultEnd();}
+}
+async function vaultDecodeBackup(obj,password){
+  if(obj&&obj.encrypted){
+    if(obj.version!==3||!obj.payload||unb64(obj.salt).length!==16)throw new Error('Неподдерживаемый формат зашифрованной копии');
+    try{return vaultValidateState(await decryptObj(obj.payload,await deriveKey(password,obj.salt)));}
+    catch(e){throw new Error('Неверный пароль или повреждённый файл копии');}
+  }
+  return vaultValidateState(obj);
+}
+function vaultBackupSummary(data){
+  return 'Дела: '+data.matters.length+' · задачи и события: '+data.tasks.length+' · журнал: '+(data.journal||[]).length+' · дни участия: '+(data.participation||[]).length;
+}
+async function vaultReplaceState(data){
+  // Called inside an exclusive operation. Validate/merge before touching S.
+  var next=mergeState(clone(vaultValidateState(data)));
+  if(!(await flushSave()))throw new Error('Текущие данные не сохранены. Восстановление отменено.');
+  var current=clone(S),rollback=await encryptObj(current,SESSION_KEY),payload=await encryptObj(next,SESSION_KEY);
+  await decryptObj(rollback,SESSION_KEY);await decryptObj(payload,SESSION_KEY);
+  var committed=await vaultCommit(payload,META,VAULT_REV,rollback);
+  vaultAdoptCommit(committed);S=next;mem=clone(next);PERSIST_ERROR_NOTIFIED=false;
 }
 async function restoreBackupObject(obj,password){
-  var data=obj;
-  if(obj&&obj.encrypted&&obj.payload){var key=await deriveKey(password,obj.salt);data=await decryptObj(obj.payload,key);}
-  if(!data||!Array.isArray(data.tasks)||!Array.isArray(data.matters))throw new Error('bad backup');
-  S=mergeState(data);save();
-  if(!(await flushSave()))throw new Error('Не удалось сохранить восстановленную базу');
-  closeAll();render();toast('Данные восстановлены');
+  vaultBegin();
+  try{
+    var data=await vaultDecodeBackup(obj,password);
+    if(!confirm((obj.encrypted?'Зашифрованная копия проверена.':'Внимание: выбрана старая незашифрованная копия.')+'\n'+vaultBackupSummary(data)+'\nТекущая база будет заменена. Перед заменой будет сохранена локальная зашифрованная защитная копия. Продолжить?'))return false;
+    await vaultReplaceState(data);
+    try{closeAll();render();schedule();}catch(e){console.error('Restore UI refresh failed',e);}
+    toast('Данные восстановлены. Защитная копия сохранена');return true;
+  }finally{vaultEnd();}
 }
+async function vaultRestorePrevious(){
+  vaultBegin();
+  try{
+    if(!VAULT_RECOVERY)throw new Error('Защитная копия отсутствует');
+    var data=vaultValidateState(await decryptObj(await idbGet('preRestore'),SESSION_KEY));
+    if(!confirm('Вернуть состояние до предыдущего восстановления?\n'+vaultBackupSummary(data)+'\nТекущая база станет новой защитной копией.'))return false;
+    await vaultReplaceState(data);
+    try{closeAll();render();schedule();}catch(e){console.error('Recovery UI refresh failed',e);}
+    toast('Предыдущее состояние восстановлено');return true;
+  }finally{vaultEnd();}
+}
+
 
 /* =====================================================================
    ОТЧЁТЫ / ПЕЧАТЬ
@@ -11081,15 +11247,15 @@ function exportText(){
   var txt = lines.join('\n');
   shareOrCopy('Ежедневник адвоката', txt);
 }
-function dl(name,text,type){
+function dl(name,text,type,preparedOnly){
   try{
     var a = document.createElement('a');
     if(typeof a.download === 'undefined') throw new Error('no download');
     a.href = URL.createObjectURL(new Blob([text],{type:type+';charset=utf-8'}));
     a.download = name; a.rel='noopener'; document.body.appendChild(a); a.click();
     setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },400);
-    toast('Файл сохранён: '+name);
-  }catch(e){ showText(name,text); }
+    toast((preparedOnly?'Файл подготовлен: ':'Файл передан на скачивание: ')+name);return true;
+  }catch(e){showText(name,text);return false;}
 }
 /* запасной путь для iPhone в режиме приложения: показать текст и дать скопировать */
 var TXT = '';
@@ -11223,7 +11389,7 @@ function sheetPin(){
         '<label for="pin2">Повторите PIN-код</label>'+
         '<div class="pin59-input-wrap"><span class="pin59-input-lock" aria-hidden="true">'+ico('check','s')+'</span>'+
         '<input id="pin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" autocapitalize="off" spellcheck="false" placeholder="••••" aria-label="Повтор PIN из четырёх цифр"></div>'+
-        '<p class="pin59-form-caption">Используйте четыре цифры. PIN потребуется при каждом новом запуске приложения.</p>'+
+        '<p class="pin59-form-caption">Используйте четыре цифры. PIN потребуется при каждом новом запуске. Четырёхзначный код не защищает от перебора украденной базы; используйте также код-пароль iPhone.</p>'+
       '</div>'+
       '<div class="pin59-warning" role="note"><span aria-hidden="true">'+ico('alert','s')+'</span><p><b>Важно:</b> при утрате PIN расшифровать локальную базу будет невозможно. Перед включением создайте зашифрованную резервную копию с отдельным паролем.</p></div>';
     openSheet('<div class="pin59-content">'+head+foot+'</div>'+
@@ -11233,6 +11399,11 @@ function sheetPin(){
   $('#sheet').setAttribute('aria-label',pinEnabled()?'Управление PIN-шифрованием':'Включение PIN-шифрования');
 }
 
+function sheetVaultDisablePin(){
+  if(!pinEnabled()){sheetPin();return;}
+  var html='<div class="settings60-minihead"><span>ОТКЛЮЧЕНИЕ КОДА ДОСТУПА</span><i></i></div>'+settings60Card('<div class="settings60-form"><label for="vault6107-current-pin">Действующий PIN</label><input id="vault6107-current-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"><button type="button" class="settings60-gold-action" data-act="vault-pin-off-apply">Подтвердить отключение</button><button type="button" class="btn ghost" data-act="pin">Отмена</button></div>')+settings60Info('После отключения PIN ключ будет храниться на устройстве. Доступ к данным без кода станет возможным.','warning');
+  settings60Page('Отключение PIN','Подтвердите действующий код','pin',html);
+}
 function sheetSettings60ChangePin(){
   if(!pinEnabled()){sheetPin();return;}
   var html='<div class="settings60-minihead"><span>ЗАМЕНА КОДА ДОСТУПА</span><i></i></div>'+
@@ -11251,21 +11422,8 @@ async function settings60ChangePinApply(){
   if(!/^\d{4}$/.test(a.value)||!/^\d{4}$/.test(b.value)){toast('Введите четырёхзначные PIN-коды');return;}
   if(b.value!==c.value){toast('Новые коды не совпадают');return;}
   if(a.value===b.value){toast('Новый PIN должен отличаться от прежнего');return;}
-  if(!(await flushSave())){toast('Не удалось сохранить базу. Замена PIN отменена');return;}
-  var old=clone(META), oldPayload=await idbGet('state');
-  try{if(!(await decryptObj(oldPayload,await deriveKey(a.value,old.salt))))throw new Error('Пустая база');}
-  catch(e){toast('Неверный действующий PIN');return;}
-  var next={v:3,mode:'pin',salt:randomB64(16),created:old.created||new Date().toISOString(),changed:new Date().toISOString()};
-  try{
-    var key=await deriveKey(b.value,next.salt);
-    await idbSet('state',await encryptObj(S,key));
-    try{
-      await decryptObj(await idbGet('state'),key);
-      localStorage.setItem(META_KEY,JSON.stringify(next));
-    }catch(err){await idbSet('state',oldPayload);throw err;}
-    META=next;SESSION_KEY=key;
-    sheetPin();toast('PIN-код изменён');
-  }catch(e){toast('Не удалось изменить PIN. Проверьте свободное место');}
+  try{await vaultRotate('pin',b.value,a.value);if(unlocked&&!SETTINGS60_LOCK_PENDING){sheetPin();toast('PIN-код изменён');}}
+  catch(e){toast(e.message||'Не удалось изменить PIN');}
 }
 
 function notifyStatusMeta(){
@@ -11319,20 +11477,22 @@ function sheetReports(){
 var timers = [];
 function schedule(){
   timers.forEach(clearTimeout); timers = [];
-  if(!S.settings.notify || !('Notification' in window) || Notification.permission!=='granted') return;
+  if(!unlocked||SETTINGS60_LOCK_PENDING||VAULT_UNSAVED_LOCK||!S.settings.notify || !('Notification' in window) || Notification.permission!=='granted') return;
   var now = new Date();
   S.tasks.filter(function(t){ return !t.isDemoScenario1165 && matterTaskVisible(t) && !t.done && t.due===today() && t.time; }).forEach(function(t){
     var at = new Date(today()+'T'+t.time+':00'); var lead = t.kind==='hearing' ? 60 : 10;
     var when = at.getTime() - lead*60010 - now.getTime();
     if(when>0 && when<86400000){
       timers.push(setTimeout(function(){
-        var title = KIND[t.kind].n+' через '+lead+' мин';
+        if(!unlocked||SETTINGS60_LOCK_PENDING||VAULT_UNSAVED_LOCK)return;
+        var title = S.settings.hideNotificationDetails?'Ежедневник адвоката':(KIND[t.kind]||{n:'Событие'}).n+' через '+lead+' мин';
         var opts = { body:S.settings.hideNotificationDetails?'Событие в «Ежедневнике адвоката»':t.title+(t.place?' · '+t.place:''), icon:'premium-icon-192.png', badge:'premium-icon-192.png', tag:'adv-'+t.id };
         if(navigator.serviceWorker && navigator.serviceWorker.ready){
           navigator.serviceWorker.ready.then(function(reg){
+            if(!unlocked||SETTINGS60_LOCK_PENDING||VAULT_UNSAVED_LOCK)return;
             if(reg.showNotification) return reg.showNotification(title, opts);
             try{ new Notification(title, opts); }catch(e){}
-          }).catch(function(){ try{ new Notification(title, opts); }catch(e){} });
+          }).catch(function(){if(!unlocked||SETTINGS60_LOCK_PENDING||VAULT_UNSAVED_LOCK)return;try{ new Notification(title, opts); }catch(e){} });
         } else { try{ new Notification(title, opts); }catch(e){} }
       }, when));
     }
@@ -11378,13 +11538,19 @@ function drawPad(){
 function lockShow(msg){pinBuf='';paintDots();$('#lock-msg').textContent=msg||'Введите PIN для расшифровки базы';$('#lock').classList.add('on');}
 function paintDots(){document.querySelectorAll('#lock-dots i').forEach(function(d,i){d.classList.toggle('f',i<pinBuf.length);});}
 function pinPress(n){
-  if(n==='del'){pinBuf=pinBuf.slice(0,-1);paintDots();return;} if(pinBuf.length>=4)return;
+  if(VAULT_PIN_BUSY||SETTINGS60_LOCK_PENDING||VAULT_BUSY||!pinEnabled())return;
+  if(n==='del'){pinBuf=pinBuf.slice(0,-1);paintDots();return;}
+  if(!/^\d$/.test(String(n))||pinBuf.length>=4)return;
   pinBuf+=n;paintDots();vib(6);
-  if(pinBuf.length===4)setTimeout(async function(){
-    $('#lock-msg').textContent='Проверка…';var ok=await unlockWithPin(pinBuf);
-    if(ok){$('#lock').classList.remove('on');pinBuf='';paintDots();afterUnlock();}
-    else{$('#lock-dots').classList.add('shake');$('#lock-msg').textContent='Неверный PIN';vib([40,60,40]);setTimeout(function(){$('#lock-dots').classList.remove('shake');pinBuf='';paintDots();},420);}
-  },120);
+  if(pinBuf.length===4){
+    var attempt=pinBuf,hadUnsaved=VAULT_UNSAVED_LOCK;VAULT_PIN_BUSY=true;
+    $('#lock-msg').textContent='Проверка…';
+    unlockWithPin(attempt).then(function(ok){
+      pinBuf='';paintDots();
+      if(ok){vaultUncover();if(hadUnsaved){SETTINGS60_LAST_ACTIVITY=Date.now();schedule();toast('Изменения ещё не сохранены. Создайте резервную копию.');}else afterUnlock();}
+      else{$('#lock-dots').classList.add('shake');$('#lock-msg').textContent='Неверный PIN или база недоступна';vib([40,60,40]);setTimeout(function(){$('#lock-dots').classList.remove('shake');},420);}
+    }).finally(function(){VAULT_PIN_BUSY=false;});
+  }
 }
 
 /* =====================================================================
@@ -12127,14 +12293,16 @@ document.addEventListener('click', function(ev){
     case 'p-save': profileSave();break;
     case 'p-photo-select': {var picker=$('#p-photo-file');if(picker)picker.click();break;}
     case 'pin': sheetPin();break;
-    case 'pin-set': {var a1=$('#pin1').value,b1=$('#pin2').value;if(!/^\d{4}$/.test(a1)){toast('Нужны 4 цифры');break;}if(a1!==b1){toast('Коды не совпадают');break;}enablePinEncryption(a1).then(function(){closeSheet();render();toast('PIN-шифрование включено');}).catch(function(){toast('Не удалось включить PIN');});break;}
-    case 'pin-off': if(confirm('Отключить PIN? База останется зашифрованной локальным ключом устройства.'))disablePinEncryption().then(function(){closeSheet();render();toast('PIN отключён');}).catch(function(){toast('Не удалось отключить PIN: сохранение не завершено');});break;
+    case 'pin-set': {var a1=$('#pin1').value,b1=$('#pin2').value;if(!/^\d{4}$/.test(a1)){toast('Нужны 4 цифры');break;}if(a1!==b1){toast('Коды не совпадают');break;}enablePinEncryption(a1).then(function(){if(unlocked&&!SETTINGS60_LOCK_PENDING){closeSheet();render();toast('PIN-шифрование включено');}}).catch(function(e){toast(e.message||'Не удалось включить PIN');});break;}
+    case 'pin-off': sheetVaultDisablePin();break;
+    case 'vault-pin-off-apply': {var currentPin=$('#vault6107-current-pin').value;if(!/^\d{4}$/.test(currentPin)){toast('Введите действующий PIN из 4 цифр');break;}if(confirm('Отключить PIN? База останется зашифрованной локальным ключом устройства.'))disablePinEncryption(currentPin).then(function(){if(unlocked&&!SETTINGS60_LOCK_PENDING){closeSheet();render();toast('PIN отключён');}}).catch(function(e){toast(e.message||'Не удалось отключить PIN');});break;}
     case 'notify': toggleNotify();break;
     case 'export': exportText();break;
     case 'backup-sheet': sheetBackup();break;
     case 'backup97-toggle': backup97Toggle(v,el);break;
     case 'backup-create': createBackupFile();break;
     case 'restore': $('#file').click();break;
+    case 'vault-previous': vaultRestorePrevious().catch(function(e){toast(e.message||'Не удалось вернуть предыдущую базу');});break;
     case 'clearDone': {var n=settings60DeleteCount();if(!n){toast('Нет выполненных задач для удаления');break;}settings67DeleteDialog('done',n);break;}
     case 'calendar-qa-open': openCalendarQaDay();break;
     case 'calendar-qa-remove': removeCalendarQaDay();break;
@@ -12372,13 +12540,14 @@ $('#file').onchange=function(e){
   var f=e.target.files[0];if(!f)return;var r=new FileReader();
   r.onload=async function(){
     try{
+      if(!unlocked||VAULT_BUSY||SETTINGS60_LOCK_PENDING||VAULT_UNSAVED_LOCK)throw new Error('Сначала разблокируйте приложение и повторите восстановление');
       var obj=JSON.parse(r.result),pass='';
       if(obj&&obj.encrypted){pass=prompt('Введите пароль резервной копии');if(pass===null){e.target.value='';return;}}
-      if(!confirm('Восстановление заменит текущие дела, задачи и другие данные приложения содержимым выбранной копии. Продолжить?')){e.target.value='';return;}
       await restoreBackupObject(obj,pass);
-    }catch(err){toast('Не удалось восстановить: неверный пароль или повреждённый файл');}
+    }catch(err){toast(err.message||'Не удалось восстановить базу');}
     e.target.value='';
   };
+  r.onerror=function(){toast('Не удалось прочитать файл копии');e.target.value='';};
   r.readAsText(f);
 };
 document.addEventListener('gesturestart',function(e){e.preventDefault();});
@@ -12871,16 +13040,17 @@ function afterUnlock(){
 async function boot(){
   if(BOOT_ONCE)return;
   BOOT_ONCE=true;
-  META=getMeta();drawPad();
-  if(pinEnabled()){lockShow('Введите PIN для расшифровки базы');return;}
+  drawPad();
   try{
-    await bootLoadDevice();
+    var payload=await idbGet('state');META=await vaultReadMeta(payload);
+    if(pinEnabled()){if(!payload)throw new Error('Защищённая база отсутствует');vaultCover('Введите PIN для расшифровки базы',false);return;}
+    await bootLoadDevice(payload,META);vaultUncover();
   }catch(e){
     /* 5.0.91 DATA-SAFETY: никогда не подменяем ошибку чтения пустой базой.
        При любой ошибке загрузки существующее хранилище остаётся нетронутым. */
     SESSION_KEY=null;
     unlocked=false;
-    lockShow('Не удалось открыть локальную базу. Данные не изменены. Перезапустите приложение или восстановите резервную копию.');
+    vaultCover('Не удалось открыть локальную базу. Данные не изменены. Перезапустите приложение.',true);
     try{console.error('Storage boot failed',e);}catch(_e){}
     return;
   }
@@ -12895,13 +13065,16 @@ async function boot(){
 boot();
 
 document.addEventListener('visibilitychange',function(){
-  if(document.hidden){COURTS74_RESTORED_AT=0;hiddenAt=Date.now();flushSave();return;}
+  if(document.hidden){COURTS74_RESTORED_AT=0;hiddenAt=Date.now();if(pinEnabled()&&unlocked&&!VAULT_UNSAVED_LOCK)vaultCover('Защита данных',true);if(unlocked&&!VAULT_BUSY&&!SETTINGS60_LOCK_PENDING)flushSave();return;}
+  if(VAULT_UNSAVED_LOCK||SETTINGS60_LOCK_PENDING)return;
   var awayMs=hiddenAt?Date.now()-hiddenAt:0;
   var mins=settings60LockValue();
   if(pinEnabled()&&unlocked&&mins!=='off'&&hiddenAt&&awayMs >= (mins===0?0:mins*60000)){
     hiddenAt=0;settings60LockVault('Введите PIN после возврата в приложение');return;
   }
+  if(VAULT_BUSY)return;
   if(unlocked&&!SETTINGS60_LOCK_PENDING){
+    vaultUncover();
     if(courts74RestoreReturn()||courts74JustRestored()){
       hiddenAt=0;schedule();settleFixedChrome();return;
     }
@@ -12928,11 +13101,12 @@ document.addEventListener('visibilitychange',function(){
    pageshow can occur without a normal cold boot. Force the main page to «Сегодня». */
 window.addEventListener('pageshow',function(event){
   /* 5.0.926: initial load is already rendered by boot(); only BFCache restores need a refresh. */
-  if(!event.persisted || !unlocked || SETTINGS60_LOCK_PENDING)return;
+  if(!event.persisted || !unlocked || SETTINGS60_LOCK_PENDING||VAULT_BUSY||VAULT_UNSAVED_LOCK)return;
   var mins=settings60LockValue();
-  if(courts74ReadReturn()&&pinEnabled()&&mins!=='off'&&hiddenAt&&Date.now()-hiddenAt>=(mins===0?0:mins*60000)){
+  if(pinEnabled()&&mins!=='off'&&hiddenAt&&Date.now()-hiddenAt>=(mins===0?0:mins*60000)){
     hiddenAt=0;settings60LockVault('Введите PIN после возврата в приложение');return;
   }
+  vaultUncover();
   if(courts74RestoreReturn()||courts74JustRestored()){hiddenAt=0;schedule();settleFixedChrome();return;}
   S.ui.tab='today';
   S.ui.calView='month'; // restored from BFCache: first entry defaults to Month
@@ -12962,7 +13136,7 @@ async function app659RemoteVersion(){
   finally{clearTimeout(timer);}
 }
 async function checkForAppUpdate(){
-  if(APP659_CHECKING){toast('Проверка обновления уже выполняется');return;}
+  if(APP659_CHECKING||VAULT_BUSY||SETTINGS60_LOCK_PENDING||VAULT_UNSAVED_LOCK||vaultOtherBusy()){toast('Дождитесь завершения текущей операции');return;}
   if(!navigator.onLine){toast('Для проверки обновления нужен интернет');return;}
   APP659_CHECKING=true;
   try{
@@ -12987,8 +13161,8 @@ async function checkForAppUpdate(){
       // The user may have edited records while the worker downloaded its resources.
       // Require a fresh explicit confirmation, then flush the latest state again.
       if(!confirm('Версия '+remote.version+' готова. Завершите открытое редактирование перед перезапуском. Перезапустить сейчас?'))return;
-      if(unlocked && !(await flushSave())){toast('Не удалось сохранить данные. Перезапуск отменён.');return;}
-      window.location.replace('./?app_update='+remoteBuild+'_'+Date.now());
+      if(unlocked){vaultBegin();try{if(!(await flushSave())){toast('Не удалось сохранить данные. Перезапуск отменён.');return;}window.location.replace('./?app_update='+remoteBuild+'_'+Date.now());}finally{vaultEnd();}}
+      else window.location.replace('./?app_update='+remoteBuild+'_'+Date.now());
     }else if(remoteBuild===currentBuild){toast('Установлена актуальная версия '+APP_VERSION);}
     else{toast('На сервере пока версия '+remote.version+'; локально '+APP_VERSION);}
   }catch(_e){toast('Не удалось проверить версию на сервере');}
@@ -13038,20 +13212,20 @@ if('serviceWorker' in navigator){
         // Keep the existing registration instead of re-registering a URL with an old build.
         var reg=await navigator.serviceWorker.getRegistration();
         if(!reg)reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
-        function requestWarm(){if(reg.active)reg.active.postMessage({type:'WARM_OFFLINE_ASSETS',build:APP_BUILD});}
-        setTimeout(requestWarm,3500);
+        function requestWarm(){if(reg.active)reg.active.postMessage({type:'WARM_OFFLINE_ASSETS',build:APP_BUILD});vaultRefreshOffline();}
+        vaultRefreshOffline();setTimeout(requestWarm,3500);setTimeout(vaultRefreshOffline,12000);
         navigator.serviceWorker.addEventListener('controllerchange',function(){setTimeout(function(){requestWarm();app659NoticeReady(reg);},650);});
         app659Probe(true);
       }catch(_e){}
     },1400);
   });
-  document.addEventListener('visibilitychange',function(){if(!document.hidden)app659Probe(false);});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden){app659Probe(false);vaultRefreshOffline();}});
   window.addEventListener('pageshow',function(e){if(e.persisted)app659Probe(false);});
-  window.addEventListener('online',function(){app659Probe(true);});
+  window.addEventListener('online',function(){app659Probe(true);vaultRefreshOffline();});
 }
 if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(function(){});}
-window.addEventListener('pagehide',function(){ if(unlocked){if(courts74ReadReturn()&&!hiddenAt)hiddenAt=Date.now();flushSave();} });
-window.addEventListener('offline',function(){if(unlocked)toast('Офлайн-режим: ежедневник продолжает работать');});
+window.addEventListener('pagehide',function(){if(unlocked){if(!hiddenAt)hiddenAt=Date.now();if(pinEnabled()&&!VAULT_UNSAVED_LOCK)vaultCover('Защита данных',true);if(!VAULT_BUSY&&!SETTINGS60_LOCK_PENDING)flushSave();}});
+window.addEventListener('offline',function(){vaultRefreshOffline();if(unlocked)toast('Нет подключения к интернету');});
 window.addEventListener('online',function(){if(unlocked)toast('Подключение восстановлено');});
 
 
