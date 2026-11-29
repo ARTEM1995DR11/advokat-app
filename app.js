@@ -6,8 +6,8 @@
 
 /* Read the visible version and build from the same HTML metadata as the app shell.
    This prevents a stale Settings version when a new ZIP updates CSS, JS and SW. */
-var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.112';
-var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6713';
+var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.113';
+var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6714';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -5045,7 +5045,7 @@ function sheetMoreService(){
 /* SETTINGS V60+: themed child screens for the remaining settings.
    Notifications themselves keep the existing, already-approved screen. */
 function settings60Icon(name){
-  return '<img src="settings57-'+esc(name)+(name==='bio'?'.svg':'.webp')+'?v='+APP_BUILD+'" alt="" draggable="false">';
+  return '<img src="settings57-'+esc(name)+'.webp'+'?v='+APP_BUILD+'" alt="" draggable="false">';
 }
 function settings60Head(title,subtitle,icon){
   return '<header class="settings60-head">'+
