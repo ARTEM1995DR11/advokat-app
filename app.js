@@ -6,8 +6,8 @@
 
 /* Read the visible version and build from the same HTML metadata as the app shell.
    This prevents a stale Settings version when a new ZIP updates CSS, JS and SW. */
-var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.109';
-var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6710';
+var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.110';
+var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6711';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -385,11 +385,11 @@ function vaultCover(message,wait){
     VAULT_INERT.forEach(function(el){el.setAttribute('inert','');});
     document.body.classList.add('vault6107-covered');
   }
-  lockShow(message);$('#lock-pad').style.display=wait?'none':'';$('#lock-dots').style.display=wait?'none':'';
+  lockShow(message);$('#lock-pad').style.display=wait?'none':'';$('#lock-dots').style.display=wait?'none':'';lock6110Refresh();
 }
 function vaultUncover(){
   document.body.classList.remove('vault6107-covered');VAULT_INERT.forEach(function(el){el.removeAttribute('inert');});VAULT_INERT=[];
-  $('#lock').classList.remove('on');$('#lock-pad').style.display='';$('#lock-dots').style.display='';
+  $('#lock').classList.remove('on');$('#lock-pad').style.display='';$('#lock-dots').style.display='';lock6110Refresh();
 }
 function vaultForgetScreens(){
   // Clear rendered client data and ordinary editor/report drafts, not just the visible screen.
@@ -412,7 +412,7 @@ function settings60LockVault(message){
     VAULT_UNSAVED_LOCK=true;
     vaultCover('Не удалось сохранить изменения. Введите PIN, чтобы вернуться к несохранённым данным и создать копию.',false);
     return false;
-  }).finally(function(){SETTINGS60_LOCK_PENDING=false;SETTINGS60_LAST_ACTIVITY=Date.now();});
+  }).finally(function(){SETTINGS60_LOCK_PENDING=false;SETTINGS60_LAST_ACTIVITY=Date.now();lock6110Refresh();});
 }
 
 function settings60Activity(){SETTINGS60_LAST_ACTIVITY=Date.now();}
@@ -6096,6 +6096,13 @@ function settings67DismissDialog(noFocus){
   var root=document.getElementById('settings67-dialog');
   if(!root)return;
   var focusTarget=root._returnFocus;
+  if(root.classList.contains('vault6110-backup-dialog')){
+    (root._vaultInert||[]).forEach(function(el){el.removeAttribute('inert');});
+    var input=root.querySelector('#vault6110-pass');if(input){input.blur();input.value='';}
+    var resolve=root._vaultResolve,result=root._vaultResult;root._vaultResolve=null;root._vaultResult=null;root.remove();
+    if(!noFocus&&focusTarget&&focusTarget.isConnected&&focusTarget.tagName!=='INPUT'&&typeof focusTarget.focus==='function')focusTarget.focus({preventScroll:true});
+    if(resolve)resolve(result===undefined?null:result);return;
+  }
   if(root.classList.contains('vault6108-pin-confirm')){
     (root._vaultInert||[]).forEach(function(el){el.removeAttribute('inert');});
     vault6108ClearPinFields();
@@ -11081,7 +11088,7 @@ async function createBackupFile(){
       if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){await navigator.share({files:[file],title:'Резервная копия — Ежедневник адвоката'});shared=true;}
     }catch(shareErr){if(shareErr&&shareErr.name==='AbortError')return;}
     if(!shared&&!dl(name,txt,'application/json',true))return;
-    if(!confirm('Убедитесь, что зашифрованный файл сохранён в выбранной папке или на внешнем носителе. Подтвердить сохранение копии?')){toast('Создание файла не подтверждено');return;}
+    if(!await vault6110Dialog({title:'Файл сохранён?',desc:'Убедитесь, что зашифрованная копия находится в выбранной папке или на внешнем носителе.',warning:'Отметка о резервировании появится только после вашего подтверждения.',ok:'Подтвердить'})){toast('Создание файла не подтверждено');return;}
     var backupFromSettings=!!SETTINGS57_CHILD_ACTIVE,old=S.settings.lastBackup;
     S.settings.lastBackup=new Date().toISOString();
     if(!(await flushSave())){S.settings.lastBackup=old;toast('Файл подтверждён, но отметка о копии не записана в базу');return;}
@@ -11089,13 +11096,58 @@ async function createBackupFile(){
   }catch(e){toast('Не удалось создать копию');}
   finally{vaultEnd();}
 }
+// External imports must have usable identities and live case references.
+// Do not apply this stricter gate to opening existing databases or local rollback.
+function vault6110ValidateImport(data){
+  vaultValidateState(data);
+  var ids=new Set(),validId=function(v){return (typeof v==='string'&&v.trim()!==''&&v===v.trim())||(typeof v==='number'&&Number.isSafeInteger(v));};
+  var names={matters:'Дела',tasks:'Задачи и события',participation:'Дни участия',journal:'Журнал',time:'Старый учёт времени',stagePayments:'Оплата по стадиям'};
+  Object.keys(names).forEach(function(k){
+    var seen=new Set();(data[k]||[]).forEach(function(row,i){
+      var label=names[k]+', запись '+(i+1)+': ';
+      // Historical time logs may lack IDs; mergeState creates participation IDs.
+      if(k==='time'&&(row.id===undefined||row.id===null||row.id==='')){}
+      else{if(!validId(row.id))throw new Error(label+'отсутствует корректный идентификатор.');var id=String(row.id);if(seen.has(id))throw new Error(label+'повторяющийся идентификатор.');seen.add(id);if(k==='matters')ids.add(id);}
+      if(k!=='matters'&&row.mid!==undefined&&row.mid!==null&&row.mid!==''){
+        if(!validId(row.mid)||!ids.has(String(row.mid)))throw new Error(label+'ссылка на несуществующее дело.');
+      }
+    });
+  });
+  return data;
+}
+// Dialogs are cancellable promises, so back, Escape and backgrounding never
+// leave the exclusive storage operation pending or keep the password on screen.
+function vault6110Dialog(opts){
+  if(!unlocked||document.hidden||VAULT_LOCK_AFTER||SETTINGS60_LOCK_PENDING||$('#settings67-dialog'))return Promise.resolve(null);
+  if(document.body.classList.contains('vault6107-covered'))vaultUncover();
+  return new Promise(function(resolve){
+    var root=document.createElement('div');root.id='settings67-dialog';root.className='settings67-dialog-root vault6108-pin-confirm vault6110-backup-dialog';
+    var active=document.activeElement;if(active&&active.blur)active.blur();root._returnFocus=active;
+    root._vaultResolve=resolve;
+    root.innerHTML='<div class="settings67-dialog-veil" data-act="settings67-dialog-cancel" aria-hidden="true"></div><section class="settings67-dialog-card" role="dialog" aria-modal="true" aria-labelledby="vault6110-title" aria-describedby="vault6110-desc">'+
+      '<div class="vault6108-confirm-emblem" aria-hidden="true"><img src="settings57-backup.webp?v='+APP_BUILD+'" alt=""></div><div class="vault6108-confirm-kicker">РЕЗЕРВНОЕ КОПИРОВАНИЕ</div><h2 id="vault6110-title">'+esc(opts.title)+'</h2><div class="vault6108-rule" aria-hidden="true"><i></i><span></span><i></i></div><p id="vault6110-desc">'+esc(opts.desc)+'</p>'+
+      (opts.summary?'<div class="vault6110-summary">'+esc(opts.summary)+'</div>':'')+
+      (opts.warning?'<div class="vault6108-confirm-warning">'+ico('alert','s')+'<span>'+esc(opts.warning)+'</span></div>':'')+
+      (opts.password?'<form class="vault6110-passform"><label for="vault6110-pass">Пароль резервной копии</label><input id="vault6110-pass" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required placeholder="Введите пароль"><p class="vault6110-error" role="status" hidden></p></form>':'')+
+      '<div class="settings67-dialog-actions"><button type="button" class="settings67-dialog-cancel" data-act="settings67-dialog-cancel">Отмена</button><button type="button" class="vault6108-confirm-off vault6110-submit">'+esc(opts.ok)+'</button></div></section>';
+    document.body.appendChild(root);
+    root._vaultInert=Array.from(document.body.children).filter(function(el){return el!==root&&el.id!=='lock'&&el.tagName!=='SCRIPT'&&el.tagName.toLowerCase()!=='svg'&&!el.hasAttribute('inert');});root._vaultInert.forEach(function(el){el.setAttribute('inert','');});
+    function submit(){if(document.hidden||!unlocked){settings67DismissDialog(true);return;}var input=root.querySelector('#vault6110-pass'),value=input?input.value:true;if(input&&!value){var error=root.querySelector('.vault6110-error');error.hidden=false;error.textContent='Введите пароль.';input.focus();return;}root._vaultResult=value;settings67DismissDialog();}
+    root.querySelector('.vault6110-submit').addEventListener('click',submit);
+    var form=root.querySelector('form');if(form)form.addEventListener('submit',function(e){e.preventDefault();submit();});
+    root.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();settings67DismissDialog();return;}if(e.key==='Tab'){var nodes=root.querySelectorAll('input,button'),first=nodes[0],last=nodes[nodes.length-1];if((e.shiftKey&&document.activeElement===first)||(!e.shiftKey&&document.activeElement===last)){e.preventDefault();(e.shiftKey?last:first).focus();}}});
+    // Do not open the iPhone keyboard automatically underneath the dialog.
+    root.querySelector('.settings67-dialog-cancel').focus({preventScroll:true});
+  });
+}
 async function vaultDecodeBackup(obj,password){
   if(obj&&obj.encrypted){
     if(obj.version!==3||!obj.payload||unb64(obj.salt).length!==16)throw new Error('Неподдерживаемый формат зашифрованной копии');
-    try{return vaultValidateState(await decryptObj(obj.payload,await deriveKey(password,obj.salt)));}
+    var data;try{data=await decryptObj(obj.payload,await deriveKey(password,obj.salt));}
     catch(e){throw new Error('Неверный пароль или повреждённый файл копии');}
+    return vault6110ValidateImport(data);
   }
-  return vaultValidateState(obj);
+  return vault6110ValidateImport(obj);
 }
 function vaultBackupSummary(data){
   return 'Дела: '+data.matters.length+' · задачи и события: '+data.tasks.length+' · журнал: '+(data.journal||[]).length+' · дни участия: '+(data.participation||[]).length;
@@ -11113,7 +11165,9 @@ async function restoreBackupObject(obj,password){
   vaultBegin();
   try{
     var data=await vaultDecodeBackup(obj,password);
-    if(!confirm((obj.encrypted?'Зашифрованная копия проверена.':'Внимание: выбрана старая незашифрованная копия.')+'\n'+vaultBackupSummary(data)+'\nТекущая база будет заменена. Перед заменой будет сохранена локальная зашифрованная защитная копия. Продолжить?'))return false;
+    vault6110ValidateImport(mergeState(clone(data)));
+    if(!await vault6110Dialog({title:'Восстановить базу?',desc:obj.encrypted?'Зашифрованная копия проверена.':'Выбрана старая незашифрованная копия.',summary:vaultBackupSummary(data),warning:'Текущая база будет заменена. Перед заменой будет сохранена локальная зашифрованная защитная копия.',ok:'Восстановить'}))return false;
+    if(document.hidden||VAULT_LOCK_AFTER)return false;
     await vaultReplaceState(data);
     try{closeAll();render();schedule();}catch(e){console.error('Restore UI refresh failed',e);}
     toast('Данные восстановлены. Защитная копия сохранена');return true;
@@ -11124,7 +11178,8 @@ async function vaultRestorePrevious(){
   try{
     if(!VAULT_RECOVERY)throw new Error('Защитная копия отсутствует');
     var data=vaultValidateState(await decryptObj(await idbGet('preRestore'),SESSION_KEY));
-    if(!confirm('Вернуть состояние до предыдущего восстановления?\n'+vaultBackupSummary(data)+'\nТекущая база станет новой защитной копией.'))return false;
+    if(!await vault6110Dialog({title:'Вернуть предыдущую базу?',desc:'Будет восстановлено состояние до предыдущей замены.',summary:vaultBackupSummary(data),warning:'Текущая база станет новой защитной копией.',ok:'Вернуть'}))return false;
+    if(document.hidden||VAULT_LOCK_AFTER)return false;
     await vaultReplaceState(data);
     try{closeAll();render();schedule();}catch(e){console.error('Recovery UI refresh failed',e);}
     toast('Предыдущее состояние восстановлено');return true;
@@ -11577,13 +11632,39 @@ function toggleNotify(){
    LOCK
    ===================================================================== */
 var pinBuf='';
+var VAULT6110_PIN_KEY='advokat_pin_attempts_v1',VAULT6110_PIN_STATE=null,VAULT6110_PIN_TIMER=null;
+function vault6110PinState(){
+  var scope=META&&META.salt||'',now=Date.now(),stored=null;
+  try{stored=JSON.parse(localStorage.getItem(VAULT6110_PIN_KEY)||'null');}catch(e){}
+  function valid(x){return x&&x.scope===scope&&Number.isSafeInteger(x.count)&&x.count>=0&&Number.isFinite(x.until)&&x.until>=0;}
+  var current=valid(VAULT6110_PIN_STATE)?VAULT6110_PIN_STATE:{scope:scope,count:0,until:0};
+  if(valid(stored)&&(stored.count>current.count||stored.count===current.count&&stored.until>current.until))current=stored;
+  // Clock changes must not produce an indefinite lock.
+  if(current.until>now+300000){current=Object.assign({},current,{until:now+300000});vault6110PinSave(current);}
+  VAULT6110_PIN_STATE=current;return current;
+}
+function vault6110PinSave(state){VAULT6110_PIN_STATE=state;try{localStorage.setItem(VAULT6110_PIN_KEY,JSON.stringify(state));}catch(e){}}
+function vault6110PinFailure(){var state=vault6110PinState(),n=Math.min(state.count+1,1000000),delay=n>=15?300:n>=10&&n%5===0?60:n===5?30:0;vault6110PinSave({scope:state.scope,count:n,until:delay?Date.now()+delay*1000:0});}
+function vault6110PinReset(){var scope=META&&META.salt||'';vault6110PinSave({scope:scope,count:0,until:0});clearTimeout(VAULT6110_PIN_TIMER);VAULT6110_PIN_TIMER=null;}
+function vault6110PinWait(){
+  clearTimeout(VAULT6110_PIN_TIMER);VAULT6110_PIN_TIMER=null;
+  var lock=$('#lock'),pad=$('#lock-pad');if(!lock||!pad)return false;
+  var seconds=pinEnabled()?Math.max(0,Math.ceil((vault6110PinState().until-Date.now())/1000)):0;
+  var show=seconds>0&&lock.classList.contains('on')&&pad.style.display!=='none'&&!SETTINGS60_LOCK_PENDING&&!VAULT_BUSY;
+  pad.querySelectorAll('button').forEach(function(b){b.disabled=show;});
+  if(show){lock.classList.add('vault6110-wait');$('#lock-msg').textContent='Повторите ввод через '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');VAULT6110_PIN_TIMER=setTimeout(vault6110PinWait,250);return true;}
+  if(lock.classList.contains('vault6110-wait')){lock.classList.remove('vault6110-wait');if(lock.classList.contains('on')&&pad.style.display!=='none'&&!VAULT_PIN_BUSY&&!SETTINGS60_LOCK_PENDING&&!VAULT_BUSY)$('#lock-msg').textContent='Введите PIN для продолжения';}
+  return false;
+}
 function drawPad(){
   $('#lock-pad').innerHTML=[1,2,3,4,5,6,7,8,9].map(function(n){return '<button type="button" data-n="'+n+'">'+n+'</button>';}).join('')+'<span class="vault6108-pad-space" aria-hidden="true"></span><button type="button" data-n="0">0</button><button type="button" class="vault6108-del" data-n="del" aria-label="Удалить последнюю цифру">'+ico('left')+'</button>';
 }
-function lockShow(msg){pinBuf='';paintDots();$('#lock-msg').textContent=msg||'Введите PIN для расшифровки базы';$('#lock').classList.add('on');$('#lock').removeAttribute('aria-busy');$('#lock-dots').classList.remove('shake');}
+function lockShow(msg){pinBuf='';paintDots();$('#lock-msg').textContent=msg||'Введите PIN для расшифровки базы';$('#lock').classList.add('on');$('#lock').removeAttribute('aria-busy');$('#lock-dots').classList.remove('shake');lock6110Refresh();}
+function lock6110Refresh(){if(typeof vault6110PinWait==='function')vault6110PinWait();}
 function paintDots(){document.querySelectorAll('#lock-dots i').forEach(function(d,i){d.classList.toggle('f',i<pinBuf.length);});}
 function pinPress(n){
   if(VAULT_PIN_BUSY||SETTINGS60_LOCK_PENDING||VAULT_BUSY||!pinEnabled()||document.hidden||!$('#lock').classList.contains('on')||$('#lock-pad').style.display==='none')return;
+  if(vault6110PinWait())return;
   if(n==='del'){pinBuf=pinBuf.slice(0,-1);paintDots();return;}
   if(!/^\d$/.test(String(n))||pinBuf.length>=4)return;
   pinBuf+=n;paintDots();vib(6);
@@ -11592,10 +11673,11 @@ function pinPress(n){
     $('#lock-msg').textContent='Проверяем код…';$('#lock').setAttribute('aria-busy','true');
     unlockWithPin(attempt).then(function(ok){
       pinBuf='';paintDots();
+      if(ok)vault6110PinReset();else vault6110PinFailure();
       if(ok&&document.hidden){settings60LockVault('Введите PIN для продолжения');return;}
       if(ok){vaultUncover();if(hadUnsaved){SETTINGS60_LAST_ACTIVITY=Date.now();schedule();toast('Изменения ещё не сохранены. Создайте резервную копию.');}else afterUnlock();}
       else{$('#lock-dots').classList.add('shake');$('#lock-msg').textContent='Неверный PIN или база недоступна';vib([40,60,40]);setTimeout(function(){$('#lock-dots').classList.remove('shake');},420);}
-    }).finally(function(){VAULT_PIN_BUSY=false;$('#lock').removeAttribute('aria-busy');});
+    }).finally(function(){VAULT_PIN_BUSY=false;$('#lock').removeAttribute('aria-busy');vault6110PinWait();});
   }
 }
 
@@ -12593,10 +12675,10 @@ $('#file').onchange=function(e){
     try{
       if(!unlocked||VAULT_BUSY||SETTINGS60_LOCK_PENDING||VAULT_UNSAVED_LOCK)throw new Error('Сначала разблокируйте приложение и повторите восстановление');
       var obj=JSON.parse(r.result),pass='';
-      if(obj&&obj.encrypted){pass=prompt('Введите пароль резервной копии');if(pass===null){e.target.value='';return;}}
+      if(obj&&obj.encrypted){var session=SESSION_KEY;pass=await vault6110Dialog({title:'Пароль копии',desc:'Введите пароль, с которым был сохранён файл.',password:true,ok:'Проверить'});if(pass===null||!unlocked||SESSION_KEY!==session||document.hidden)return;}
       await restoreBackupObject(obj,pass);
     }catch(err){toast(err.message||'Не удалось восстановить базу');}
-    e.target.value='';
+    finally{pass='';e.target.value='';}
   };
   r.onerror=function(){toast('Не удалось прочитать файл копии');e.target.value='';};
   r.readAsText(f);
@@ -13116,7 +13198,8 @@ async function boot(){
 boot();
 
 document.addEventListener('visibilitychange',function(){
-  if(document.hidden){COURTS74_RESTORED_AT=0;hiddenAt=Date.now();if(pinEnabled()&&unlocked&&!VAULT_UNSAVED_LOCK)vaultCover('Защита данных',true);if(unlocked&&!VAULT_BUSY&&!SETTINGS60_LOCK_PENDING)flushSave();return;}
+  if(document.hidden){if($('#settings67-dialog.vault6110-backup-dialog'))settings67DismissDialog(true);COURTS74_RESTORED_AT=0;hiddenAt=Date.now();if(pinEnabled()&&unlocked&&!VAULT_UNSAVED_LOCK)vaultCover('Защита данных',true);if(unlocked&&!VAULT_BUSY&&!SETTINGS60_LOCK_PENDING)flushSave();return;}
+  if(!unlocked||VAULT_UNSAVED_LOCK)lock6110Refresh();
   if(VAULT_UNSAVED_LOCK||SETTINGS60_LOCK_PENDING)return;
   var awayMs=hiddenAt?Date.now()-hiddenAt:0;
   var mins=settings60LockValue();
@@ -13275,7 +13358,7 @@ if('serviceWorker' in navigator){
   window.addEventListener('online',function(){app659Probe(true);vaultRefreshOffline();});
 }
 if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(function(){});}
-window.addEventListener('pagehide',function(){if(unlocked){if(!hiddenAt)hiddenAt=Date.now();if(pinEnabled()&&!VAULT_UNSAVED_LOCK)vaultCover('Защита данных',true);if(!VAULT_BUSY&&!SETTINGS60_LOCK_PENDING)flushSave();}});
+window.addEventListener('pagehide',function(){if($('#settings67-dialog.vault6110-backup-dialog'))settings67DismissDialog(true);if(unlocked){if(!hiddenAt)hiddenAt=Date.now();if(pinEnabled()&&!VAULT_UNSAVED_LOCK)vaultCover('Защита данных',true);if(!VAULT_BUSY&&!SETTINGS60_LOCK_PENDING)flushSave();}});
 window.addEventListener('offline',function(){vaultRefreshOffline();if(unlocked)toast('Нет подключения к интернету');});
 window.addEventListener('online',function(){if(unlocked)toast('Подключение восстановлено');});
 

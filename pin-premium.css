@@ -93,9 +93,9 @@ body #lock #lock-pad .vault6108-del{color:#946321;}body #lock #lock-pad .vault61
 
 /* 6.109 — approved premium PIN composition. Decorations are local assets; all controls remain live. */
 html:has(body.vault6107-covered),body.vault6107-covered{background:#f6ead5!important;}
-body #lock,body.light #lock{background:#f6ead5 url('pin6109-marble.webp?v=6710') center/100% 100% no-repeat!important;padding:calc(env(safe-area-inset-top,0px) + 12px) 18px calc(env(safe-area-inset-bottom,0px) + 18px)!important;}
+body #lock,body.light #lock{background:#f6ead5 url('pin6109-marble.webp?v=6711') center/100% 100% no-repeat!important;padding:calc(env(safe-area-inset-top,0px) + 12px) 18px calc(env(safe-area-inset-bottom,0px) + 18px)!important;}
 body #lock .vault6108-lock-content{width:min(100%,420px);}
-body #lock .lg.vault6109-emblem,body.light #lock .lg.vault6109-emblem{width:min(65vw,235px);height:auto;aspect-ratio:481/292;margin:0 0 7px;border:0;border-radius:0;background:transparent url('pin6109-emblem.webp?v=6710') center/contain no-repeat;box-shadow:none;position:relative;flex:none;}
+body #lock .lg.vault6109-emblem,body.light #lock .lg.vault6109-emblem{width:min(65vw,235px);height:auto;aspect-ratio:481/292;margin:0 0 7px;border:0;border-radius:0;background:transparent url('pin6109-emblem.webp?v=6711') center/contain no-repeat;box-shadow:none;position:relative;flex:none;}
 body #lock .lg.vault6109-emblem svg{visibility:hidden;}
 #lock .vault6108-lock-kicker{font:700 clamp(10px,3vw,13px)/1.4 Georgia,'Times New Roman',serif;letter-spacing:.24em;color:#704617;}
 body #lock h2{font:700 clamp(22px,7.2vw,33px)/1.14 Georgia,'Times New Roman',serif!important;letter-spacing:-.025em;margin:10px 0 0!important;color:#102039!important;}
@@ -116,3 +116,16 @@ body #lock #lock-pad .vault6108-del svg{width:28px;height:28px;stroke-width:2.3;
 @media(max-height:730px){body #lock .lg.vault6109-emblem{width:min(52vw,174px);margin-bottom:5px;}body #lock h2{margin-top:5px!important;}#lock .vault6108-rule{margin:11px auto;}body #lock #lock-msg{margin-bottom:12px!important;}body #lock #lock-dots{margin-bottom:16px;}body #lock #lock-pad{gap:9px 12px;}#lock .vault6108-lock-footer{margin-top:18px;}}
 @media(max-height:610px){body #lock .lg.vault6109-emblem{width:min(46vw,140px);}body #lock #lock-pad button{height:48px;}#lock .vault6108-lock-footer{margin-top:13px;}}
 @media(max-height:440px) and (orientation:landscape){body #lock .vault6108-lock-content{margin:0 auto;}body #lock .lg.vault6109-emblem{width:120px;}body #lock #lock-pad button{height:48px;}body #lock,body.light #lock{background-size:cover!important;}}
+
+/* 6.110 — equal-height lining figures; preserve the approved gold keys. */
+body #lock #lock-pad button[data-n]:not([data-n="del"]){font-family:'Times New Roman',Georgia,serif!important;font-variant-numeric:lining-nums tabular-nums!important;font-feature-settings:"lnum" 1,"tnum" 1!important;}
+body #lock.vault6110-wait #lock-pad button:disabled{opacity:.53;cursor:default;transform:none;}
+#settings67-dialog.vault6110-backup-dialog{padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);}
+#settings67-dialog.vault6110-backup-dialog .settings67-dialog-card{max-height:none;max-width:390px;box-sizing:border-box;}
+#settings67-dialog .vault6110-summary{margin:0 0 14px;padding:12px;border:1px solid #d7b57c;border-radius:12px;background:#fff9ec;color:#203650;font:600 14px/1.55 -apple-system,BlinkMacSystemFont,Arial,sans-serif;text-align:left;}
+#settings67-dialog .vault6110-passform{text-align:left;margin:0 0 16px;}
+#settings67-dialog .vault6110-passform label{display:block;color:#172c47;font:700 15px/1.4 Georgia,serif;margin:0 0 8px;}
+#settings67-dialog .vault6110-passform input{box-sizing:border-box;width:100%;min-height:52px;padding:12px;border:1px solid #cba368;border-radius:12px;background:#fffaf1;color:#172c47;font-size:16px;}
+#settings67-dialog .vault6110-passform input:focus{outline:2px solid #b78a45;outline-offset:2px;}
+#settings67-dialog .vault6110-error{color:#923c2e;font-size:13px;margin:8px 0 0!important;}
+#settings67-dialog.vault6110-backup-dialog .settings67-dialog-actions button{min-height:48px;white-space:normal;font-size:15px;}
