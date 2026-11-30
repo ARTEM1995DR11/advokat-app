@@ -6,8 +6,8 @@
 
 /* Read the visible version and build from the same HTML metadata as the app shell.
    This prevents a stale Settings version when a new ZIP updates CSS, JS and SW. */
-var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.133';
-var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6734';
+var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.134';
+var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6735';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -398,7 +398,7 @@ function vaultUncover(){
 function vaultForgetScreens(){
   // Clear rendered client data and ordinary editor/report drafts, not just the visible screen.
   ['#sc-today','#sc-tasks','#sc-matters','#sc-cal','#sc-more','#sheet','#page','#printarea','#premium-list-modal','#premium-date-modal','#premium-time-modal','#toast','#pill-n'].forEach(function(sel){var el=$(sel);if(el)el.textContent='';});
-  ED=MED=HR=REPORT=PROFILE_PHOTO_DRAFT=null;TXT='';GQ='';
+  ED=MED=HR=REPORT=null;TXT='';GQ='';
   if(typeof STAGE_WIZARD!=='undefined')STAGE_WIZARD=null;
   if(typeof STAGE_HEARING_NAV!=='undefined')STAGE_HEARING_NAV=null;
 }
@@ -5018,7 +5018,7 @@ function moreApprovedTool(key,title,caption,image,action){
     '<span class="more50-arrow" aria-hidden="true">'+ico('chev','s')+'</span></button>';
 }
 function profileAvatarSource(){
-  // Only local image data created by the profile photo editor; do not allow URL injection.
+  // Preserve existing local avatar data for compatibility with earlier versions; do not allow URL injection.
   var p=S.settings.profilePhoto||'';
   return /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p) ? p : 'more-icon-profile-v6490.webp?v='+APP_BUILD;
 }
@@ -11501,7 +11501,6 @@ function legacyCopy(text){
    ===================================================================== */
 /* Profile v6491: visual design from the approved marble-and-gold mockup.
    Legacy pay rates and backup preferences remain in storage, not in this form. */
-var PROFILE_PHOTO_DRAFT=null;
 function profileField(iconName,label,id,inputHtml,isStatic){
   var tag=isStatic?'span':'label';
   return '<div class="profile51-row"><'+tag+(isStatic?'':' for="'+esc(id)+'"')+' class="profile51-label">'+
@@ -11509,7 +11508,6 @@ function profileField(iconName,label,id,inputHtml,isStatic){
     '<span>'+esc(label)+'</span></'+tag+'>'+inputHtml+'</div>';
 }
 function sheetProfile(){
-  PROFILE_PHOTO_DRAFT=null;
   var st=S.settings||{},avatar=profileAvatarSource(),person=st.name||'Адвокат';
   // Статус в приложении фиксирован: никакого выбора или редактирования.
   var head='<div class="profile51-heading"><h2>Профиль</h2><p>Основные сведения адвоката и настройки профиля.</p></div>'+
@@ -11523,53 +11521,20 @@ function sheetProfile(){
     profileField('brief','Статус','p-status','<span id="p-status" class="profile51-status-fixed">Адвокат</span>',true)+
     profileField('phone','Телефон','p-phone','<input id="p-phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="40" value="'+esc(st.profilePhone||'')+'" placeholder="+7 (___) ___-__-__">')+
     profileField('mail','Email','p-email','<input id="p-email" type="email" autocomplete="email" inputmode="email" maxlength="150" value="'+esc(st.profileEmail||'')+'" placeholder="Адрес электронной почты">')+
-    profileField('court','Регион / палата','p-chamber','<input id="p-chamber" type="text" maxlength="140" value="'+esc(st.profileChamber||'')+'" placeholder="Например, Ивановская область">')+
-    profileField('doc','Номер в реестре','p-registry','<input id="p-registry" type="text" maxlength="32" value="'+esc(st.profileRegistry||'')+'" placeholder="Например, 37/0000">')+
     '</div>';
-  var photo='<button type="button" class="profile51-photo-choice" data-act="p-photo-select">'+
-    '<span class="profile51-photo-icon">'+ico('camera','s')+'</span><strong>Изменить фото</strong><span class="profile51-photo-arrow" aria-hidden="true">'+ico('chev','s')+'</span></button>'+
-    '<input class="profile51-photo-file" id="p-photo-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>';
-  openSheet('<div class="profile51-content">'+head+fields+photo+'</div>'+
+  openSheet('<div class="profile51-content">'+head+fields+'</div>'+
     '<button type="button" class="btn profile51-save" data-act="p-save">Сохранить</button>');
   $('#sheet').classList.add('profile-premium-v51');
 }
-function profilePhotoFromFile(file){
-  if(!file)return;
-  if(!/^image\/(?:jpeg|png|webp)$/.test(file.type)){toast('Выберите изображение JPG, PNG или WebP');return;}
-  if(file.size>12*1024*1024){toast('Изображение слишком большое. Максимум 12 МБ');return;}
-  var uri=URL.createObjectURL(file),im=new Image();
-  im.onload=function(){
-    URL.revokeObjectURL(uri);
-    try{
-      var max=500,scale=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));
-      var w=Math.max(1,Math.round(im.naturalWidth*scale)),h=Math.max(1,Math.round(im.naturalHeight*scale));
-      var cvs=document.createElement('canvas');cvs.width=w;cvs.height=h;
-      var ctx=cvs.getContext('2d');ctx.fillStyle='#fffaf2';ctx.fillRect(0,0,w,h);ctx.drawImage(im,0,0,w,h);
-      var photo=cvs.toDataURL('image/jpeg',.76);
-      if(!photo||photo.length>400000){toast('Не удалось подготовить фото');return;}
-      if(!$('#sheet').classList.contains('profile-premium-v51')||!$('#sheet').classList.contains('open'))return;
-      PROFILE_PHOTO_DRAFT=photo;
-      var preview=$('#p-photo-preview');if(preview)preview.src=photo;
-      toast('Фото выбрано. Нажмите «Сохранить»');
-    }catch(_e){toast('Не удалось обработать фотографию');}
-  };
-  im.onerror=function(){URL.revokeObjectURL(uri);toast('Не удалось открыть изображение');};
-  im.src=uri;
-}
 function profileSave(){
   var nameField=$('#p-name'),phoneField=$('#p-phone'),emailField=$('#p-email');
-  var chamberField=$('#p-chamber'),registryField=$('#p-registry');
-  if(!nameField||!phoneField||!emailField||!chamberField||!registryField)return;
+  if(!nameField||!phoneField||!emailField)return;
   var email=emailField.value.trim();
   if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast('Проверьте адрес электронной почты');emailField.focus();return;}
   S.settings.name=nameField.value.trim();
   S.settings.profileStatus='Адвокат';
   S.settings.profilePhone=phoneField.value.trim();
   S.settings.profileEmail=email;
-  S.settings.profileChamber=chamberField.value.trim();
-  S.settings.profileRegistry=registryField.value.trim();
-  if(PROFILE_PHOTO_DRAFT!==null) S.settings.profilePhoto=PROFILE_PHOTO_DRAFT;
-  PROFILE_PHOTO_DRAFT=null;
   save();closeSheet();render();toast('Профиль сохранён');
 }
 /* v6499: premium PIN configuration screen. Only UI is changed;
@@ -12730,7 +12695,6 @@ document.addEventListener('click', function(ev){
     /* settings / data */
     case 'profile': sheetProfile();break;
     case 'p-save': profileSave();break;
-    case 'p-photo-select': {var picker=$('#p-photo-file');if(picker)picker.click();break;}
     case 'pin': sheetPin();break;
     case 'bio-settings': sheetVaultBio();break;
     case 'bio-test': void vaultBioTest();break;
@@ -12764,7 +12728,6 @@ document.addEventListener('click', function(ev){
   }
 });
 document.addEventListener('change',function(e){
-  if(e.target&&e.target.id==='p-photo-file'){profilePhotoFromFile((e.target.files||[])[0]);e.target.value='';return;}
   if(e.__advokatChangeHandled)return; e.__advokatChangeHandled=true;
   setTimeout(enforceHearingStageCompatibilityInEditor,0);
 
