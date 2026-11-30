@@ -6,8 +6,8 @@
 
 /* Read the visible version and build from the same HTML metadata as the app shell.
    This prevents a stale Settings version when a new ZIP updates CSS, JS and SW. */
-var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.122';
-var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6723';
+var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.123';
+var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6724';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -13447,58 +13447,9 @@ function settleFixedChrome(){
   // Intentionally empty: no delayed viewport snapshots or JS reflows.
 }
 
-/* 6.122: shared, non-interactive feathered background at the top of the
-   active full-screen scroll surface. Preserve existing scrollers, scrollTop,
-   fixed form footers, picker sheets and security overlays. */
-var ADV_SCROLL_VEIL_FRAME=0,ADV_SCROLL_VEIL_SOURCE=null,ADV_SCROLL_VEIL_STYLE='';
-function advScrollVeilUpdate(){
-  ADV_SCROLL_VEIL_FRAME=0;
-  var veil=document.getElementById('adv-scroll-veil-6122');if(!veil)return;
-  var sheet=$('#sheet'),page=$('#page'),root=null,owner=null;
-  if(document.body.classList.contains('vault6107-covered')||$('#lock').classList.contains('on')){
-    veil.classList.remove('is-visible');return;
-  }
-  if(sheet.classList.contains('open'))root=sheet;
-  else if(page.classList.contains('open'))root=page;
-  else root=document.querySelector('#app>.screen:not(.hide)');
-  if(!root){veil.classList.remove('is-visible');return;}
-  var r=root.getBoundingClientRect(), full=r.top<=2&&r.left<=2&&r.width>=innerWidth-4&&r.height>=innerHeight-8;
-  if(root===sheet&&full){if(!sheet.classList.contains('adv-scroll-native-6122'))sheet.classList.add('adv-scroll-native-6122');}
-  else if(sheet.classList.contains('adv-scroll-native-6122'))sheet.classList.remove('adv-scroll-native-6122');
-  // Bottom sheets and floating pickers retain their own approved scrolling.
-  if(!full||document.querySelector('#premium-list-modal.open,#premium-time-modal.open,#premium-date-modal.open,#settings67-dialog.open')){veil.classList.remove('is-visible');return;}
-  var body=root===sheet?root.querySelector(':scope > .shbody'):null;
-  owner=body&&/auto|scroll/.test(getComputedStyle(body).overflowY)&&body.scrollHeight>body.clientHeight+1?body:root;
-  // If a form already has a fixed header outside its scrolling body, do not
-  // cover it. The nested form body remains the only vertical scroll owner.
-  if(owner!==root&&owner.getBoundingClientRect().top>2){veil.classList.remove('is-visible');return;}
-  var scroll=Math.max(0,owner.scrollTop||0);
-  var safe=parseFloat(getComputedStyle(veil).getPropertyValue('--top'))||0;
-  if(scroll<=0||safe<=0){veil.classList.remove('is-visible');return;}
-  var cs=getComputedStyle(root);
-  var props=['backgroundColor','backgroundImage','backgroundPosition','backgroundSize','backgroundRepeat','backgroundAttachment','backgroundOrigin','backgroundClip'];
-  var key=props.map(function(k){return cs[k];}).join('|');
-  if(ADV_SCROLL_VEIL_SOURCE!==root||ADV_SCROLL_VEIL_STYLE!==key){
-    props.forEach(function(k){veil.style[k]=cs[k];});
-    ADV_SCROLL_VEIL_SOURCE=root;ADV_SCROLL_VEIL_STYLE=key;
-  }
-  veil.style.opacity=String(Math.min(1,scroll/18));
-  veil.classList.add('is-visible');
-}
-function advScrollVeilSchedule(){if(!ADV_SCROLL_VEIL_FRAME)ADV_SCROLL_VEIL_FRAME=requestAnimationFrame(advScrollVeilUpdate);}
-// Preserve callers used by the existing dossier navigation.
-function updateDossierStatusMask(){document.body.classList.remove('dossier-status-masked');advScrollVeilSchedule();}
-document.addEventListener('scroll',advScrollVeilSchedule,{capture:true,passive:true});
-window.addEventListener('resize',advScrollVeilSchedule,{passive:true});
-document.addEventListener('visibilitychange',advScrollVeilSchedule,{passive:true});
-// A route switch, opening/closing a sheet or locking must refresh the veil,
-// including when no scroll event is fired. Avoid observing all content nodes.
-if(typeof MutationObserver!=='undefined'){
-  var advScrollRouteObserver=new MutationObserver(advScrollVeilSchedule);
-  [document.body,$('#app'),$('#page'),$('#sheet'),$('#lock'),$('#premium-list-modal'),$('#premium-time-modal'),$('#premium-date-modal')].concat(Array.from(document.querySelectorAll('#app>.screen'))).forEach(function(el){if(el)advScrollRouteObserver.observe(el,{attributes:true,attributeFilter:['class'],childList:el.id==='page'||el.id==='sheet'});});
-}
-// Full-screen sheets animate into place: refresh after the transition too.
-document.addEventListener('transitionend',function(e){if(e.target.id==='sheet'||e.target.id==='page')advScrollVeilSchedule();},true);
+/* 6.123: no top overlays. Retain the old navigation hook only to clear
+   the historical dossier class; all scrolling is native CSS. */
+function updateDossierStatusMask(){document.body.classList.remove('dossier-status-masked');}
 
 /* =====================================================================
    BOOT
@@ -14207,7 +14158,7 @@ function matterFolderShell(){
       <!-- 5.0.750: local polished-metal reflections on the existing strokes; widths and paths stay locked. -->
       <linearGradient id="${uid}-gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#704214"/><stop offset=".038" stop-color="#bb7a25"/><stop offset=".09" stop-color="#edcb85"/><stop offset=".103" stop-color="#fff4d0"/><stop offset=".16" stop-color="#985b1a"/><stop offset=".284" stop-color="#d69b3a"/><stop offset=".414" stop-color="#e8bd6d"/><stop offset=".436" stop-color="#fff1c5"/><stop offset=".548" stop-color="#c18a2c"/><stop offset=".654" stop-color="#784614"/><stop offset=".77" stop-color="#c2852b"/><stop offset=".878" stop-color="#e8b653"/><stop offset=".949" stop-color="#fff2cc"/><stop offset=".969" stop-color="#d29a3f"/><stop offset="1" stop-color="#834c16"/></linearGradient>
       <linearGradient id="${uid}-goldBevel" x1=".02" y1="0" x2=".17" y2="1"><stop stop-color="#fff8df"/><stop offset=".10" stop-color="#e9c276"/><stop offset=".28" stop-color="#a86b22"/><stop offset=".45" stop-color="#dfb66d"/><stop offset=".475" stop-color="#fff6d8"/><stop offset=".65" stop-color="#91561c"/><stop offset=".82" stop-color="#dda951"/><stop offset=".94" stop-color="#f5d896"/><stop offset="1" stop-color="#fff9e5"/></linearGradient>
-      <linearGradient id="${uid}-goldGlint" gradientUnits="userSpaceOnUse" x1="16" y1="438" x2="424" y2="403"><stop stop-color="#9a6020"/><stop offset=".024" stop-color="#fffaf0"/><stop offset=".058" stop-color="#edc678"/><stop offset=".132" stop-color="#824b17"/><stop offset=".236" stop-color="#f7dfaa"/><stop offset=".314" stop-color="#b97d2c"/><stop offset=".445" stop-color="#744317"/><stop offset=".578" stop-color="#d9a34b"/><stop offset=".675" stop-color="#fff1cf"/><stop offset=".772" stop-color="#a76723"/><stop offset=".884" stop-color="#e8be70"/><stop offset=".952" stop-color="#fffbef"/><stop offset="1" stop-color="#965d21"/></linearGradient>
+      <linearGradient id="${uid}-goldGlint" gradientUnits="userSpaceOnUse" x1="16" y1="438" x2="424" y2="403"><stop stop-color="#9a6020"/><stop offset=".024" stop-color="#fffaf0"/><stop offset=".058" stop-color="#edc678"/><stop offset=".132" stop-color="#824b17"/><stop offset=".236" stop-color="#f7dfaa"/><stop offset=".314" stop-color="#b97d2c"/><stop offset=".445" stop-color="#744317"/><stop offset=".578" stop-color="#d9a34b"/><stop offset=".675" stop-color="#fff1cf"/><stop offset=".772" stop-color="#a76724"/><stop offset=".884" stop-color="#e8be70"/><stop offset=".952" stop-color="#fffbef"/><stop offset="1" stop-color="#965d21"/></linearGradient>
       <linearGradient id="${uid}-frontBottomGlint" gradientUnits="userSpaceOnUse" x1="16" y1="0" x2="424" y2="0"><stop stop-color="#f0ca83" stop-opacity="0"/><stop offset=".026" stop-color="#f3d79d" stop-opacity=".60"/><stop offset=".044" stop-color="#fffdf2"/><stop offset=".056" stop-color="#f0cb81" stop-opacity=".66"/><stop offset=".089" stop-color="#e2b76b" stop-opacity="0"/><stop offset=".20" stop-color="#e2b76b" stop-opacity="0"/><stop offset=".25" stop-color="#f2d498" stop-opacity=".70"/><stop offset=".269" stop-color="#fff7df"/><stop offset=".291" stop-color="#edc581" stop-opacity=".62"/><stop offset=".34" stop-color="#e2b76b" stop-opacity="0"/><stop offset=".56" stop-color="#e2b76b" stop-opacity="0"/><stop offset=".68" stop-color="#edc98b" stop-opacity=".65"/><stop offset=".718" stop-color="#fff8e5"/><stop offset=".74" stop-color="#f0cb88" stop-opacity=".67"/><stop offset=".795" stop-color="#e2b76b" stop-opacity="0"/><stop offset=".906" stop-color="#e2b76b" stop-opacity="0"/><stop offset=".935" stop-color="#f0d095" stop-opacity=".70"/><stop offset=".951" stop-color="#fffdf4"/><stop offset=".969" stop-color="#f0cb88" stop-opacity=".55"/><stop offset="1" stop-color="#e2b76b" stop-opacity="0"/></linearGradient>
       <linearGradient id="${uid}-goldInnerFacet" gradientUnits="userSpaceOnUse" x1="16" y1="438" x2="424" y2="408"><stop stop-color="#ebc886" stop-opacity=".68"/><stop offset=".06" stop-color="#fff7df"/><stop offset=".14" stop-color="#bf8b41" stop-opacity=".52"/><stop offset=".27" stop-color="#f9e3b3" stop-opacity=".90"/><stop offset=".41" stop-color="#9b6529" stop-opacity=".42"/><stop offset=".58" stop-color="#c8974f" stop-opacity=".56"/><stop offset=".71" stop-color="#fff2d1" stop-opacity=".94"/><stop offset=".83" stop-color="#b78035" stop-opacity=".50"/><stop offset=".954" stop-color="#fff8e2"/><stop offset="1" stop-color="#c28d45" stop-opacity=".55"/></linearGradient>
       <linearGradient id="${uid}-goldCornerLeft" gradientUnits="userSpaceOnUse" x1="19.8" y1="0" x2="86" y2="0"><stop stop-color="#e7c17c" stop-opacity="0"/><stop offset=".055" stop-color="#e7c17c" stop-opacity=".60"/><stop offset=".15" stop-color="#fffdf2"/><stop offset=".25" stop-color="#efd19a" stop-opacity=".86"/><stop offset=".38" stop-color="#996024" stop-opacity=".68"/><stop offset=".55" stop-color="#fff9e7"/><stop offset=".71" stop-color="#f0d299" stop-opacity=".60"/><stop offset="1" stop-color="#d8ae6a" stop-opacity="0"/></linearGradient>

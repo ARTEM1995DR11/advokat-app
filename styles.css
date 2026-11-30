@@ -49673,37 +49673,37 @@ body:not(.light) #sc-tasks .tasks-filterbar{background:#0d1c29!important;}
 /* Give the version/update action room above fixed navigation. */
 html body #sc-more{padding-bottom:calc(var(--bot) + 108px)!important;scroll-padding-bottom:calc(var(--bot) + 108px)!important;}
 
-/* 6.122 — shared native viewport scrolling. The safe-area is an initial
-   content inset, not a cut-off scrollport. The matching background veil
-   feathers over the top only while content is moving under the status bar. */
+/* 6.123 — the approved judicial-services scroll model.
+   The background belongs to the viewport-sized scroll surface itself.
+   CSS scroll attachment keeps its background stationary as its own content
+   scrolls. Do not mask, cover or cut off the status-area edge. */
 html body #app>.screen:not(.hide){
  margin-top:0!important;min-height:0!important;
  padding-top:calc(var(--top) + 10px)!important;
  overflow-y:auto!important;overflow-x:hidden!important;
  overscroll-behavior-y:contain;scrollbar-width:none!important;
  -webkit-overflow-scrolling:touch!important;
- scroll-padding-top:calc(var(--top) + 24px)!important;
+ scroll-padding-top:0!important;
 }
 html body #page.dossier-page.open{top:0!important;height:auto!important;max-height:none!important;
  padding-top:calc(var(--top) + 8px)!important;background-position:center top!important;}
-html body #sc-tasks .tasks-filterbar{top:calc(var(--top) + clamp(0px,var(--top),24px))!important;}
-#app>.screen,#page.open,#sheet.full.open,#sheet.open.adv-scroll-native-6122,#sheet.open.adv-scroll-native-6122>.shbody{
+/* The filters are content, too. No fixed/sticky strip at the top. */
+html body #sc-tasks .tasks-filterbar,
+html body #sc-tasks .tasks-project-filters,
+html body #sc-matters .matters-scope{position:relative!important;top:auto!important;}
+/* Apply only to full-size page surfaces, never floating dialogs or pickers. */
+html body #app>.screen,html body #page.open,html body #sheet.full.open{
+ background-attachment:scroll!important;
+ background-origin:border-box!important;background-clip:border-box!important;
+ -webkit-mask-image:none!important;mask-image:none!important;
  scrollbar-width:none!important;-webkit-overflow-scrolling:touch!important;
 }
-#app>.screen::-webkit-scrollbar,#page.open::-webkit-scrollbar,#sheet.full.open::-webkit-scrollbar,#sheet.open.adv-scroll-native-6122::-webkit-scrollbar,#sheet.open.adv-scroll-native-6122>.shbody::-webkit-scrollbar{
+html body #sheet.full.open>.shbody{
+ scrollbar-width:none!important;-webkit-overflow-scrolling:touch!important;
+ -webkit-mask-image:none!important;mask-image:none!important;
+}
+#app>.screen::-webkit-scrollbar,#page.open::-webkit-scrollbar,#sheet.full.open::-webkit-scrollbar,#sheet.full.open>.shbody::-webkit-scrollbar{
  display:none!important;width:0!important;height:0!important;
 }
-#adv-scroll-veil-6122{position:fixed;inset:0;pointer-events:none;z-index:1200;display:none;
- border:0!important;margin:0!important;padding:0!important;box-shadow:none!important;
- -webkit-mask-image:linear-gradient(to bottom,#000 0,#000 var(--top),transparent calc(var(--top) + 24px),transparent 100%);
- mask-image:linear-gradient(to bottom,#000 0,#000 var(--top),transparent calc(var(--top) + 24px),transparent 100%);
-}
-#adv-scroll-veil-6122.is-visible{display:block;}
-body.vault6107-covered #adv-scroll-veil-6122,body:has(#lock.on) #adv-scroll-veil-6122{display:none!important;}
-/* The old dossier-only status overlay is retired. */
+/* Retire the older dossier-only status-bar cover as well. */
 body.dossier-status-masked::before{display:none!important;}
-
-body:has(#premium-list-modal.open) #adv-scroll-veil-6122,
-body:has(#premium-time-modal.open) #adv-scroll-veil-6122,
-body:has(#premium-date-modal.open) #adv-scroll-veil-6122,
-body:has(#settings67-dialog.open) #adv-scroll-veil-6122{display:none!important;}
