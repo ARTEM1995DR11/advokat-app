@@ -6,8 +6,8 @@
 
 /* Read the visible version and build from the same HTML metadata as the app shell.
    This prevents a stale Settings version when a new ZIP updates CSS, JS and SW. */
-var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.117';
-var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6718';
+var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.118';
+var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6719';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -207,7 +207,11 @@ function vaultEnd(){
 // Prevent edits, duplicate submissions and navigation during an exclusive write.
 ['click','keydown','pointerdown','touchstart','touchmove','touchend','submit','change','input'].forEach(function(type){
   document.addEventListener(type,function(e){
-    if((VAULT_BUSY||SETTINGS60_LOCK_PENDING)&&e.isTrusted){if(e.cancelable)e.preventDefault();e.stopImmediatePropagation();}
+    if(!(VAULT_BUSY||SETTINGS60_LOCK_PENDING)||!e.isTrusted)return;
+    // Only the live confirmation belonging to this exclusive operation is interactive.
+    var dialog=document.getElementById('settings67-dialog');
+    if(VAULT_BUSY&&!SETTINGS60_LOCK_PENDING&&!VAULT_LOCK_AFTER&&!document.hidden&&unlocked&&dialog&&dialog.classList.contains('vault6110-backup-dialog')&&typeof dialog._vaultResolve==='function'&&dialog.contains(e.target))return;
+    if(e.cancelable)e.preventDefault();e.stopImmediatePropagation();
   },{capture:true,passive:false});
 });
 function pinEnabled(){ return !!(META && META.mode==='pin'); }
@@ -333,9 +337,7 @@ async function vaultRotate(mode,secret,currentPin){
   try{
     if(mode==='pin'&&!/^\d{4}$/.test(secret))throw new Error('Нужны 4 цифры');
     if(pinEnabled()){
-      if(!/^\d{4}$/.test(currentPin||''))throw new Error('Подтвердите действующий PIN');
-      try{await decryptObj(await encryptObj({ok:true},SESSION_KEY),await deriveKey(currentPin,META.salt));}
-      catch(e){throw new Error('Неверный действующий PIN');}
+      await vaultBioVerifyPin(currentPin,false);
     }
     if(!(await flushSave()))throw new Error('Текущие данные не сохранены');
     var next=vaultNewMeta(mode),key=await deriveKey(mode==='pin'?secret:next.deviceSecret,next.salt),snapshot=clone(S);
@@ -347,7 +349,7 @@ async function vaultRotate(mode,secret,currentPin){
     }
     await decryptObj(payload,key);
     var committed=await vaultCommit(payload,next,VAULT_REV,recovery);
-    vaultAdoptCommit(committed);META=next;SESSION_KEY=key;mem=snapshot;putMeta();
+    vaultAdoptCommit(committed);META=next;SESSION_KEY=key;mem=snapshot;putMeta();vault6110PinReset();
     return true;
   }finally{vaultEnd();}
 }
@@ -11191,11 +11193,35 @@ async function createBackupFile(){
 // Do not apply this stricter gate to opening existing databases or local rollback.
 function vault6110ValidateImport(data){
   vaultValidateState(data);
+  // Validate known core fields only. Missing optional legacy fields and unknown
+  // extension fields are preserved; never normalize corrupt values silently.
+  function day(v){if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;var d=new Date(v+'T00:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===v;}
+  function clock(v){return typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v);}
+  function timestamp(v){return day(v)||(typeof v==='string'&&/^\d{4}-\d{2}-\d{2}T/.test(v)&&day(v.slice(0,10))&&Number.isFinite(Date.parse(v)));}
+  function numeric(v){return typeof v==='number'&&Number.isFinite(v)||typeof v==='string'&&v.trim()!==''&&Number.isFinite(Number(v));}
+  function fields(row,label,keys,check,allowEmpty){keys.forEach(function(k){if(!Object.prototype.hasOwnProperty.call(row,k))return;var v=row[k];if(allowEmpty&&(v===null||v===''))return;if(!check(v))throw new Error(label+'некорректное поле «'+k+'».');});}
+  var text=function(v){return typeof v==='string';},bool=function(v){return typeof v==='boolean';};
+  var schema={
+    matters:{text:['title','client','number','type','basis','stage','court','judge','investigator','article','role','notes'],bool:['archived'],days:[],numbers:['dayRate']},
+    tasks:{text:['title','kind','pri','place','note','rule','meetingType','investigationType','investigationStatus','hearingResultStatus','hearingResultText'],bool:['done','meetingCancelled'],days:['due','sourceDate'],numbers:[]},
+    participation:{text:['kind','place','desc'],bool:[],days:['date'],numbers:['rate']},
+    journal:{text:['text','type'],bool:[],days:['date'],numbers:[]},
+    time:{text:['desc'],bool:[],days:['date'],numbers:[]},
+    stagePayments:{text:[],bool:[],days:['date'],numbers:[]}
+  };
   var ids=new Set(),validId=function(v){return (typeof v==='string'&&v.trim()!==''&&v===v.trim())||(typeof v==='number'&&Number.isSafeInteger(v));};
   var names={matters:'Дела',tasks:'Задачи и события',participation:'Дни участия',journal:'Журнал',time:'Старый учёт времени',stagePayments:'Оплата по стадиям'};
   Object.keys(names).forEach(function(k){
     var seen=new Set();(data[k]||[]).forEach(function(row,i){
-      var label=names[k]+', запись '+(i+1)+': ';
+      var label=names[k]+', запись '+(i+1)+': ',spec=schema[k];
+      fields(row,label,spec.text,text,true);fields(row,label,spec.bool,bool,true);
+      fields(row,label,spec.days,day,true);fields(row,label,spec.numbers,numeric,true);
+      fields(row,label,['created','updatedAt','doneAt'],timestamp,true);
+      if(k==='tasks'){
+        fields(row,label,['time'],clock,true);
+        if('kind' in row&&row.kind&&!Object.prototype.hasOwnProperty.call(KIND,row.kind))throw new Error(label+'неизвестный вид задачи.');
+        if('steps' in row&&row.steps!==null&&!Array.isArray(row.steps))throw new Error(label+'некорректный список шагов.');
+      }
       // Historical time logs may lack IDs; mergeState creates participation IDs.
       if(k==='time'&&(row.id===undefined||row.id===null||row.id==='')){}
       else{if(!validId(row.id))throw new Error(label+'отсутствует корректный идентификатор.');var id=String(row.id);if(seen.has(id))throw new Error(label+'повторяющийся идентификатор.');seen.add(id);if(k==='matters')ids.add(id);}
@@ -11204,6 +11230,12 @@ function vault6110ValidateImport(data){
       }
     });
   });
+  if(data.settings){var st=data.settings,label='Настройки: ';
+    fields(st,label,['name','profileStatus','profilePhone','profileEmail','profileChamber','profileRegistry','profilePhoto','cur'],text,true);
+    fields(st,label,['lockOnReturn','notify','hideNotificationDetails'],bool,false);
+    fields(st,label,['lastBackup'],timestamp,true);
+    if('autoLockMinutes' in st&&st.autoLockMinutes!=='off'&&!(numeric(st.autoLockMinutes)&&[0,1,5,15].includes(Number(st.autoLockMinutes))))throw new Error(label+'некорректный интервал блокировки.');
+  }
   return data;
 }
 // Dialogs are cancellable promises, so back, Escape and backgrounding never
@@ -11225,6 +11257,8 @@ function vault6110Dialog(opts){
     root._vaultInert=Array.from(document.body.children).filter(function(el){return el!==root&&el.id!=='lock'&&el.tagName!=='SCRIPT'&&el.tagName.toLowerCase()!=='svg'&&!el.hasAttribute('inert');});root._vaultInert.forEach(function(el){el.setAttribute('inert','');});
     function submit(){if(document.hidden||!unlocked){settings67DismissDialog(true);return;}var input=root.querySelector('#vault6110-pass'),value=input?input.value:true;if(input&&!value){var error=root.querySelector('.vault6110-error');error.hidden=false;error.textContent='Введите пароль.';input.focus();return;}root._vaultResult=value;settings67DismissDialog();}
     root.querySelector('.vault6110-submit').addEventListener('click',submit);
+    // Handle cancellation locally, independent of global navigation/swipe dispatch.
+    root.addEventListener('click',function(e){e.stopPropagation();if(e.target.closest('[data-act="settings67-dialog-cancel"]'))settings67DismissDialog();});
     var form=root.querySelector('form');if(form)form.addEventListener('submit',function(e){e.preventDefault();submit();});
     root.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();settings67DismissDialog();return;}if(e.key==='Tab'){var nodes=root.querySelectorAll('input,button'),first=nodes[0],last=nodes[nodes.length-1];if((e.shiftKey&&document.activeElement===first)||(!e.shiftKey&&document.activeElement===last)){e.preventDefault();(e.shiftKey?last:first).focus();}}});
     // Do not open the iPhone keyboard automatically underneath the dialog.
@@ -11852,9 +11886,9 @@ async function vaultBioImmediate(){
 }
 async function vaultBioVerifyPin(pin,extractable){
   if(!/^\d{4}$/.test(pin))throw new Error('Введите действующий PIN из четырёх цифр.');
-  if(vault6110PinState().until>Date.now())throw new Error('Слишком много попыток PIN. Повторите позже.');
-  var key=await deriveKey(pin,META.salt,extractable);
-  try{await decryptObj(await encryptObj({ok:true},SESSION_KEY),key);}catch(e){vault6110PinFailure();throw new Error('Неверный действующий PIN');}
+  if(vault6110PinState().until>Date.now())throw new Error(vault6118PinDelayMessage());
+  var key=await deriveKey(pin,META.salt,extractable),challenge=await encryptObj({ok:true},SESSION_KEY);
+  try{await decryptObj(challenge,key);}catch(e){vault6110PinFailure();throw new Error('Неверный действующий PIN'+(vault6110PinState().until>Date.now()?'. '+vault6118PinDelayMessage():''));}
   vault6110PinReset();return key;
 }
 function vaultBioControls(action,label,note){var c=$('#vault6111-bio-controls');if(c)c.innerHTML='<p class="vault6111-bio-copy">'+esc(note)+'</p><button type="button" class="settings60-gold-action" data-act="'+action+'">'+esc(label)+'</button>';}
@@ -11918,6 +11952,7 @@ function vault6110PinState(){
 function vault6110PinSave(state){VAULT6110_PIN_STATE=state;try{localStorage.setItem(VAULT6110_PIN_KEY,JSON.stringify(state));}catch(e){}}
 function vault6110PinFailure(){var state=vault6110PinState(),n=Math.min(state.count+1,1000000),delay=n>=15?300:n>=10&&n%5===0?60:n===5?30:0;vault6110PinSave({scope:state.scope,count:n,until:delay?Date.now()+delay*1000:0});}
 function vault6110PinReset(){var scope=META&&META.salt||'';vault6110PinSave({scope:scope,count:0,until:0});clearTimeout(VAULT6110_PIN_TIMER);VAULT6110_PIN_TIMER=null;}
+function vault6118PinDelayMessage(){var seconds=Math.max(0,Math.ceil((vault6110PinState().until-Date.now())/1000));return 'Слишком много попыток PIN. Повторите через '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')+'.';}
 function vault6110PinWait(){
   clearTimeout(VAULT6110_PIN_TIMER);VAULT6110_PIN_TIMER=null;
   var lock=$('#lock'),pad=$('#lock-pad');if(!lock||!pad)return false;
