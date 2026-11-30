@@ -49,7 +49,7 @@ function appointmentFeeDays(m,toDate){
   tasksOf(m.id).forEach(function(t){
     if(!t||!stageISODateValid(t.due)||t.due>toDate)return;
     var hearing=t.kind==='hearing'&&(t.done||['held','postponed','break','completed'].includes(t.hearingResultStatus));
-    var meeting=t.kind==='meeting'&&t.done;
+    var meeting=t.kind==='meeting'&&t.done&&!t.meetingCancelled;
     var investigation=t.kind==='investigation'&&t.done&&t.investigationStatus==='held';
     if(!hearing&&!meeting&&!investigation)return;
     if(t.hearingResultStatus==='cancelled')return;
