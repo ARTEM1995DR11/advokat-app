@@ -6,8 +6,8 @@
 
 /* Read the visible version and build from the same HTML metadata as the app shell.
    This prevents a stale Settings version when a new ZIP updates CSS, JS and SW. */
-var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.130';
-var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6731';
+var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.131';
+var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6732';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -4993,11 +4993,12 @@ function applyTheme(){
 }
 
 function backupPlanStats(){
-  var active=S.tasks.filter(function(t){return matterTaskVisible(t)&&!t.done;});
+  var records=S.tasks;
   return {
-    tasks:active.filter(function(t){return t.kind==='task';}).length,
-    hearings:active.filter(function(t){return t.kind==='hearing';}).length,
-    deadlines:active.filter(function(t){return t.kind==='deadline';}).length
+    tasks:records.filter(function(t){return t.kind==='task';}).length,
+    hearings:records.filter(function(t){return t.kind==='hearing';}).length,
+    deadlines:records.filter(function(t){return t.kind==='deadline';}).length,
+    meetings:records.filter(meeting6114IsMeeting).length
   };
 }
 function backupStatusText(){
@@ -6133,6 +6134,7 @@ function sheetSettings57Privacy(){
     '<div class="settings60-example"><span>ПРИМЕР УВЕДОМЛЕНИЯ</span><div>'+ico('bell','s')+'<p><b>Напоминание</b><small>'+(on?'Событие в «Ежедневнике адвоката»':'Содержимое события и место проведения')+'</small></p></div></div>'+
     settings60Info('Параметр влияет на текст новых локальных уведомлений приложения. Показ уведомлений на заблокированном экране iPhone дополнительно регулируется настройками iOS.','');
   settings60Page('Конфиденциальность','Защита сведений доверителей','privacy',body);
+  $('#sheet .settings60-page').classList.add('settings6131-privacy');
 }
 function settings60DeleteCount(){
   return S.tasks.filter(function(t){return t.done && !(t.kind==='hearing'&&t.hearingResultStatus) && !(t.mid&&matter(t.mid)&&matter(t.mid).archived);}).length;
@@ -6226,9 +6228,12 @@ function sheetSettings57Clear(){
     settings60Card('<div class="settings60-danger-body"><div class="settings60-danger-top">'+ico('trash','s')+'<div><strong>Полная очистка базы</strong><small>Удалятся все дела, задачи, события и журнал. Действие нельзя отменить без отдельной резервной копии.</small></div></div>'+
       '<label for="settings60-confirm">Для подтверждения напишите УДАЛИТЬ</label>'+
       '<input id="settings60-confirm" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="УДАЛИТЬ" aria-label="Подтверждение полного удаления">'+
-      '<button type="button" class="settings60-danger-action" data-act="settings60-wipe-confirm">Удалить все данные</button></div>','settings60-danger-card')+
+      '<button type="button" class="settings60-danger-action" data-act="settings60-wipe-confirm" disabled>Удалить все данные</button></div>','settings60-danger-card')+
     settings60Info('Перед очисткой обязательно создайте и проверьте отдельную резервную копию.','warning');
   settings60Page('Очистка данных','Контроль удаления сохранённых записей','clear',body);
+  var field=$('#settings60-confirm'),button=$('#sheet [data-act="settings60-wipe-confirm"]');
+  function sync(){button.disabled=field.value.trim().toUpperCase()!=='УДАЛИТЬ';}
+  field.addEventListener('input',sync);field.addEventListener('change',sync);sync();
 }
 /* V61: one premium backup screen for both Settings and «Ещё».
    The same existing encrypted-file + printable-report operation is preserved. */
@@ -6252,12 +6257,12 @@ function sheetBackup(){
   if(last){var when=new Date(last);if(!isNaN(when.getTime()))label=when.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})+' в '+when.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});}
   function format(name,title,description){return '<div class="backup97-format">'+backup97Tile(name)+'<div class="backup97-copy"><strong>'+title+'</strong><p>'+description+'</p></div></div>';}
   function stat(name,count,title){return '<div class="backup97-card backup97-stat">'+backup97Art(name)+'<b>'+esc(count)+'</b><span>'+title+'</span></div>';}
-  var head='<header class="backup97-head"><button type="button" class="backup97-back" data-act="settings60-back" aria-label="Назад">'+ico('left','s')+'</button>'+backup97Art('head','backup97-head-art')+'<div class="backup97-heading"><span>НАСТРОЙКИ АДВОКАТА</span><h2>Резервная копия планов</h2><p>Защищённая база и сводка для печати</p></div></header>';
+  var head='<header class="backup97-head"><button type="button" class="backup97-back" data-act="settings60-back" aria-label="Назад">'+ico('left','s')+'</button>'+backup97Art('head','backup97-head-art')+'<div class="backup97-heading"><span>НАСТРОЙКИ АДВОКАТА</span><h2>Резервная копия</h2><p>Защищённая база и сводка для печати</p></div></header>';
   var body=backup97Group('layers','ДВА ФОРМАТА ОДНИМ ДЕЙСТВИЕМ')+'<section class="backup97-card backup97-formats">'+
     format('lock-tile','Зашифрованная копия','Файл для восстановления или переноса базы на другое устройство. Защищён отдельным паролем.')+
     format('doc-tile','Читаемая сводка','После сохранения базы откроется отчёт для печати или сохранения в PDF.')+'</section>'+
     backup97Group('case','СОСТОЯНИЕ КОПИИ')+'<section class="backup97-card backup97-status">'+backup97Tile('archive-tile')+'<div class="backup97-copy"><strong>Последнее резервирование</strong><p>'+esc(label)+'</p></div></section>'+
-    '<div class="backup97-stats">'+stat('tasks',bs.tasks,'задач')+stat('court',bs.hearings,'заседаний')+stat('deadline',bs.deadlines,'сроков')+'</div>'+
+    backup97Group('tasks','ЗАПИСИ В ТЕКУЩЕЙ БАЗЕ')+'<div class="backup97-stats">'+stat('tasks',bs.tasks,plural(bs.tasks,'задача','задачи','задач'))+stat('court',bs.hearings,plural(bs.hearings,'заседание','заседания','заседаний'))+stat('deadline',bs.deadlines,plural(bs.deadlines,'срок','срока','сроков'))+stat('case',bs.meetings,plural(bs.meetings,'встреча','встречи','встреч'))+'</div><p class="backup6131-scope">Включая завершённые и архивные записи. Зашифрованный файл сохраняет всю базу, а не только эти записи.</p>'+
     backup97Group('key','ПАРОЛЬ РЕЗЕРВНОЙ КОПИИ')+'<section class="backup97-card backup97-form">'+
     backup97Password('bk-pass','Пароль копии (минимум 6 символов)','Придумайте отдельный пароль')+
     backup97Password('bk-pass2','Повторите пароль','Введите пароль ещё раз')+
@@ -6268,7 +6273,7 @@ function sheetBackup(){
   // .107: mirror courts76Home: the sheet is the only scroller. Its background
   // is anchored to the sheet box; the content moves over it without a mask.
   openSheet('<main class="backup97-page">'+head+body+'</main>');
-  var sh=$('#sheet');sh.classList.add('settings60-child-sheet','backup97-sheet','full');sh.setAttribute('aria-label','Резервная копия планов');
+  var sh=$('#sheet');sh.classList.add('settings60-child-sheet','backup97-sheet','full');sh.setAttribute('aria-label','Резервная копия');
   sh.scrollTop=0;
 }
 
@@ -6529,7 +6534,7 @@ var COMMON_KINESHMA_COURTS = [
   {short:'Мировой № 5', value:'Судебный участок № 5 Кинешемского судебного района Ивановской области', judge:'Шлыков А.В.'},
   {short:'Мировой № 6', value:'Судебный участок № 6 Кинешемского судебного района Ивановской области', judge:''}
 ];
-// 6.130: редакторы используют только локальный список Кинешмы. Полный каталог судов остаётся в судебных сервисах.
+// 6.131: редакторы используют только локальный список Кинешмы. Полный каталог судов остаётся в судебных сервисах.
 var KINESHMA_CITY_JUDGES = [
   'Асташкин Е.М.','Груздев В.В.','Долинкина Е.К.','Ельцова Т.В.','Капустина Е.А.','Кротов Е.В.',
   'Разуваев Г.Л.','Туроватов Д.В.','Шилова Н.Ю.','Ширшин А.А.','Румянцева Ю.А.','Хватова О.И.',
@@ -11394,7 +11399,7 @@ function printDay(){
    limited client handout. Never leak private journal/strategy into client PDF. */
 function sheetMatterExport(id){
   var m=matter(id);if(!m||!unlocked)return;
-  // 6.130: use the same accessible choice surface as production and meeting pickers.
+  // 6.131: use the same accessible choice surface as production and meeting pickers.
   LIST_PICKER={target:'matter-export',matterId:id,selected:'',query:'',meta:{title:'Экспорт / печать',sub:m.client||m.number||'Дело',icon:'share'},items:[
     {value:'private',label:'Полная сводка адвоката',extra:'Задачи, рабочие заметки, журнал и участие',matterMeta:{type:'export-private',color:'#C9962B',icon:'lock'}},
     {value:'client',label:'Сводка для доверителя',extra:'Реквизиты и будущие события без внутреннего журнала',matterMeta:{type:'export-client',color:'#38A398',icon:'doc'}}
@@ -11507,7 +11512,7 @@ function sheetProfile(){
   PROFILE_PHOTO_DRAFT=null;
   var st=S.settings||{},avatar=profileAvatarSource(),person=st.name||'Адвокат';
   // Статус в приложении фиксирован: никакого выбора или редактирования.
-  var head='<div class="profile51-heading"><h2>Профиль</h2><p>Основные сведения адвоката и настройки профиля.</p></div>'+
+  var head=settings60Head('Профиль','Основные сведения адвоката','pin').replace('Назад к настройкам','Назад').replace('settings57-pin.webp','more-icon-profile-v6490.webp')+
     '<div class="profile51-identity">'+
       '<span class="profile51-portrait"><img id="p-photo-preview" src="'+esc(avatar)+'" alt="Изображение профиля" draggable="false"></span>'+
       '<i class="profile51-rule" aria-hidden="true"></i>'+
@@ -11524,9 +11529,9 @@ function sheetProfile(){
   var photo='<button type="button" class="profile51-photo-choice" data-act="p-photo-select">'+
     '<span class="profile51-photo-icon">'+ico('camera','s')+'</span><strong>Изменить фото</strong><span class="profile51-photo-arrow" aria-hidden="true">'+ico('chev','s')+'</span></button>'+
     '<input class="profile51-photo-file" id="p-photo-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>';
-  openSheet('<div class="profile51-content">'+head+fields+photo+'</div>'+
-    '<button type="button" class="btn profile51-save" data-act="p-save">Сохранить</button>');
-  $('#sheet').classList.add('profile-premium-v51');
+  openSheet('<main class="settings60-page profile51-content">'+head+fields+photo+'<button type="button" class="btn profile51-save" data-act="p-save">Сохранить</button></main>');
+  $('#sheet').classList.add('profile-premium-v51','settings60-child-sheet','full');
+  $('#sheet').setAttribute('aria-label','Профиль');
 }
 function profilePhotoFromFile(file){
   if(!file)return;
@@ -11570,36 +11575,18 @@ function profileSave(){
 /* v6499: premium PIN configuration screen. Only UI is changed;
    PBKDF2/AES-GCM storage and PIN unlock remain untouched. */
 function sheetPin(){
-  var head='<div class="settings60-pin-backbar"><button data-act="settings60-back" type="button">'+ico('left','s')+'<span>Настройки</span></button></div>'+
-    '<div class="pin59-header">'+
-    '<div class="pin59-emblem" aria-hidden="true"><img src="settings57-pin.webp?v='+APP_BUILD+'" alt="" draggable="false"></div>'+
-    '<div class="pin59-title"><span class="pin59-kicker">БЕЗОПАСНОСТЬ ДАННЫХ</span><h2>Код доступа</h2>'+
-    '<p>Защита адвокатских материалов и сведений доверителей</p></div></div>';
-  var foot='';
-  if(pinEnabled()){
-    foot='<div class="pin59-status pin59-status-on"><span class="pin59-status-dot"></span><b>PIN-шифрование включено</b></div>'+
-      '<div class="pin59-current-note"><span class="pin59-note-icon" aria-hidden="true">'+ico('lock','s')+'</span><p>База данных зашифрована. Для её открытия при новом запуске требуется PIN или настроенный системный ключ доступа. Сам PIN в базе не хранится.</p></div>'+
-      '<div class="pin59-warning" role="note"><span aria-hidden="true">'+ico('alert','s')+'</span><p>Отключение PIN переведёт базу на локальный ключ устройства и отключит Face ID. После смены PIN настройте Face ID заново.</p></div>';
-    foot += '<button class="settings60-change-link" type="button" data-act="settings60-pin-change">Сменить PIN-код '+ico('chev','s')+'</button>';
-    openSheet('<div class="pin59-content">'+head+foot+'</div>'+
-      '<button class="btn ghost pin59-disable" type="button" data-act="pin-off">Отключить PIN-шифрование</button>');
+  var enabled=pinEnabled();
+  var status='<div class="pin6131-status '+(enabled?'on':'')+'"><i aria-hidden="true"></i><strong>'+(enabled?'PIN-шифрование включено':'PIN пока не установлен')+'</strong></div>';
+  var body='<div class="settings60-minihead"><span>КОД ДОСТУПА</span><i></i></div>';
+  if(enabled){
+    body+=settings60Card(status+'<p class="pin6131-copy">База зашифрована. При новом запуске требуется PIN или настроенный системный ключ доступа. Сам PIN в базе не хранится.</p>'+settings60Line('Сменить PIN-код','Установить новый код доступа','settings60-pin-change','lock'))+
+      '<div class="settings60-minihead"><span>УПРАВЛЕНИЕ ЗАЩИТОЙ</span><i></i></div>'+settings60Card('<button class="settings60-danger-action pin6131-disable" type="button" data-act="pin-off">Отключить PIN-шифрование</button>')+
+      settings60Info('Отключение PIN переведёт базу на локальный ключ устройства и отключит Face ID. После смены PIN настройте Face ID заново.','warning');
   }else{
-    foot='<div class="pin59-status"><span class="pin59-status-dot"></span><b>PIN пока не установлен</b></div>'+
-      '<div class="pin59-form">'+
-        '<label for="pin1">Новый PIN-код</label>'+
-        '<div class="pin59-input-wrap"><span class="pin59-input-lock" aria-hidden="true">'+ico('lock','s')+'</span>'+
-        '<input id="pin1" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" autocapitalize="off" spellcheck="false" placeholder="••••" aria-label="Новый PIN из четырёх цифр"></div>'+
-        '<label for="pin2">Повторите PIN-код</label>'+
-        '<div class="pin59-input-wrap"><span class="pin59-input-lock" aria-hidden="true">'+ico('check','s')+'</span>'+
-        '<input id="pin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" autocapitalize="off" spellcheck="false" placeholder="••••" aria-label="Повтор PIN из четырёх цифр"></div>'+
-        '<p class="pin59-form-caption">Используйте четыре цифры. PIN потребуется при каждом новом запуске. Четырёхзначный код не защищает от перебора украденной базы; используйте также код-пароль iPhone.</p>'+
-      '</div>'+
-      '<div class="pin59-warning" role="note"><span aria-hidden="true">'+ico('alert','s')+'</span><p><b>Важно:</b> при утрате PIN расшифровать локальную базу будет невозможно. Перед включением создайте зашифрованную резервную копию с отдельным паролем.</p></div>';
-    openSheet('<div class="pin59-content">'+head+foot+'</div>'+
-      '<button class="btn pin59-submit" type="button" data-act="pin-set">Включить PIN-шифрование</button>');
+    body+=settings60Card(status+'<div class="settings60-form pin6131-form"><label for="pin1">Новый PIN-код</label><div class="vault6108-field">'+ico('lock','s')+'<input id="pin1" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" autocapitalize="off" spellcheck="false" placeholder="••••" aria-label="Новый PIN из четырёх цифр"></div><label for="pin2">Повторите PIN-код</label><div class="vault6108-field">'+ico('check','s')+'<input id="pin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" autocapitalize="off" spellcheck="false" placeholder="••••" aria-label="Повтор PIN из четырёх цифр"></div><p class="pin6131-copy">Используйте четыре цифры. PIN потребуется при каждом новом запуске. Четырёхзначный код не защищает от перебора украденной базы; используйте также код-пароль iPhone.</p><button class="settings60-gold-action" type="button" data-act="pin-set">Включить PIN-шифрование</button></div>')+
+      settings60Info('При утрате PIN расшифровать локальную базу будет невозможно. Перед включением создайте зашифрованную резервную копию с отдельным паролем.','warning');
   }
-  $('#sheet').classList.add('pin-premium-v59');
-  $('#sheet').setAttribute('aria-label',pinEnabled()?'Управление PIN-шифрованием':'Включение PIN-шифрования');
+  settings60Page('Код доступа','Защита адвокатских материалов','pin',body);
 }
 
 function vault6108ClearPinFields(){
@@ -11862,7 +11849,7 @@ function vaultBioUiState(){
   var enabled=!!vaultBioRecord(META),supported=vaultBioSupported();
   if(!pinEnabled())return {code:'pin',label:'Выкл.',title:'Требуется PIN',desc:'Сначала установите код доступа. Он останется резервным способом входа.',enabled:false};
   if(!supported)return {code:'unavailable',label:'Недоступен',title:'Face ID недоступен',desc:'В этом режиме браузер не предоставляет системные ключи доступа. Вход по PIN остаётся доступным.',enabled:enabled};
-  if(enabled)return {code:'on',label:'Вкл.',title:'Face ID включён',desc:'При открытии приложение автоматически запрашивает системное подтверждение. Если запрос отменён или недоступен, введите PIN.',enabled:true};
+  if(enabled)return {code:'on',label:'Вкл.',title:'Face ID включён',desc:'При открытии автоматически запрашивается Face ID, если разрешён iOS. Если запрос недоступен или отменён, используйте PIN.',enabled:true};
   return {code:'off',label:'Выкл.',title:'Face ID выключен',desc:'Настройте системный ключ доступа один раз. При следующем открытии приложение автоматически запросит подтверждение личности, если это разрешено iOS.',enabled:false};
 }
 function vaultBioBadge(){var st=vaultBioUiState();return '<span class="vault6112-badge is-'+st.code+'">'+esc(st.label)+'</span>';}
@@ -13449,7 +13436,7 @@ function settleFixedChrome(){
   // Intentionally empty: no delayed viewport snapshots or JS reflows.
 }
 
-/* 6.130: no top overlays. Retain the old navigation hook only to clear
+/* 6.131: no top overlays. Retain the old navigation hook only to clear
    the historical dossier class; all scrolling is native CSS. */
 function updateDossierStatusMask(){document.body.classList.remove('dossier-status-masked');}
 
@@ -14160,7 +14147,7 @@ function matterFolderShell(){
       <!-- 5.0.750: local polished-metal reflections on the existing strokes; widths and paths stay locked. -->
       <linearGradient id="${uid}-gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#704214"/><stop offset=".038" stop-color="#bb7a25"/><stop offset=".09" stop-color="#edcb85"/><stop offset=".103" stop-color="#fff4d0"/><stop offset=".16" stop-color="#985b1a"/><stop offset=".284" stop-color="#d69b3a"/><stop offset=".414" stop-color="#e8bd6d"/><stop offset=".436" stop-color="#fff1c5"/><stop offset=".548" stop-color="#c18a2c"/><stop offset=".654" stop-color="#784614"/><stop offset=".77" stop-color="#c2852b"/><stop offset=".878" stop-color="#e8b653"/><stop offset=".949" stop-color="#fff2cc"/><stop offset=".969" stop-color="#d29a3f"/><stop offset="1" stop-color="#834c16"/></linearGradient>
       <linearGradient id="${uid}-goldBevel" x1=".02" y1="0" x2=".17" y2="1"><stop stop-color="#fff8df"/><stop offset=".10" stop-color="#e9c276"/><stop offset=".28" stop-color="#a86b22"/><stop offset=".45" stop-color="#dfb66d"/><stop offset=".475" stop-color="#fff6d8"/><stop offset=".65" stop-color="#91561c"/><stop offset=".82" stop-color="#dda951"/><stop offset=".94" stop-color="#f5d896"/><stop offset="1" stop-color="#fff9e5"/></linearGradient>
-      <linearGradient id="${uid}-goldGlint" gradientUnits="userSpaceOnUse" x1="16" y1="438" x2="424" y2="403"><stop stop-color="#9a6020"/><stop offset=".024" stop-color="#fffaf0"/><stop offset=".058" stop-color="#edc678"/><stop offset=".132" stop-color="#824b17"/><stop offset=".236" stop-color="#f7dfaa"/><stop offset=".314" stop-color="#b97d2c"/><stop offset=".445" stop-color="#744317"/><stop offset=".578" stop-color="#d9a34b"/><stop offset=".675" stop-color="#fff1cf"/><stop offset=".772" stop-color="#a76731"/><stop offset=".884" stop-color="#e8be70"/><stop offset=".952" stop-color="#fffbef"/><stop offset="1" stop-color="#965d21"/></linearGradient>
+      <linearGradient id="${uid}-goldGlint" gradientUnits="userSpaceOnUse" x1="16" y1="438" x2="424" y2="403"><stop stop-color="#9a6020"/><stop offset=".024" stop-color="#fffaf0"/><stop offset=".058" stop-color="#edc678"/><stop offset=".132" stop-color="#824b17"/><stop offset=".236" stop-color="#f7dfaa"/><stop offset=".314" stop-color="#b97d2c"/><stop offset=".445" stop-color="#744317"/><stop offset=".578" stop-color="#d9a34b"/><stop offset=".675" stop-color="#fff1cf"/><stop offset=".772" stop-color="#a76732"/><stop offset=".884" stop-color="#e8be70"/><stop offset=".952" stop-color="#fffbef"/><stop offset="1" stop-color="#965d21"/></linearGradient>
       <linearGradient id="${uid}-frontBottomGlint" gradientUnits="userSpaceOnUse" x1="16" y1="0" x2="424" y2="0"><stop stop-color="#f0ca83" stop-opacity="0"/><stop offset=".026" stop-color="#f3d79d" stop-opacity=".60"/><stop offset=".044" stop-color="#fffdf2"/><stop offset=".056" stop-color="#f0cb81" stop-opacity=".66"/><stop offset=".089" stop-color="#e2b76b" stop-opacity="0"/><stop offset=".20" stop-color="#e2b76b" stop-opacity="0"/><stop offset=".25" stop-color="#f2d498" stop-opacity=".70"/><stop offset=".269" stop-color="#fff7df"/><stop offset=".291" stop-color="#edc581" stop-opacity=".62"/><stop offset=".34" stop-color="#e2b76b" stop-opacity="0"/><stop offset=".56" stop-color="#e2b76b" stop-opacity="0"/><stop offset=".68" stop-color="#edc98b" stop-opacity=".65"/><stop offset=".718" stop-color="#fff8e5"/><stop offset=".74" stop-color="#f0cb88" stop-opacity=".67"/><stop offset=".795" stop-color="#e2b76b" stop-opacity="0"/><stop offset=".906" stop-color="#e2b76b" stop-opacity="0"/><stop offset=".935" stop-color="#f0d095" stop-opacity=".70"/><stop offset=".951" stop-color="#fffdf4"/><stop offset=".969" stop-color="#f0cb88" stop-opacity=".55"/><stop offset="1" stop-color="#e2b76b" stop-opacity="0"/></linearGradient>
       <linearGradient id="${uid}-goldInnerFacet" gradientUnits="userSpaceOnUse" x1="16" y1="438" x2="424" y2="408"><stop stop-color="#ebc886" stop-opacity=".68"/><stop offset=".06" stop-color="#fff7df"/><stop offset=".14" stop-color="#bf8b41" stop-opacity=".52"/><stop offset=".27" stop-color="#f9e3b3" stop-opacity=".90"/><stop offset=".41" stop-color="#9b6529" stop-opacity=".42"/><stop offset=".58" stop-color="#c8974f" stop-opacity=".56"/><stop offset=".71" stop-color="#fff2d1" stop-opacity=".94"/><stop offset=".83" stop-color="#b78035" stop-opacity=".50"/><stop offset=".954" stop-color="#fff8e2"/><stop offset="1" stop-color="#c28d45" stop-opacity=".55"/></linearGradient>
       <linearGradient id="${uid}-goldCornerLeft" gradientUnits="userSpaceOnUse" x1="19.8" y1="0" x2="86" y2="0"><stop stop-color="#e7c17c" stop-opacity="0"/><stop offset=".055" stop-color="#e7c17c" stop-opacity=".60"/><stop offset=".15" stop-color="#fffdf2"/><stop offset=".25" stop-color="#efd19a" stop-opacity=".86"/><stop offset=".38" stop-color="#996024" stop-opacity=".68"/><stop offset=".55" stop-color="#fff9e7"/><stop offset=".71" stop-color="#f0d299" stop-opacity=".60"/><stop offset="1" stop-color="#d8ae6a" stop-opacity="0"/></linearGradient>

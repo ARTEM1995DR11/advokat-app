@@ -194,3 +194,18 @@
 #sheet.courts73-sheet .courts73-search input{flex:1;min-width:0;box-sizing:border-box;border:0;background:transparent;color:#172844;font-size:16px;outline:none;padding:10px 0}
 #sheet.courts73-sheet a:focus-visible{outline:2px solid #c19547;outline-offset:-2px;border-radius:10px}
 @media(max-width:370px){#sheet.courts73-sheet .courts73-page .settings60-head{grid-template-columns:39px 44px minmax(0,1fr);gap:7px}#sheet.courts73-sheet .settings60-head-icon{width:44px;height:44px}#sheet.courts73-sheet .settings60-head-icon img{width:40px;height:40px}#sheet.courts73-sheet .courts73-row{gap:7px}#sheet.courts73-sheet .courts73-row .settings60-line-icon{width:36px;height:36px;flex-basis:36px}}
+
+/* 6.131 — settings pages share the judicial-services scroll surface. */
+#sheet.settings60-child-sheet .settings6131-privacy .settings60-head-copy h2{font-size:clamp(17px,5.1vw,27px)!important;overflow-wrap:anywhere;letter-spacing:-.025em!important;max-width:100%;}
+#sheet.settings60-child-sheet .settings60-danger-action:disabled{background:#f1ece4!important;color:#82766c!important;border-color:#d6cdc1!important;box-shadow:none!important;cursor:not-allowed!important;opacity:.82;}
+#sheet.settings60-child-sheet .pin6131-status{display:flex;align-items:center;gap:9px;padding:12px 0;color:#74542e;font:700 15px/1.35 var(--adv-counter-font);}
+#sheet.settings60-child-sheet .pin6131-status i{width:12px;height:12px;flex:none;border-radius:50%;background:#a78d65;box-shadow:0 0 0 3px #a78d6526;}
+#sheet.settings60-child-sheet .pin6131-status.on i{background:#34785e;box-shadow:0 0 0 3px #34785e26;}
+#sheet.settings60-child-sheet .pin6131-copy{margin:4px 0 14px;color:#42526a;font:400 14px/1.5 var(--adv-counter-font);overflow-wrap:break-word;}
+#sheet.settings60-child-sheet .pin6131-status + .pin6131-copy{padding-bottom:14px;border-bottom:1px solid #e6d5bd;}
+#sheet.settings60-child-sheet .pin6131-disable{margin:2px 0!important;}
+#sheet.settings60-child-sheet .pin6131-form{padding:0!important;}
+#sheet.settings60-child-sheet .pin6131-form .vault6108-field{display:flex;align-items:center;border:1px solid #d6b47d;border-radius:15px;background:#fffaf2;min-height:55px;overflow:hidden;margin-bottom:12px;}
+#sheet.settings60-child-sheet .pin6131-form .vault6108-field:focus-within{border-color:#ac7933;box-shadow:0 0 0 2px #dbba7d70;}
+#sheet.settings60-child-sheet .pin6131-form .vault6108-field svg{width:22px;height:22px;margin:0 12px;flex:none;color:#9d702b;}
+#sheet.settings60-child-sheet .pin6131-form .vault6108-field input{flex:1;min-width:0;margin:0!important;padding:0 16px 0 0!important;border:0!important;box-shadow:none!important;outline:none!important;background:transparent!important;font-size:24px!important;letter-spacing:.45em;text-align:center;}

@@ -49877,3 +49877,12 @@ body:not(.light) #premium-list-modal[data-list-target="matter-export"] .export61
     width:46px!important;min-width:46px!important;max-width:46px!important;flex-basis:46px!important;
   }
 }
+
+/* 6.131 — shared counter typography. Keep headline serif typography and existing sizes. */
+:root{--adv-counter-font:system-ui,-apple-system,BlinkMacSystemFont,Arial,sans-serif;}
+html body :is(#app,#page,#sheet) :is(.today-count,.filter-premium-count,.dossier-index-count,.dossier-events-filter-count,.dossier-stage7-task-number,.courts141-count,.courts146-count,.tpl667-num,.matter-archive-pending-count),
+html body :is(#app,#page,#sheet) :is(.kpi,.cal-month-stat,.cal-week-stat,.cal-day-kpi,.backup97-stat) b,
+html body :is(#app,#page,#sheet) :is(.dossier-task-summary-reading strong,.pt-group-meta>span,.tasks-project-filters em,.matter-detail-seg em,.case-category-count b){
+ font-family:var(--adv-counter-font)!important;font-variant-numeric:lining-nums tabular-nums!important;font-feature-settings:"lnum" 1,"tnum" 1,"onum" 0!important;font-style:normal!important;
+}
+html body #sc-today .today-next7-premium .today-count{font-family:var(--adv-counter-font)!important;font-variant-numeric:lining-nums tabular-nums!important;}

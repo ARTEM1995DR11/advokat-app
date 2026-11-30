@@ -727,3 +727,8 @@
  overflow-wrap:break-word;
  hyphens:none;
 }
+
+/* 6.131 — exact counts of current records, two balanced rows. */
+html body #sheet.backup97-sheet .backup97-stats{grid-template-columns:repeat(2,minmax(0,1fr));}
+html body #sheet.backup97-sheet .backup97-stat b{font-family:var(--adv-counter-font)!important;font-variant-numeric:lining-nums tabular-nums!important;font-feature-settings:"lnum" 1,"tnum" 1,"onum" 0!important;-webkit-text-stroke:0;}
+#sheet.backup97-sheet .backup6131-scope{font:400 12.5px/1.45 var(--adv-counter-font);color:#61533e;margin:10px 3px 15px;}
