@@ -49844,3 +49844,21 @@ body.light #premium-list-modal.premium-matter-picker[data-list-target="matter-ex
 #premium-list-modal[data-list-target="matter-export"] .export6128-warning b{display:block;margin:0 0 3px;color:inherit;font-weight:750}
 body:not(.light) #premium-list-modal[data-list-target="matter-export"] .export6128-warning{background:#30291b;color:#f0d7a3;border-color:#79613a}
 @media(max-height:540px){#premium-list-modal[data-list-target="matter-export"] .premium-list-body{max-height:none!important;flex:1 1 auto!important}#premium-list-modal[data-list-target="matter-export"] .premium-list-head p{font-size:11px!important}}
+
+/* 6.129 — fixed counter column in record filters; independent of digit count. */
+.sheet.task-filter-premium .filter-premium-count{
+  box-sizing:border-box!important;
+  width:50px!important;
+  min-width:50px!important;
+  max-width:50px!important;
+  flex:0 0 50px!important;
+  padding:0 2px!important;
+  font-variant-numeric:lining-nums tabular-nums!important;
+  font-family:system-ui,-apple-system,sans-serif!important;
+  white-space:nowrap!important;
+}
+@media(max-width:360px){
+  .sheet.task-filter-premium .filter-premium-count{
+    width:46px!important;min-width:46px!important;max-width:46px!important;flex-basis:46px!important;
+  }
+}
