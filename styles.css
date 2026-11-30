@@ -49661,3 +49661,50 @@ html body #sc-today,html body #sc-tasks,html body #sc-matters,html body #sc-cal{
 @media(max-width:360px){
  #sc-tasks .pt-row.needs-result[data-kind="hearing"]{grid-template-columns:30px minmax(0,1fr) 24px!important;gap:4px 7px!important;padding:9px!important}
 }
+
+/* 6.121 — stage 3.3: safe scrolling and compact operational cards. */
+/* Full-screen artwork remains stationary on the parent. The scrollport starts
+   below the actual safe-area inset, not below a guessed status-bar height. */
+@supports selector(#app:has(>.screen:not(.hide))){
+ html body #app:has(>.screen:not(.hide)){
+  background-color:#F6EFE3!important;background-size:cover!important;background-position:center top!important;background-repeat:no-repeat!important;
+ }
+ html body.light #app:has(>#sc-today:not(.hide)){background-image:linear-gradient(180deg,rgba(255,250,243,.05),rgba(252,247,239,.09) 18%,rgba(248,242,232,.15) 48%,rgba(246,239,227,.32)),url('bg-today-desk.webp')!important;}
+ html body.light #app:has(>#sc-cal:not(.hide)){background-image:linear-gradient(180deg,rgba(255,251,245,.13),rgba(250,244,234,.20) 58%,rgba(249,242,232,.30)),url('bg-cal-marble-calendar.webp')!important;}
+ html body.light #app:has(>#sc-more:not(.hide)){background-image:linear-gradient(180deg,rgba(255,251,244,.10),rgba(252,245,235,.13) 72%,rgba(252,243,232,.45)),url('bg-more-marble-office.webp')!important;}
+ html body.light #app:has(>#sc-matters:not(.hide)){background-image:url('bg-matters-seamless-v6489.webp')!important;background-size:100% auto!important;}
+ html body:not(.light) #app:has(>.screen:not(.hide)){background-color:#081521!important;}
+ html body #app>.screen:not(.hide){margin-top:var(--top)!important;padding-top:10px!important;min-height:0!important;scroll-padding-top:0!important;}
+ html body.light #app>.screen:not(.hide){background:transparent!important;}
+ html body #app>#sc-tasks:not(.hide){background:transparent!important;}
+}
+/* The dossier is its own scrollport. Maintain its existing marble continuation
+   above the safe boundary, independent of scroll distance. */
+html body #page.dossier-page.open{top:var(--top)!important;height:auto!important;max-height:none!important;padding-top:8px!important;background-position:center calc(-1 * var(--top))!important;}
+body:has(#page.dossier-page.open):not(:has(#sheet.open)):not(:has(#lock.on))::before{
+ content:'';position:fixed;left:0;right:0;top:0;height:var(--top);z-index:1200;pointer-events:none;
+ background:#f8f2e6 url('bg-dossier-continuous-v5833.webp?v=6111') center top/100% auto no-repeat!important;
+ opacity:1!important;mask-image:none!important;-webkit-mask-image:none!important;
+}
+/* Keep time and badge inside the useful text column, including untimed dates. */
+#sc-today .today-next7-group .next7-row{display:flex!important;gap:8px!important;padding-right:10px!important;}
+#sc-today .today-next7-group .next7-row .today-row-main{margin-left:20px!important;flex:1 1 0!important;min-width:0!important;}
+#sc-today .today-next7-group .next7-row .next7-head-6121{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;gap:5px 7px!important;margin:0 0 4px!important;}
+#sc-today .today-next7-group .next7-time-6121{font-size:13px;font-weight:800;color:#173A5C;white-space:nowrap;}
+body:not(.light) #sc-today .today-next7-group .next7-time-6121{color:#EDF3F8;}
+#sc-today .today-next7-group .next7-row>.ico:last-child{flex:0 0 24px!important;width:24px!important;height:24px!important;min-width:24px!important;padding:4px!important;stroke:#8D631B!important;color:#8D631B!important;opacity:1!important;}
+#sc-today .today-next7-group .next7-row>.ico:last-child *{stroke:currentColor!important;stroke-width:2.2!important;}
+body:not(.light) #sc-today .today-next7-group .next7-row>.ico:last-child{color:#E7C36C!important;stroke:#E7C36C!important;}
+/* Explicit non-spanning tracks prevent the icon from inflating the first row. */
+#sc-tasks .pt-row.needs-result[data-kind="hearing"]{grid-template-rows:minmax(0,auto) auto auto!important;grid-auto-rows:auto!important;row-gap:5px!important;align-content:start!important;}
+#sc-tasks .pt-row.needs-result[data-kind="hearing"]>.pt-hearing-state{grid-row:1!important;align-self:center!important;}
+#sc-tasks .pt-row.needs-result[data-kind="hearing"]>.pt-side{justify-content:flex-start!important;align-self:center!important;min-height:0!important;height:auto!important;}
+#sc-tasks .pt-row.needs-result[data-kind="hearing"]>.pt-main{grid-column:1 / -1!important;align-self:start!important;min-height:0!important;}
+#sc-tasks .pt-row.needs-result[data-kind="hearing"]>.pt-result-due-wide{grid-column:1 / -1!important;}
+#sc-tasks .pt-row.needs-result[data-kind="hearing"]>.pt-chev{align-self:center!important;min-height:0!important;}
+#sc-tasks .pt-row:not([data-kind="hearing"]){min-height:64px!important;padding-top:10px!important;padding-bottom:10px!important;}
+/* An opaque sticky surface prevents underlying text from showing through. */
+#sc-tasks .tasks-filterbar{top:0!important;z-index:12!important;background:#f9f4ea!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+body:not(.light) #sc-tasks .tasks-filterbar{background:#0d1c29!important;}
+/* Give the version/update action room above fixed navigation. */
+html body #sc-more{padding-bottom:calc(var(--bot) + 108px)!important;scroll-padding-bottom:calc(var(--bot) + 108px)!important;}

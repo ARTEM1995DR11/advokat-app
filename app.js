@@ -6,8 +6,8 @@
 
 /* Read the visible version and build from the same HTML metadata as the app shell.
    This prevents a stale Settings version when a new ZIP updates CSS, JS and SW. */
-var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.120';
-var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6721';
+var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.121';
+var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6722';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -3271,11 +3271,10 @@ function todayNext7Row(t){
   }
   return '<button class="today-row upcoming-row next7-row '+cls+'" data-act="task" data-id="'+t.id+'">'+
     '<span class="today-date"><b>'+d.getDate()+'</b><small>'+MON[d.getMonth()].slice(0,3)+'</small><em>'+esc(wd)+'</em></span>'+ 
-    '<span class="today-time mono">'+esc(t.time||'')+'</span>'+ 
     '<span class="today-row-main">'+
-      '<small class="today-kindline">'+badge+'</small>'+ 
+      '<small class="today-kindline next7-head-6121">'+(t.time?'<span class="next7-time-6121 mono">'+esc(t.time)+'</span>':'')+badge+'</small>'+ 
       (t.kind==='hearing'?hearingTitleBasisRow(t,m):'<b>'+esc(title)+'</b>')+
-      (t.kind!=='hearing'&&context?'<small class="today-kind-context">'+esc(context)+'</small>':'')+
+      (t.kind!=='hearing'&&context?'<small class="today-kind-context">'+record6120Context(m,false)+'</small>':'')+
       line2+line3+
     '</span>'+ico('chev','s')+'</button>';
 }
@@ -8765,10 +8764,12 @@ function dossierIndexStage1008(id,current,openCount,m,events){
           '<section class="dossier-tasks-attention-blank'+(dossierAttentionEntries(id).length?'':' is-empty')+'" data-dossier-layer="tasks-attention-responsive" aria-label="Требуют внимания">'+
             '<h2 class="dossier-attention-title">ТРЕБУЮТ ВНИМАНИЯ</h2>'+
             '<div class="dossier-attention-row-structure">'+dossierAttentionRowsLive(id)+'</div>'+
+            (!dossierAttentionEntries(id).length?'<p class="dossier-empty-6121">Нет задач, требующих внимания.</p>':'')+
           '</section>'+
           '<section class="dossier-tasks-other-blank'+(dossierOtherActiveTasks(id).length?'':' is-empty')+'" data-dossier-layer="tasks-other-responsive" aria-label="Остальные задачи">'+
             '<h2 class="dossier-other-title">ОСТАЛЬНЫЕ ЗАДАЧИ</h2>'+
             '<div class="dossier-other-row-structure">'+dossierOtherRowsLive(id)+'</div>'+
+            (!dossierOtherActiveTasks(id).length?'<p class="dossier-empty-6121">Других активных задач нет.</p>':'')+
           '</section>'+
           // 5.0.1175: continue filling the new independent clean paper for
           // «Выполненные». Keep the approved heading and single rule, and
@@ -14180,7 +14181,7 @@ function matterFolderShell(){
       <!-- 5.0.750: local polished-metal reflections on the existing strokes; widths and paths stay locked. -->
       <linearGradient id="${uid}-gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#704214"/><stop offset=".038" stop-color="#bb7a25"/><stop offset=".09" stop-color="#edcb85"/><stop offset=".103" stop-color="#fff4d0"/><stop offset=".16" stop-color="#985b1a"/><stop offset=".284" stop-color="#d69b3a"/><stop offset=".414" stop-color="#e8bd6d"/><stop offset=".436" stop-color="#fff1c5"/><stop offset=".548" stop-color="#c18a2c"/><stop offset=".654" stop-color="#784614"/><stop offset=".77" stop-color="#c2852b"/><stop offset=".878" stop-color="#e8b653"/><stop offset=".949" stop-color="#fff2cc"/><stop offset=".969" stop-color="#d29a3f"/><stop offset="1" stop-color="#834c16"/></linearGradient>
       <linearGradient id="${uid}-goldBevel" x1=".02" y1="0" x2=".17" y2="1"><stop stop-color="#fff8df"/><stop offset=".10" stop-color="#e9c276"/><stop offset=".28" stop-color="#a86b22"/><stop offset=".45" stop-color="#dfb66d"/><stop offset=".475" stop-color="#fff6d8"/><stop offset=".65" stop-color="#91561c"/><stop offset=".82" stop-color="#dda951"/><stop offset=".94" stop-color="#f5d896"/><stop offset="1" stop-color="#fff9e5"/></linearGradient>
-      <linearGradient id="${uid}-goldGlint" gradientUnits="userSpaceOnUse" x1="16" y1="438" x2="424" y2="403"><stop stop-color="#9a6020"/><stop offset=".024" stop-color="#fffaf0"/><stop offset=".058" stop-color="#edc678"/><stop offset=".132" stop-color="#824b17"/><stop offset=".236" stop-color="#f7dfaa"/><stop offset=".314" stop-color="#b97d2c"/><stop offset=".445" stop-color="#744317"/><stop offset=".578" stop-color="#d9a34b"/><stop offset=".675" stop-color="#fff1cf"/><stop offset=".772" stop-color="#a76721"/><stop offset=".884" stop-color="#e8be70"/><stop offset=".952" stop-color="#fffbef"/><stop offset="1" stop-color="#965d21"/></linearGradient>
+      <linearGradient id="${uid}-goldGlint" gradientUnits="userSpaceOnUse" x1="16" y1="438" x2="424" y2="403"><stop stop-color="#9a6020"/><stop offset=".024" stop-color="#fffaf0"/><stop offset=".058" stop-color="#edc678"/><stop offset=".132" stop-color="#824b17"/><stop offset=".236" stop-color="#f7dfaa"/><stop offset=".314" stop-color="#b97d2c"/><stop offset=".445" stop-color="#744317"/><stop offset=".578" stop-color="#d9a34b"/><stop offset=".675" stop-color="#fff1cf"/><stop offset=".772" stop-color="#a76722"/><stop offset=".884" stop-color="#e8be70"/><stop offset=".952" stop-color="#fffbef"/><stop offset="1" stop-color="#965d21"/></linearGradient>
       <linearGradient id="${uid}-frontBottomGlint" gradientUnits="userSpaceOnUse" x1="16" y1="0" x2="424" y2="0"><stop stop-color="#f0ca83" stop-opacity="0"/><stop offset=".026" stop-color="#f3d79d" stop-opacity=".60"/><stop offset=".044" stop-color="#fffdf2"/><stop offset=".056" stop-color="#f0cb81" stop-opacity=".66"/><stop offset=".089" stop-color="#e2b76b" stop-opacity="0"/><stop offset=".20" stop-color="#e2b76b" stop-opacity="0"/><stop offset=".25" stop-color="#f2d498" stop-opacity=".70"/><stop offset=".269" stop-color="#fff7df"/><stop offset=".291" stop-color="#edc581" stop-opacity=".62"/><stop offset=".34" stop-color="#e2b76b" stop-opacity="0"/><stop offset=".56" stop-color="#e2b76b" stop-opacity="0"/><stop offset=".68" stop-color="#edc98b" stop-opacity=".65"/><stop offset=".718" stop-color="#fff8e5"/><stop offset=".74" stop-color="#f0cb88" stop-opacity=".67"/><stop offset=".795" stop-color="#e2b76b" stop-opacity="0"/><stop offset=".906" stop-color="#e2b76b" stop-opacity="0"/><stop offset=".935" stop-color="#f0d095" stop-opacity=".70"/><stop offset=".951" stop-color="#fffdf4"/><stop offset=".969" stop-color="#f0cb88" stop-opacity=".55"/><stop offset="1" stop-color="#e2b76b" stop-opacity="0"/></linearGradient>
       <linearGradient id="${uid}-goldInnerFacet" gradientUnits="userSpaceOnUse" x1="16" y1="438" x2="424" y2="408"><stop stop-color="#ebc886" stop-opacity=".68"/><stop offset=".06" stop-color="#fff7df"/><stop offset=".14" stop-color="#bf8b41" stop-opacity=".52"/><stop offset=".27" stop-color="#f9e3b3" stop-opacity=".90"/><stop offset=".41" stop-color="#9b6529" stop-opacity=".42"/><stop offset=".58" stop-color="#c8974f" stop-opacity=".56"/><stop offset=".71" stop-color="#fff2d1" stop-opacity=".94"/><stop offset=".83" stop-color="#b78035" stop-opacity=".50"/><stop offset=".954" stop-color="#fff8e2"/><stop offset="1" stop-color="#c28d45" stop-opacity=".55"/></linearGradient>
       <linearGradient id="${uid}-goldCornerLeft" gradientUnits="userSpaceOnUse" x1="19.8" y1="0" x2="86" y2="0"><stop stop-color="#e7c17c" stop-opacity="0"/><stop offset=".055" stop-color="#e7c17c" stop-opacity=".60"/><stop offset=".15" stop-color="#fffdf2"/><stop offset=".25" stop-color="#efd19a" stop-opacity=".86"/><stop offset=".38" stop-color="#996024" stop-opacity=".68"/><stop offset=".55" stop-color="#fff9e7"/><stop offset=".71" stop-color="#f0d299" stop-opacity=".60"/><stop offset="1" stop-color="#d8ae6a" stop-opacity="0"/></linearGradient>

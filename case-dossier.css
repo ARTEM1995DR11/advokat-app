@@ -5444,3 +5444,17 @@ body.dossier-status-masked:has(#lock.on)::before{display:none;}
 #page.dossier-page .dossier-rear-stage .dossier-stage8-main-info-icon .adv-emboss-art{
  --emboss-size:calc(100% - 3px);min-width:0;min-height:0
 }
+
+/* 6.121 — preserve all three papers, make empty papers informative and shallow. */
+#page.dossier-page .dossier-rear-stage .dossier-stage7[data-active-tab="tasks"] .dossier-stage7-head .dossier-tasks-stack > :is(.dossier-tasks-attention-blank,.dossier-tasks-other-blank).is-empty{
+ min-height:0!important;height:auto!important;padding-top:27px!important;padding-bottom:3px!important;
+}
+#page.dossier-page .dossier-empty-6121{position:relative;margin:0;padding:2px 6px 3px;color:#586b82;font:12px/1.35 Georgia,'Times New Roman',serif;}
+#page.dossier-page .dossier-rear-stage .dossier-events-paper-section-past .dossier-events-row{
+ grid-template-columns:minmax(64px,25%) 34px minmax(0,1fr) 10px;column-gap:6px;padding-left:26px;
+}
+#page.dossier-page .dossier-rear-stage .dossier-events-paper-section-past .dossier-events-iconbox{width:33px;height:36px;}
+@media(max-width:365px){
+ #page.dossier-page .dossier-rear-stage .dossier-events-paper-section-past .dossier-events-row{grid-template-columns:minmax(59px,25%) 30px minmax(0,1fr) 9px;column-gap:5px;padding-left:23px;}
+ #page.dossier-page .dossier-rear-stage .dossier-events-paper-section-past .dossier-events-iconbox{width:29px;height:32px;}
+}
