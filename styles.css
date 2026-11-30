@@ -49638,19 +49638,6 @@ body.light #sc-tasks .pt-row :is(.pt-link,.pt-note,.hearing-unified-case,.hearin
  -webkit-line-clamp:unset!important;line-clamp:unset!important;line-height:1.3!important;font-size:12px!important;
 }
 #sc-tasks .pt-row.needs-result[data-kind="hearing"]>.pt-result-due-wide{grid-column:2 / 4!important;grid-row:3!important;margin:0!important;font-size:11.5px!important;line-height:1.3!important}
-/* Keep filters inside the scrolling safe area, not on top of the status bar.
-   Draw the same backdrop on the containing app, including the status area. */
-@supports selector(#app:has(>#sc-tasks:not(.hide))){
- html body #app:has(>#sc-tasks:not(.hide)){
-  background:#F6EFE3 linear-gradient(180deg,rgba(255,250,243,.04),rgba(252,247,239,.08) 18%,rgba(248,242,232,.14) 48%,rgba(246,239,227,.30))!important;
-  background-image:linear-gradient(180deg,rgba(255,250,243,.04),rgba(252,247,239,.08) 18%,rgba(248,242,232,.14) 48%,rgba(246,239,227,.30)),url('bg-tasks-planner.webp')!important;
-  background-size:cover!important;background-position:right top!important;background-repeat:no-repeat!important;
- }
- html body:not(.light) #app:has(>#sc-tasks:not(.hide)){
-  background-color:#081521!important;background-image:linear-gradient(180deg,rgba(6,18,29,.30),rgba(6,18,29,.38) 18%,rgba(6,18,29,.50) 48%,rgba(6,18,29,.72)),url('bg-tasks-planner.webp')!important;
- }
- html body #app>#sc-tasks:not(.hide){margin-top:var(--top)!important;padding-top:10px!important;background:transparent!important;min-height:0!important}
-}
 #sc-tasks .tasks-filterbar{top:0!important;padding:5px 5px 5px!important;gap:6px!important;border-radius:16px!important;margin:0 0 12px!important;background:rgba(249,244,234,.95)!important;box-shadow:0 2px 8px rgba(67,49,22,.07);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 body:not(.light) #sc-tasks .tasks-filterbar{background:rgba(13,28,41,.95)!important}
 #sc-tasks .tasks-filterbar .tasks-project-filters{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;mask-image:none!important;-webkit-mask-image:none!important;min-width:0!important}
@@ -49663,29 +49650,6 @@ html body #sc-today,html body #sc-tasks,html body #sc-matters,html body #sc-cal{
 }
 
 /* 6.121 — stage 3.3: safe scrolling and compact operational cards. */
-/* Full-screen artwork remains stationary on the parent. The scrollport starts
-   below the actual safe-area inset, not below a guessed status-bar height. */
-@supports selector(#app:has(>.screen:not(.hide))){
- html body #app:has(>.screen:not(.hide)){
-  background-color:#F6EFE3!important;background-size:cover!important;background-position:center top!important;background-repeat:no-repeat!important;
- }
- html body.light #app:has(>#sc-today:not(.hide)){background-image:linear-gradient(180deg,rgba(255,250,243,.05),rgba(252,247,239,.09) 18%,rgba(248,242,232,.15) 48%,rgba(246,239,227,.32)),url('bg-today-desk.webp')!important;}
- html body.light #app:has(>#sc-cal:not(.hide)){background-image:linear-gradient(180deg,rgba(255,251,245,.13),rgba(250,244,234,.20) 58%,rgba(249,242,232,.30)),url('bg-cal-marble-calendar.webp')!important;}
- html body.light #app:has(>#sc-more:not(.hide)){background-image:linear-gradient(180deg,rgba(255,251,244,.10),rgba(252,245,235,.13) 72%,rgba(252,243,232,.45)),url('bg-more-marble-office.webp')!important;}
- html body.light #app:has(>#sc-matters:not(.hide)){background-image:url('bg-matters-seamless-v6489.webp')!important;background-size:100% auto!important;}
- html body:not(.light) #app:has(>.screen:not(.hide)){background-color:#081521!important;}
- html body #app>.screen:not(.hide){margin-top:var(--top)!important;padding-top:10px!important;min-height:0!important;scroll-padding-top:0!important;}
- html body.light #app>.screen:not(.hide){background:transparent!important;}
- html body #app>#sc-tasks:not(.hide){background:transparent!important;}
-}
-/* The dossier is its own scrollport. Maintain its existing marble continuation
-   above the safe boundary, independent of scroll distance. */
-html body #page.dossier-page.open{top:var(--top)!important;height:auto!important;max-height:none!important;padding-top:8px!important;background-position:center calc(-1 * var(--top))!important;}
-body:has(#page.dossier-page.open):not(:has(#sheet.open)):not(:has(#lock.on))::before{
- content:'';position:fixed;left:0;right:0;top:0;height:var(--top);z-index:1200;pointer-events:none;
- background:#f8f2e6 url('bg-dossier-continuous-v5833.webp?v=6111') center top/100% auto no-repeat!important;
- opacity:1!important;mask-image:none!important;-webkit-mask-image:none!important;
-}
 /* Keep time and badge inside the useful text column, including untimed dates. */
 #sc-today .today-next7-group .next7-row{display:flex!important;gap:8px!important;padding-right:10px!important;}
 #sc-today .today-next7-group .next7-row .today-row-main{margin-left:20px!important;flex:1 1 0!important;min-width:0!important;}
@@ -49708,3 +49672,38 @@ body:not(.light) #sc-today .today-next7-group .next7-row>.ico:last-child{color:#
 body:not(.light) #sc-tasks .tasks-filterbar{background:#0d1c29!important;}
 /* Give the version/update action room above fixed navigation. */
 html body #sc-more{padding-bottom:calc(var(--bot) + 108px)!important;scroll-padding-bottom:calc(var(--bot) + 108px)!important;}
+
+/* 6.122 — shared native viewport scrolling. The safe-area is an initial
+   content inset, not a cut-off scrollport. The matching background veil
+   feathers over the top only while content is moving under the status bar. */
+html body #app>.screen:not(.hide){
+ margin-top:0!important;min-height:0!important;
+ padding-top:calc(var(--top) + 10px)!important;
+ overflow-y:auto!important;overflow-x:hidden!important;
+ overscroll-behavior-y:contain;scrollbar-width:none!important;
+ -webkit-overflow-scrolling:touch!important;
+ scroll-padding-top:calc(var(--top) + 24px)!important;
+}
+html body #page.dossier-page.open{top:0!important;height:auto!important;max-height:none!important;
+ padding-top:calc(var(--top) + 8px)!important;background-position:center top!important;}
+html body #sc-tasks .tasks-filterbar{top:calc(var(--top) + clamp(0px,var(--top),24px))!important;}
+#app>.screen,#page.open,#sheet.full.open,#sheet.open.adv-scroll-native-6122,#sheet.open.adv-scroll-native-6122>.shbody{
+ scrollbar-width:none!important;-webkit-overflow-scrolling:touch!important;
+}
+#app>.screen::-webkit-scrollbar,#page.open::-webkit-scrollbar,#sheet.full.open::-webkit-scrollbar,#sheet.open.adv-scroll-native-6122::-webkit-scrollbar,#sheet.open.adv-scroll-native-6122>.shbody::-webkit-scrollbar{
+ display:none!important;width:0!important;height:0!important;
+}
+#adv-scroll-veil-6122{position:fixed;inset:0;pointer-events:none;z-index:1200;display:none;
+ border:0!important;margin:0!important;padding:0!important;box-shadow:none!important;
+ -webkit-mask-image:linear-gradient(to bottom,#000 0,#000 var(--top),transparent calc(var(--top) + 24px),transparent 100%);
+ mask-image:linear-gradient(to bottom,#000 0,#000 var(--top),transparent calc(var(--top) + 24px),transparent 100%);
+}
+#adv-scroll-veil-6122.is-visible{display:block;}
+body.vault6107-covered #adv-scroll-veil-6122,body:has(#lock.on) #adv-scroll-veil-6122{display:none!important;}
+/* The old dossier-only status overlay is retired. */
+body.dossier-status-masked::before{display:none!important;}
+
+body:has(#premium-list-modal.open) #adv-scroll-veil-6122,
+body:has(#premium-time-modal.open) #adv-scroll-veil-6122,
+body:has(#premium-date-modal.open) #adv-scroll-veil-6122,
+body:has(#settings67-dialog.open) #adv-scroll-veil-6122{display:none!important;}
