@@ -5458,3 +5458,33 @@ body.dossier-status-masked:has(#lock.on)::before{display:none;}
  #page.dossier-page .dossier-rear-stage .dossier-events-paper-section-past .dossier-events-row{grid-template-columns:minmax(59px,25%) 30px minmax(0,1fr) 9px;column-gap:5px;padding-left:23px;}
  #page.dossier-page .dossier-rear-stage .dossier-events-paper-section-past .dossier-events-iconbox{width:29px;height:32px;}
 }
+
+/* 6.126 — shared timeline columns, wrapping dates, full deadline names. */
+#page.dossier-page .dossier-rear-stage :is(.dossier-events-paper-section-upcoming,.dossier-events-paper-section-past) .dossier-events-row{
+ grid-template-columns:minmax(0,29%) 36px minmax(0,1fr) 12px!important;
+ column-gap:6px!important;padding-left:26px!important;
+}
+#page.dossier-page .dossier-rear-stage :is(.dossier-events-paper-section-upcoming,.dossier-events-paper-section-past) .dossier-events-iconbox{
+ width:36px!important;height:39px!important;justify-self:center!important;
+}
+#page.dossier-page .dossier-rear-stage :is(.dossier-events-paper-section-upcoming,.dossier-events-paper-section-past) .dossier-events-datebox :is(b,em){
+ min-width:0!important;max-width:100%!important;white-space:normal!important;text-wrap:wrap!important;
+ overflow-wrap:break-word!important;word-break:normal!important;letter-spacing:normal!important;
+}
+#page.dossier-page .dossier-rear-stage :is(.dossier-events-paper-section-upcoming,.dossier-events-paper-section-past) .dossier-events-datebox b{
+ font-size:clamp(10.1px,2.72vw,11.7px)!important;
+}
+#page.dossier-page .dossier-rear-stage .dossier-events-paper-section-upcoming .is-deadline .dossier-events-copy .dossier-events-upcoming-detail:first-of-type{
+ display:block!important;max-height:none!important;height:auto!important;overflow:visible!important;
+ -webkit-line-clamp:unset!important;line-clamp:unset!important;text-overflow:clip!important;
+}
+#page.dossier-page .dossier-rear-stage .dossier-stage8-event-info .dossier-nearest-place-6126{
+ font-size:clamp(10.1px,3vw,12px);line-height:1.2;
+}
+@media(max-width:365px){
+ #page.dossier-page .dossier-rear-stage :is(.dossier-events-paper-section-upcoming,.dossier-events-paper-section-past) .dossier-events-row{
+  grid-template-columns:minmax(0,29%) 30px minmax(0,1fr) 9px!important;column-gap:5px!important;padding-left:23px!important;
+ }
+ #page.dossier-page .dossier-rear-stage :is(.dossier-events-paper-section-upcoming,.dossier-events-paper-section-past) .dossier-events-iconbox{width:30px!important;height:34px!important;}
+ #page.dossier-page .dossier-rear-stage .dossier-events-iconbox img.dossier-event-scales-exact{max-width:100%;max-height:100%;}
+}
