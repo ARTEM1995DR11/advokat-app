@@ -894,3 +894,6 @@ body:not(.light) #premium-list-modal[data-list-target="tpl661-mid"] .premium-lis
 body.light #premium-list-modal.premium-matter-picker[data-list-target="tpl661-mid"] .premium-list-grab{height:25px!important;}
 body.light #premium-list-modal.premium-matter-picker[data-list-target="tpl661-mid"] .premium-list-grab::before{top:4px;background:rgba(167,151,123,.42);}
 #premium-list-modal[data-list-target="tpl661-mid"] .premium-list-grab::after{content:"";position:absolute;inset:-8px -14px 0;}
+
+/* 6.119 — secondary text stays readable without shifting header anchors. */
+#sheet.tpl665-home-sheet .tpl665-title p{font-size:clamp(12px,3vw,16px)!important;line-height:1.3!important;white-space:normal!important}
