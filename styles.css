@@ -49589,3 +49589,75 @@ body.light #sc-tasks .pt-row :is(.pt-link,.pt-note,.hearing-unified-case,.hearin
   #sc-tasks .pt-row[data-kind="hearing"] .hearing-title-basis-row .hearing-unified-title{max-width:100%!important;width:100%!important}
   #sc-tasks .pt-row[data-kind="hearing"] .hearing-title-basis-row .hearing-basis-badge{align-self:flex-start!important}
 }
+
+/* 6.120 — stage 3.2: focused iPhone audit corrections. */
+#sc-today .record-number-6120,#sc-tasks .record-number-6120,#sc-cal .record-number-6120{
+ display:inline-block;max-width:100%;white-space:nowrap;hyphens:none;-webkit-hyphens:none;vertical-align:baseline;
+}
+#sc-today .today-row.deadline-row .today-kindline{margin:3px 0!important;min-height:0!important;display:block!important}
+#sc-today .today-row.deadline-row .today-kind-context{display:block!important;margin:0!important;font-size:12px!important;line-height:1.28!important}
+#sc-today .today-row.deadline-row .today-deadline-state-6120{display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px;margin:3px 0 0;min-width:0}
+#sc-today .today-row.deadline-row .today-deadline-state-6120 em{font-size:12px;font-style:normal;font-weight:700;color:var(--dang);line-height:1.25;margin:0!important}
+#sc-today .today-row.deadline-row .today-deadline-state-6120 .today-kind-badge{margin:0!important;flex:none}
+#sc-today .today-row.deadline-row{padding-top:9px!important;padding-bottom:9px!important}
+/* No automatic Russian hyphenation in short operational records. Long unbroken strings may still wrap. */
+#sc-today .today-row :is(.today-row-main,.today-kind-context,.hearing-unified-title,.hearing-case-text),
+#sc-tasks .pt-row :is(.pt-open,.pt-open>b,.pt-link,.pt-note,.hearing-unified-title,.hearing-case-text,.pending-hearing-stage){
+ -webkit-hyphens:none!important;hyphens:none!important;word-break:normal!important;overflow-wrap:break-word!important;
+}
+/* Pending hearings: one compact time/status rail, then the whole useful width
+   is available to the record. Keep the existing opening and swipe actions. */
+#sc-tasks .pt-row.needs-result[data-kind="hearing"]{
+ grid-template-columns:34px minmax(0,1fr) 24px!important;
+ grid-template-rows:auto auto auto!important;gap:5px 9px!important;
+ padding:10px 12px!important;min-height:0!important;align-items:start!important;
+}
+#sc-tasks .pt-row.needs-result[data-kind="hearing"]>.pt-hearing-state{grid-column:1!important;grid-row:1 / 3!important;align-self:start!important;margin:0!important}
+#sc-tasks .pt-row.needs-result[data-kind="hearing"]>.pt-side{
+ grid-column:2!important;grid-row:1!important;width:100%!important;min-width:0!important;max-width:none!important;
+ position:static!important;display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;
+ align-items:center!important;justify-content:flex-end!important;gap:6px!important;padding:0!important;margin:0!important;
+}
+#sc-tasks .pt-row.needs-result[data-kind="hearing"]>.pt-side .pt-time{width:auto!important;flex:none!important;text-align:right!important}
+#sc-tasks .pt-row.needs-result[data-kind="hearing"]>.pt-side .pt-badge{min-width:0!important;margin:0!important}
+#sc-tasks .pt-row.needs-result[data-kind="hearing"]>.pt-main{
+ grid-column:2 / 4!important;grid-row:2!important;width:100%!important;max-width:none!important;padding:0!important;margin:0!important;
+}
+#sc-tasks .pt-row.needs-result[data-kind="hearing"]>.pt-chev{grid-column:3!important;grid-row:1!important;align-self:center!important;justify-self:end!important;margin:0!important}
+#sc-tasks .pt-row.needs-result[data-kind="hearing"] .pt-pending-hearing-open .hearing-unified-title,
+#sc-tasks .pt-row[data-kind="hearing"] .hearing-unified-title{
+ display:block!important;max-height:none!important;height:auto!important;overflow:visible!important;
+ -webkit-line-clamp:unset!important;line-clamp:unset!important;white-space:normal!important;text-overflow:clip!important;
+}
+#sc-tasks .pt-row.needs-result[data-kind="hearing"] .pending-hearing-meta{gap:4px 7px!important;margin-top:4px!important;align-items:center!important}
+#sc-tasks .pt-row.needs-result[data-kind="hearing"] .pending-hearing-stage,
+#sc-tasks .pt-row[data-kind="hearing"] .hearing-case-text,
+#sc-today .hearing-case-basis-line .hearing-case-text{
+ display:block!important;flex:0 1 auto!important;min-width:0!important;max-width:100%!important;
+ max-height:none!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;
+ -webkit-line-clamp:unset!important;line-clamp:unset!important;line-height:1.3!important;font-size:12px!important;
+}
+#sc-tasks .pt-row.needs-result[data-kind="hearing"]>.pt-result-due-wide{grid-column:2 / 4!important;grid-row:3!important;margin:0!important;font-size:11.5px!important;line-height:1.3!important}
+/* Keep filters inside the scrolling safe area, not on top of the status bar.
+   Draw the same backdrop on the containing app, including the status area. */
+@supports selector(#app:has(>#sc-tasks:not(.hide))){
+ html body #app:has(>#sc-tasks:not(.hide)){
+  background:#F6EFE3 linear-gradient(180deg,rgba(255,250,243,.04),rgba(252,247,239,.08) 18%,rgba(248,242,232,.14) 48%,rgba(246,239,227,.30))!important;
+  background-image:linear-gradient(180deg,rgba(255,250,243,.04),rgba(252,247,239,.08) 18%,rgba(248,242,232,.14) 48%,rgba(246,239,227,.30)),url('bg-tasks-planner.webp')!important;
+  background-size:cover!important;background-position:right top!important;background-repeat:no-repeat!important;
+ }
+ html body:not(.light) #app:has(>#sc-tasks:not(.hide)){
+  background-color:#081521!important;background-image:linear-gradient(180deg,rgba(6,18,29,.30),rgba(6,18,29,.38) 18%,rgba(6,18,29,.50) 48%,rgba(6,18,29,.72)),url('bg-tasks-planner.webp')!important;
+ }
+ html body #app>#sc-tasks:not(.hide){margin-top:var(--top)!important;padding-top:10px!important;background:transparent!important;min-height:0!important}
+}
+#sc-tasks .tasks-filterbar{top:0!important;padding:5px 5px 5px!important;gap:6px!important;border-radius:16px!important;margin:0 0 12px!important;background:rgba(249,244,234,.95)!important;box-shadow:0 2px 8px rgba(67,49,22,.07);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+body:not(.light) #sc-tasks .tasks-filterbar{background:rgba(13,28,41,.95)!important}
+#sc-tasks .tasks-filterbar .tasks-project-filters{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;mask-image:none!important;-webkit-mask-image:none!important;min-width:0!important}
+/* Final row remains completely above the floating add button and tab bar. */
+html body #sc-today,html body #sc-tasks,html body #sc-matters,html body #sc-cal{
+ padding-bottom:calc(var(--bot) + 154px)!important;scroll-padding-bottom:calc(var(--bot) + 154px)!important;
+}
+@media(max-width:360px){
+ #sc-tasks .pt-row.needs-result[data-kind="hearing"]{grid-template-columns:30px minmax(0,1fr) 24px!important;gap:4px 7px!important;padding:9px!important}
+}

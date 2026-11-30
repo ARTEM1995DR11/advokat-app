@@ -6,8 +6,8 @@
 
 /* Read the visible version and build from the same HTML metadata as the app shell.
    This prevents a stale Settings version when a new ZIP updates CSS, JS and SW. */
-var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.119';
-var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6720';
+var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.120';
+var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6721';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -3052,14 +3052,26 @@ function todaySectionHead(kind,icon,title,count,extra){
   return '<div class="today-sec '+kind+'"><div class="today-sec-title"><span class="today-sec-ico">'+ico(icon,'s')+'</span><b>'+title+'</b></div>'+
     (extra||'')+'<span class="today-count">'+count+'</span></div>';
 }
+function record6120Number(value){
+  return '<span class="record-number-6120">'+esc(value)+'</span>';
+}
+function record6120Context(m,numberFirst){
+  if(!m)return '';
+  var title=esc(m.title||''),num=m.number?record6120Number(m.number):'';
+  return (numberFirst?[num,title]:[title,num]).filter(Boolean).join(' · ');
+}
+function record6120HearingMeta(t,m){
+  var number=m&&m.number||(!m&&t.hearingNumber)||'';
+  return [number?'№&nbsp;'+record6120Number(number):'',m&&m.stage?esc(m.stage):''].filter(Boolean).join(' · ');
+}
 function todayDeadlineRow(t){
   var m=todayMatter(t), late=dd(t.due), title=t.title||'Процессуальный срок';
   var context=m?(m.title+(m.number?' · '+m.number:'')):'';
   var state=late<0?('Просрочен'+(late<-1?' на '+(-late)+' дн.':'')):(dd(t.due)===0?'Истекает сегодня':fmtD(t.due,true));
   return '<button class="today-row deadline-row kind-deadline" data-act="task" data-id="'+t.id+'">'+
     '<span class="today-row-ico">'+ico('clock','s')+'</span><span class="today-row-main"><b>'+esc(title)+'</b>'+
-    '<small class="today-kindline"><span class="today-kind-badge deadline">Срок</span>'+(context?'<span class="today-kind-context">'+esc(context)+'</span>':'')+'</small>'+
-    '<em>'+esc(state)+'</em></span>'+ico('chev','s')+'</button>';
+    (context?'<small class="today-kindline"><span class="today-kind-context">'+record6120Context(m,false)+'</span></small>':'')+
+    '<span class="today-deadline-state-6120"><span class="today-kind-badge deadline">Срок</span><em>'+esc(state)+'</em></span></span>'+ico('chev','s')+'</button>';
 }
 function hearingCaption(t,m){
   /* 5.0.377: главным заголовком заседания является название/суть дела,
@@ -3102,7 +3114,7 @@ function hearingCaseBasisLine(t,m){
   var caseLine=hearingCaseStageLine(t,m);
   if(!caseLine) return '';
   return '<small class="hearing-unified-case hearing-case-basis-line">'+
-    '<span class="hearing-case-text">'+esc(caseLine)+'</span>'+ 
+    '<span class="hearing-case-text">'+record6120HearingMeta(t,m)+'</span>'+ 
   '</small>';
 }
 function hearingUnifiedJudgeLine(t,m){
@@ -4174,7 +4186,7 @@ function taskProjectRow(t){
       }else{
         mainHtml=
           '<button class="pt-open pt-hearing-open pt-pending-hearing-open" data-act="task" data-id="'+t.id+'"><b class="hearing-unified-title">'+esc(hearingCaption(t,m))+'</b></button>'+ 
-          '<div class="pending-hearing-meta">'+pendingBasis+(pendingStage?'<small class="pending-hearing-stage">'+esc(pendingStage)+'</small>':'')+'</div>'+ 
+          '<div class="pending-hearing-meta">'+pendingBasis+(pendingStage?'<small class="pending-hearing-stage">'+record6120HearingMeta(t,m)+'</small>':'')+'</div>'+ 
           hearingUnifiedJudgeLine(t,m)+
           hearingUnifiedCourtLine(t,m);
       }
@@ -4202,7 +4214,7 @@ function taskProjectRow(t){
     mainHtml=
       '<button class="pt-open" data-act="task" data-id="'+t.id+'"><b>'+title+'</b></button>'+ 
       taskDoneKindBadge(t)+
-      (m?'<button class="pt-link" data-act="task-matter" data-id="'+m.id+'">'+esc(context)+'</button>':'')+
+      (m?'<button class="pt-link" data-act="task-matter" data-id="'+m.id+'">'+record6120Context(m,true)+'</button>':'')+
       (t.note?'<small class="pt-note">'+esc(t.note)+'</small>':'')+
       due;
   }
@@ -4626,7 +4638,7 @@ function calMonthAgendaRow(t){
     '<span class="cal-month-event-clock">'+(stamp?esc(stamp):'—')+'</span>'+
     '<span class="cal-month-event-icon">'+(info.kind==='hearing'?ico('court','s'):(info.kind==='meeting'||info.kind==='investigation')?ico('events-people','s'):info.kind==='deadline'?ico('doc','s'):ico('check','s'))+'</span>'+
     '<span class="cal-month-event-copy"><span class="cal-month-event-top"><b>'+esc(info.heading)+'</b>'+calStateBadgeHTML(badge,'cal-month-status')+'</span>'+
-      '<small class="cal-month-event-brief" title="'+esc(info.fullBrief)+'">'+esc(info.brief)+'</small></span>'+
+      '<small class="cal-month-event-brief" title="'+esc(info.fullBrief)+'">'+(function(){var number=m&&m.number||t.hearingNumber||'';var prefix='Дело № '+number;return number&&info.brief.indexOf(prefix)===0?'Дело №&nbsp;'+record6120Number(number)+esc(info.brief.slice(prefix.length)):esc(info.brief);})()+'</small></span>'+
     '<span class="cal-month-event-next" aria-hidden="true">'+ico('chev','s')+'</span></button>';
 }
 /* 5.0.1297.37 / DAY stage 3: show WHAT happens before case information.

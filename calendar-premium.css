@@ -3912,3 +3912,18 @@ html body #sc-cal.screen{
     --emboss-size:20px!important;width:20px!important;height:20px!important;
   }
 }
+
+/* 6.120 — a compact agenda should never squeeze the event heading against the status. */
+#sc-cal .calendar-project:is([data-calendar-view="month"],[data-calendar-view="week"]) .cal-month-event.cal-agenda-compact .cal-month-event-top{
+ display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:flex-start!important;gap:4px 7px!important;
+}
+#sc-cal .calendar-project:is([data-calendar-view="month"],[data-calendar-view="week"]) .cal-month-event.cal-agenda-compact .cal-month-event-top>b{
+ flex:0 1 auto!important;min-width:0!important;max-width:100%!important;white-space:normal!important;overflow:visible!important;
+ overflow-wrap:break-word!important;word-break:normal!important;-webkit-hyphens:none!important;hyphens:none!important;
+}
+#sc-cal .calendar-project:is([data-calendar-view="month"],[data-calendar-view="week"]) .cal-month-event.cal-agenda-compact .cal-month-event-top .cal-month-status{
+ flex:0 0 auto!important;max-width:100%!important;white-space:nowrap!important;font-size:9px!important;line-height:1.15!important;
+}
+#sc-cal .calendar-project:is([data-calendar-view="month"],[data-calendar-view="week"]) .cal-month-event.cal-agenda-compact .cal-month-event-brief{
+ margin-top:4px!important;line-height:1.33!important;-webkit-hyphens:none!important;hyphens:none!important;
+}
