@@ -6,8 +6,8 @@
 
 /* Read the visible version and build from the same HTML metadata as the app shell.
    This prevents a stale Settings version when a new ZIP updates CSS, JS and SW. */
-var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.126';
-var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6727';
+var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.128';
+var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6729';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -841,7 +841,7 @@ function premiumListIsMatterPicker(target){
   return ['e-mid','j-mid-select','pt-mid','tpl661-mid'].indexOf(target)>=0;
 }
 function premiumListUsesApprovedMarble(target){
-  return meeting6116Picker(target)||['e-mid','j-mid-select','pt-mid','tpl661-mid','e-hjudge-choice','m-judge-choice','e-court-choice','m-court-choice','m-stage','m-execution-issue','m-restraint-choice','m-type','m-basis','m-role','e-deadline-code','e-deadline-rule','pt-kind','st-new-stage'].indexOf(target)>=0;
+  return target==='matter-export'||meeting6116Picker(target)||['e-mid','j-mid-select','pt-mid','tpl661-mid','e-hjudge-choice','m-judge-choice','e-court-choice','m-court-choice','m-stage','m-execution-issue','m-restraint-choice','m-type','m-basis','m-role','e-deadline-code','e-deadline-rule','pt-kind','st-new-stage'].indexOf(target)>=0;
 }
 function premiumMatterPickerBasis(value){
   if(!value)return null;
@@ -934,7 +934,7 @@ function premiumMatterPickerRow(it){
   var markIcon=mm?(mm.icon||'folder'):(LIST_PICKER.meta.icon||'list');
   var isCourtPicker=!!(LIST_PICKER&&['e-court-choice','m-court-choice'].indexOf(LIST_PICKER.target)>=0);
   var end=selected?(isCourtPicker?'<em class="premium-court-selected-badge">'+ico('check','s')+'<span>Выбрано</span></em>':'<em>Выбрано</em>'):'<span class="premium-list-row-chevron">'+ico('chev','s')+'</span>';
-  var meetingChoice=meeting6116Picker(LIST_PICKER.target);
+  var meetingChoice=meeting6116Picker(LIST_PICKER.target)||LIST_PICKER.target==='matter-export';
   var mark=meetingChoice?advEmbossIcon(markIcon):stageChoice?advEmbossIcon(selected?'check':(markIcon==='user'?'person':markIcon)):ico(selected?'check':markIcon,'s');
   return '<button type="button" class="'+rowClass+'"'+rowStyle+' data-act="list-pick" data-v="'+esc(it.value)+'"'+(it.disabled?' disabled':'')+'>'+ 
     '<span class="premium-list-row-mark"'+((stageChoice||meetingChoice)?' data-emboss-icon="1"':'')+'>'+mark+'</span>'+ 
@@ -1071,7 +1071,8 @@ function renderPremiumListPicker(){
   if(!LIST_PICKER)return;var modal=$('#premium-list-modal');if(!modal)return;
   if(LIST_PICKER.target==='st-close-result'){renderStageOutcomePicker(modal);return;}
   modal.classList.remove('stage-outcome-picker','stage-choice-folder','stage-choice-picker');
-  var noSearch=LIST_PICKER.target==='e-meeting-type'||matterEditorPickerWithoutSearch(LIST_PICKER.target);
+  var isExport=LIST_PICKER.target==='matter-export';
+  var noSearch=isExport||LIST_PICKER.target==='e-meeting-type'||matterEditorPickerWithoutSearch(LIST_PICKER.target);
   var q=noSearch?'':(LIST_PICKER.query||'').trim().toLowerCase().replace(/ё/g,'е');
   var rows=LIST_PICKER.items.filter(function(it){
     if(!q)return true;
@@ -1105,7 +1106,7 @@ function renderPremiumListPicker(){
   modal.innerHTML='<div class="premium-list-grab"></div>'+ 
     '<div class="premium-list-head">'+headIconHtml+'<div><h3>'+esc(LIST_PICKER.meta.title)+'</h3><p>'+esc(LIST_PICKER.meta.sub)+'</p></div><button type="button" class="premium-list-close" data-act="list-close" aria-label="Закрыть">'+ico('xmark','s')+'</button></div>'+ 
     '<div class="premium-list-ornament" aria-hidden="true"><i></i><span></span><i></i></div>'+ 
-    search+'<div class="premium-list-body">'+list+'</div>'+clearMatter+ 
+    search+'<div class="premium-list-body">'+(isExport?'<aside class="export6128-warning"><span aria-hidden="true">'+advEmbossIcon('lock')+'</span><p><b>Адвокатская тайна</b>Полная сводка — только для адвоката. Для передачи доверителю выберите сокращённую версию.</p></aside>':'')+list+'</div>'+clearMatter+ 
     '<div class="premium-list-sign"><i></i><span><img class="premium-list-sign-logo" src="scale-gold.webp?v=5966" alt="Весы правосудия"></span><i></i></div>';  advUpgradeIconSurfaces(modal);
 }
 
@@ -1179,7 +1180,13 @@ function startPremiumSelectObserver(){
 setTimeout(function(){upgradePremiumSelects(document);startPremiumSelectObserver();},0);
 
 function applyPremiumListChoice(value){
-  if(!LIST_PICKER)return;var lp=LIST_PICKER,sel=$('#'+lp.target);if(!sel)return;
+  if(!LIST_PICKER)return;var lp=LIST_PICKER;
+  if(lp.target==='matter-export'){
+    if(!unlocked||!matter(lp.matterId)||!['private','client'].includes(value))return;
+    var exportId=lp.matterId;closePremiumListPicker();vib(5);
+    if(value==='private')printMatter(exportId);else printMatterClient(exportId);return;
+  }
+  var sel=$('#'+lp.target);if(!sel)return;
   var item=lp.items.filter(function(x){return String(x.value)===String(value);})[0];if(!item||item.disabled)return;
   if(lp.target==='tpl661-mid'&&!tpl6103MatterAllowed(matter(item.value),sel.getAttribute('data-template-case-type')||'')){toast('Выберите действующее дело подходящей категории');return;}
   LIST_PICKER.selected=item.value;
@@ -6522,7 +6529,7 @@ var COMMON_KINESHMA_COURTS = [
   {short:'Мировой № 5', value:'Судебный участок № 5 Кинешемского судебного района Ивановской области', judge:'Шлыков А.В.'},
   {short:'Мировой № 6', value:'Судебный участок № 6 Кинешемского судебного района Ивановской области', judge:''}
 ];
-COURTS73_DEMO.filter(function(c){return COURTS612_WORLD[c[0]];}).forEach(function(c){var full=c[1]+(/г\. Иваново$/.test(c[1])?'':' Ивановской области');if(!COMMON_KINESHMA_COURTS.some(function(x){return x.value===full;}))COMMON_KINESHMA_COURTS.push({short:c[1],value:full,judge:''});});
+// 6.128: редакторы используют только локальный список Кинешмы. Полный каталог судов остаётся в судебных сервисах.
 var KINESHMA_CITY_JUDGES = [
   'Асташкин Е.М.','Груздев В.В.','Долинкина Е.К.','Ельцова Т.В.','Капустина Е.А.','Кротов Е.В.',
   'Разуваев Г.Л.','Туроватов Д.В.','Шилова Н.Ю.','Ширшин А.А.','Румянцева Ю.А.','Хватова О.И.',
@@ -11386,23 +11393,15 @@ function printDay(){
 /* 5.0.1211 — distinguish private advocate report from the intentionally
    limited client handout. Never leak private journal/strategy into client PDF. */
 function sheetMatterExport(id){
-  var m=matter(id);if(!m)return;
-  /* 5.0.1289: paper-styled choice panel, same two export handlers.
-     The dossier remains underneath; no duplicate case screenshot or exported data. */
-  openSheet('<section class="matter-export-layout" aria-label="Экспорт и печать по делу">'+
-    '<header class="matter-export-head"><div class="matter-export-eyebrow"><span>СВЕДЕНИЯ ПО ДЕЛУ</span><i aria-hidden="true"></i></div>'+
-    '<h2>Экспорт / печать</h2><p>'+esc(m.client||m.number||'Дело')+'</p></header>'+
-    '<p class="matter-export-warning">Содержимое полной сводки предназначено только адвокату. Перед передачей документа доверителю выберите сокращённую версию.</p>'+
-    '<div class="matter-export-options">'+
-    '<button class="matter-export-option" type="button" data-act="m-print-private" data-id="'+esc(id)+'" aria-label="Полная сводка адвоката">'+
-    '<span class="matter-export-icon" aria-hidden="true">'+ico('lock','s')+'</span><span class="matter-export-option-copy"><b>Полная сводка адвоката</b><small>Задачи, рабочие заметки, журнал и участие</small></span><span class="matter-export-arrow" aria-hidden="true">'+ico('chev','s')+'</span></button>'+
-    '<button class="matter-export-option" type="button" data-act="m-print-client" data-id="'+esc(id)+'" aria-label="Сводка для доверителя">'+
-    '<span class="matter-export-icon" aria-hidden="true">'+ico('doc','s')+'</span><span class="matter-export-option-copy"><b>Сводка для доверителя</b><small>Реквизиты и будущие события без внутреннего журнала</small></span><span class="matter-export-arrow" aria-hidden="true">'+ico('chev','s')+'</span></button>'+
-    '</div></section>');
-  var panel=$('#sheet');
-  panel.classList.add('matter-export-paper-stage1');
-  document.body.classList.add('matter-export-backdrop-open');
-  mountMatterFinishFoundation(panel);
+  var m=matter(id);if(!m||!unlocked)return;
+  // 6.128: use the same accessible choice surface as production and meeting pickers.
+  LIST_PICKER={target:'matter-export',matterId:id,selected:'',query:'',meta:{title:'Экспорт / печать',sub:m.client||m.number||'Дело',icon:'share'},items:[
+    {value:'private',label:'Полная сводка адвоката',extra:'Задачи, рабочие заметки, журнал и участие',matterMeta:{type:'export-private',color:'#C9962B',icon:'lock'}},
+    {value:'client',label:'Сводка для доверителя',extra:'Реквизиты и будущие события без внутреннего журнала',matterMeta:{type:'export-client',color:'#38A398',icon:'doc'}}
+  ]};
+  renderPremiumListPicker();
+  $('#premium-list-modal').classList.add('open');$('#list-scrim').classList.add('open');
+  document.body.classList.add('premium-list-open','premium-matter-picker-open');vib(5);
 }
 
 function printMatterClient(id){
@@ -13261,7 +13260,7 @@ function sheetSwipeStillCurrent(){return backSwipeSurface()===SHEET_SWIPE.surfac
 document.addEventListener('touchstart',function(e){
   sheetSwipeReset();
   if(!unlocked || !e.touches || e.touches.length!==1) return;
-  var top=backSwipeSurface(),picker=LIST_PICKER&&(LIST_PICKER.target==='tpl661-mid'||meeting6116Picker(LIST_PICKER.target))&&top===$('#premium-list-modal');
+  var top=backSwipeSurface(),picker=LIST_PICKER&&(LIST_PICKER.target==='tpl661-mid'||LIST_PICKER.target==='matter-export'||meeting6116Picker(LIST_PICKER.target))&&top===$('#premium-list-modal');
   if(picker){
     // Full-width grip and non-interactive header/ornament. List and search retain native scrolling.
     if(!top.classList.contains('open')||!top.contains(e.target)||!e.target.closest)return;
@@ -13450,7 +13449,7 @@ function settleFixedChrome(){
   // Intentionally empty: no delayed viewport snapshots or JS reflows.
 }
 
-/* 6.126: no top overlays. Retain the old navigation hook only to clear
+/* 6.128: no top overlays. Retain the old navigation hook only to clear
    the historical dossier class; all scrolling is native CSS. */
 function updateDossierStatusMask(){document.body.classList.remove('dossier-status-masked');}
 
@@ -14161,7 +14160,7 @@ function matterFolderShell(){
       <!-- 5.0.750: local polished-metal reflections on the existing strokes; widths and paths stay locked. -->
       <linearGradient id="${uid}-gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#704214"/><stop offset=".038" stop-color="#bb7a25"/><stop offset=".09" stop-color="#edcb85"/><stop offset=".103" stop-color="#fff4d0"/><stop offset=".16" stop-color="#985b1a"/><stop offset=".284" stop-color="#d69b3a"/><stop offset=".414" stop-color="#e8bd6d"/><stop offset=".436" stop-color="#fff1c5"/><stop offset=".548" stop-color="#c18a2c"/><stop offset=".654" stop-color="#784614"/><stop offset=".77" stop-color="#c2852b"/><stop offset=".878" stop-color="#e8b653"/><stop offset=".949" stop-color="#fff2cc"/><stop offset=".969" stop-color="#d29a3f"/><stop offset="1" stop-color="#834c16"/></linearGradient>
       <linearGradient id="${uid}-goldBevel" x1=".02" y1="0" x2=".17" y2="1"><stop stop-color="#fff8df"/><stop offset=".10" stop-color="#e9c276"/><stop offset=".28" stop-color="#a86b22"/><stop offset=".45" stop-color="#dfb66d"/><stop offset=".475" stop-color="#fff6d8"/><stop offset=".65" stop-color="#91561c"/><stop offset=".82" stop-color="#dda951"/><stop offset=".94" stop-color="#f5d896"/><stop offset="1" stop-color="#fff9e5"/></linearGradient>
-      <linearGradient id="${uid}-goldGlint" gradientUnits="userSpaceOnUse" x1="16" y1="438" x2="424" y2="403"><stop stop-color="#9a6020"/><stop offset=".024" stop-color="#fffaf0"/><stop offset=".058" stop-color="#edc678"/><stop offset=".132" stop-color="#824b17"/><stop offset=".236" stop-color="#f7dfaa"/><stop offset=".314" stop-color="#b97d2c"/><stop offset=".445" stop-color="#744317"/><stop offset=".578" stop-color="#d9a34b"/><stop offset=".675" stop-color="#fff1cf"/><stop offset=".772" stop-color="#a76727"/><stop offset=".884" stop-color="#e8be70"/><stop offset=".952" stop-color="#fffbef"/><stop offset="1" stop-color="#965d21"/></linearGradient>
+      <linearGradient id="${uid}-goldGlint" gradientUnits="userSpaceOnUse" x1="16" y1="438" x2="424" y2="403"><stop stop-color="#9a6020"/><stop offset=".024" stop-color="#fffaf0"/><stop offset=".058" stop-color="#edc678"/><stop offset=".132" stop-color="#824b17"/><stop offset=".236" stop-color="#f7dfaa"/><stop offset=".314" stop-color="#b97d2c"/><stop offset=".445" stop-color="#744317"/><stop offset=".578" stop-color="#d9a34b"/><stop offset=".675" stop-color="#fff1cf"/><stop offset=".772" stop-color="#a76729"/><stop offset=".884" stop-color="#e8be70"/><stop offset=".952" stop-color="#fffbef"/><stop offset="1" stop-color="#965d21"/></linearGradient>
       <linearGradient id="${uid}-frontBottomGlint" gradientUnits="userSpaceOnUse" x1="16" y1="0" x2="424" y2="0"><stop stop-color="#f0ca83" stop-opacity="0"/><stop offset=".026" stop-color="#f3d79d" stop-opacity=".60"/><stop offset=".044" stop-color="#fffdf2"/><stop offset=".056" stop-color="#f0cb81" stop-opacity=".66"/><stop offset=".089" stop-color="#e2b76b" stop-opacity="0"/><stop offset=".20" stop-color="#e2b76b" stop-opacity="0"/><stop offset=".25" stop-color="#f2d498" stop-opacity=".70"/><stop offset=".269" stop-color="#fff7df"/><stop offset=".291" stop-color="#edc581" stop-opacity=".62"/><stop offset=".34" stop-color="#e2b76b" stop-opacity="0"/><stop offset=".56" stop-color="#e2b76b" stop-opacity="0"/><stop offset=".68" stop-color="#edc98b" stop-opacity=".65"/><stop offset=".718" stop-color="#fff8e5"/><stop offset=".74" stop-color="#f0cb88" stop-opacity=".67"/><stop offset=".795" stop-color="#e2b76b" stop-opacity="0"/><stop offset=".906" stop-color="#e2b76b" stop-opacity="0"/><stop offset=".935" stop-color="#f0d095" stop-opacity=".70"/><stop offset=".951" stop-color="#fffdf4"/><stop offset=".969" stop-color="#f0cb88" stop-opacity=".55"/><stop offset="1" stop-color="#e2b76b" stop-opacity="0"/></linearGradient>
       <linearGradient id="${uid}-goldInnerFacet" gradientUnits="userSpaceOnUse" x1="16" y1="438" x2="424" y2="408"><stop stop-color="#ebc886" stop-opacity=".68"/><stop offset=".06" stop-color="#fff7df"/><stop offset=".14" stop-color="#bf8b41" stop-opacity=".52"/><stop offset=".27" stop-color="#f9e3b3" stop-opacity=".90"/><stop offset=".41" stop-color="#9b6529" stop-opacity=".42"/><stop offset=".58" stop-color="#c8974f" stop-opacity=".56"/><stop offset=".71" stop-color="#fff2d1" stop-opacity=".94"/><stop offset=".83" stop-color="#b78035" stop-opacity=".50"/><stop offset=".954" stop-color="#fff8e2"/><stop offset="1" stop-color="#c28d45" stop-opacity=".55"/></linearGradient>
       <linearGradient id="${uid}-goldCornerLeft" gradientUnits="userSpaceOnUse" x1="19.8" y1="0" x2="86" y2="0"><stop stop-color="#e7c17c" stop-opacity="0"/><stop offset=".055" stop-color="#e7c17c" stop-opacity=".60"/><stop offset=".15" stop-color="#fffdf2"/><stop offset=".25" stop-color="#efd19a" stop-opacity=".86"/><stop offset=".38" stop-color="#996024" stop-opacity=".68"/><stop offset=".55" stop-color="#fff9e7"/><stop offset=".71" stop-color="#f0d299" stop-opacity=".60"/><stop offset="1" stop-color="#d8ae6a" stop-opacity="0"/></linearGradient>
