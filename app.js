@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.151', APP_BUILD='6752';
+var APP_VERSION='6.152', APP_BUILD='6753';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -11217,7 +11217,7 @@ function searchPremiumMicIcon(){
 }
 function searchExampleIcon(icon){
   // Reuse the same gold relief atlas as the category picker and event cards.
-  var art={user:'person',page:'doc','court-clean':'court',court:'court','law-article':'scale','scale-line':'scale',cal:'calendar',doc:'document-check'};
+  var art={user:'person',page:'doc','court-clean':'court',court:'court','law-article':'scroll','scale-line':'scroll',cal:'calendar',doc:'document-check'};
   return advEmbossIcon(art[icon]||'doc');
 }
 function searchPremiumChip(q,label,icon){
