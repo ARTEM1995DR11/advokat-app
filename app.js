@@ -6,8 +6,8 @@
 
 /* Read the visible version and build from the same HTML metadata as the app shell.
    This prevents a stale Settings version when a new ZIP updates CSS, JS and SW. */
-var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.141';
-var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6742';
+var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.142';
+var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6743';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -11035,12 +11035,98 @@ function premiumSheetOrb(icon,cls){
 
 var GQ='';
 var GSEARCH_TIP_HIDDEN=false;
+/* 6.142 — local global search. All terms must match the same result
+   (including its linked matter); no record limits and no persistent search index. */
+function globalSearchNormalize6142(value){
+  return String(value==null?'':value).replace(/№/g,' ').normalize('NFKC').toLowerCase().replace(/ё/g,'е')
+    .replace(/[‐‑‒–—−]/g,'-')
+    .replace(/([a-zа-я0-9])\s*([/-])\s*(?=[a-zа-я0-9])/g,'$1$2')
+    .replace(/(\d)\s*\.\s*(?=\d)/g,'$1.')
+    .replace(/(^|[^a-zа-я])стать(?:я|и|е|ю|ей)(?=$|[^a-zа-я])/g,'$1ст')
+    .replace(/(^|[^a-zа-я])част(?:ь|и|ью)(?=$|[^a-zа-я])/g,'$1ч')
+    .replace(/(^|[^a-zа-я])уголовн(?:ый|ого|ому)\s+кодекс(?:а|у)?(?=$|[^a-zа-я])/g,'$1ук')
+    .replace(/(^|[^0-9])\./g,'$1 ').replace(/\.(?!\d)/g,' ').replace(/[^a-zа-я0-9./-]+/g,' ').replace(/\s+/g,' ').trim();
+}
+function globalSearchPhone6142(value){
+  var raw=String(value||'').trim();
+  if(!raw||!/^\+?[\d\s().-]+$/.test(raw))return '';
+  var digits=raw.replace(/\D/g,'');
+  if(digits.length===11&&/^[78]/.test(digits))return digits.slice(1);
+  return digits.length===10?digits:'';
+}
+function globalSearchQuery6142(value){
+  var raw=String(value||'').trim(), phones=[];
+  // Recognise full formatted Russian numbers within mixed text queries.
+  raw=raw.replace(/(^|[^\d])((?:\+?[78][\s().-]*)?\(?\d{3}\)?[\s.-]*\d{3}[\s.-]*\d{2}[\s.-]*\d{2})(?!\d)/g,function(all,lead,num){
+    var phone=globalSearchPhone6142(num);
+    // Leave bare digits as text too, since they may be a case/material number.
+    if(!phone||/^\d+$/.test(num))return all;
+    phones.push(phone);return lead+' ';
+  });
+  var norm=globalSearchNormalize6142(raw);
+  var codePattern='ук|упк|коап|гпк|кас|апк|гк|ск|тк|жк|нк';
+  var tokens=norm.split(/\s+/).filter(Boolean), legalCodes=[], articleNums=[], parts=[], skip=new Set();
+  var number=/^\d+(?:\.\d+)*$/;
+  tokens.forEach(function(t,i){
+    if(new RegExp('^(?:'+codePattern+')$').test(t))legalCodes.push(t);
+    if((t==='ст'||t==='ч')&&number.test(tokens[i+1]||'')){
+      (t==='ст'?articleNums:parts).push(tokens[i+1]);skip.add(i);skip.add(i+1);
+    }
+  });
+  if(!articleNums.length&&legalCodes.length){
+    tokens.forEach(function(t,i){if(number.test(t)&&!skip.has(i)&&new RegExp('^(?:'+codePattern+')$').test(tokens[i+1]||'')){articleNums.push(t);skip.add(i);}});
+  }
+  var hasLegalRef=articleNums.length||parts.length;
+  // A code/part/article query is checked in legal-reference text, not arbitrary case numbers.
+  var terms=tokens.filter(function(t,i){return !skip.has(i)&&!(hasLegalRef&&(legalCodes.indexOf(t)>=0||t==='рф'));});
+  return {terms:terms,phones:phones,articles:articleNums,parts:parts,codes:hasLegalRef?legalCodes:[]};
+}
+function globalSearchEntry6142(fields,phone,legalFields){
+  var digits=String(phone||'').replace(/\D/g,''), canonical=globalSearchPhone6142(phone);
+  var text=fields.map(globalSearchNormalize6142).filter(Boolean).join(' ');
+  if(digits)text+=' '+digits+(canonical?' '+canonical+' 7'+canonical+' 8'+canonical:'');
+  var refs=(legalFields||[]).map(globalSearchNormalize6142).filter(Boolean).map(function(x){return {text:x,structured:true};});
+  // Also find explicit legal citations in a task title, note or journal entry.
+  fields.map(globalSearchNormalize6142).filter(function(x){return /(?:^|\s)ст\s+\d/.test(x);}).forEach(function(x){refs.push({text:x,structured:false});});
+  return {text:text,phones:canonical?[canonical]:[],refs:refs};
+}
+function globalSearchLegal6142(q,refs){
+  if(!q.articles.length&&!q.parts.length)return true;
+  function exactNumber(n){return n.replace(/\./g,'\\.')+'(?=$|[^0-9.])';}
+  function hasCode(ref){return q.codes.every(function(c){return new RegExp('(^|[^a-zа-я])'+c+'(?=$|[^a-zа-я])').test(ref.text);});}
+  function article(ref,n){
+    var pattern=exactNumber(n);
+    if(new RegExp('(?:^|\\s)ст\\s+'+pattern).test(ref.text))return true;
+    if(!ref.structured||/(?:^|\s)ст\s+\d/.test(ref.text))return false;
+    // Abbreviated article field, e.g. "158 УК РФ" or "12.8".
+    return new RegExp('(?:^|[ ,;/])'+pattern).test(ref.text.replace(/(?:^|\s)ч\s+\d+(?:\.\d+)*/g,' '));
+  }
+  function parts(ref){return q.parts.every(function(n){return new RegExp('(?:^|\\s)ч\\s+'+exactNumber(n)).test(ref.text);});}
+  if(!q.articles.length)return refs.some(function(ref){return hasCode(ref)&&parts(ref);});
+  return q.articles.every(function(n){return refs.some(function(ref){return hasCode(ref)&&article(ref,n)&&parts(ref);});});
+}
+function globalSearchMatches6142(query,entry,parent){
+  var text=entry.text+(parent?' '+parent.text:''), phones=entry.phones.concat(parent?parent.phones:[]), refs=entry.refs.concat(parent?parent.refs:[]);
+  if(!query.terms.length&&!query.phones.length&&!query.articles.length&&!query.parts.length)return false;
+  return globalSearchLegal6142(query,refs)&&query.phones.every(function(p){return phones.indexOf(p)>=0;})&&query.terms.every(function(term){return text.indexOf(term)>=0;});
+}
 function globalSearchData(q){
-  q=(q||'').trim().toLowerCase(); if(!q)return {m:[],t:[],j:[]};
-  function has(x){return String(x||'').toLowerCase().replace(/ё/g,'е').indexOf(q.replace(/ё/g,'е'))>=0;}
-  var ms=S.matters.filter(function(m){return [m.title,m.client,m.phone,m.number,m.court,m.judge,m.investigator,m.article,m.role,m.notes].some(has);}).slice(0,8);
-  var ts=S.tasks.filter(function(t){var m=t.mid?matter(t.mid):null;return [t.title,t.note,t.place,t.rule,meeting6117Search(t),t.hearingClient,t.hearingNumber,t.hearingJudge,m&&m.title,m&&m.client,m&&m.number].some(has);}).sort(sortT).slice(0,12);
-  var js=S.journal.filter(function(j){var m=matter(j.mid);return [j.text,m&&m.title,m&&m.client].some(has);}).slice(0,10);
+  var query=globalSearchQuery6142(q), parents=new Map();
+  if(!query.terms.length&&!query.phones.length&&!query.articles.length&&!query.parts.length)return {m:[],t:[],j:[]};
+  function parent(mid){return mid==null||mid===''?null:parents.get(String(mid))||null;}
+  var ms=S.matters.filter(function(m){
+    if(!m)return false;
+    var mt=MATTER_TYPES[m.type],mb=MATTER_BASIS[m.basis];
+    var entry=globalSearchEntry6142([m.title,m.client,m.phone,m.number,m.court,m.judge,m.investigator,m.article,m.role,m.notes,m.stage,m.opponent,m.restraint,mt&&mt.n,mb&&mb.n],m.phone,[m.article]);
+    parents.set(String(m.id),globalSearchEntry6142([m.title,m.client,m.phone,m.number,m.court,m.judge,m.investigator,m.article,m.role,m.stage,m.opponent,mt&&mt.n,mb&&mb.n],m.phone,[m.article]));return globalSearchMatches6142(query,entry,null);
+  });
+  var ts=S.tasks.filter(function(t){
+    if(!t)return false;
+    var kind=KIND[t.kind];
+    var entry=globalSearchEntry6142([t.title,t.note,t.place,t.rule,t.ruleArticle,t.ruleCode,t.deadlineCode,kind&&kind.n,meeting6117Search(t),t.hearingClient,t.hearingNumber,t.hearingJudge,t.hearingTopic,t.hearingResultText,t.hearingResultStatus],null,[t.ruleArticle,t.rule]);
+    return globalSearchMatches6142(query,entry,parent(t.mid));
+  }).sort(sortT);
+  var js=S.journal.filter(function(j){return !!j&&globalSearchMatches6142(query,globalSearchEntry6142([j.text],null),parent(j.mid));});
   return {m:ms,t:ts,j:js};
 }
 function searchPremiumMicIcon(){
@@ -11138,7 +11224,7 @@ function sheetGlobalSearch(snapshot){
     '<div class="gs166-searchwrap">'+
       '<label class="gs166-search gs153-search" for="gq">'+
         '<span class="gs153-search-icon">'+ico('search','s')+'</span>'+
-        '<input id="gq" placeholder="Введите запрос..." autocomplete="off" autocapitalize="off" spellcheck="false">'+
+        '<input id="gq" placeholder="Введите запрос..." aria-label="Глобальный поиск" autocomplete="off" autocapitalize="off" spellcheck="false">'+
         '<button class="gs153-clear" id="gq-clear" type="button" data-act="global-search-clear-query" aria-label="Очистить поиск">'+ico('xmark','s')+'</button>'+
         '<span class="gs153-search-sep"></span>'+
         '<button class="gs153-mic" type="button" disabled aria-disabled="true" title="Голосовой поиск пока недоступен" aria-label="Голосовой поиск пока недоступен">'+searchPremiumMicIcon()+'</button>'+
@@ -11199,7 +11285,7 @@ function renderGlobalSearch(){
     box.innerHTML='<div class="search-premium-empty"><span class="search-premium-empty-ico">'+ico('search')+'</span><b>Ничего не найдено</b><p>Попробуйте другой фрагмент запроса.</p></div>';
     return;
   }
-  var h='';
+  var h='<div class="search-premium-section-head" role="status" aria-live="polite"><b>Всего найдено</b><em>'+n+'</em></div>';
   if(r.m.length) h += searchPremiumResultsSection('Дела',r.m.length,r.m.map(renderSearchPremiumMatter));
   if(r.t.length) h += searchPremiumResultsSection('Задачи и события',r.t.length,r.t.map(renderSearchPremiumTask));
   if(r.j.length) h += searchPremiumResultsSection('Журнал',r.j.length,r.j.map(renderSearchPremiumJournal));
@@ -12503,8 +12589,8 @@ document.addEventListener('click', function(ev){
     case 'tpl689-confirm-add': tpl689Commit();break;
 
     case 'settings57-wipe-confirm': if(confirm('Удаление базы приведёт к потере всех дел и записей. Вы сохранили резервную копию?'))wipeAll(); break;
-    case 'global-search-suggestion': {GQ=v||''; var gqi=$('#gq'); if(gqi){gqi.value=GQ; gqi.focus();} renderGlobalSearch(); break;}
-    case 'global-search-clear-query': {GQ=''; var gqi=$('#gq'); if(gqi){gqi.value=''; gqi.focus();} renderGlobalSearch(); break;}
+    case 'global-search-suggestion': {GQ=v||''; var gqi=$('#gq'); if(gqi){gqi.value=GQ; gqi.focus();} renderGlobalSearch(); if($('#gresults'))$('#gresults').scrollTop=0; break;}
+    case 'global-search-clear-query': {GQ=''; var gqi=$('#gq'); if(gqi){gqi.value=''; gqi.focus();} renderGlobalSearch(); if($('#gresults'))$('#gresults').scrollTop=0; break;}
     case 'global-search-clear-tip': {GSEARCH_TIP_HIDDEN=true; var gst=$('#gsearch-tip'); if(gst)gst.style.display='none'; var gh=$('#ghelper'); if(gh)gh.style.display='none'; break;}
     case 'global-search-mic': {var gi=$('#gq'); if(gi)gi.focus(); toast('Голосовой поиск можно добавить позже'); break;}
     case 'date-open': {var dt=el.dataset.target||'',di=dt?$('#'+dt):null;openPremiumDatePicker(dt,di?di.value:'','field','');break;}
@@ -13111,7 +13197,7 @@ document.addEventListener('input',function(e){
     refreshMatterSearchResultsOnly();
     return;
   }
-  if(e.target.id==='gq'){GQ=e.target.value;renderGlobalSearch();}
+  if(e.target.id==='gq'){GQ=e.target.value;renderGlobalSearch();if($('#gresults'))$('#gresults').scrollTop=0;}
   if(e.target.id==='e-hjudge'&&ED&&ED.kind==='hearing'){
     ED.hearingJudge=e.target.value.trim(); applyKnownJudgeCourt(ED.hearingJudge,'hearing');
   }
