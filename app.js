@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.148', APP_BUILD='6749';
+var APP_VERSION='6.149', APP_BUILD='6750';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -11200,16 +11200,16 @@ function globalSearchData(q){
   var ms=S.matters.filter(function(m){
     if(!m)return false;
     var mt=MATTER_TYPES[m.type],mb=MATTER_BASIS[m.basis];
-    var entry=globalSearchEntry6142([m.title,m.client,m.phone,m.number,m.court,m.judge,m.investigator,m.article,m.role,m.notes,m.stage,m.opponent,m.restraint,mt&&mt.n,mb&&mb.n],m.phone,[m.article]);
+    var entry=globalSearchEntry6142(['Дела',m.title,m.client,m.phone,m.number,m.court,m.judge,m.investigator,m.article,m.role,m.notes,m.stage,m.opponent,m.restraint,mt&&mt.n,mb&&mb.n],m.phone,[m.article]);
     parents.set(String(m.id),globalSearchEntry6142([m.title,m.client,m.phone,m.number,m.court,m.judge,m.investigator,m.article,m.role,m.stage,m.opponent,mt&&mt.n,mb&&mb.n],m.phone,[m.article]));return !date.active&&matches(entry,null);
   });
   var ts=S.tasks.filter(function(t){
     if(!t)return false;
-    var kind=KIND[t.kind];
-    var entry=globalSearchEntry6142([t.title,t.note,t.place,t.rule,t.ruleArticle,t.ruleCode,t.deadlineCode,kind&&kind.n,meeting6117Search(t),t.hearingClient,t.hearingNumber,t.hearingJudge,t.hearingTopic,t.hearingResultText,t.hearingResultStatus],null,[t.ruleArticle,t.rule]);
+    var kind=KIND[t.kind],cat=GSEARCH_CATEGORIES143.find(function(c){return c[0]===globalSearchCategory143(t);});
+    var entry=globalSearchEntry6142([cat&&cat[1],t.title,t.note,t.place,t.rule,t.ruleArticle,t.ruleCode,t.deadlineCode,kind&&kind.n,meeting6117Search(t),t.hearingClient,t.hearingNumber,t.hearingJudge,t.hearingTopic,t.hearingResultText,t.hearingResultStatus],null,[t.ruleArticle,t.rule]);
     return inDate(t.due)&&(!category||globalSearchCategory143(t)===category)&&matches(entry,parent(t.mid));
   }).sort(sortT);
-  var js=S.journal.filter(function(j){return !!j&&inDate(j.date)&&(!category||category==='j')&&matches(globalSearchEntry6142([j.text],null),parent(j.mid));});
+  var js=S.journal.filter(function(j){return !!j&&inDate(j.date)&&(!category||category==='j')&&matches(globalSearchEntry6142(['Журнал',j.text],null),parent(j.mid));});
   return {m:ms,t:ts,j:js,date:date};
 }
 function searchPremiumMicIcon(){

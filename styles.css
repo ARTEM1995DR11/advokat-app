@@ -49986,3 +49986,12 @@ body:not(.light) #sheet.global-search-premium-v166-sheet .gs148-trigger{backgrou
 body:not(.light) #sheet.global-search-premium-v166-sheet .gs148-trigger-copy small{color:#b9c9d8}
 body:not(.light) #premium-list-modal[data-list-target="gsearch-category143"] .gs148-option.selected{border-color:#d8b16b!important;background:#493b25!important}
 @media(max-height:540px){#premium-list-modal[data-list-target="gsearch-category143"]{max-height:calc(100dvh - 16px)!important}#premium-list-modal[data-list-target="gsearch-category143"] .premium-list-body{max-height:none!important;flex:1 1 auto!important}}
+
+/* 6.149 — fit nine search categories on tall displays; keep normal scroll on short ones. */
+#premium-list-modal[data-list-target="gsearch-category143"] .premium-list-body{max-height:min(72dvh,560px)!important}
+#premium-list-modal[data-list-target="gsearch-category143"] .gs148-option{min-height:48px!important;margin-bottom:4px!important;padding-top:5px!important;padding-bottom:5px!important}
+#premium-list-modal[data-list-target="gsearch-category143"] .gs148-option:last-child{margin-bottom:0!important}
+#premium-list-modal[data-list-target="gsearch-category143"] .premium-list-grab{margin-bottom:12px!important}
+#premium-list-modal[data-list-target="gsearch-category143"] .premium-list-head{margin-bottom:10px!important}
+#premium-list-modal[data-list-target="gsearch-category143"] .premium-list-ornament{margin-bottom:10px!important}
+@media(max-height:540px){#premium-list-modal[data-list-target="gsearch-category143"] .premium-list-body{max-height:none!important}}
