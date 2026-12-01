@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.147', APP_BUILD='6748';
+var APP_VERSION='6.148', APP_BUILD='6749';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -678,6 +678,7 @@ function listPickerMeta(target){
     return {title:pc.title,sub:pc.sub,search:pc.search,icon:pc.icon};
   }
   var map={
+    'gsearch-category143':{title:'Категория поиска',sub:'Выберите тип записей',search:'',icon:'search'},
     'tpl661-mid':{title:'Выбор дела',sub:'Выберите дело или оставьте задачи без привязки',search:'Поиск по делам…',icon:'folder'},
     'e-mid':{title:'Выбор дела',sub:(ED&&ED.kind==='hearing'?'Выберите дело или оставьте заседание без привязки':'Выберите дело из списка'),search:'Поиск по делам…',icon:'folder'},
     'j-mid-select':{title:'Выбор дела',sub:'Выберите дело из списка',search:'Поиск по делам…',icon:'folder'},
@@ -765,6 +766,7 @@ function meeting6116PickerMeta(target,value){
   return {type:'meeting-'+item[0],color:item[1],icon:item[2]};
 }
 function premiumListMatterMeta(target,value){
+  if(target==='gsearch-category143'){var icons={all:'search',m:'folder',task:'check',hearing:'gavel',meeting:'calendar',consultation:'user',investigation:'document-check',deadline:'clock',j:'doc'};return {type:'search-'+value,color:'#B78A2F',icon:icons[value]||'list'};}
   if(meeting6116Picker(target))return meeting6116PickerMeta(target,value);
   // 6466 — Stage 2 deliberately reuses the same row palette/icon mechanism as
   // «Тип производства» / «Основание ведения», not a second bespoke template.
@@ -839,7 +841,7 @@ function premiumListIsMatterPicker(target){
   return ['e-mid','j-mid-select','pt-mid','tpl661-mid'].indexOf(target)>=0;
 }
 function premiumListUsesApprovedMarble(target){
-  return target==='matter-export'||meeting6116Picker(target)||['e-mid','j-mid-select','pt-mid','tpl661-mid','e-hjudge-choice','m-judge-choice','e-court-choice','m-court-choice','m-stage','m-execution-issue','m-restraint-choice','m-type','m-basis','m-role','e-deadline-code','e-deadline-rule','pt-kind','st-new-stage'].indexOf(target)>=0;
+  return target==='gsearch-category143'||target==='matter-export'||meeting6116Picker(target)||['e-mid','j-mid-select','pt-mid','tpl661-mid','e-hjudge-choice','m-judge-choice','e-court-choice','m-court-choice','m-stage','m-execution-issue','m-restraint-choice','m-type','m-basis','m-role','e-deadline-code','e-deadline-rule','pt-kind','st-new-stage'].indexOf(target)>=0;
 }
 function premiumMatterPickerBasis(value){
   if(!value)return null;
@@ -857,6 +859,7 @@ function premiumListSelectedValue(sel,inputId){
 }
 function openPremiumListPicker(target,inputId){
   var sel=target?$('#'+target):null;if(!sel||sel.tagName!=='SELECT'||sel.disabled)return;
+  if(target==='gsearch-category143'){if(!GQ.trim()||!nav6141ActionAllowed($('#gsearch-category-trigger148')))return;var searchInput=$('#gq');if(searchInput)searchInput.blur();}
   if(target==='m-judge-choice'){
     var courtNow=(($('#m-court')||{}).value||((MED&&MED.court)||'')).trim();
     var judgeNow=(($('#m-judge')||{}).value||((MED&&MED.judge)||'')).trim();
@@ -895,11 +898,14 @@ function openPremiumListPicker(target,inputId){
   var modal=$('#premium-list-modal'),scr=$('#list-scrim');if(modal)modal.classList.add('open');if(scr)scr.classList.add('open');
   document.body.classList.add('premium-list-open');
   document.body.classList.toggle('premium-matter-picker-open',premiumListUsesApprovedMarble(target));
+  if(target==='gsearch-category143'){var trigger=$('#gsearch-category-trigger148');if(trigger)trigger.setAttribute('aria-expanded','true');}
   vib(5);
 }
 function closePremiumListPicker(){
   var modal=$('#premium-list-modal'),scr=$('#list-scrim');if(modal){modal.classList.remove('open','premium-matter-picker','premium-matter-choice-v1','stage-outcome-picker','stage-choice-picker');}if(scr)scr.classList.remove('open');
+  var searchPicker=LIST_PICKER&&LIST_PICKER.target==='gsearch-category143';
   document.body.classList.remove('premium-list-open','premium-matter-picker-open');LIST_PICKER=null;
+  if(searchPicker){if(modal)modal.textContent='';var trigger=$('#gsearch-category-trigger148');if(trigger)trigger.setAttribute('aria-expanded','false');}
 }
 function matterEditorPickerWithoutEmptyRow(target){
   return ['m-type','m-basis','m-stage','m-role','m-court-choice','e-court-choice','m-judge-choice','e-hjudge-choice','m-restraint-choice','m-execution-issue','e-mid','j-mid-select','pt-mid','tpl661-mid','st-close-result','st-new-stage'].indexOf(target)>=0;
@@ -910,6 +916,11 @@ function matterEditorPickerWithoutSearch(target){
 }
 function premiumMatterPickerRow(it){
   var selected=String(it.value)===String(LIST_PICKER.selected||''), empty=!it.value, mm=it.matterMeta||null;
+  if(LIST_PICKER.target==='gsearch-category143'){
+    var cat=GSEARCH_CATEGORIES143.find(function(c){return c[0]===it.value;}),count=(it.label.match(/\((\d+)\)$/)||[])[1]||'0';
+    return '<button type="button" class="premium-list-row gs148-option'+(selected?' selected':'')+'" data-act="list-pick" data-v="'+esc(it.value)+'" aria-pressed="'+selected+'">'+
+      '<span class="premium-list-row-mark">'+ico(mm?mm.icon:'list','s')+'</span><span class="premium-list-row-copy"><b>'+esc(cat?cat[1]:it.label)+'</b></span><span class="gs148-count">'+count+'</span><span class="gs148-check" aria-hidden="true">'+(selected?ico('check','s'):'')+'</span></button>';
+  }
   var stageChoice=!!(LIST_PICKER&&['st-new-stage'].indexOf(LIST_PICKER.target)>=0);
   var rowClass='premium-list-row'+(selected?' selected':'')+(empty?' empty':'')+(mm?' matter-option matter-'+esc(mm.type||'other'):'')+(stageChoice?' stage-choice-row':'');
   var rowStyle=mm?' style="--matter-color:'+esc(mm.color||'#7A8FA6')+'"':'';
@@ -1054,7 +1065,7 @@ function renderPremiumListPicker(){
   if(LIST_PICKER.target==='st-close-result'){renderStageOutcomePicker(modal);return;}
   modal.classList.remove('stage-outcome-picker','stage-choice-folder','stage-choice-picker');
   var isExport=LIST_PICKER.target==='matter-export';
-  var noSearch=isExport||LIST_PICKER.target==='e-meeting-type'||matterEditorPickerWithoutSearch(LIST_PICKER.target);
+  var noSearch=isExport||LIST_PICKER.target==='gsearch-category143'||LIST_PICKER.target==='e-meeting-type'||matterEditorPickerWithoutSearch(LIST_PICKER.target);
   var q=noSearch?'':(LIST_PICKER.query||'').trim().toLowerCase().replace(/ё/g,'е');
   var rows=LIST_PICKER.items.filter(function(it){
     if(!q)return true;
@@ -11301,6 +11312,7 @@ function globalSearchHideDictation144(){
 function globalSearchForget144(){
   // The return snapshot is captured separately before opening a search result.
   GQ='';GSEARCH_CATEGORY='all';
+  if(LIST_PICKER&&LIST_PICKER.target==='gsearch-category143')closePremiumListPicker();
   var input=$('#gq'),results=$('#gresults'),filter=$('#gsearch-filter143'),select=$('#gsearch-category143');
   if(input){input.value='';if(document.activeElement===input)input.blur();}
   if(results)results.textContent='';if(select)select.textContent='';if(filter)filter.hidden=true;
@@ -11354,7 +11366,7 @@ function sheetGlobalSearch(snapshot){
           '</div>'+
         '</div>'+
       '</div>'+
-      '<div id="gsearch-filter143" class="gs143-filter" hidden><label for="gsearch-category143">Категория</label><select id="gsearch-category143" data-premium-ready="1" aria-label="Категория результатов поиска"></select></div>'+
+      '<div id="gsearch-filter143" class="gs143-filter" hidden><select id="gsearch-category143" data-premium-ready="1" hidden tabindex="-1" aria-hidden="true"></select><button id="gsearch-category-trigger148" class="gs148-trigger" type="button" data-act="list-open" data-target="gsearch-category143" aria-label="Категория результатов поиска" aria-haspopup="dialog" aria-controls="premium-list-modal" aria-expanded="false"><span class="gs148-filter-icon">'+ico('list','s')+'</span><span class="gs148-trigger-copy"><small>Категория</small><b>Все категории</b></span><span class="gs148-count">0</span><span class="gs148-arrow">'+ico('chev','s')+'</span></button></div>'+
       '<div id="gresults" class="gs166-results gs153-results search-premium-results"></div>'+
       '<div class="gs166-helper gs153-helper" id="ghelper">'+
         '<div class="gs153-helper-star">'+ico('sparkles','s')+'</div>'+
@@ -11382,9 +11394,10 @@ function renderGlobalSearch(){
   if(examples) examples.style.display=q?'none':'';
   var filter=$('#gsearch-filter143'),select=$('#gsearch-category143');
   if(filter)filter.hidden=!q;
-  if(!q){ box.innerHTML=''; return; }
+  if(!q){ if(LIST_PICKER&&LIST_PICKER.target==='gsearch-category143')closePremiumListPicker();if(select)select.textContent='';box.innerHTML='';return; }
   var all=globalSearchData(q),total=globalSearchCount143(all),r=globalSearchFilter143(all,GSEARCH_CATEGORY),n=globalSearchCount143(r);
   if(select){select.innerHTML=GSEARCH_CATEGORIES143.map(function(c){return '<option value="'+c[0]+'">'+c[1]+' ('+globalSearchCount143(globalSearchFilter143(all,c[0]))+')</option>';}).join('');select.value=GSEARCH_CATEGORY;}
+  var trigger=$('#gsearch-category-trigger148');if(trigger){var category=GSEARCH_CATEGORIES143.find(function(c){return c[0]===GSEARCH_CATEGORY;});var name=category?category[1]:'Все категории';trigger.querySelector('b').textContent=name;trigger.querySelector('.gs148-count').textContent=n;trigger.setAttribute('aria-label','Категория результатов поиска: '+name+' ('+n+')');}
   var date=all.date, dateInfo=date.active&&!date.invalid?'<div class="gs143-date-note">'+esc(fmtD(date.start,true)+(date.start!==date.end?' — '+fmtD(date.end,true):''))+' · даты событий и журнала</div>':'';
   if(!n){
     box.innerHTML=dateInfo+'<div class="search-premium-empty"><span class="search-premium-empty-ico">'+ico('search')+'</span><b>Ничего не найдено</b><p>'+ (date.invalid?'Проверьте дату или выбранный период.':total?'В выбранной категории нет результатов. Выберите другую категорию.':'Попробуйте другой фрагмент запроса.')+'</p></div>';
@@ -13106,7 +13119,7 @@ document.addEventListener('click', function(ev){
   }
 });
 document.addEventListener('change',function(e){
-  if(e.target.id==='gsearch-category143'){if(unlocked&&$('#sheet').classList.contains('global-search-premium-v166-sheet')&&GSEARCH_CATEGORIES143.some(function(c){return c[0]===e.target.value;})){GSEARCH_CATEGORY=e.target.value;renderGlobalSearch();$('#gresults').scrollTop=0;}return;}
+  if(e.target.id==='gsearch-category143'){if(unlocked&&!document.hidden&&GQ.trim()&&$('#sheet').classList.contains('open')&&$('#sheet').classList.contains('global-search-premium-v166-sheet')&&LIST_PICKER&&LIST_PICKER.target==='gsearch-category143'&&GSEARCH_CATEGORIES143.some(function(c){return c[0]===e.target.value;})){GSEARCH_CATEGORY=e.target.value;renderGlobalSearch();$('#gresults').scrollTop=0;}return;}
   if(e.__advokatChangeHandled)return; e.__advokatChangeHandled=true;
   setTimeout(enforceHearingStageCompatibilityInEditor,0);
 
