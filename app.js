@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.149', APP_BUILD='6750';
+var APP_VERSION='6.150', APP_BUILD='6751';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -11219,8 +11219,8 @@ function searchExampleIcon(icon){
   var a='class="search-example-svg search-example-'+icon+'" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.62" stroke-linecap="round" stroke-linejoin="round"';
   if(icon==='user') return '<svg '+a+'><circle cx="12" cy="7.1" r="3"/><path d="M6.15 19.05c.34-2.56 2.68-4.22 5.85-4.22s5.51 1.66 5.85 4.22"/></svg>';
   if(icon==='page') return '<svg '+a+'><path d="M7.35 3.95h6.35l3.35 3.35v11.78a1.12 1.12 0 0 1-1.12 1.12H7.35a1.12 1.12 0 0 1-1.12-1.12V5.07a1.12 1.12 0 0 1 1.12-1.12Z"/><path d="M13.7 4v3.45h3.35"/></svg>';
-  if(icon==='court') return '<svg '+a+'><path d="M3.95 8.65 12 4.3l8.05 4.35H3.95Z"/><path d="M5.2 10.05h13.6M6.6 10.05v6.4M9.95 10.05v6.4M14.05 10.05v6.4M17.4 10.05v6.4M4.55 17.95h14.9M3.7 19.8h16.6"/></svg>';
-  if(icon==='scale-line') return '<svg '+a+'><path d="M12 4v15.3M7.9 19.75h8.2M5 7.3h14M12 5.15 5.6 7.3M12 5.15l6.4 2.15"/><path d="m6.2 7.75-2.15 4.1h4.3L6.2 7.75Zm11.6 0-2.15 4.1h4.3l-2.15-4.1Z"/><path d="M4.05 11.95c.38 1.35 1.18 2 2.15 2 1 0 1.8-.65 2.18-2M15.62 11.95c.38 1.35 1.18 2 2.18 2 .97 0 1.77-.65 2.15-2"/></svg>';
+  if(icon==='court-clean') return '<svg '+a+'><path d="M4.15 9.1 12 4.95l7.85 4.15"/><path d="M5.55 9.35h12.9"/><path d="M7.2 9.35v6.4M10.35 9.35v6.4M13.65 9.35v6.4M16.8 9.35v6.4"/><path d="M4.65 17.15h14.7M3.85 19.2h16.3"/></svg>';
+  if(icon==='law-article') return '<svg '+a+'><path d="M7.05 4.15h6.5l3.4 3.4v11.3a1.15 1.15 0 0 1-1.15 1.15H7.05A1.15 1.15 0 0 1 5.9 18.85V5.3a1.15 1.15 0 0 1 1.15-1.15Z"/><path d="M13.55 4.15v3.45H17"/><path d="M9.1 11.15c0-.92.69-1.55 1.63-1.55.88 0 1.5.4 1.8 1.02"/><path d="M12.35 12.2c0 .92-.68 1.55-1.63 1.55-.87 0-1.49-.41-1.8-1.02"/><path d="M14.2 9.95h1.55M14.2 13.35h1.55"/></svg>';
   if(icon==='cal') return '<svg '+a+'><rect x="4.3" y="5.55" width="15.4" height="14.1" rx="2.2"/><path d="M4.3 9.55h15.4M8.15 4.2v2.95M15.85 4.2v2.95"/></svg>';
   if(icon==='doc') return '<svg '+a+'><path d="M7.2 3.95h6.45l3.45 3.45v11.82a1.05 1.05 0 0 1-1.05 1.05H7.2a1.05 1.05 0 0 1-1.05-1.05V5a1.05 1.05 0 0 1 1.05-1.05Z"/><path d="M13.65 3.95v3.55h3.45M9.15 11.75h5.55M9.15 14.95h4.2"/></svg>';
   return ico(icon,'s');
@@ -11232,10 +11232,10 @@ function searchPremiumExamples(){
   return '<div class="search-premium-label-row"><span></span><b>ПРИМЕРЫ ЗАПРОСОВ</b><span></span></div>'+
     '<div class="search-premium-chips">'+
       searchPremiumChip('Ошарин','Ошарин','user')+
-      searchPremiumChip('81 УК','81 УК','page')+
-      searchPremiumChip('Ивановский суд','Ивановский суд','court')+
+      searchPremiumChip('81 УК','81 УК','law-article')+
+      searchPremiumChip('Ивановский суд','Ивановский суд','court-clean')+
       searchPremiumChip('А56-12345/2024','А56-12345/2024','page')+
-      searchPremiumChip('ст. 318 УК','ст. 318 УК','scale-line')+
+      searchPremiumChip('ст. 318 УК','ст. 318 УК','law-article')+
       searchPremiumChip('заседание завтра','заседание завтра','cal')+
       searchPremiumChip('доверенность','доверенность','doc')+
     '</div>';
@@ -11285,7 +11285,7 @@ function searchPremiumHelperCard(){
   return '<div class="search-premium-helper" id="ghelper"><div class="search-premium-helper-icon">✦</div><div class="search-premium-helper-copy"><b>Быстрый доступ к важному</b><p>Используйте поиск, чтобы мгновенно найти нужные дела, документы и задачи.</p></div><button type="button" class="search-premium-helper-close" data-act="global-search-clear-tip" aria-label="Закрыть подсказку">'+ico('xmark','s')+'</button></div>';
 }
 function globalSearchApprovedExamples(){
-  return '<div class="g118-example-title"><span></span><b>ПРИМЕРЫ ЗАПРОСОВ</b><span></span></div>'+    '<div class="g118-chips">'+      searchPremiumChip('Ошарин','Ошарин','user')+      searchPremiumChip('81 УК','81 УК','page')+      searchPremiumChip('Ивановский суд','Ивановский суд','court')+      searchPremiumChip('А56-12345/2024','А56-12345/2024','page')+      searchPremiumChip('ст. 318 УК','ст. 318 УК','scale-line')+      searchPremiumChip('заседание завтра','заседание завтра','cal')+      searchPremiumChip('доверенность','доверенность','doc')+    '</div>';
+  return '<div class="g118-example-title"><span></span><b>ПРИМЕРЫ ЗАПРОСОВ</b><span></span></div>'+    '<div class="g118-chips">'+      searchPremiumChip('Ошарин','Ошарин','user')+      searchPremiumChip('81 УК','81 УК','law-article')+      searchPremiumChip('Ивановский суд','Ивановский суд','court-clean')+      searchPremiumChip('А56-12345/2024','А56-12345/2024','page')+      searchPremiumChip('ст. 318 УК','ст. 318 УК','law-article')+      searchPremiumChip('заседание завтра','заседание завтра','cal')+      searchPremiumChip('доверенность','доверенность','doc')+    '</div>';
 }
 function globalSearchApprovedHelper(){
   if(GSEARCH_TIP_HIDDEN) return '';
@@ -11353,12 +11353,12 @@ function sheetGlobalSearch(snapshot){
         '<div class="gs166-chiprows gs153-chiprows">'+
           '<div class="gs166-chiprow gs153-chiprow gs153-chiprow-1">'+
             searchPremiumChip('Ошарин','Ошарин','user')+
-            searchPremiumChip('81 УК','81 УК','page')+
-            searchPremiumChip('Ивановский суд','Ивановский суд','court')+
+            searchPremiumChip('81 УК','81 УК','law-article')+
+            searchPremiumChip('Ивановский суд','Ивановский суд','court-clean')+
           '</div>'+
           '<div class="gs166-chiprow gs153-chiprow gs153-chiprow-2">'+
             searchPremiumChip('А56-12345/2024','А56-12345/2024','page')+
-            searchPremiumChip('ст. 318 УК','ст. 318 УК','scale-line')+
+            searchPremiumChip('ст. 318 УК','ст. 318 УК','law-article')+
           '</div>'+
           '<div class="gs166-chiprow gs153-chiprow gs153-chiprow-3">'+
             searchPremiumChip('заседание завтра','заседание завтра','cal')+
