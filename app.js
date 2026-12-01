@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.154', APP_BUILD='6755';
+var APP_VERSION='6.155', APP_BUILD='6756';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -394,7 +394,7 @@ function vaultUncover(){
   $('#lock').classList.remove('on');$('#lock-pad').style.display='';$('#lock-dots').style.display='';lock6110Refresh();
 }
 function vaultForgetScreens(){
-  TODAY6755_PREVIEW=null;
+  TODAY6755_PREVIEW=null;TODAY6756_EXTRA=[];
   // Clear rendered client data and ordinary editor/report drafts, not just the visible screen.
   ['#sc-today','#sc-tasks','#sc-matters','#sc-cal','#sc-more','#sheet','#page','#printarea','#premium-list-modal','#premium-date-modal','#premium-time-modal','#toast','#pill-n'].forEach(function(sel){var el=$(sel);if(el)el.textContent='';});
   ED=MED=HR=REPORT=null;TXT='';GQ='';GSEARCH_CATEGORY='all';NAV_TABS=[];NAV6138_SEARCH=null;NAV6138_QUICK=null;
@@ -2814,13 +2814,14 @@ function meetingStartTime(t){
   var d=new Date(t.due+'T'+t.time+':00');
   return isNaN(d.getTime())?null:d;
 }
-function meetingOccurred(t){
+function meetingOccurred(t){return meetingOccurredAt6756(t,Date.now());}
+function meetingOccurredAt6756(t,referenceTime){
   if(!meeting6114IsMeeting(t)||t.done||meeting6117Cancelled(t)||!t.due)return false;
   var diff=dd(t.due);
   if(diff<0)return true;
   if(diff>0)return false;
   var at=meetingStartTime(t);
-  return !!(at&&Date.now()>=at.getTime());
+  return !!(at&&referenceTime>=at.getTime());
 }
 function isPastHearing(t){ return !!(t&&t.kind==='hearing'&&t.due&&dd(t.due)<0&&!hearingNeedsResult(t)); }
 function isActiveRecord(t){ return !!(t && !t.done && !meeting6117Cancelled(t) && !meetingOccurred(t)); }
@@ -3324,7 +3325,7 @@ function todayQuoteOfDay(){
 // 6754: the daily agenda has one source of truth; historical and cancelled
 // records cannot appear as upcoming work. Preserve the existing priority order.
 function today6754Agenda(records,referenceTime){
-  var allOpen=(records===undefined?S.tasks:records).filter(function(t){return matterTaskVisible(t)&&isActiveRecord(t)&&!hearingHasResult(t);});
+  var allOpen=(records===undefined?S.tasks:records).filter(function(t){return matterTaskVisible(t)&&(referenceTime===undefined?isActiveRecord(t):!!(t&&!t.done&&!meeting6117Cancelled(t)&&!meetingOccurredAt6756(t,referenceTime)))&&!hearingHasResult(t);});
   var pendingHearingResults=allOpen.filter(function(t){return hearingNeedsResultAt6755(t,referenceTime===undefined?Date.now():referenceTime)||meeting6114NeedsResult(t);}).sort(sortT);
   var overdueDeadlines=allOpen.filter(function(t){return t.kind==='deadline'&&t.due&&dd(t.due)<0;}).sort(sortT);
   var overdueTasks=allOpen.filter(function(t){return t.kind==='task'&&t.due&&dd(t.due)<0;}).sort(sortTodayTasks);
@@ -3343,11 +3344,13 @@ function today6754Agenda(records,referenceTime){
   return {pendingHearingResults:pendingHearingResults,overdueDeadlines:overdueDeadlines,overdueTasks:overdueTasks,hearingsToday:hearingsToday,meetingsToday:meetingsToday,tasksToday:tasksToday,deadlinesToday:deadlinesToday,next7:next7,next7Total:next7Pool.length,attentionCount:attentionCount};
 }
 function today6754Empty(hasUpcoming){
-  return '<section class="today6754-empty" aria-label="Свободный день"><span class="today6754-empty-art">'+advEmbossIcon('calendar')+'</span><div class="today6754-empty-copy"><b>На сегодня всё спокойно</b><p>Нет записей на сегодня и просроченных записей, требующих внимания.'+(hasUpcoming?' Ближайшие события — ниже.':'')+'</p><button type="button" class="today6754-add" data-act="quick-add">Добавить запись '+ico('plus','s')+'</button></div></section>';
+  var test=!!TODAY6755_PREVIEW;
+  return '<section class="today6754-empty" aria-label="Свободный день"><div class="today6756-empty-emblem" aria-hidden="true"><i></i><span class="today6754-empty-art">'+advEmbossIcon('calendar')+'</span><i></i></div><div class="today6754-empty-copy"><h2>Свободный день</h2><p>Нет событий на сегодня и записей,<wbr> требующих внимания.</p>'+(hasUpcoming?'<small>Ближайшие события — ниже.</small>':'')+'</div><button type="button" class="today6754-add" '+(test?'data-today6755-controls data-act="today6756-quick"':'data-act="quick-add"')+'>'+ico('plus','s')+'<span>Добавить запись</span></button></section>';
 }
-// Temporary, read-only visual test. Never insert fixtures into S, localStorage or IndexedDB.
+// Temporary interactive preview. Never insert fixtures into S, localStorage or IndexedDB.
 var TODAY6755_PREVIEW=null;
-var TODAY6755_MODES=[['empty','Пустой день'],['future','Только будущие события'],['overdue','Только просроченные задачи'],['hearings','Только заседания сегодня']];
+var TODAY6756_EXTRA=[], TODAY6756_SERIAL=0;
+var TODAY6755_MODES=[['empty','Пустой день'],['future','Будущие события'],['overdue','Просроченные задачи'],['hearings','Заседания сегодня']];
 function today6755PreviewRecords(mode){
   var date=today();
   function record(id,kind,title,due,pri,extra){return Object.assign({id:'__today6755_preview_'+id,mid:'',kind:kind,title:title,due:due,pri:pri||'mid',done:false},extra||{});}
@@ -3359,19 +3362,36 @@ function today6755PreviewRecords(mode){
 function today6755PreviewBar(mode){
   return '<section class="today6755-testbar" data-today6755-controls aria-label="Тестовый просмотр">'+
     '<div class="today6755-testhead"><b>Тестовый просмотр</b><button type="button" data-act="today6755-exit">Выйти '+ico('xmark','s')+'</button></div>'+
-    '<p>Только условные записи. Настоящие данные не изменяются. Время проверки — 08:00.</p><div class="today6755-modes">'+TODAY6755_MODES.map(function(m){return '<button type="button" data-act="today6755-mode" data-v="'+m[0]+'" aria-pressed="'+(m[0]===mode?'true':'false')+'" class="'+(m[0]===mode?'selected':'')+'">'+esc(m[1])+'</button>';}).join('')+'</div></section>';
+    '<p>Условные записи · время 08:00 · данные защищены.</p><div class="today6755-modes">'+TODAY6755_MODES.map(function(m){return '<button type="button" data-act="today6755-mode" data-v="'+m[0]+'" aria-pressed="'+(m[0]===mode?'true':'false')+'" class="'+(m[0]===mode?'selected':'')+'">'+esc(m[1])+'</button>';}).join('')+'</div></section>';
 }
 function today6755PreviewStart(){
   if(!navigation6137Allowed()||backSwipeSurface())return;
-  go('today');TODAY6755_PREVIEW='empty';render();$('#sc-today').scrollTop=0;
+  go('today');TODAY6756_EXTRA=[];TODAY6755_PREVIEW='empty';render();$('#sc-today').scrollTop=0;
 }
 function today6755PreviewSelect(mode){
   if(!TODAY6755_PREVIEW||S.ui.tab!=='today'||!TODAY6755_MODES.some(function(m){return m[0]===mode;}))return;
-  TODAY6755_PREVIEW=mode;renderToday();advUpgradeIconSurfaces($('#sc-today'));$('#sc-today').scrollTop=0;
+  TODAY6756_EXTRA=[];TODAY6755_PREVIEW=mode;renderToday();advUpgradeIconSurfaces($('#sc-today'));$('#sc-today').scrollTop=0;
 }
 function today6755PreviewExit(){
   if(!TODAY6755_PREVIEW)return false;
-  TODAY6755_PREVIEW=null;render();$('#sc-today').scrollTop=0;return true;
+  TODAY6755_PREVIEW=null;TODAY6756_EXTRA=[];render();$('#sc-today').scrollTop=0;return true;
+}
+function today6756Quick(){
+  if(!TODAY6755_PREVIEW||S.ui.tab!=='today'||!navigation6137Allowed()||backSwipeSurface())return;
+  sheetQuickAdd(true);
+}
+function today6756Pick(kind){
+  if(!TODAY6755_PREVIEW||S.ui.tab!=='today'||!navigation6137Allowed()||!$('#sheet').classList.contains('open')||!$('#sheet').classList.contains('quick-sheet'))return;
+  if(['hearing','meeting','deadline','task','journal'].indexOf(kind)<0)return;
+  closeSheet();
+  if(kind==='journal'){toast('Журнал не входит в повестку дня. Тестовая запись не сохраняется.');return;}
+  var labels={hearing:'Тестовое заседание',meeting:'Тестовая встреча',deadline:'Тестовый процессуальный срок',task:'Тестовая задача'};
+  var record={id:'__today6756_extra_'+(++TODAY6756_SERIAL),mid:'',kind:kind,title:labels[kind],due:today(),pri:'mid',done:false};
+  if(kind==='hearing'){record.time='10:30';record.hearingTopic=record.title;record.place='Учебный суд';record.hearingNumber='2-0000/2026';}
+  if(kind==='meeting'){record.time='11:00';record.place='Учебный офис';}
+  if(kind==='deadline')record.pri='high';
+  TODAY6756_EXTRA.push(record);
+  renderToday();advUpgradeIconSurfaces($('#sc-today'));toast('Условная запись добавлена');
 }
 function today6755PreviewProtect(root){
   // Strip every real action/record ID from the rendered preview, even for delegated handlers.
@@ -3385,7 +3405,7 @@ function today6755PreviewProtect(root){
   });
 }
 function renderToday(){
-  var d=new Date(), preview=TODAY6755_PREVIEW, agenda=preview?today6754Agenda(today6755PreviewRecords(preview),new Date(today()+'T08:00:00').getTime()):today6754Agenda();
+  var d=new Date(), preview=TODAY6755_PREVIEW, agenda=preview?today6754Agenda(today6755PreviewRecords(preview).concat(TODAY6756_EXTRA),new Date(today()+'T08:00:00').getTime()):today6754Agenda();
   var pendingHearingResults=agenda.pendingHearingResults,overdueDeadlines=agenda.overdueDeadlines,overdueTasks=agenda.overdueTasks,hearingsToday=agenda.hearingsToday,meetingsToday=agenda.meetingsToday,tasksToday=agenda.tasksToday,deadlinesToday=agenda.deadlinesToday,next7=agenda.next7;
   var quote=todayQuoteOfDay();
 
@@ -6480,7 +6500,7 @@ function nav6138QuickBack(){
 function go(tab,replaceHistory,transition,preserveCalendarDate,returnContext){
   var cur=S.ui.tab;
   if(!['today','tasks','matters','cal','more'].includes(tab))return;
-  TODAY6755_PREVIEW=null;
+  TODAY6755_PREVIEW=null;TODAY6756_EXTRA=[];
   var leaving=tab!==cur&&!replaceHistory?nav6138CaptureTab(cur):null;
   NAV6138_SEARCH=null;NAV6138_QUICK=null;
   /* 5.0.1297.37.1: tapping the Calendar navigation (including tapping
@@ -6515,6 +6535,7 @@ function go(tab,replaceHistory,transition,preserveCalendarDate,returnContext){
 }
 function appBack(){
   if(!navigation6137Allowed())return;
+  if(TODAY6755_PREVIEW&&$('#sheet').classList.contains('open')&&$('#sheet').classList.contains('quick-sheet')){closeSheet();return true;}
   if(today6755PreviewExit())return true;
   if(COURTS74_RETURN)courts74ForgetReturn();
   var suggestions=$('#sheet.open .courts622-suggestions:not([hidden])');if(suggestions){$('#sheet').querySelectorAll('.courts622-suggestions').forEach(function(x){x.hidden=true;x.textContent='';});vib(5);return true;}
@@ -11051,14 +11072,18 @@ function sheetParticipationLog(){
     (logs.length?'<div class="card pad0">'+logs.slice(0,50).map(function(e){var m=matter(e.mid);return '<div class="row">'+ico('gavel')+'<span class="rl">'+esc(PART_KINDS[e.kind]||'Участие')+'<small>'+fmtD(e.date,true)+(m?' · '+esc(m.title):'')+(e.place?' · '+esc(e.place):'')+'</small></span><button data-act="part-del" data-id="'+e.id+'">'+ico('trash','s')+'</button></div>';}).join('')+'</div>':empty('gavel','Участий пока нет','Добавьте судебное заседание, следственное действие, выезд или другое фактическое участие.')));
 }
 
-function sheetQuickAdd(){
-  openSheet('<div class="quickintro">'+premiumHead('plus','Быстрая запись',S.ui.tab==='cal'?'Дата: '+fmtD(calendarEntryDate(),true)+' · выберите тип записи.':'Добавьте нужное действие без перехода по разделам.')+'</div><div class="quickgrid quickgrid-core">'+
+function sheetQuickAdd(preview){
+  if(preview===true&&!TODAY6755_PREVIEW)return;
+  preview=preview===true;
+  var markup='<div class="quickintro">'+premiumHead('plus','Быстрая запись',S.ui.tab==='cal'?'Дата: '+fmtD(calendarEntryDate(),true)+' · выберите тип записи.':'Добавьте нужное действие без перехода по разделам.')+'</div><div class="quickgrid quickgrid-core">'+
     quickItem('gavel','Заседание','qa-hearing','blue')+
     quickItem('user','Встреча','qa-meeting','purple')+
     quickItem('flag','Процессуальный срок','qa-deadline','red')+
     quickItem('check','Задача','qa-task','green')+
     quickItem('doc','Запись в журнал','qa-journal','gold')+
-  '</div>');
+  '</div>';
+  if(preview)markup=markup.replace('Добавьте нужное действие без перехода по разделам.','Тестовый просмотр · выбор создаёт только условную запись.').replace(/data-act="qa-([^"]+)"/g,'data-act="today6756-pick" data-v="$1"');
+  openSheet(markup);
   $('#sheet').classList.add('quick-sheet');
 }
 function quickItem(i,t,act,tone){
@@ -12710,6 +12735,8 @@ document.addEventListener('click', function(ev){
     case 'today6755-start': today6755PreviewStart(); break;
     case 'today6755-mode': today6755PreviewSelect(v); break;
     case 'today6755-exit': today6755PreviewExit(); break;
+    case 'today6756-quick': today6756Quick(); break;
+    case 'today6756-pick': today6756Pick(v); break;
     case 'global-search': sheetGlobalSearch(); break;
     case 'more50-agreement': toast('Калькулятор соглашений — следующий этап разработки'); break;
     case 'more50-courts': courts73Open('home'); break;
@@ -13395,7 +13422,7 @@ document.addEventListener('keydown',function(e){
   if(e.key==='Enter'&&e.target.id==='e-title'){e.preventDefault();saveTask();}
 });
 document.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){if(!navigation6137Allowed()||backSwipeSurface()||Date.now()<SWIPE_CLICK_BLOCK_UNTIL)return;go(b.dataset.tab);vib(5);};});
-$('#fab').onclick=function(){if(!navigation6137Allowed()||backSwipeSurface()||Date.now()<SWIPE_CLICK_BLOCK_UNTIL)return;if(TODAY6755_PREVIEW){toast('Тестовый просмотр: выйдите для создания записи');return;}vib(); if(S.ui.tab==='matters' && !$('#page').classList.contains('open')){ closeSheet(); editMatter(null); } else sheetQuickAdd();};
+$('#fab').onclick=function(){if(!navigation6137Allowed()||backSwipeSurface()||Date.now()<SWIPE_CLICK_BLOCK_UNTIL)return;if(TODAY6755_PREVIEW){today6756Quick();return;}vib(); if(S.ui.tab==='matters' && !$('#page').classList.contains('open')){ closeSheet(); editMatter(null); } else sheetQuickAdd();};
 $('#scrim').onclick=function(){if(Date.now()<SWIPE_CLICK_BLOCK_UNTIL||!backSwipeSurface())return;appBack();};
 $('#lock-pad').onclick=function(e){var b=e.target.closest('button');if(!b)return;if(b.id==='vault6111-bio-retry')void vaultBioUnlock();else if(b.dataset.n)pinPress(b.dataset.n);};
 document.addEventListener('keydown',function(e){
@@ -13858,7 +13885,7 @@ var APP_STARTED=false,hiddenAt=0;
 function meeting6117ClockSignature(){return today()+'|'+S.tasks.filter(function(t){return matterTaskVisible(t)&&(hearingNeedsResult(t)||meetingOccurred(t));}).map(function(t){return t.id;}).sort().join('|');}
 function afterUnlock(){
   if(!unlocked)return;
-  TODAY6755_PREVIEW=null;
+  TODAY6755_PREVIEW=null;TODAY6756_EXTRA=[];
   SETTINGS60_LAST_ACTIVITY=Date.now();
   /* 5.0.249: a stale invisible scrim must never block taps after launch. */
   try{
@@ -13928,7 +13955,7 @@ async function boot(){
 boot();
 
 document.addEventListener('visibilitychange',function(){
-  if(document.hidden){TODAY6755_PREVIEW=null;globalSearchForget144();NAV6138_SEARCH=null;if(!unlocked&&!BIO_REQUEST&&!VAULT_PIN_BUSY){BIO_AUTO_TRIED=false;pinBuf='';paintDots();}if($('#settings67-dialog.vault6110-backup-dialog'))settings67DismissDialog(true);COURTS74_RESTORED_AT=0;if(!hiddenAt)hiddenAt=Date.now();courts6117MarkDeparture();if(pinEnabled()&&unlocked&&!VAULT_UNSAVED_LOCK)vaultCover('Защита данных',true);if(unlocked&&!VAULT_BUSY&&!SETTINGS60_LOCK_PENDING)flushSave();return;}
+  if(document.hidden){TODAY6755_PREVIEW=null;TODAY6756_EXTRA=[];globalSearchForget144();NAV6138_SEARCH=null;if(!unlocked&&!BIO_REQUEST&&!VAULT_PIN_BUSY){BIO_AUTO_TRIED=false;pinBuf='';paintDots();}if($('#settings67-dialog.vault6110-backup-dialog'))settings67DismissDialog(true);COURTS74_RESTORED_AT=0;if(!hiddenAt)hiddenAt=Date.now();courts6117MarkDeparture();if(pinEnabled()&&unlocked&&!VAULT_UNSAVED_LOCK)vaultCover('Защита данных',true);if(unlocked&&!VAULT_BUSY&&!SETTINGS60_LOCK_PENDING)flushSave();return;}
   if(!unlocked||VAULT_UNSAVED_LOCK){lock6110Refresh();vaultBioAuto();}
   if(VAULT_UNSAVED_LOCK||SETTINGS60_LOCK_PENDING)return;
   if(courts6117Resume())return;
@@ -13967,7 +13994,7 @@ document.addEventListener('visibilitychange',function(){
 window.addEventListener('pageshow',function(event){
   /* 5.0.926: initial load is already rendered by boot(); only BFCache restores need a refresh. */
   if(!event.persisted||document.hidden)return;
-  TODAY6755_PREVIEW=null;
+  TODAY6755_PREVIEW=null;TODAY6756_EXTRA=[];
   if(!unlocked){lock6110Refresh();vaultBioAuto();return;}
   if(SETTINGS60_LOCK_PENDING||VAULT_BUSY||VAULT_UNSAVED_LOCK)return;
   if(courts6117Resume()||courts74JustRestored()){hiddenAt=0;return;}
