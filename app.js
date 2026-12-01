@@ -4,10 +4,11 @@
    ===================================================================== */
 'use strict';
 
-/* Read the visible version and build from the same HTML metadata as the app shell.
-   This prevents a stale Settings version when a new ZIP updates CSS, JS and SW. */
-var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.145';
-var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6746';
+/* Executed code is the authoritative version. HTML is checked independently. */
+var APP_VERSION='6.146', APP_BUILD='6747';
+var APP_HTML_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'';
+var APP_HTML_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'';
+var APP146_MIXED=APP_HTML_VERSION!==APP_VERSION||APP_HTML_BUILD!==APP_BUILD;
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -13943,7 +13944,8 @@ var APP659_CHECKING=false, APP659_LAST_CHECK=0, APP659_PROBING=false, APP659_NOT
 var APP145_REMOTE=null, APP145_ACTIVE='', APP145_CONTROLLER='', APP145_DETAIL='', APP145_FAILURE='';
 function app145StatusText(){
   var text='Сборка '+APP_BUILD;
-  if(APP145_REMOTE)text+=' · сервер '+APP145_REMOTE.version+' / '+APP145_REMOTE.build;
+  if(APP146_MIXED)text+=' · HTML '+(APP_HTML_VERSION||'?')+' / '+(APP_HTML_BUILD||'?')+' · файлы разных версий';
+  if(APP145_REMOTE)text+=' · '+(APP145_REMOTE.source==='verified-worker'?'проверенная SW-сборка ':'сервер ')+APP145_REMOTE.version+' / '+APP145_REMOTE.build;
   if(APP145_ACTIVE)text+=' · SW '+APP145_ACTIVE;
   if(APP145_CONTROLLER&&APP145_CONTROLLER!==APP145_ACTIVE)text+=' · текущий SW '+APP145_CONTROLLER;
   return text+(APP145_DETAIL?' · '+APP145_DETAIL:'');
@@ -13959,7 +13961,7 @@ function app659Version(text){
 }
 async function app659RemoteVersion(){
   var c=new AbortController(),timer=setTimeout(function(){c.abort();},12000);
-  try{var response=await fetch('./VERSION.txt?version_check='+Date.now(),{cache:'no-store',signal:c.signal});if(!response.ok)throw new Error('HTTP '+response.status);return app659Version(await response.text());}
+  try{var response=await fetch('./VERSION.txt?version_check='+Date.now(),{cache:'no-store',signal:c.signal});if(!response.ok)throw new Error('HTTP '+response.status);var v=app659Version(await response.text());if(response.headers&&response.headers.get('X-Advokat-Version-Source')==='verified-worker')v.source='verified-worker';return v;}
   finally{clearTimeout(timer);}
 }
 function app145Busy(){return VAULT_BUSY||SETTINGS60_LOCK_PENDING||VAULT_UNSAVED_LOCK||vaultOtherBusy();}
@@ -13994,8 +13996,8 @@ async function checkForAppUpdate(){
     var reg='serviceWorker' in navigator?await navigator.serviceWorker.getRegistration():null;
     await app145ReadWorkers(reg);
     if(remoteBuild<currentBuild){app145Status('сервер ещё не обновлён');toast('На сервере версия '+remote.version+'; локально '+APP_VERSION);return;}
-    var repair=remoteBuild===currentBuild&&('serviceWorker' in navigator)&&(!reg||APP145_ACTIVE!==remote.build||APP145_CONTROLLER!==remote.build);
-    if(remoteBuild===currentBuild&&!repair){app145Status('актуальная версия');toast('Установлена актуальная версия '+APP_VERSION);return;}
+    var repair=remoteBuild===currentBuild&&(APP146_MIXED||(('serviceWorker' in navigator)&&(!reg||APP145_ACTIVE!==remote.build||APP145_CONTROLLER!==remote.build)));
+    if(remoteBuild===currentBuild&&!repair){app145Status(remote.source==='verified-worker'?'локальная сборка проверена; данные сервера устарели':'актуальная версия');toast(remote.source==='verified-worker'?'Установлена версия '+APP_VERSION+'. Сервер вернул устаревшие сведения.':'Установлена актуальная версия '+APP_VERSION);return;}
     if(!confirm((repair?'Версия интерфейса актуальна, но офлайн-сборка не подтверждена. Восстановить её?':'Доступна версия '+remote.version+' (установлена '+APP_VERSION+'). Обновить приложение сейчас?'))) {app145Status('обновление отложено');return;}
     if(app145Busy()||!unlocked||!(await flushSave())){app145Status('сначала сохраните данные');toast('Обновление отложено: сначала сохраните данные или резервную копию');return;}
     if('serviceWorker' in navigator){
@@ -14057,11 +14059,11 @@ async function app659Probe(force){
   try{
     var reg=await navigator.serviceWorker.getRegistration();
     if(!reg)return;
-    // Fetch public version metadata only, never case or client data.
-    APP145_REMOTE=await app659RemoteVersion();app145Status();
+    // A stale or unreachable VERSION.txt must never prevent a worker update.
     await app659NoticeReady(reg);
-    if(!reg.installing&&!reg.waiting)await reg.update();
+    if(!reg.installing&&!reg.waiting){try{await reg.update();}catch(_e){}}
     await app659NoticeReady(reg);
+    try{APP145_REMOTE=await app659RemoteVersion();app145Status();}catch(_e){}
   }catch(_e){}finally{APP659_PROBING=false;}
 }
 if('serviceWorker' in navigator){
@@ -14075,7 +14077,7 @@ if('serviceWorker' in navigator){
     setTimeout(async function(){
       try{
         var reg=await navigator.serviceWorker.getRegistration();
-        if(!reg)reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
+        if(!reg||(!reg.installing&&!reg.waiting&&reg.updateViaCache!=='none'))reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
         function requestWarm(){if(reg.active)reg.active.postMessage({type:'WARM_OFFLINE_ASSETS',build:APP_BUILD});vaultRefreshOffline();}
         vaultRefreshOffline();setTimeout(requestWarm,3500);setTimeout(vaultRefreshOffline,12000);
         navigator.serviceWorker.addEventListener('controllerchange',function(){setTimeout(function(){requestWarm();app659NoticeReady(reg);},650);});
