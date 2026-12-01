@@ -49938,3 +49938,10 @@ html body #sheet.task-editor-sheet.qe190-sheet.entry-premium-sheet .qe190-type-c
   html body #sheet.task-editor-sheet.qe190-sheet.entry-premium-sheet .qe190-type-card .qe190-type-copy small{font-size:9.15px!important}
   html body #sheet.task-editor-sheet.qe190-sheet.entry-premium-sheet .qe190-type-deadline .qe190-deadline-word:first-child{font-size:inherit!important;transform:scaleX(.9)!important}
 }
+
+/* 6.143: compact category control only in active global search. */
+#sheet.global-search-premium-v166-sheet .gs143-filter[hidden]{display:none!important}
+#sheet.global-search-premium-v166-sheet .gs143-filter{display:flex;align-items:center;gap:8px;flex:0 0 auto;padding:3px 1px 5px;color:#294361;font:600 11px/1.2 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-width:0}
+#sheet.global-search-premium-v166-sheet .gs143-filter label{flex:0 0 auto}
+#sheet.global-search-premium-v166-sheet .gs143-filter select{flex:1 1 0;min-width:0;width:100%;height:34px!important;min-height:34px!important;margin:0!important;padding:4px 8px!important;border:1px solid rgba(164,117,43,.42);border-radius:8px;background:#fffcf5;color:#172d4d;font-size:16px!important;appearance:auto;-webkit-appearance:menulist;touch-action:manipulation;}
+#sheet.global-search-premium-v166-sheet .gs143-date-note{padding:3px 3px 5px;font:500 11px/1.3 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#536987;overflow-wrap:anywhere}
