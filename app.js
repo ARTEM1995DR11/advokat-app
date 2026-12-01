@@ -6,8 +6,8 @@
 
 /* Read the visible version and build from the same HTML metadata as the app shell.
    This prevents a stale Settings version when a new ZIP updates CSS, JS and SW. */
-var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.143';
-var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6744';
+var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.145';
+var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6746';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -2900,6 +2900,7 @@ function matterActionReturnBack(){
 /* Шторка: содержимое прокручивается, а кнопки действий закреплены внизу —
    их всегда видно и не нужно доскролливать до конца длинной формы. */
 function openSheet(html){
+  if($('#gq')&&!html.includes('id="gq"'))globalSearchForget144();
   vaultBioClearSetup();
   if(typeof stageWizardHearingOverlayRemove==='function')stageWizardHearingOverlayRemove();
   var s = $('#sheet');
@@ -2939,6 +2940,7 @@ function openSheet(html){
 function openPage(html){ var p = $('#page'); p.innerHTML = html; p._mid = null; p._navType = 'page';
   p.classList.remove('dossier-page');p.classList.add('open'); $('#scrim').classList.add('open'); p.scrollTop = 0; requestAnimationFrame(function(){advUpgradeIconSurfaces(p);}); }
 function closeAll(){
+  globalSearchForget144();
   closePremiumDeleteConfirm();
   NAV6138_SEARCH=null;NAV6138_QUICK=null;
   vaultBioClearSetup();
@@ -2952,7 +2954,7 @@ function closeAll(){
   matterActionReturnReset();
   document.body.classList.remove('stage-hearings-backdrop-open','dossier-status-masked','matter-actions-open','matter-event-backdrop-open','matter-event-dossier-backdrop-open','matter-finish-backdrop-open','matter-archive-backdrop-open','matter-export-backdrop-open'); if(LIST_PICKER)closePremiumListPicker(); if(TIME_PICKER)closePremiumTimePicker(); if(DATE_PICKER)closePremiumDatePicker(); document.body.classList.remove('journal-sheet-open','premium-matter-picker-open','task-filter-open','matter-filter-open'); $('#sheet').classList.remove('open'); $('#page').classList.remove('open');
   $('#page')._mid=null; $('#page')._navType=''; $('#scrim').classList.remove('open'); }
-function closeSheet(){ if(NAV6138_SEARCH&&NAV6138_SEARCH.kind!=='matter')NAV6138_SEARCH=null;NAV6138_QUICK=null;vaultBioClearSetup();settings67DismissDialog(); SETTINGS57_CHILD_ACTIVE=false; if(typeof stageWizardHearingOverlayRemove==='function')stageWizardHearingOverlayRemove(); if(JOURNAL_FOUNDATION_OBSERVER){JOURNAL_FOUNDATION_OBSERVER.disconnect();JOURNAL_FOUNDATION_OBSERVER=null;} if(FINISH_OUTCOME_OPEN)closeMatterFinishOutcomePicker();matterActionReturnReset(); document.body.classList.remove('stage-hearings-backdrop-open','journal-sheet-open','task-filter-open','matter-filter-open','premium-matter-picker-open','matter-actions-open','matter-event-backdrop-open','matter-event-dossier-backdrop-open','matter-finish-backdrop-open','matter-archive-backdrop-open','matter-export-backdrop-open'); var sh=$('#sheet');
+function closeSheet(){ globalSearchForget144();if(NAV6138_SEARCH&&NAV6138_SEARCH.kind!=='matter')NAV6138_SEARCH=null;NAV6138_QUICK=null;vaultBioClearSetup();settings67DismissDialog(); SETTINGS57_CHILD_ACTIVE=false; if(typeof stageWizardHearingOverlayRemove==='function')stageWizardHearingOverlayRemove(); if(JOURNAL_FOUNDATION_OBSERVER){JOURNAL_FOUNDATION_OBSERVER.disconnect();JOURNAL_FOUNDATION_OBSERVER=null;} if(FINISH_OUTCOME_OPEN)closeMatterFinishOutcomePicker();matterActionReturnReset(); document.body.classList.remove('stage-hearings-backdrop-open','journal-sheet-open','task-filter-open','matter-filter-open','premium-matter-picker-open','matter-actions-open','matter-event-backdrop-open','matter-event-dossier-backdrop-open','matter-finish-backdrop-open','matter-archive-backdrop-open','matter-export-backdrop-open'); var sh=$('#sheet');
   sh.style.removeProperty('transform');
   sh.style.removeProperty('opacity');
   sh.classList.remove('open');
@@ -5066,6 +5068,7 @@ function renderMore(){
     '<footer class="more50-foot">'+
       '<div class="more50-version"><i></i><span>'+ico('info','s')+'</span><b>Версия '+esc(APP_VERSION)+'</b><em>·</em><button type="button" data-act="app-update-check">Проверить обновление</button><i></i></div>'+
       '<p>'+esc(offlineStatusText())+'</p>'+
+      '<p class="app145-status" role="status" aria-live="polite">'+esc(app145StatusText())+'</p>'+
 
     '</footer>'+
   '</div>';
@@ -11035,7 +11038,7 @@ function premiumSheetOrb(icon,cls){
 
 var GQ='',GSEARCH_CATEGORY='all';
 var GSEARCH_TIP_HIDDEN=false;
-/* 6.143 — local global search. All terms must match the same result
+/* 6.144 — local global search. All terms must match the same result
    (including its linked matter); no record limits and no persistent search index. */
 function globalSearchNormalize6142(value){
   return String(value==null?'':value).replace(/№/g,' ').normalize('NFKC').toLowerCase().replace(/ё/g,'е')
@@ -11079,7 +11082,10 @@ function globalSearchQuery6142(value){
   var hasLegalRef=articleNums.length||parts.length;
   // A code/part/article query is checked in legal-reference text, not arbitrary case numbers.
   var terms=tokens.filter(function(t,i){return !skip.has(i)&&!(hasLegalRef&&(legalCodes.indexOf(t)>=0||t==='рф'));});
-  return {terms:terms,phones:phones,articles:articleNums,parts:parts,codes:hasLegalRef?legalCodes:[]};
+  var units=globalSearchLegalUnits144(norm);
+  if(units.length!==articleNums.length||!units.length)units=articleNums.length===1?[{article:articleNums[0],parts:parts,codes:legalCodes}]:[];
+  if(units.length===1){units[0].parts=parts.slice();units[0].codes=legalCodes.slice();}
+  return {terms:terms,phones:phones,articles:articleNums,parts:parts,codes:hasLegalRef?legalCodes:[],units:units};
 }
 function globalSearchEntry6142(fields,phone,legalFields){
   var digits=String(phone||'').replace(/\D/g,''), canonical=globalSearchPhone6142(phone);
@@ -11089,6 +11095,31 @@ function globalSearchEntry6142(fields,phone,legalFields){
   // Also find explicit legal citations in a task title, note or journal entry.
   fields.map(globalSearchNormalize6142).filter(function(x){return /(?:^|\s)ст\s+\d/.test(x);}).forEach(function(x){refs.push({text:x,structured:false});});
   return {text:text,phones:canonical?[canonical]:[],refs:refs};
+}
+/* Match the part and code of a specific article in common compound citations.
+   Do not treat every part in the entire case article field as belonging to every article. */
+function globalSearchLegalUnits144(text){
+  var matches=Array.from(text.matchAll(/(?:^|\s)ст\s+(\d+(?:\.\d+)*)(?=$|\s)/g));
+  if(!matches.length)return [];
+  var codeRe=/(?:^|\s)(ук|упк|коап|гпк|кас|апк|гк|ск|тк|жк|нк)(?=$|\s)/g;
+  var partRe=/(?:^|\s)ч\s+(\d+(?:\.\d+)*(?:\s+(?:и\s+)?\d+(?:\.\d+)*)*)/g;
+  function codes(t){return Array.from(t.matchAll(codeRe),function(m){return m[1];});}
+  function parts(t){return Array.from(t.matchAll(partRe),function(m){return m[1].match(/\d+(?:\.\d+)*/g);}).flat();}
+  var units=matches.map(function(m){return {article:m[1],parts:[],codes:[]};});
+  for(var i=0;i<=matches.length;i++){
+    var start=i?matches[i-1].index+matches[i-1][0].length:0;
+    var end=i<matches.length?matches[i].index:text.length;
+    var gap=text.slice(start,end).trim();
+    // A part immediately before the next «ст.» is a prefix of that article.
+    var prefix=i<matches.length?gap.match(/(?:^|\s)ч\s+(\d+(?:\.\d+)*(?:\s+(?:и\s+)?\d+(?:\.\d+)*)*)$/):null;
+    if(prefix){units[i].parts.push.apply(units[i].parts,prefix[1].match(/\d+(?:\.\d+)*/g));gap=gap.slice(0,prefix.index).trim();}
+    var target=units[i?i-1:0];target.parts.push.apply(target.parts,parts(gap));target.codes.push.apply(target.codes,codes(gap));
+  }
+  // In «ч. 2 ст. 158, ч. 1 ст. 318 УК РФ» the one final code qualifies both.
+  // Never borrow a code across an explicitly mixed-code citation.
+  var allCodes=Array.from(new Set(units.flatMap(function(u){return u.codes;})));
+  if(allCodes.length===1)units.forEach(function(u){if(!u.codes.length)u.codes=allCodes.slice();});
+  return units;
 }
 function globalSearchLegal6142(q,refs){
   if(!q.articles.length&&!q.parts.length)return true;
@@ -11103,6 +11134,12 @@ function globalSearchLegal6142(q,refs){
   }
   function parts(ref){return q.parts.every(function(n){return new RegExp('(?:^|\\s)ч\\s+'+exactNumber(n)).test(ref.text);});}
   if(!q.articles.length)return refs.some(function(ref){return hasCode(ref)&&parts(ref);});
+  if(q.units&&q.units.length)return q.units.every(function(wanted){return refs.some(function(ref){
+    var units=globalSearchLegalUnits144(ref.text);
+    if(units.length)return units.some(function(actual){return actual.article===wanted.article&&wanted.parts.every(function(n){return actual.parts.indexOf(n)>=0;})&&wanted.codes.every(function(c){return actual.codes.indexOf(c)>=0;});});
+    // Keep shorthand structured fields (e.g. «81 УК») working.
+    return ref.structured&&article(ref,wanted.article)&&wanted.parts.every(function(n){return new RegExp('(?:^|\\s)ч\\s+'+exactNumber(n)).test(ref.text);})&&wanted.codes.every(function(c){return new RegExp('(^|[^a-zа-я])'+c+'(?=$|[^a-zа-я])').test(ref.text);});
+  });});
   return q.articles.every(function(n){return refs.some(function(ref){return hasCode(ref)&&article(ref,n)&&parts(ref);});});
 }
 function globalSearchMatches6142(query,entry,parent){
@@ -11110,7 +11147,7 @@ function globalSearchMatches6142(query,entry,parent){
   if(!query.terms.length&&!query.phones.length&&!query.articles.length&&!query.parts.length)return false;
   return globalSearchLegal6142(query,refs)&&query.phones.every(function(p){return phones.indexOf(p)>=0;})&&query.terms.every(function(term){return text.indexOf(term)>=0;});
 }
-/* 6.143 — calendar-date search and local, session-only result categories. */
+/* 6.144 — calendar-date search and local, session-only result categories. */
 var GSEARCH_CATEGORIES143=[['all','Все категории'],['m','Дела'],['task','Задачи'],['hearing','Заседания'],['meeting','Встречи'],['consultation','Консультации'],['investigation','Следственные действия'],['deadline','Процессуальные сроки'],['j','Журнал']];
 function globalSearchCategory143(t){
   if(t.kind==='hearing'||t.kind==='deadline')return t.kind;
@@ -11250,6 +11287,29 @@ function globalSearchApprovedHelper(){
     '<button type="button" class="g118-helper-close" data-act="global-search-clear-tip" aria-label="Закрыть подсказку">'+ico('xmark','s')+'</button>'+
   '</div>';
 }
+/* 6.144 — voice input uses the system keyboard only. No browser speech API,
+   microphone permission, audio collection, network fallback or query history. */
+function globalSearchDictation144(){
+  var input=$('#gq'),hint=$('#gsearch-dictation144'),button=$('#gsearch-mic144');
+  if(!input||!hint||!button||!nav6141ActionAllowed(button))return;
+  hint.hidden=false;button.setAttribute('aria-expanded','true');
+  var tip=$('#gsearch-tip');if(tip)tip.style.display='none';
+  input.focus({preventScroll:true});
+}
+function globalSearchHideDictation144(){
+  var hint=$('#gsearch-dictation144'),button=$('#gsearch-mic144');
+  if(hint)hint.hidden=true;if(button)button.setAttribute('aria-expanded','false');
+  var tip=$('#gsearch-tip');if(tip)tip.style.display=GSEARCH_TIP_HIDDEN?'none':'';
+}
+function globalSearchForget144(){
+  // The return snapshot is captured separately before opening a search result.
+  GQ='';GSEARCH_CATEGORY='all';
+  var input=$('#gq'),results=$('#gresults'),filter=$('#gsearch-filter143'),select=$('#gsearch-category143');
+  if(input){input.value='';if(document.activeElement===input)input.blur();}
+  if(results)results.textContent='';if(select)select.textContent='';if(filter)filter.hidden=true;
+  globalSearchHideDictation144();
+  if(input&&results)renderGlobalSearch();
+}
 function sheetGlobalSearch(snapshot){
   NAV6138_SEARCH=null;
   GQ=snapshot?snapshot.query:'';
@@ -11261,13 +11321,17 @@ function sheetGlobalSearch(snapshot){
       '<img class="gs166-head-motif" src="global-search-head-motif-v173.png?v=5966" alt="" aria-hidden="true">'+
     '</header>'+
     '<div class="gs166-searchwrap">'+
-      '<label class="gs166-search gs153-search" for="gq">'+
+      '<div class="gs166-search gs153-search">'+
         '<span class="gs153-search-icon">'+ico('search','s')+'</span>'+
-        '<input id="gq" placeholder="Введите запрос..." aria-label="Глобальный поиск" autocomplete="off" autocapitalize="off" spellcheck="false">'+
+        '<input id="gq" type="search" placeholder="Введите запрос..." aria-label="Глобальный поиск" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">'+
         '<button class="gs153-clear" id="gq-clear" type="button" data-act="global-search-clear-query" aria-label="Очистить поиск">'+ico('xmark','s')+'</button>'+
         '<span class="gs153-search-sep"></span>'+
-        '<button class="gs153-mic" type="button" disabled aria-disabled="true" title="Голосовой поиск пока недоступен" aria-label="Голосовой поиск пока недоступен">'+searchPremiumMicIcon()+'</button>'+
-      '</label>'+
+        '<button class="gs153-mic" id="gsearch-mic144" type="button" data-act="global-search-mic" aria-controls="gsearch-dictation144" aria-expanded="false" title="Диктовка с клавиатуры" aria-label="Диктовка с клавиатуры">'+searchPremiumMicIcon()+'</button>'+
+      '</div>'+
+    '</div>'+
+    '<div id="gsearch-dictation144" class="gs144-dictation" hidden role="status">'+
+      '<div><b>Диктовка с клавиатуры</b><p>Для конфиденциальных запросов отключите интернет. Нажмите микрофон на системной клавиатуре и произнесите запрос. Если диктовка без сети недоступна, введите текст вручную. Приложение не записывает звук.</p></div>'+
+      '<button class="gs153-close" type="button" data-act="global-search-dictation-close" aria-label="Закрыть подсказку о диктовке">'+ico('xmark','s')+'</button>'+
     '</div>'+
     '<div class="gs166-tip gs153-info" id="gsearch-tip">'+
       '<span class="gs153-info-icon"><b>i</b></span>'+
@@ -12633,10 +12697,11 @@ document.addEventListener('click', function(ev){
     case 'tpl689-confirm-add': tpl689Commit();break;
 
     case 'settings57-wipe-confirm': if(confirm('Удаление базы приведёт к потере всех дел и записей. Вы сохранили резервную копию?'))wipeAll(); break;
-    case 'global-search-suggestion': {GQ=v||''; GSEARCH_CATEGORY='all'; var gqi=$('#gq'); if(gqi){gqi.value=GQ; gqi.focus();} renderGlobalSearch(); if($('#gresults'))$('#gresults').scrollTop=0; break;}
-    case 'global-search-clear-query': {GQ=''; GSEARCH_CATEGORY='all'; var gqi=$('#gq'); if(gqi){gqi.value=''; gqi.focus();} renderGlobalSearch(); if($('#gresults'))$('#gresults').scrollTop=0; break;}
+    case 'global-search-suggestion': {globalSearchHideDictation144();GQ=v||''; GSEARCH_CATEGORY='all'; var gqi=$('#gq'); if(gqi){gqi.value=GQ; gqi.focus();} renderGlobalSearch(); if($('#gresults'))$('#gresults').scrollTop=0; break;}
+    case 'global-search-clear-query': {globalSearchHideDictation144();GQ=''; GSEARCH_CATEGORY='all'; var gqi=$('#gq'); if(gqi){gqi.value=''; gqi.focus();} renderGlobalSearch(); if($('#gresults'))$('#gresults').scrollTop=0; break;}
     case 'global-search-clear-tip': {GSEARCH_TIP_HIDDEN=true; var gst=$('#gsearch-tip'); if(gst)gst.style.display='none'; var gh=$('#ghelper'); if(gh)gh.style.display='none'; break;}
-    case 'global-search-mic': {var gi=$('#gq'); if(gi)gi.focus(); toast('Голосовой поиск можно добавить позже'); break;}
+    case 'global-search-mic': globalSearchDictation144();break;
+    case 'global-search-dictation-close': globalSearchHideDictation144();break;
     case 'date-open': {var dt=el.dataset.target||'',di=dt?$('#'+dt):null;openPremiumDatePicker(dt,di?di.value:'','field','');break;}
     case 'date-open-task': openPremiumDatePicker('',el.dataset.dateValue||today(),'task',id);break;
     case 'date-prev': if(DATE_PICKER){var prevMonth=datePickerShiftMonth(DATE_PICKER.month,-1);if(DATE_PICKER.target!=='st-new-date'||!STAGE_WIZARD||prevMonth>=STAGE_WIZARD.closeDate.slice(0,7)){DATE_PICKER.month=prevMonth;renderPremiumDatePicker();}}break;
@@ -13242,7 +13307,7 @@ document.addEventListener('input',function(e){
     refreshMatterSearchResultsOnly();
     return;
   }
-  if(e.target.id==='gq'){GQ=e.target.value;if(!GQ.trim())GSEARCH_CATEGORY='all';renderGlobalSearch();if($('#gresults'))$('#gresults').scrollTop=0;}
+  if(e.target.id==='gq'){if(!nav6141ActionAllowed(e.target)){e.target.value=GQ;return;}GQ=e.target.value;globalSearchHideDictation144();if(!GQ.trim())GSEARCH_CATEGORY='all';renderGlobalSearch();if($('#gresults'))$('#gresults').scrollTop=0;}
   if(e.target.id==='e-hjudge'&&ED&&ED.kind==='hearing'){
     ED.hearingJudge=e.target.value.trim(); applyKnownJudgeCourt(ED.hearingJudge,'hearing');
   }
@@ -13810,7 +13875,7 @@ async function boot(){
 boot();
 
 document.addEventListener('visibilitychange',function(){
-  if(document.hidden){if(!unlocked&&!BIO_REQUEST&&!VAULT_PIN_BUSY){BIO_AUTO_TRIED=false;pinBuf='';paintDots();}if($('#settings67-dialog.vault6110-backup-dialog'))settings67DismissDialog(true);COURTS74_RESTORED_AT=0;if(!hiddenAt)hiddenAt=Date.now();courts6117MarkDeparture();if(pinEnabled()&&unlocked&&!VAULT_UNSAVED_LOCK)vaultCover('Защита данных',true);if(unlocked&&!VAULT_BUSY&&!SETTINGS60_LOCK_PENDING)flushSave();return;}
+  if(document.hidden){globalSearchForget144();NAV6138_SEARCH=null;if(!unlocked&&!BIO_REQUEST&&!VAULT_PIN_BUSY){BIO_AUTO_TRIED=false;pinBuf='';paintDots();}if($('#settings67-dialog.vault6110-backup-dialog'))settings67DismissDialog(true);COURTS74_RESTORED_AT=0;if(!hiddenAt)hiddenAt=Date.now();courts6117MarkDeparture();if(pinEnabled()&&unlocked&&!VAULT_UNSAVED_LOCK)vaultCover('Защита данных',true);if(unlocked&&!VAULT_BUSY&&!SETTINGS60_LOCK_PENDING)flushSave();return;}
   if(!unlocked||VAULT_UNSAVED_LOCK){lock6110Refresh();vaultBioAuto();}
   if(VAULT_UNSAVED_LOCK||SETTINGS60_LOCK_PENDING)return;
   if(courts6117Resume())return;
@@ -13875,6 +13940,18 @@ window.addEventListener('pageshow',function(event){
 /* 6.59 — distinguish a downloaded/active worker from the currently rendered shell.
    Never reload or clear user storage automatically. */
 var APP659_CHECKING=false, APP659_LAST_CHECK=0, APP659_PROBING=false, APP659_NOTIFIED='';
+var APP145_REMOTE=null, APP145_ACTIVE='', APP145_CONTROLLER='', APP145_DETAIL='', APP145_FAILURE='';
+function app145StatusText(){
+  var text='Сборка '+APP_BUILD;
+  if(APP145_REMOTE)text+=' · сервер '+APP145_REMOTE.version+' / '+APP145_REMOTE.build;
+  if(APP145_ACTIVE)text+=' · SW '+APP145_ACTIVE;
+  if(APP145_CONTROLLER&&APP145_CONTROLLER!==APP145_ACTIVE)text+=' · текущий SW '+APP145_CONTROLLER;
+  return text+(APP145_DETAIL?' · '+APP145_DETAIL:'');
+}
+function app145Status(detail){
+  if(detail!==undefined)APP145_DETAIL=detail;
+  var el=$('#sc-more .app145-status');if(el)el.textContent=app145StatusText();
+}
 function app659Version(text){
   var v=String(text||'').trim(),match=v.match(/^(\d+(?:\.\d+)+)(?=\s*(?:\r?\n|\/|$))/),b=v.match(/(?:^|\n)\s*Build\s*:\s*(\d+)\b/i)||v.match(/^\d+(?:\.\d+)+\s*\/\s*(\d+)\b/);
   if(!match||!b)throw new Error('Invalid VERSION.txt');
@@ -13885,37 +13962,64 @@ async function app659RemoteVersion(){
   try{var response=await fetch('./VERSION.txt?version_check='+Date.now(),{cache:'no-store',signal:c.signal});if(!response.ok)throw new Error('HTTP '+response.status);return app659Version(await response.text());}
   finally{clearTimeout(timer);}
 }
+function app145Busy(){return VAULT_BUSY||SETTINGS60_LOCK_PENDING||VAULT_UNSAVED_LOCK||vaultOtherBusy();}
+async function app145ReadWorkers(reg){
+  if(!('serviceWorker' in navigator))return;
+  APP145_ACTIVE=await app655WorkerBuild(reg&&reg.active);
+  APP145_CONTROLLER=await app655WorkerBuild(navigator.serviceWorker.controller);
+  app145Status();
+}
+async function app145RequestWorker(reg,build){
+  if(reg&&reg.active&&reg.active.state==='activated'&&await app655WorkerBuild(reg.active)===build)return reg;
+  // Use one stable worker URL for regular upgrades. A build-specific URL is
+  // a recovery path only when the hosting cache still serves an older worker.
+  if(reg&&reg.installing)return reg;
+  if(reg&&reg.waiting){reg.waiting.postMessage('SKIP_WAITING');return reg;}
+  if(!reg||new URL(reg.active&&reg.active.scriptURL||reg.scope).search){
+    return navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
+  }
+  await reg.update();
+  if(!reg.installing&&!reg.waiting&&await app655WorkerBuild(reg.active)!==build){
+    return navigator.serviceWorker.register('./sw.js?v='+encodeURIComponent(build),{updateViaCache:'none'});
+  }
+  return reg;
+}
 async function checkForAppUpdate(){
-  if(APP659_CHECKING||VAULT_BUSY||SETTINGS60_LOCK_PENDING||VAULT_UNSAVED_LOCK||vaultOtherBusy()){toast('Дождитесь завершения текущей операции');return;}
-  if(!navigator.onLine){toast('Для проверки обновления нужен интернет');return;}
-  APP659_CHECKING=true;
+  if(APP659_CHECKING||app145Busy()){toast('Дождитесь завершения текущей операции');return;}
+  if(!navigator.onLine){app145Status('нет интернета');toast('Для проверки обновления нужен интернет');return;}
+  APP659_CHECKING=true;APP145_FAILURE='';app145Status('проверяем сервер');
   try{
     var remote=await app659RemoteVersion(),remoteBuild=Number(remote.build),currentBuild=Number(APP_BUILD);
-    if(remoteBuild>currentBuild){
-      if(!confirm('Доступна версия '+remote.version+' (установлена '+APP_VERSION+'). Обновить приложение сейчас?'))return;
-      if(unlocked && !(await flushSave())){toast('Обновление отложено: сначала сохраните данные или резервную копию');return;}
-      if('serviceWorker' in navigator){
-        try{
-          toast('Проверяем готовность новой сборки');
-          var reg=await navigator.serviceWorker.getRegistration();
-          if(!reg||await app655WorkerBuild(reg.active)!==remote.build){
-            if(reg&&reg.installing){await app655WaitForBuild(reg,remote.build,15000);}
-            if(!reg||await app655WorkerBuild(reg.active)!==remote.build){
-              reg=await navigator.serviceWorker.register('./sw.js?v='+remote.build,{updateViaCache:'none'});
-            }
-          }
-          var ready=await app655WaitForBuild(reg,remote.build);
-          if(!ready){toast('Новая сборка ещё не готова. Проверьте публикацию файлов и повторите проверку.');return;}
-        }catch(_e){toast('Обновление не завершено. Текущая версия сохранена.');return;}
-      }
-      // The user may have edited records while the worker downloaded its resources.
-      // Require a fresh explicit confirmation, then flush the latest state again.
-      if(!confirm('Версия '+remote.version+' готова. Завершите открытое редактирование перед перезапуском. Перезапустить сейчас?'))return;
-      if(unlocked){vaultBegin();try{if(!(await flushSave())){toast('Не удалось сохранить данные. Перезапуск отменён.');return;}window.location.replace('./?app_update='+remoteBuild+'_'+Date.now());}finally{vaultEnd();}}
-      else window.location.replace('./?app_update='+remoteBuild+'_'+Date.now());
-    }else if(remoteBuild===currentBuild){toast('Установлена актуальная версия '+APP_VERSION);}
-    else{toast('На сервере пока версия '+remote.version+'; локально '+APP_VERSION);}
-  }catch(_e){toast('Не удалось проверить версию на сервере');}
+    APP145_REMOTE=remote;app145Status('версия сервера получена');
+    var reg='serviceWorker' in navigator?await navigator.serviceWorker.getRegistration():null;
+    await app145ReadWorkers(reg);
+    if(remoteBuild<currentBuild){app145Status('сервер ещё не обновлён');toast('На сервере версия '+remote.version+'; локально '+APP_VERSION);return;}
+    var repair=remoteBuild===currentBuild&&('serviceWorker' in navigator)&&(!reg||APP145_ACTIVE!==remote.build||APP145_CONTROLLER!==remote.build);
+    if(remoteBuild===currentBuild&&!repair){app145Status('актуальная версия');toast('Установлена актуальная версия '+APP_VERSION);return;}
+    if(!confirm((repair?'Версия интерфейса актуальна, но офлайн-сборка не подтверждена. Восстановить её?':'Доступна версия '+remote.version+' (установлена '+APP_VERSION+'). Обновить приложение сейчас?'))) {app145Status('обновление отложено');return;}
+    if(app145Busy()||!unlocked||!(await flushSave())){app145Status('сначала сохраните данные');toast('Обновление отложено: сначала сохраните данные или резервную копию');return;}
+    if('serviceWorker' in navigator){
+      try{
+        app145Status('загружаем и проверяем файлы');
+        reg=await app145RequestWorker(reg,remote.build);
+        var ready=await app655WaitForBuild(reg,remote.build,90000);
+        if(!ready){
+          // Retry with a new URL when the stable URL/CDN served an old worker.
+          if(!reg.installing&&!APP145_FAILURE){reg=await navigator.serviceWorker.register('./sw.js?v='+encodeURIComponent(remote.build),{updateViaCache:'none'});ready=await app655WaitForBuild(reg,remote.build,45000);}
+        }
+        await app145ReadWorkers(reg);
+        if(!ready){app145Status(APP145_FAILURE||'новая сборка не активирована; проверьте публикацию');toast('Новая сборка ещё не готова. Текущая версия сохранена.');return;}
+      }catch(_e){app145Status(APP145_FAILURE||'не удалось подготовить новую сборку');toast('Обновление не завершено. Текущая версия сохранена.');return;}
+    }
+    app145Status('готово к перезапуску');
+    if(!confirm('Версия '+remote.version+' готова. Завершите открытое редактирование перед перезапуском. Перезапустить сейчас?'))return;
+    if(app145Busy()||!unlocked||document.hidden){app145Status('перезапуск отложен');return;}
+    vaultBegin();try{
+      if(!(await flushSave())){app145Status('данные не сохранены');toast('Не удалось сохранить данные. Перезапуск отменён.');return;}
+      // Do not change origin, scope, manifest identity, or local storage.
+      window.location.replace('./?app_update='+remoteBuild+'_'+Date.now());
+    }finally{vaultEnd();}
+  }catch(_e){app145Status('не удалось проверить сервер');toast('Не удалось проверить версию на сервере');}
   finally{APP659_CHECKING=false;}
 }
 function app655WorkerBuild(worker){
@@ -13923,7 +14027,7 @@ function app655WorkerBuild(worker){
     if(!worker||typeof MessageChannel==='undefined'){resolve('');return;}
     var channel=new MessageChannel(),done=false,timer;
     function finish(value){if(done)return;done=true;clearTimeout(timer);channel.port1.close();resolve(String(value||''));}
-    timer=setTimeout(function(){finish('');},1000);
+    timer=setTimeout(function(){finish('');},1200);
     channel.port1.onmessage=function(e){finish(e.data&&e.data.build);};
     try{worker.postMessage({type:'GET_BUILD'},[channel.port2]);}catch(_e){finish('');}
   });
@@ -13932,16 +14036,19 @@ async function app655WaitForBuild(reg,build,waitMs){
   var deadline=Date.now()+(waitMs||90000);
   while(Date.now()<deadline){
     var active=reg.active,controller=navigator.serviceWorker.controller;
-    if(active&&active.state==='activated'&&await app655WorkerBuild(active)===build&&(!controller||await app655WorkerBuild(controller)===build))return true;
+    if(active&&active.state==='activated'&&await app655WorkerBuild(active)===build&&controller&&await app655WorkerBuild(controller)===build)return true;
+    if(APP145_FAILURE&&!reg.installing&&!reg.waiting)return false;
+    if(reg.waiting){try{reg.waiting.postMessage('SKIP_WAITING');}catch(_e){}}
     await new Promise(function(resolve){setTimeout(resolve,400);});
   }
   return false;
 }
 async function app659NoticeReady(reg){
   if(!reg||APP659_CHECKING||!unlocked||document.hidden)return;
-  var build=await app655WorkerBuild(reg.active),controller=navigator.serviceWorker.controller;
-  if(Number(build)>Number(APP_BUILD)&&(!controller||await app655WorkerBuild(controller)===build)&&APP659_NOTIFIED!==build){
-    APP659_NOTIFIED=build;toast('Обновление готово. Откройте «Ещё» → «Проверить обновление».');
+  await app145ReadWorkers(reg);
+  var build=APP145_ACTIVE;
+  if(Number(build)>Number(APP_BUILD)&&APP145_CONTROLLER===build&&APP659_NOTIFIED!==build){
+    APP659_NOTIFIED=build;app145Status('новая сборка готова к перезапуску');toast('Обновление готово. Откройте «Ещё» → «Проверить обновление».');
   }
 }
 async function app659Probe(force){
@@ -13950,22 +14057,29 @@ async function app659Probe(force){
   try{
     var reg=await navigator.serviceWorker.getRegistration();
     if(!reg)return;
+    // Fetch public version metadata only, never case or client data.
+    APP145_REMOTE=await app659RemoteVersion();app145Status();
     await app659NoticeReady(reg);
-    if(!reg.installing)await reg.update();
+    if(!reg.installing&&!reg.waiting)await reg.update();
     await app659NoticeReady(reg);
   }catch(_e){}finally{APP659_PROBING=false;}
 }
 if('serviceWorker' in navigator){
+  navigator.serviceWorker.addEventListener('message',function(e){
+    var d=e.data;if(!d||d.type!=='APP_UPDATE_FAILED'||!/^\d+$/.test(String(d.build))||Number(d.build)<Number(APP_BUILD))return;
+    if(APP145_REMOTE&&String(d.build)!==APP145_REMOTE.build)return;
+    var name=String(d.resource||'').split('?')[0];
+    APP145_FAILURE='Не прошёл проверку '+(/^[.\/a-zA-Z0-9_-]+$/.test(name)?name:'файл сборки');app145Status(APP145_FAILURE);
+  });
   window.addEventListener('load',function(){
     setTimeout(async function(){
       try{
-        // Keep the existing registration instead of re-registering a URL with an old build.
         var reg=await navigator.serviceWorker.getRegistration();
         if(!reg)reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
         function requestWarm(){if(reg.active)reg.active.postMessage({type:'WARM_OFFLINE_ASSETS',build:APP_BUILD});vaultRefreshOffline();}
         vaultRefreshOffline();setTimeout(requestWarm,3500);setTimeout(vaultRefreshOffline,12000);
         navigator.serviceWorker.addEventListener('controllerchange',function(){setTimeout(function(){requestWarm();app659NoticeReady(reg);},650);});
-        app659Probe(true);
+        await app145ReadWorkers(reg);app659Probe(true);
       }catch(_e){}
     },1400);
   });
@@ -13974,7 +14088,7 @@ if('serviceWorker' in navigator){
   window.addEventListener('online',function(){app659Probe(true);vaultRefreshOffline();});
 }
 if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(function(){});}
-window.addEventListener('pagehide',function(){COURTS74_RESTORED_AT=0;vaultBioCancel();if(!unlocked&&!VAULT_PIN_BUSY)BIO_AUTO_TRIED=false;vaultBioClearSetup();if($('#settings67-dialog.vault6110-backup-dialog'))settings67DismissDialog(true);if(unlocked){if(!hiddenAt)hiddenAt=Date.now();courts6117MarkDeparture();if(pinEnabled()&&!VAULT_UNSAVED_LOCK)vaultCover('Защита данных',true);if(!VAULT_BUSY&&!SETTINGS60_LOCK_PENDING)flushSave();}});
+window.addEventListener('pagehide',function(){globalSearchForget144();NAV6138_SEARCH=null;COURTS74_RESTORED_AT=0;vaultBioCancel();if(!unlocked&&!VAULT_PIN_BUSY)BIO_AUTO_TRIED=false;vaultBioClearSetup();if($('#settings67-dialog.vault6110-backup-dialog'))settings67DismissDialog(true);if(unlocked){if(!hiddenAt)hiddenAt=Date.now();courts6117MarkDeparture();if(pinEnabled()&&!VAULT_UNSAVED_LOCK)vaultCover('Защита данных',true);if(!VAULT_BUSY&&!SETTINGS60_LOCK_PENDING)flushSave();}});
 window.addEventListener('offline',function(){vaultRefreshOffline();if(unlocked)toast('Нет подключения к интернету');});
 window.addEventListener('online',function(){if(unlocked)toast('Подключение восстановлено');});
 
