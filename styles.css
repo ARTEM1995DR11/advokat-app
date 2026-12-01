@@ -49995,3 +49995,22 @@ body:not(.light) #premium-list-modal[data-list-target="gsearch-category143"] .gs
 #premium-list-modal[data-list-target="gsearch-category143"] .premium-list-head{margin-bottom:10px!important}
 #premium-list-modal[data-list-target="gsearch-category143"] .premium-list-ornament{margin-bottom:10px!important}
 @media(max-height:540px){#premium-list-modal[data-list-target="gsearch-category143"] .premium-list-body{max-height:none!important}}
+
+
+/* 6.151 — global search: the established gold relief atlas, not bespoke line
+   drawings. Keep the approved chip grid and all control/hit-area dimensions. */
+#sheet.global-search-premium-v166-sheet .search-premium-chip-ico .adv-emboss-art{
+  --emboss-size:21px!important;flex:none!important;transform:none!important;
+}
+@media(max-width:372px){
+  #sheet.global-search-premium-v166-sheet .search-premium-chip-ico .adv-emboss-art{--emboss-size:18px!important;}
+}
+#sheet.global-search-premium-v166-sheet .gs153-info-icon{
+  border:0!important;background:transparent!important;box-shadow:none!important;
+}
+#sheet.global-search-premium-v166-sheet .gs153-info-icon .adv-emboss-art{--emboss-size:34px!important;}
+#sheet.global-search-premium-v166-sheet .gs153-helper-star .adv-emboss-art{--emboss-size:36px!important;}
+#sheet.global-search-premium-v166-sheet .gs148-filter-icon .adv-emboss-art{--emboss-size:26px!important;}
+#sheet.global-search-premium-v166-sheet .search-premium-empty-ico .adv-emboss-art{--emboss-size:30px!important;}
+/* Search and microphone are navy input controls, not gold content artwork.
+   The shared atlas has no microphone; retain the accessible original SVG. */

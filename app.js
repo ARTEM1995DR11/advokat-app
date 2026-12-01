@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.150', APP_BUILD='6751';
+var APP_VERSION='6.151', APP_BUILD='6752';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -11216,14 +11216,9 @@ function searchPremiumMicIcon(){
   return '<svg class="search-premium-mic-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.6a2.65 2.65 0 0 1 2.65 2.65v4.9a2.65 2.65 0 1 1-5.3 0v-4.9A2.65 2.65 0 0 1 12 4.6Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.8 10.9v.6a4.2 4.2 0 0 0 8.4 0v-.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 15.7v3.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M9.5 19.3h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
 }
 function searchExampleIcon(icon){
-  var a='class="search-example-svg search-example-'+icon+'" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.62" stroke-linecap="round" stroke-linejoin="round"';
-  if(icon==='user') return '<svg '+a+'><circle cx="12" cy="7.1" r="3"/><path d="M6.15 19.05c.34-2.56 2.68-4.22 5.85-4.22s5.51 1.66 5.85 4.22"/></svg>';
-  if(icon==='page') return '<svg '+a+'><path d="M7.35 3.95h6.35l3.35 3.35v11.78a1.12 1.12 0 0 1-1.12 1.12H7.35a1.12 1.12 0 0 1-1.12-1.12V5.07a1.12 1.12 0 0 1 1.12-1.12Z"/><path d="M13.7 4v3.45h3.35"/></svg>';
-  if(icon==='court-clean') return '<svg '+a+'><path d="M4.15 9.1 12 4.95l7.85 4.15"/><path d="M5.55 9.35h12.9"/><path d="M7.2 9.35v6.4M10.35 9.35v6.4M13.65 9.35v6.4M16.8 9.35v6.4"/><path d="M4.65 17.15h14.7M3.85 19.2h16.3"/></svg>';
-  if(icon==='law-article') return '<svg '+a+'><path d="M7.05 4.15h6.5l3.4 3.4v11.3a1.15 1.15 0 0 1-1.15 1.15H7.05A1.15 1.15 0 0 1 5.9 18.85V5.3a1.15 1.15 0 0 1 1.15-1.15Z"/><path d="M13.55 4.15v3.45H17"/><path d="M9.1 11.15c0-.92.69-1.55 1.63-1.55.88 0 1.5.4 1.8 1.02"/><path d="M12.35 12.2c0 .92-.68 1.55-1.63 1.55-.87 0-1.49-.41-1.8-1.02"/><path d="M14.2 9.95h1.55M14.2 13.35h1.55"/></svg>';
-  if(icon==='cal') return '<svg '+a+'><rect x="4.3" y="5.55" width="15.4" height="14.1" rx="2.2"/><path d="M4.3 9.55h15.4M8.15 4.2v2.95M15.85 4.2v2.95"/></svg>';
-  if(icon==='doc') return '<svg '+a+'><path d="M7.2 3.95h6.45l3.45 3.45v11.82a1.05 1.05 0 0 1-1.05 1.05H7.2a1.05 1.05 0 0 1-1.05-1.05V5a1.05 1.05 0 0 1 1.05-1.05Z"/><path d="M13.65 3.95v3.55h3.45M9.15 11.75h5.55M9.15 14.95h4.2"/></svg>';
-  return ico(icon,'s');
+  // Reuse the same gold relief atlas as the category picker and event cards.
+  var art={user:'person',page:'doc','court-clean':'court',court:'court','law-article':'scale','scale-line':'scale',cal:'calendar',doc:'document-check'};
+  return advEmbossIcon(art[icon]||'doc');
 }
 function searchPremiumChip(q,label,icon){
   return '<button class="search-premium-chip" type="button" data-act="global-search-suggestion" data-v="'+esc(q)+'"><span class="search-premium-chip-ico">'+searchExampleIcon(icon)+'</span><span>'+esc(label)+'</span></button>';
@@ -11247,7 +11242,7 @@ function renderSearchPremiumMatter(m){
   if(m.court) meta.push(m.court);
   if(prof&&prof.value) meta.push((prof.label?prof.label+': ':'')+prof.value);
   return '<button class="search-premium-result" data-act="matter" data-id="'+esc(m.id)+'">'+
-    '<span class="search-premium-result-ico tone-gold">'+ico('folder','s')+'</span>'+
+    '<span class="search-premium-result-ico tone-gold">'+advEmbossIcon('folder')+'</span>'+
     '<span class="search-premium-result-copy"><b>'+esc(m.title||'Дело')+'</b>'+
     (m.client?'<small>'+esc(m.client)+'</small>':'')+
     (meta.length?'<small>'+esc(meta.join(' · '))+'</small>':'')+
@@ -11262,7 +11257,7 @@ function renderSearchPremiumTask(t){
   var title=t.kind==='hearing'?hearingCaption(t,m):(t.title||label);
   var icoName=t.kind==='hearing'?'gavel':(meeting6114IsMeeting(t)?'user':(t.kind==='deadline'?'flag':'check'));
   return '<button class="search-premium-result" data-act="task" data-id="'+esc(t.id)+'">'+
-    '<span class="search-premium-result-ico tone-blue">'+ico(icoName,'s')+'</span>'+
+    '<span class="search-premium-result-ico tone-blue">'+advEmbossIcon(icoName)+'</span>'+
     '<span class="search-premium-result-copy"><b>'+esc(title)+'</b>'+
     '<small>'+esc(label)+'</small>'+
     (meta.length?'<small>'+esc(meta.join(' · '))+'</small>':'')+
@@ -11272,7 +11267,7 @@ function renderSearchPremiumJournal(j){
   var m=matter(j.mid), meta=[fmtD(j.date,true)];
   if(m&&m.title) meta.push(m.title);
   return '<button class="search-premium-result" data-act="journal-open" data-id="'+esc(j.mid||'')+'" data-v="'+esc(j.id)+'">'+
-    '<span class="search-premium-result-ico tone-sand">'+ico('doc','s')+'</span>'+
+    '<span class="search-premium-result-ico tone-sand">'+advEmbossIcon('doc')+'</span>'+
     '<span class="search-premium-result-copy"><b>'+esc(j.text||'Запись в журнале')+'</b>'+
     '<small>'+esc(meta.join(' · '))+'</small>'+
     '</span><span class="search-premium-result-tail">'+ico('chev','s')+'</span></button>';
@@ -11282,7 +11277,7 @@ function searchPremiumResultsSection(title,count,rows){
 }
 function searchPremiumHelperCard(){
   if(GSEARCH_TIP_HIDDEN) return '';
-  return '<div class="search-premium-helper" id="ghelper"><div class="search-premium-helper-icon">✦</div><div class="search-premium-helper-copy"><b>Быстрый доступ к важному</b><p>Используйте поиск, чтобы мгновенно найти нужные дела, документы и задачи.</p></div><button type="button" class="search-premium-helper-close" data-act="global-search-clear-tip" aria-label="Закрыть подсказку">'+ico('xmark','s')+'</button></div>';
+  return '<div class="search-premium-helper" id="ghelper"><div class="search-premium-helper-icon">'+advEmbossIcon('search')+'</div><div class="search-premium-helper-copy"><b>Быстрый доступ к важному</b><p>Используйте поиск, чтобы мгновенно найти нужные дела, документы и задачи.</p></div><button type="button" class="search-premium-helper-close" data-act="global-search-clear-tip" aria-label="Закрыть подсказку">'+ico('xmark','s')+'</button></div>';
 }
 function globalSearchApprovedExamples(){
   return '<div class="g118-example-title"><span></span><b>ПРИМЕРЫ ЗАПРОСОВ</b><span></span></div>'+    '<div class="g118-chips">'+      searchPremiumChip('Ошарин','Ошарин','user')+      searchPremiumChip('81 УК','81 УК','law-article')+      searchPremiumChip('Ивановский суд','Ивановский суд','court-clean')+      searchPremiumChip('А56-12345/2024','А56-12345/2024','page')+      searchPremiumChip('ст. 318 УК','ст. 318 УК','law-article')+      searchPremiumChip('заседание завтра','заседание завтра','cal')+      searchPremiumChip('доверенность','доверенность','doc')+    '</div>';
@@ -11290,7 +11285,7 @@ function globalSearchApprovedExamples(){
 function globalSearchApprovedHelper(){
   if(GSEARCH_TIP_HIDDEN) return '';
   return '<div class="g118-helper" id="ghelper">'+
-    '<div class="g118-helper-star">✦</div>'+
+    '<div class="g118-helper-star">'+advEmbossIcon('search')+'</div>'+
     '<div class="g118-helper-copy"><b>Быстрый доступ к важному</b><p>Используйте поиск, чтобы мгновенно найти нужные дела, документы и задачи.</p></div>'+
     '<button type="button" class="g118-helper-close" data-act="global-search-clear-tip" aria-label="Закрыть подсказку">'+ico('xmark','s')+'</button>'+
   '</div>';
@@ -11343,7 +11338,7 @@ function sheetGlobalSearch(snapshot){
       '<button class="gs153-close" type="button" data-act="global-search-dictation-close" aria-label="Закрыть подсказку о диктовке">'+ico('xmark','s')+'</button>'+
     '</div>'+
     '<div class="gs166-tip gs153-info" id="gsearch-tip">'+
-      '<span class="gs153-info-icon"><b>i</b></span>'+
+      '<span class="gs153-info-icon">'+advEmbossIcon('info')+'</span>'+
       '<div class="gs153-info-copy">Ищите по фамилии, номеру дела, суду,<br>статье, дате, задаче или части заметки.</div>'+
       '<button type="button" class="gs153-close" data-act="global-search-clear-tip" aria-label="Закрыть подсказку">'+ico('xmark','s')+'</button>'+
     '</div>'+
@@ -11366,10 +11361,10 @@ function sheetGlobalSearch(snapshot){
           '</div>'+
         '</div>'+
       '</div>'+
-      '<div id="gsearch-filter143" class="gs143-filter" hidden><select id="gsearch-category143" data-premium-ready="1" hidden tabindex="-1" aria-hidden="true"></select><button id="gsearch-category-trigger148" class="gs148-trigger" type="button" data-act="list-open" data-target="gsearch-category143" aria-label="Категория результатов поиска" aria-haspopup="dialog" aria-controls="premium-list-modal" aria-expanded="false"><span class="gs148-filter-icon">'+ico('list','s')+'</span><span class="gs148-trigger-copy"><small>Категория</small><b>Все категории</b></span><span class="gs148-count">0</span><span class="gs148-arrow">'+ico('chev','s')+'</span></button></div>'+
+      '<div id="gsearch-filter143" class="gs143-filter" hidden><select id="gsearch-category143" data-premium-ready="1" hidden tabindex="-1" aria-hidden="true"></select><button id="gsearch-category-trigger148" class="gs148-trigger" type="button" data-act="list-open" data-target="gsearch-category143" aria-label="Категория результатов поиска" aria-haspopup="dialog" aria-controls="premium-list-modal" aria-expanded="false"><span class="gs148-filter-icon">'+advEmbossIcon('list')+'</span><span class="gs148-trigger-copy"><small>Категория</small><b>Все категории</b></span><span class="gs148-count">0</span><span class="gs148-arrow">'+ico('chev','s')+'</span></button></div>'+
       '<div id="gresults" class="gs166-results gs153-results search-premium-results"></div>'+
       '<div class="gs166-helper gs153-helper" id="ghelper">'+
-        '<div class="gs153-helper-star">'+ico('sparkles','s')+'</div>'+
+        '<div class="gs153-helper-star">'+advEmbossIcon('search')+'</div>'+
         '<div class="gs153-helper-copy"><b>Быстрый доступ к важному</b><p>Используйте поиск, чтобы мгновенно найти<br>нужные дела, документы и задачи.</p></div>'+
         '<button type="button" class="gs153-close" data-act="global-search-clear-tip" aria-label="Закрыть подсказку">'+ico('xmark','s')+'</button>'+
       '</div>'+
@@ -11400,7 +11395,7 @@ function renderGlobalSearch(){
   var trigger=$('#gsearch-category-trigger148');if(trigger){var category=GSEARCH_CATEGORIES143.find(function(c){return c[0]===GSEARCH_CATEGORY;});var name=category?category[1]:'Все категории';trigger.querySelector('b').textContent=name;trigger.querySelector('.gs148-count').textContent=n;trigger.setAttribute('aria-label','Категория результатов поиска: '+name+' ('+n+')');}
   var date=all.date, dateInfo=date.active&&!date.invalid?'<div class="gs143-date-note">'+esc(fmtD(date.start,true)+(date.start!==date.end?' — '+fmtD(date.end,true):''))+' · даты событий и журнала</div>':'';
   if(!n){
-    box.innerHTML=dateInfo+'<div class="search-premium-empty"><span class="search-premium-empty-ico">'+ico('search')+'</span><b>Ничего не найдено</b><p>'+ (date.invalid?'Проверьте дату или выбранный период.':total?'В выбранной категории нет результатов. Выберите другую категорию.':'Попробуйте другой фрагмент запроса.')+'</p></div>';
+    box.innerHTML=dateInfo+'<div class="search-premium-empty"><span class="search-premium-empty-ico">'+advEmbossIcon('search')+'</span><b>Ничего не найдено</b><p>'+ (date.invalid?'Проверьте дату или выбранный период.':total?'В выбранной категории нет результатов. Выберите другую категорию.':'Попробуйте другой фрагмент запроса.')+'</p></div>';
     return;
   }
   var h=dateInfo+'<div class="search-premium-section-head" role="status" aria-live="polite"><b>'+(GSEARCH_CATEGORY==='all'?'Всего найдено':'В категории')+'</b><em>'+n+(GSEARCH_CATEGORY==='all'?'':' / '+total)+'</em></div>';
