@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.152', APP_BUILD='6753';
+var APP_VERSION='6.153', APP_BUILD='6754';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -3319,36 +3319,33 @@ function todayQuoteOfDay(){
   if(!item[1]||!String(item[1]).trim()) item[1]='— Автор не указан';
   return item;
 }
-function renderToday(){
-  var d=new Date(), allOpen=S.tasks.filter(function(t){return matterTaskVisible(t)&&!t.done;});
+// 6754: the daily agenda has one source of truth; historical and cancelled
+// records cannot appear as upcoming work. Preserve the existing priority order.
+function today6754Agenda(){
+  var allOpen=S.tasks.filter(function(t){return matterTaskVisible(t)&&isActiveRecord(t)&&!hearingHasResult(t);});
   var pendingHearingResults=allOpen.filter(function(t){return hearingNeedsResult(t)||meeting6114NeedsResult(t);}).sort(sortT);
   var overdueDeadlines=allOpen.filter(function(t){return t.kind==='deadline'&&t.due&&dd(t.due)<0;}).sort(sortT);
-  var overdueTasks=allOpen.filter(function(t){return t.kind==='task'&&t.due&&dd(t.due)<0;}).sort(sortT);
+  var overdueTasks=allOpen.filter(function(t){return t.kind==='task'&&t.due&&dd(t.due)<0;}).sort(sortTodayTasks);
   var hearingsToday=allOpen.filter(function(t){return t.kind==='hearing'&&t.due===today()&&!hearingNeedsResult(t);}).sort(sortT);
-  var meetingsToday=allOpen.filter(function(t){return meeting6114IsMeeting(t)&&t.due===today()&&!meetingOccurred(t)&&!meeting6114NeedsResult(t);}).sort(sortT);
+  var meetingsToday=allOpen.filter(function(t){return meeting6114IsMeeting(t)&&t.due===today()&&!meeting6114NeedsResult(t);}).sort(sortT);
   var tasksToday=allOpen.filter(function(t){return t.kind==='task'&&(t.due===today()||urgentTaskNeedsToday(t));}).sort(sortTodayTasks);
   var deadlinesToday=allOpen.filter(function(t){return t.kind==='deadline'&&t.due===today();}).sort(sortT);
-
-  /* 5.0.296:
-     Блок «Ближайшие 7 дней» остаётся компактным: сначала показываем
-     пять ближайших событий. Но процессуальный срок — критичная запись,
-     поэтому срок, истекающий в следующие 7 дней, нельзя скрывать только
-     из-за лимита карточек. Все такие сроки гарантированно добавляются
-     в блок и сохраняют хронологическую сортировку. */
   var next7Pool=allOpen.filter(function(t){
     return t.due&&dd(t.due)>0&&dd(t.due)<=7&&
-      (t.kind==='hearing'||t.kind==='meeting'||t.kind==='investigation'||t.kind==='deadline');
+      (t.kind==='hearing'||meeting6114IsMeeting(t)||t.kind==='deadline');
   }).sort(sortT);
-  var next7=next7Pool.slice(0,5);
-  var next7Ids={};
-  next7.forEach(function(t){next7Ids[t.id]=1;});
-  next7Pool.forEach(function(t){
-    if(t.kind==='deadline'&&!next7Ids[t.id]){
-      next7.push(t);
-      next7Ids[t.id]=1;
-    }
-  });
-  next7.sort(sortT);
+  // Five nearest records as before, plus EVERY hearing, deadline and event
+  // tomorrow. Never hide a critical item merely because the preview is full.
+  var next7=next7Pool.filter(function(t,i){return i<5||t.kind==='deadline'||t.kind==='hearing'||dd(t.due)===1;});
+  var attentionCount=[pendingHearingResults,overdueDeadlines,overdueTasks,hearingsToday,meetingsToday,tasksToday,deadlinesToday].reduce(function(n,rows){return n+rows.length;},0);
+  return {pendingHearingResults:pendingHearingResults,overdueDeadlines:overdueDeadlines,overdueTasks:overdueTasks,hearingsToday:hearingsToday,meetingsToday:meetingsToday,tasksToday:tasksToday,deadlinesToday:deadlinesToday,next7:next7,next7Total:next7Pool.length,attentionCount:attentionCount};
+}
+function today6754Empty(hasUpcoming){
+  return '<section class="today6754-empty" aria-label="Свободный день"><span class="today6754-empty-art">'+advEmbossIcon('calendar')+'</span><div class="today6754-empty-copy"><b>На сегодня всё спокойно</b><p>Нет записей на сегодня и просроченных записей, требующих внимания.'+(hasUpcoming?' Ближайшие события — ниже.':'')+'</p><button type="button" class="today6754-add" data-act="quick-add">Добавить запись '+ico('plus','s')+'</button></div></section>';
+}
+function renderToday(){
+  var d=new Date(), agenda=today6754Agenda();
+  var pendingHearingResults=agenda.pendingHearingResults,overdueDeadlines=agenda.overdueDeadlines,overdueTasks=agenda.overdueTasks,hearingsToday=agenda.hearingsToday,meetingsToday=agenda.meetingsToday,tasksToday=agenda.tasksToday,deadlinesToday=agenda.deadlinesToday,next7=agenda.next7;
   var quote=todayQuoteOfDay();
 
   function block(kind, icon, title, items, renderer, extra){
@@ -3374,11 +3371,12 @@ function renderToday(){
       '<button class="today-sec-link" data-act="reschedule">Перенести</button>');
   }
   html += block('green','check','Задачи на сегодня',tasksToday,todayTaskRow);
+  if(!agenda.attentionCount)html+=today6754Empty(agenda.next7Total>0);
   if(next7.length){
     html += '<section class="today-next7-premium">'+
-      todaySectionHead('slate','cal','Ближайшие 7 дней',next7.length,
+      todaySectionHead('slate','cal','Ближайшие 7 дней',agenda.next7Total,
         '<button class="today-sec-link" data-act="go-cal">Все →</button>')+
-      '<div class="today-group slate-group today-next7-group">'+next7.map(todayNext7Row).join('')+'</div>'+
+      '<div class="today-group slate-group today-next7-group">'+next7.map(todayNext7Row).join('')+(agenda.next7Total>next7.length?'<button type="button" class="today6754-more" data-act="go-cal">Показано '+next7.length+' из '+agenda.next7Total+' · Все события в календаре '+ico('chev','s')+'</button>':'')+'</div>'+
     '</section>';
   }
 
