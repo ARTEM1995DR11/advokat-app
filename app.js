@@ -6,8 +6,8 @@
 
 /* Read the visible version and build from the same HTML metadata as the app shell.
    This prevents a stale Settings version when a new ZIP updates CSS, JS and SW. */
-var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.136';
-var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6737';
+var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.141';
+var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6742';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -398,7 +398,7 @@ function vaultUncover(){
 function vaultForgetScreens(){
   // Clear rendered client data and ordinary editor/report drafts, not just the visible screen.
   ['#sc-today','#sc-tasks','#sc-matters','#sc-cal','#sc-more','#sheet','#page','#printarea','#premium-list-modal','#premium-date-modal','#premium-time-modal','#toast','#pill-n'].forEach(function(sel){var el=$(sel);if(el)el.textContent='';});
-  ED=MED=HR=REPORT=null;TXT='';GQ='';
+  ED=MED=HR=REPORT=null;TXT='';GQ='';NAV_TABS=[];NAV6138_SEARCH=null;NAV6138_QUICK=null;
   if(typeof STAGE_WIZARD!=='undefined')STAGE_WIZARD=null;
   if(typeof STAGE_HEARING_NAV!=='undefined')STAGE_HEARING_NAV=null;
 }
@@ -899,22 +899,6 @@ function openPremiumListPicker(target,inputId){
   document.body.classList.toggle('premium-matter-picker-open',premiumListUsesApprovedMarble(target));
   vib(5);
 }
-/* The outcome sheet can be dismissed by the close button, scrim or a
-   downward swipe on the handle/header. A swipe never commits a choice. */
-var STAGE_OUTCOME_TOUCH=null;
-document.addEventListener('touchstart',function(e){
-  if(!LIST_PICKER||LIST_PICKER.target!=='st-close-result'||!e.touches||e.touches.length!==1)return;
-  var area=e.target.closest&&e.target.closest('.stage-outcome-grab,.stage-outcome-head');
-  if(!area)return;
-  STAGE_OUTCOME_TOUCH={y:e.touches[0].clientY,x:e.touches[0].clientX};
-},{passive:true});
-document.addEventListener('touchend',function(e){
-  if(!STAGE_OUTCOME_TOUCH||!LIST_PICKER||LIST_PICKER.target!=='st-close-result')return;
-  var t=e.changedTouches&&e.changedTouches[0],dy=t?t.clientY-STAGE_OUTCOME_TOUCH.y:0,dx=t?t.clientX-STAGE_OUTCOME_TOUCH.x:0;
-  STAGE_OUTCOME_TOUCH=null;
-  if(dy>74&&dy>Math.abs(dx)*1.25){closePremiumListPicker();}
-},{passive:true});
-document.addEventListener('touchcancel',function(){STAGE_OUTCOME_TOUCH=null;},{passive:true});
 function closePremiumListPicker(){
   var modal=$('#premium-list-modal'),scr=$('#list-scrim');if(modal){modal.classList.remove('open','premium-matter-picker','premium-matter-choice-v1','stage-outcome-picker','stage-choice-picker');}if(scr)scr.classList.remove('open');
   document.body.classList.remove('premium-list-open','premium-matter-picker-open');LIST_PICKER=null;
@@ -2878,6 +2862,12 @@ function matterActionReturnTrack(act,id,trigger){
     return;
   }
   if(act==='m-event-kind' && sh.classList.contains('matter-event-choice-sheet') &&
+      document.body.classList.contains('matter-event-dossier-backdrop-open') && matter(mid) &&
+      trigger.closest('.matter-action-choice-list')){
+    MATTER_ACTION_RETURN={mid:mid,stack:['dossier-event-choice']};
+    return;
+  }
+  if(act==='m-event-kind' && sh.classList.contains('matter-event-choice-sheet') &&
       MATTER_ACTION_RETURN && sameRecordId(MATTER_ACTION_RETURN.mid,mid) &&
       trigger.closest('.matter-action-choice-list')){
     MATTER_ACTION_RETURN.stack.push('event-choice');
@@ -2890,6 +2880,10 @@ function matterActionReturnBack(){
   if(!((sh&&sh.classList.contains('open'))||nav.pageView))return false;
   if(sh&&sh.classList.contains('open')&&sh.classList.contains('matter-actions-premium')){matterActionReturnReset();return false;}
   var step=nav.stack.pop();
+  if(step==='dossier-event-choice'){
+    sheetDossierEventChoice(nav.mid);
+    return true;
+  }
   if(step==='event-choice'){
     sheetMatterEventKind(nav.mid);
     return true;
@@ -2927,7 +2921,7 @@ function openSheet(html){
     MATTER_ACTIONS_OUTLINE_OBSERVER=null;
   }
   document.body.classList.remove('stage-hearings-backdrop-open','journal-sheet-open','matter-archive-backdrop-open','matter-export-backdrop-open');
-  s.classList.remove('full','quick-sheet','task-editor-sheet','hearing-premium-sheet','entry-premium-sheet','journal-premium-sheet','journal-paper-v1259','editor-create-mode','editor-edit-mode','qe190-sheet','qe192-hearing-sheet','editor-inline-foot','hearing-result-sheet','filter-premium-sheet','task-filter-premium','matter-filter-premium','matter-editor-sheet','task-actions-premium','matter-actions-premium','matter-event-choice-sheet','matter-event-stage1-open','matter-export-choice-sheet','matter-export-paper-stage1','matter-position-sheet','matter-finish-sheet','matter-archive-sheet','matter-archive-paper-stage1','matter-finish-paper-stage1','sheet-premium-form','sheet-premium-search','notify-premium-sheet','reminders-approved-v107-sheet','reminders-approved-v108-sheet','reminders-approved-v114-sheet','reminders-approved-v116-sheet','reminders-approved-v117-sheet','global-search-premium-v166-sheet','case-stage-sheet','stage-finish-choice-sheet','stage-wizard-first-sheet','stage-wizard-second-sheet','stage-hearings-sheet','hearing-result-v355','profile-premium-v51','settings-premium-v57','pin-premium-v59','vault6108-pin-off','settings60-child-sheet','courts73-sheet','courts76-home-sheet','courts139-mine-sheet','courts146-detail-sheet','tpl656-sheet','tpl665-home-sheet','backup97-sheet');
+  s.classList.remove('full','quick-sheet','task-editor-sheet','hearing-premium-sheet','entry-premium-sheet','journal-premium-sheet','journal-record-view-sheet','journal-paper-v1259','editor-create-mode','editor-edit-mode','qe190-sheet','qe192-hearing-sheet','editor-inline-foot','hearing-result-sheet','filter-premium-sheet','task-filter-premium','matter-filter-premium','matter-editor-sheet','task-actions-premium','matter-actions-premium','matter-event-choice-sheet','matter-event-stage1-open','matter-export-choice-sheet','matter-export-paper-stage1','matter-position-sheet','matter-finish-sheet','matter-archive-sheet','matter-archive-paper-stage1','matter-finish-paper-stage1','sheet-premium-form','sheet-premium-search','notify-premium-sheet','reminders-approved-v107-sheet','reminders-approved-v108-sheet','reminders-approved-v114-sheet','reminders-approved-v116-sheet','reminders-approved-v117-sheet','global-search-premium-v166-sheet','case-stage-sheet','stage-finish-choice-sheet','stage-wizard-first-sheet','stage-wizard-second-sheet','stage-hearings-sheet','hearing-result-v355','profile-premium-v51','settings-premium-v57','pin-premium-v59','vault6108-pin-off','settings60-child-sheet','courts73-sheet','courts76-home-sheet','courts139-mine-sheet','courts146-detail-sheet','tpl656-sheet','tpl665-home-sheet','backup97-sheet');
   s.innerHTML = '<div class="grab"></div>'+html;
   var kids = Array.prototype.slice.call(s.children).filter(function(n){ return !n.classList.contains('grab'); });
   var foot = kids.filter(function(n){ return n.tagName === 'BUTTON'; });
@@ -2945,6 +2939,8 @@ function openSheet(html){
 function openPage(html){ var p = $('#page'); p.innerHTML = html; p._mid = null; p._navType = 'page';
   p.classList.remove('dossier-page');p.classList.add('open'); $('#scrim').classList.add('open'); p.scrollTop = 0; requestAnimationFrame(function(){advUpgradeIconSurfaces(p);}); }
 function closeAll(){
+  closePremiumDeleteConfirm();
+  NAV6138_SEARCH=null;NAV6138_QUICK=null;
   vaultBioClearSetup();
   COURTS146_RETURN=null;
   settings67DismissDialog();
@@ -2956,7 +2952,7 @@ function closeAll(){
   matterActionReturnReset();
   document.body.classList.remove('stage-hearings-backdrop-open','dossier-status-masked','matter-actions-open','matter-event-backdrop-open','matter-event-dossier-backdrop-open','matter-finish-backdrop-open','matter-archive-backdrop-open','matter-export-backdrop-open'); if(LIST_PICKER)closePremiumListPicker(); if(TIME_PICKER)closePremiumTimePicker(); if(DATE_PICKER)closePremiumDatePicker(); document.body.classList.remove('journal-sheet-open','premium-matter-picker-open','task-filter-open','matter-filter-open'); $('#sheet').classList.remove('open'); $('#page').classList.remove('open');
   $('#page')._mid=null; $('#page')._navType=''; $('#scrim').classList.remove('open'); }
-function closeSheet(){ vaultBioClearSetup();settings67DismissDialog(); SETTINGS57_CHILD_ACTIVE=false; if(typeof stageWizardHearingOverlayRemove==='function')stageWizardHearingOverlayRemove(); if(JOURNAL_FOUNDATION_OBSERVER){JOURNAL_FOUNDATION_OBSERVER.disconnect();JOURNAL_FOUNDATION_OBSERVER=null;} if(FINISH_OUTCOME_OPEN)closeMatterFinishOutcomePicker();matterActionReturnReset(); document.body.classList.remove('stage-hearings-backdrop-open','journal-sheet-open','task-filter-open','matter-filter-open','premium-matter-picker-open','matter-actions-open','matter-event-backdrop-open','matter-event-dossier-backdrop-open','matter-finish-backdrop-open','matter-archive-backdrop-open','matter-export-backdrop-open'); var sh=$('#sheet');
+function closeSheet(){ if(NAV6138_SEARCH&&NAV6138_SEARCH.kind!=='matter')NAV6138_SEARCH=null;NAV6138_QUICK=null;vaultBioClearSetup();settings67DismissDialog(); SETTINGS57_CHILD_ACTIVE=false; if(typeof stageWizardHearingOverlayRemove==='function')stageWizardHearingOverlayRemove(); if(JOURNAL_FOUNDATION_OBSERVER){JOURNAL_FOUNDATION_OBSERVER.disconnect();JOURNAL_FOUNDATION_OBSERVER=null;} if(FINISH_OUTCOME_OPEN)closeMatterFinishOutcomePicker();matterActionReturnReset(); document.body.classList.remove('stage-hearings-backdrop-open','journal-sheet-open','task-filter-open','matter-filter-open','premium-matter-picker-open','matter-actions-open','matter-event-backdrop-open','matter-event-dossier-backdrop-open','matter-finish-backdrop-open','matter-archive-backdrop-open','matter-export-backdrop-open'); var sh=$('#sheet');
   sh.style.removeProperty('transform');
   sh.style.removeProperty('opacity');
   sh.classList.remove('open');
@@ -3450,6 +3446,9 @@ function closePremiumDeleteConfirm(){
   var root=document.getElementById('premium-delete-confirm-root');
   if(!root)return;
   root.classList.remove('open');
+  root.removeAttribute('id');root.inert=true;root.setAttribute('aria-hidden','true');
+  // Retain the fade only; all descendants must cease to be interactive immediately.
+  root.querySelectorAll('[id]').forEach(function(n){n.removeAttribute('id');});
   setTimeout(function(){if(root.parentNode)root.parentNode.removeChild(root);},180);
 }
 function openPremiumDeleteConfirm(id){
@@ -3472,7 +3471,7 @@ function openPremiumDeleteConfirm(id){
       '</div>'+ 
     '</section>';
   document.body.appendChild(root);
-  requestAnimationFrame(function(){root.classList.add('open');});
+  requestAnimationFrame(function(){if(root.id==='premium-delete-confirm-root'&&root.isConnected)root.classList.add('open');});
   vib(8);
 }
 /* 6482: The linked *current* folder has its own Delete action. A previously
@@ -3533,7 +3532,7 @@ function openPremiumMatterDeleteConfirm(id){
       '</div>'+
     '</section>';
   document.body.appendChild(root);
-  requestAnimationFrame(function(){root.classList.add('open');});
+  requestAnimationFrame(function(){if(root.id==='premium-delete-confirm-root'&&root.isConnected)root.classList.add('open');});
   vib(8);
 }
 var MATTER_DELETE_BUSY=false;
@@ -3594,11 +3593,10 @@ function performDeleteTaskById(id){
   var t=S.tasks.filter(function(x){return x.id===id;})[0];
   if(!t)return;
   S.tasks=S.tasks.filter(function(x){return x.id!==id;});
-  save();
-  closePremiumDeleteConfirm();
-  closeSheet();
-  renderPreservingCalendarPosition();
-  if($('#page').classList.contains('open')&&t.mid) openMatter(t.mid);
+  var parent=nav6138DossierContext(),searchBack=nav6138SearchMatches();
+  save();closePremiumDeleteConfirm();closeSheet();renderPreservingCalendarPosition();
+  if(parent)nav6138RestoreDossier(parent);
+  if(searchBack)nav6138ReturnSearch(searchBack);
   toast('Удалено');
 }
 function deleteTaskById(id){ openPremiumDeleteConfirm(id); }
@@ -3639,8 +3637,9 @@ function toggleTaskDone(id){
   }
   t.done=!t.done; t.doneAt=t.done?new Date().toISOString():null;
   if(t.mid) addJournal(t.mid,(t.done?'Выполнено: ':'Возвращено в работу: ')+t.title,today(),'task',true);
-  vib(t.done?[10,40,14]:8); save(); renderPreservingCalendarPosition();
-  if($('#page').classList.contains('open')&&t.mid) openMatter(t.mid);
+  var parent=nav6138DossierContext();
+  vib(t.done?[10,40,14]:8);save();renderPreservingCalendarPosition();
+  if(parent)nav6138RestoreDossier(parent);
   toast((t.done?'Выполнено':'Возвращено в работу')+' · '+t.title.slice(0,32));
 }
 
@@ -3740,13 +3739,15 @@ function saveHearingResult(){
     addJournal(t.mid,label,t.due||today(),'hearing-result',true);
   }
   var returnToStage=typeof stageWizardHearingIsEditing==='function'&&stageWizardHearingIsEditing(t);
+  var parent=nav6138DossierContext(),searchBack=nav6138SearchMatches();
   HR=null;vib([12,35,12]);save();
   if(returnToStage){
     renderPreservingCalendarPosition();
     stageWizardHearingAfterSave(t);
   }else{
     closeSheet();renderPreservingCalendarPosition();
-    if($('#page').classList.contains('open')&&t.mid)openMatter(t.mid);
+    if(parent)nav6138RestoreDossier(parent);
+    if(searchBack)nav6138ReturnSearch(searchBack);
   }
   toast(next?'Результат сохранён · следующее заседание создано':'Результат заседания сохранён');
   schedule();
@@ -4055,6 +4056,7 @@ function revealActiveTaskChip(){
   strip.scrollLeft=Math.max(0,target);
 }
 function renderTasks(){
+  var focusSearch=!!$('#q')&&document.activeElement===$('#q');
   var u=S.ui;
   if(['','late','today','week','later','nodue','done'].indexOf(u.taskChip)<0) u.taskChip='';
   if(['','task','hearing','meeting','deadline'].indexOf(u.taskType||'')<0) u.taskType='';
@@ -4079,7 +4081,7 @@ function renderTasks(){
   $('#sc-tasks').innerHTML=html;
   renderTaskList();
   requestAnimationFrame(revealActiveTaskChip);
-  if(u._sq){var el=$('#q');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}}
+  if(u._sq&&focusSearch){var el=$('#q');if(el){el.focus({preventScroll:true});el.setSelectionRange(el.value.length,el.value.length);}}
 }
 function taskFilter(){
   return taskProjectBase().filter(function(t){return taskTypeMatch(t,S.ui.taskType) && taskProjectMatch(t,S.ui.taskChip);});
@@ -5010,7 +5012,7 @@ function backupStatusText(){
    entry points only; existing tool handlers, backup and secure data remain. */
 function moreApprovedTool(key,title,caption,image,action){
   var act=action||'';
-  var attrs=act?' data-act="'+esc(act)+'"':'';
+  var attrs=act?' data-act="'+esc(act)+'"':' disabled aria-disabled="true"';
   return '<button type="button" class="more50-tool more50-tool-'+esc(key)+'"'+attrs+
     ' aria-label="'+esc(title)+': '+esc(caption)+'">'+
     '<span class="more50-tool-art" aria-hidden="true"><img src="'+esc(image)+'?v='+APP_BUILD+'" alt="" draggable="false"></span>'+
@@ -5048,7 +5050,7 @@ function renderMore(){
     '</button>'+
     '<div class="more50-section-heading" aria-label="Основные инструменты"><i></i><b>ОСНОВНЫЕ ИНСТРУМЕНТЫ</b><i></i></div>'+
     '<div class="more50-grid">'+
-      moreApprovedTool('agreement','Калькулятор соглашений','Расчёт гонорара','more-icon-agreement-v6490.webp','more50-agreement')+
+      moreApprovedTool('agreement','Калькулятор соглашений','В разработке','more-icon-agreement-v6490.webp','')+
       moreApprovedTool('deadlines','Калькулятор сроков','Расчёт сроков','more-icon-deadline-v6490.webp','deadline')+
       moreApprovedTool('templates','Шаблоны','Готовые задачи и планы работы','more-icon-templates-v6490.webp','templates')+
       moreApprovedTool('reminders','Напоминания','Сроки и уведомления','more-icon-reminders-v6490.webp','notify-sheet')+
@@ -5219,7 +5221,7 @@ function courts632BindPickers(page,f){
   if(search){search.addEventListener('input',filter);search.addEventListener('keydown',function(e){if(e.key==='Enter')e.preventDefault();});}
   buttons.forEach(function(b){b.addEventListener('click',function(){var field=f.elements.namedItem(p.dataset.picker);field.value=b.dataset.value;p.querySelector('.courts632-value').textContent=b.querySelector('.courts632-option-label').textContent;buttons.forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});p.open=false;summary.focus({preventScroll:true});field.dispatchEvent(new Event('input',{bubbles:true}));});});
  });
- page.addEventListener('click',function(e){if(!e.target.closest('.courts632-picker'))close(null);});
+ page.addEventListener('click',function(e){if(!e.target.closest('.courts632-picker')&&!e.target.closest('[data-act="courts73-back"]'))close(null);});
  page.addEventListener('keydown',function(e){if(e.key==='Escape'){var opened=pickers.find(function(p){return p.open;});if(opened){e.preventDefault();e.stopPropagation();close(null);opened.querySelector('summary').focus();}}});
  f.addEventListener('submit',function(){close(null);});
 }
@@ -5249,7 +5251,7 @@ function courts631PracticePage(){
  var f=page.querySelector('.courts631-form'),error=f.querySelector('.courts631-error');
  courts632BindPickers(page,f);
  f.addEventListener('input',function(){error.hidden=true;error.textContent='';});
- f.addEventListener('submit',function(e){e.preventDefault();var d=new FormData(f),law=String(d.get('law')||'').trim(),words=String(d.get('words')||'').trim();if(!law&&!words){error.textContent='Укажите статью закона или ключевые слова.';error.hidden=false;f.elements.law.focus();return;}var web=e.submitter&&e.submitter.value==='web',area=d.get('area'),stage=d.get('stage');var url=web?courts634WebPracticeUrl(law,words,area,stage):courts631PracticeUrl(law,words,area,stage);if(!url){error.textContent='Недопустимый фильтр. Выберите регион и инстанцию заново.';error.hidden=false;return;}if(!navigator.onLine){error.textContent='Нет подключения к интернету. Повторите поиск после восстановления связи.';error.hidden=false;return;}if(!window.confirm('Введённая статья и ключевые слова будут переданы '+(web?'Google':'СудАкту')+'. Не передавайте сведения о доверителях.'+(!web&&(area||stage)?' Поиск по федеральным судам; регион и инстанцию выберите на сайте.':web&&(area||stage)?' Регион и инстанция передаются как поисковые слова.':'')+' Продолжить?'))return;var a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.referrerPolicy='no-referrer';a.style.display='none';f.appendChild(a);try{a.click();}finally{a.remove();}});
+ f.addEventListener('submit',function(e){e.preventDefault();if(!navigation6137Allowed()||document.hidden||VAULT_LOCK_AFTER||backSwipeSurface()!==sh||!page.isConnected||Date.now()<SWIPE_CLICK_BLOCK_UNTIL)return;var d=new FormData(f),law=String(d.get('law')||'').trim(),words=String(d.get('words')||'').trim();if(!law&&!words){error.textContent='Укажите статью закона или ключевые слова.';error.hidden=false;f.elements.law.focus();return;}var web=e.submitter&&e.submitter.value==='web',area=d.get('area'),stage=d.get('stage');var url=web?courts634WebPracticeUrl(law,words,area,stage):courts631PracticeUrl(law,words,area,stage);if(!url){error.textContent='Недопустимый фильтр. Выберите регион и инстанцию заново.';error.hidden=false;return;}if(!navigator.onLine){error.textContent='Нет подключения к интернету. Повторите поиск после восстановления связи.';error.hidden=false;return;}if(!window.confirm('Введённая статья и ключевые слова будут переданы '+(web?'Google':'СудАкту')+'. Не передавайте сведения о доверителях.'+(!web&&(area||stage)?' Поиск по федеральным судам; регион и инстанцию выберите на сайте.':web&&(area||stage)?' Регион и инстанция передаются как поисковые слова.':'')+' Продолжить?'))return;var a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.referrerPolicy='no-referrer';a.style.display='none';f.appendChild(a);try{a.click();}finally{a.remove();}});
 }
 function courts73Page(route,title,subtitle,content,parent){
  var head='<header class="settings60-head"><button type="button" class="settings60-back" data-act="courts73-back" aria-label="Назад">'+ico('left','s')+'</button><span class="settings60-head-icon" aria-hidden="true"><img src="more-icon-courts-v6490.webp?v='+APP_BUILD+'" alt=""></span><div class="settings60-head-copy"><span class="settings60-overline">СУДЕБНЫЕ СЕРВИСЫ</span><h2>'+(/^(?:fsin-|fssp-)|^bailiff$/.test(route)?courts652Title(title):esc(title))+'</h2><p>'+esc(subtitle)+'</p></div></header>';
@@ -5387,15 +5389,15 @@ async function courts144Remove(id){
 var COURTS144_TOUCH=null;
 function courts144TouchStart(e){
  COURTS144_TOUCH=null;
- if(!unlocked||COURTS143_PENDING||!e.touches||e.touches.length!==1||!e.target.closest||backSwipeSurface()!==$('#sheet'))return;
+ if(!navigation6137Allowed()||!e.touches||e.touches.length!==1||!e.target.closest||backSwipeSurface()!==$('#sheet'))return;
  var card=e.target.closest('#sheet.courts139-mine-sheet .courts141-card'),page=courts144Page();
  if(!card||!page||!page.contains(card)||e.target.closest('.courts144-delete-row,.courts144-edit')||card.closest('.courts144-editing'))return;
  var t=e.touches[0];if(t.clientX<=44)return; // preserve the system/back edge gesture
- COURTS144_TOUCH={card:card,page:page,x:t.clientX,y:t.clientY,horizontal:false,revealed:card.classList.contains('courts144-revealed')};
+ COURTS144_TOUCH={card:card,page:page,x:t.clientX,y:t.clientY,horizontal:false,session:SESSION_KEY,revealed:card.classList.contains('courts144-revealed')};
 }
 function courts144TouchMove(e){
  var g=COURTS144_TOUCH;if(!g)return;
- if(!e.touches||e.touches.length!==1){COURTS144_TOUCH=null;return;}
+ if(!navigation6137Allowed()||g.session!==SESSION_KEY||!g.card.isConnected||g.page!==courts144Page()||backSwipeSurface()!==$('#sheet')||!e.touches||e.touches.length!==1){COURTS144_TOUCH=null;return;}
  var t=e.touches[0],dx=t.clientX-g.x,dy=t.clientY-g.y;
  if(!g.horizontal){
   if(Math.abs(dy)>13&&Math.abs(dy)>Math.abs(dx)*1.05){COURTS144_TOUCH=null;return;}
@@ -5406,7 +5408,7 @@ function courts144TouchMove(e){
 }
 function courts144TouchEnd(e){
  var g=COURTS144_TOUCH;COURTS144_TOUCH=null;
- if(!g||!g.horizontal||!e.changedTouches||e.changedTouches.length!==1||!g.card.isConnected||g.page!==courts144Page())return;
+ if(!g||!navigation6137Allowed()||g.session!==SESSION_KEY||backSwipeSurface()!==$('#sheet')||!e.changedTouches||e.changedTouches.length!==1||!g.card.isConnected||g.page!==courts144Page()||Date.now()<SWIPE_CLICK_BLOCK_UNTIL)return;
  var t=e.changedTouches[0],dx=t.clientX-g.x,dy=t.clientY-g.y;
  if(Math.abs(dx)<44||Math.abs(dx)<Math.abs(dy)*1.35||Math.abs(dy)>70)return;
  if(dx<0){courts144CloseReveals(g.page);g.card.classList.add('courts144-revealed');}
@@ -5612,7 +5614,7 @@ function courts62Parent(route){return String(route||'').replace(/\|cases-(active
 function courts62CountRow(route,mode,count){var title=mode==='archive'?'Архивные дела':'Текущие дела';return '<button type="button" class="courts146-row" data-act="courts62-list" data-v="'+esc(route+'|cases-'+mode)+'" aria-label="'+esc(title+': '+count)+'"><span class="courts146-row-icon">'+courts146Icon(mode==='archive'?'archive':'folder')+'</span><span class="courts146-row-copy">'+title+'</span><b class="courts146-count">'+count+'</b>'+ico('chev','s')+'</button>';}
 function courts62Capture(page){return {scroll:$('#sheet').scrollTop,panels:Array.from(page.querySelectorAll('.courts146-detail>details')).map(function(d){return d.open;})};}
 function courts62Restore(snapshot){if(!snapshot)return;var page=$('#sheet .courts73-page');if(!page)return;Array.from(page.querySelectorAll('.courts146-detail>details')).forEach(function(d,i){if(typeof snapshot.panels[i]==='boolean')d.open=snapshot.panels[i];});$('#sheet').scrollTop=snapshot.scroll||0;}
-function courts62OpenList(route){var page=$('#sheet.open .courts73-page'),mode=courts62Mode(route);if(!unlocked||!page||!mode||page.dataset.route!==courts62Parent(route))return;var snapshot=courts62Capture(page);courts73Open(route);var next=$('#sheet .courts73-page');if(next)next._court62ParentSnapshot=snapshot;}
+function courts62OpenList(route){var page=$('#sheet.open .courts73-page'),mode=courts62Mode(route);if(!unlocked||!page||!mode||page.dataset.route!==courts62Parent(route))return;var snapshot=nav6139CourtSnapshot(page);courts73Open(route);var next=$('#sheet .courts73-page');if(next)next._nav6139Parent=snapshot;}
 /* 6.4 — local, court-scoped search and category/sort controls. No database writes. */
 function courts64Type(m){return Object.prototype.hasOwnProperty.call(MATTER_TYPES,m.type)?m.type:'other';}
 function courts64Label(m){return m.title||m.client||m.number||'Дело';}
@@ -5748,13 +5750,13 @@ function courts146Detail(c,route){
  var content='<div class="courts146-detail">'+hero+courts146Panel('phone','Контактная информация',contact)+courts146Panel('tools','Судебные инструменты',tools)+courts146Panel('brief','Мои дела в этом суде',practice)+'</div>';
  courts73Page(route,'Суд','Сведения и инструменты',content,parent);$('#sheet').classList.add('courts139-mine-sheet','courts146-detail-sheet');
 }
-function courts146Editor(route,scope){var c=courts146Court(route);if(!c)return;scope=scope==='contacts'||scope==='notes'?scope:'all';var p=courts147DisplayProfile(c[0]);var scroll=$('#sheet').scrollTop,buildings=courts152Buildings(c),own=courts146Profile(c[0]);var fields=COURTS146_FIELDS.slice(0,8).map(function(f,i){if(scope==='contacts'&&i>=5||scope==='notes'&&i<5)return '';if(buildings.length&&i<3&&!own[f[0]]&&!(c[0]==='supreme'&&i===1))return ''; var multi=i===0||i>=4;return '<label class="courts146-field"><span>'+esc(buildings.length&&i<3&&!(c[0]==='supreme'&&i===1)?'Ранее уточнённые сведения: '+f[1]:f[0]==='office'?(p.officeLabel||f[1]):f[0]==='reception'?(p.receptionLabel||f[1]):f[1])+'</span>'+((f[0]==='contacts'||f[0]==='comments')?'<small>Разделяйте отдельные записи пустой строкой.</small>':'')+(multi?'<textarea id="court146-'+f[0]+'" maxlength="'+f[2]+'" rows="'+(i>=5?4:2)+'">'+esc(p[f[0]]||'')+'</textarea>':'<input id="court146-'+f[0]+'" maxlength="'+f[2]+'" type="'+(i===3?'email':i===1||i===2?'tel':'text')+'" value="'+esc(p[f[0]]||'')+'" autocomplete="off">')+'</label>';}).join('');if(buildings.length&&scope!=='notes')fields=buildings.map(function(b){return '<section class="courts152-building courts152-edit-building"><h4>'+esc(b.title)+'</h4><label class="courts146-field"><span>Адрес здания</span><textarea rows="2" maxlength="500" id="court146-'+b.key+'address">'+esc(b.address)+'</textarea></label><label class="courts146-field"><span>'+esc(b.label||'Телефон здания')+'</span><input type="tel" maxlength="120" id="court146-'+b.key+'phone" value="'+esc(b.phone)+'"></label></section>';}).join('')+fields;courts73Page(route,scope==='notes'?'Личные заметки':'Сведения суда',scope==='contacts'?'Контактная информация':'Личные данные и заметки','<div class="courts146-detail"><div class="courts146-panel courts146-form"><h3>'+esc(c[1])+'</h3><p class="courts146-help">Сведения сохраняются только в защищённой базе. Вносите проверенные контакты. Они не меняют официальный справочник.</p>'+fields+'</div><button class="settings60-gold-action courts146-edit" type="button" data-act="courts146-save" data-v="'+esc(route)+'">Сохранить сведения</button></div>',route);$('#sheet').classList.add('courts139-mine-sheet','courts146-detail-sheet');$('#sheet .courts73-page').dataset.detailMode='edit';$('#sheet .courts73-page').dataset.editScope=scope;$('#sheet .courts73-page').dataset.returnScroll=scroll;}
+function courts146Editor(route,scope){var c=courts146Court(route);if(!c)return;scope=scope==='contacts'||scope==='notes'?scope:'all';var p=courts147DisplayProfile(c[0]);var parentSnapshot=nav6139CourtSnapshot($('#sheet.open .courts73-page'));var scroll=$('#sheet').scrollTop,buildings=courts152Buildings(c),own=courts146Profile(c[0]);var fields=COURTS146_FIELDS.slice(0,8).map(function(f,i){if(scope==='contacts'&&i>=5||scope==='notes'&&i<5)return '';if(buildings.length&&i<3&&!own[f[0]]&&!(c[0]==='supreme'&&i===1))return ''; var multi=i===0||i>=4;return '<label class="courts146-field"><span>'+esc(buildings.length&&i<3&&!(c[0]==='supreme'&&i===1)?'Ранее уточнённые сведения: '+f[1]:f[0]==='office'?(p.officeLabel||f[1]):f[0]==='reception'?(p.receptionLabel||f[1]):f[1])+'</span>'+((f[0]==='contacts'||f[0]==='comments')?'<small>Разделяйте отдельные записи пустой строкой.</small>':'')+(multi?'<textarea id="court146-'+f[0]+'" maxlength="'+f[2]+'" rows="'+(i>=5?4:2)+'">'+esc(p[f[0]]||'')+'</textarea>':'<input id="court146-'+f[0]+'" maxlength="'+f[2]+'" type="'+(i===3?'email':i===1||i===2?'tel':'text')+'" value="'+esc(p[f[0]]||'')+'" autocomplete="off">')+'</label>';}).join('');if(buildings.length&&scope!=='notes')fields=buildings.map(function(b){return '<section class="courts152-building courts152-edit-building"><h4>'+esc(b.title)+'</h4><label class="courts146-field"><span>Адрес здания</span><textarea rows="2" maxlength="500" id="court146-'+b.key+'address">'+esc(b.address)+'</textarea></label><label class="courts146-field"><span>'+esc(b.label||'Телефон здания')+'</span><input type="tel" maxlength="120" id="court146-'+b.key+'phone" value="'+esc(b.phone)+'"></label></section>';}).join('')+fields;courts73Page(route,scope==='notes'?'Личные заметки':'Сведения суда',scope==='contacts'?'Контактная информация':'Личные данные и заметки','<div class="courts146-detail"><div class="courts146-panel courts146-form"><h3>'+esc(c[1])+'</h3><p class="courts146-help">Сведения сохраняются только в защищённой базе. Вносите проверенные контакты. Они не меняют официальный справочник.</p>'+fields+'</div><button class="settings60-gold-action courts146-edit" type="button" data-act="courts146-save" data-v="'+esc(route)+'">Сохранить сведения</button></div>',route);$('#sheet').classList.add('courts139-mine-sheet','courts146-detail-sheet');$('#sheet .courts73-page').dataset.detailMode='edit';$('#sheet .courts73-page').dataset.editScope=scope;$('#sheet .courts73-page').dataset.returnScroll=scroll;$('#sheet .courts73-page')._nav6139Parent=parentSnapshot;}
 var COURTS146_PENDING=false;
-async function courts146Save(route){if(COURTS146_PENDING||COURTS143_PENDING||!unlocked||!SESSION_KEY||SETTINGS60_LOCK_PENDING)return false;var c=courts146Court(route),page=$('#sheet .courts73-page');if(!c||!page||page.dataset.detailMode!=='edit'||page.dataset.route!==route)return false;var p=Object.assign({},courts146Profile(c[0]));COURTS146_FIELDS.forEach(function(f){var el=$('#court146-'+f[0]);if(!el)return;var val=el.value.trim().slice(0,f[2]);var original=COURTS147_PUBLIC[c[0]]&&COURTS147_PUBLIC[c[0]][f[0]],match=/^building([1-4])(address|phone)$/.exec(f[0]);if(match){var building=(COURTS152_BUILDINGS[c[0]]||[])[Number(match[1])-1];original=building&&building[match[2]];if(building&&match[2]==='phone'&&building.legacy&&p[building.legacy])original=p[building.legacy];}if(val&&val!==original)p[f[0]]=val;else delete p[f[0]];});var old=S.courtProfiles||{},next=Object.assign({},old);if(Object.keys(p).length)next[c[0]]=p;else delete next[c[0]];var state=S,key=SESSION_KEY,button=page.querySelector('[data-act="courts146-save"]');COURTS146_PENDING=true;if(button)button.disabled=true;S.courtProfiles=next;try{var ok=await flushSave();if(S!==state||SESSION_KEY!==key||!unlocked)return false;if(!ok){S.courtProfiles=old;mem=clone(S);await flushSave();if(unlocked&&S===state)toast('Не удалось сохранить сведения. Повторите действие.');return false;}if($('#sheet .courts73-page')===page){var y=Number(page.dataset.returnScroll)||0;courts73Open(route);$('#sheet').scrollTop=y;}toast('Сведения суда сохранены');return true;}finally{COURTS146_PENDING=false;if(button&&button.isConnected)button.disabled=false;}}
+async function courts146Save(route){if(COURTS146_PENDING||COURTS143_PENDING||!unlocked||!SESSION_KEY||SETTINGS60_LOCK_PENDING)return false;var c=courts146Court(route),page=$('#sheet .courts73-page');if(!c||!page||page.dataset.detailMode!=='edit'||page.dataset.route!==route)return false;var p=Object.assign({},courts146Profile(c[0]));COURTS146_FIELDS.forEach(function(f){var el=$('#court146-'+f[0]);if(!el)return;var val=el.value.trim().slice(0,f[2]);var original=COURTS147_PUBLIC[c[0]]&&COURTS147_PUBLIC[c[0]][f[0]],match=/^building([1-4])(address|phone)$/.exec(f[0]);if(match){var building=(COURTS152_BUILDINGS[c[0]]||[])[Number(match[1])-1];original=building&&building[match[2]];if(building&&match[2]==='phone'&&building.legacy&&p[building.legacy])original=p[building.legacy];}if(val&&val!==original)p[f[0]]=val;else delete p[f[0]];});var old=S.courtProfiles||{},next=Object.assign({},old);if(Object.keys(p).length)next[c[0]]=p;else delete next[c[0]];var state=S,key=SESSION_KEY,button=page.querySelector('[data-act="courts146-save"]');COURTS146_PENDING=true;if(button)button.disabled=true;S.courtProfiles=next;try{var ok=await flushSave();if(S!==state||SESSION_KEY!==key||!unlocked)return false;if(!ok){S.courtProfiles=old;mem=clone(S);await flushSave();if(unlocked&&S===state)toast('Не удалось сохранить сведения. Повторите действие.');return false;}if($('#sheet .courts73-page')===page){var y=Number(page.dataset.returnScroll)||0,snapshot=page._nav6139Parent;courts73Open(route);if(!nav6139RestoreCourt(snapshot))$('#sheet').scrollTop=y;}toast('Сведения суда сохранены');return true;}finally{COURTS146_PENDING=false;if(button&&button.isConnected)button.disabled=false;}}
 async function courts146Copy(field){var page=$('#sheet .courts73-page'),c=page&&courts146Court(page.dataset.route);if(!c)return;var match=/^building([1-4])(address|email)$/.exec(field),text;if(match){var building=courts152Buildings(c)[Number(match[1])-1];text=building&&building[match[2]];}else if(['address','email'].indexOf(field)>=0){text=courts147DisplayProfile(c[0])[field];}else return;if(!text)return;try{await navigator.clipboard.writeText(text);toast('Скопировано');}catch(e){toast('Не удалось скопировать. Выделите текст вручную.');}}
 var COURTS146_RETURN=null;
-function courts146Action(kind,id){var page=$('#sheet.open .courts73-page'),route=page&&page.dataset.route,c=route&&courts146Court(route),mode=courts62Mode(route);if(!c||!unlocked||kind!=='matter'||!mode)return;var m=matter(id);if(!m||!courts62Matters(c,mode).some(function(x){return sameRecordId(x.id,m.id);}))return;var back={state:S,route:route,scroll:$('#sheet').scrollTop,kind:kind,mid:m.id,parentSnapshot:page._court62ParentSnapshot,listState:courts64State(page)};closeSheet();openMatter(m.id);COURTS146_RETURN=back;}
-function courts146Return(back){COURTS146_RETURN=null;if(!back||!unlocked||back.state!==S)return false;closeAll();courts73Open(back.route);var page=$('#sheet .courts73-page');if(page&&back.parentSnapshot)page._court62ParentSnapshot=back.parentSnapshot;if(page&&page.classList.contains('courts64-page'))courts64Restore(page,back.listState);$('#sheet').scrollTop=back.scroll||0;return true;}
+function courts146Action(kind,id){var page=$('#sheet.open .courts73-page'),route=page&&page.dataset.route,c=route&&courts146Court(route),mode=courts62Mode(route);if(!c||!unlocked||kind!=='matter'||!mode)return;var m=matter(id);if(!m||!courts62Matters(c,mode).some(function(x){return sameRecordId(x.id,m.id);}))return;var back={state:S,route:route,scroll:$('#sheet').scrollTop,kind:kind,mid:m.id,parentSnapshot:page._court62ParentSnapshot,listState:courts64State(page),snapshot:nav6139CourtSnapshot(page)};closeSheet();openMatter(m.id);COURTS146_RETURN=back;}
+function courts146Return(back){COURTS146_RETURN=null;if(!back||!unlocked||back.state!==S)return false;closeAll();courts73Open(back.route);var page=$('#sheet .courts73-page');if(nav6139RestoreCourt(back.snapshot))return true;if(page&&back.parentSnapshot)page._court62ParentSnapshot=back.parentSnapshot;if(page&&page.classList.contains('courts64-page'))courts64Restore(page,back.listState);$('#sheet').scrollTop=back.scroll||0;return true;}
 
 /* 6.16 — Arbitration resources: same approved marble, cards and gold artwork. */
 function courts619ResourceCards(route,title,rows){
@@ -5906,7 +5908,7 @@ function courts622BindSuggestions(page){
  items.forEach(function(item){var b=document.createElement('button');b.type='button';b.className='courts622-suggestion';b.textContent=item.label+(item.district?' · '+item.district+' район':'');b.addEventListener('click',function(){if(kind==='city'&&courts620City(city.value)!==courts620City(item.label)){street.value='';page.querySelector('#courts620-house').value='';}field.value=item.label;if(kind==='city')district.value=item.district||'';page.querySelector('#courts620-result').textContent='';hide();});list.appendChild(b);});list.hidden=false;}
  city.addEventListener('input',function(){district.value='';street.value='';page.querySelector('#courts620-house').value='';});
  [[city,'city'],[street,'street']].forEach(function(pair){pair[0].addEventListener('input',function(){show(pair[0],pair[1]);});pair[0].addEventListener('focus',function(){show(pair[0],pair[1]);});});
- page.addEventListener('click',function(e){if(!e.target.closest('.courts622-autocomplete'))hide();});page.addEventListener('keydown',function(e){if(e.key==='Escape')hide();});page.querySelector('.courts620-form').addEventListener('submit',hide);
+ page.addEventListener('click',function(e){if(!e.target.closest('.courts622-autocomplete')&&!e.target.closest('[data-act="courts73-back"]'))hide();});page.addEventListener('keydown',function(e){if(e.key==='Escape'&&page.querySelector('.courts622-suggestions:not([hidden])')){e.preventDefault();e.stopPropagation();hide();}});page.querySelector('.courts620-form').addEventListener('submit',hide);
 }
 function courts620Form(){return '<section class="courts146-panel courts620-panel"><div class="courts146-title"><span class="courts146-section-icon">'+courts146Icon('pin')+'</span><h3>Ивановская область</h3></div><div class="courts146-panel-body"><p class="courts620-note">Локальный поиск · неполная база. Учтены акты: 17-ОЗ, 78-ОЗ (22.12.2023), 42-ОЗ (01.10.2025), 58-ОЗ (19.11.2025). Состав источников: 28.11.2026. Полнота и действующая редакция всех границ не подтверждены.</p><form class="courts620-form"><div class="courts622-autocomplete"><label>Населённый пункт<input id="courts620-city" placeholder="Например, Кинешма" autocomplete="off" spellcheck="false"></label><div id="courts622-city-suggestions" class="courts622-suggestions" hidden></div></div><label>Район (при совпадении названий или поиск по району)<input id="courts620-district" placeholder="Необязательно" autocomplete="off"></label><div class="courts622-autocomplete"><label>Улица<input id="courts620-street" placeholder="Например, ул. Советская" autocomplete="off" spellcheck="false"></label><div id="courts622-street-suggestions" class="courts622-suggestions" hidden></div></div><label>Номер дома<input id="courts620-house" placeholder="12А, 12/1, 12 корп. 2" autocomplete="off" spellcheck="false"></label><button class="settings60-gold-action" type="submit">Найти суд</button></form><div id="courts620-result" aria-live="polite"></div></div></section>';}
 var COURTS623_JUR_RETURN=null;
@@ -5922,7 +5924,7 @@ function courts619JurisdictionPage(){
  if(saved&&saved.state===S&&unlocked){['city','street','house','district'].forEach(function(k){page.querySelector('#courts620-'+k).value=saved[k];});if(saved.result)courts620Result(page);$('#sheet').scrollTop=saved.scroll;}
 }
 function courts73Open(route){
- var from=$('#sheet .courts73-page');if(from&&from.dataset.route==='jurisdiction'&&/^court:[a-z0-9-]+\|jurisdiction$/.test(route)){COURTS623_JUR_RETURN={state:S,result:!!from.querySelector('#courts620-result').textContent,scroll:$('#sheet').scrollTop};['city','street','house','district'].forEach(function(k){COURTS623_JUR_RETURN[k]=from.querySelector('#courts620-'+k).value;});}else if(route!=='jurisdiction'&&!/^court:[a-z0-9-]+\|jurisdiction(?:\||$)/.test(route))COURTS623_JUR_RETURN=null;
+ var from=$('#sheet.open .courts73-page');if(from&&from.dataset.route==='jurisdiction'&&/^court:[a-z0-9-]+\|jurisdiction$/.test(route)){COURTS623_JUR_RETURN={state:S,result:!!from.querySelector('#courts620-result').textContent,scroll:$('#sheet').scrollTop};['city','street','house','district'].forEach(function(k){COURTS623_JUR_RETURN[k]=from.querySelector('#courts620-'+k).value;});}else if(route!=='jurisdiction'&&!/^court:[a-z0-9-]+\|jurisdiction(?:\||$)/.test(route))COURTS623_JUR_RETURN=null;
  if(from&&/^(world|world-general)$/.test(from.dataset.route)&&String(route).startsWith('court:')&&String(route).split('|')[1]===from.dataset.route)COURTS613_WORLD_RETURN=courts613CaptureWorld(from);
  else if(!String(route).startsWith('court:')&&!/^(world|world-general)$/.test(route))COURTS613_WORLD_RETURN=null;
  COURTS146_RETURN=null;
@@ -5964,33 +5966,87 @@ function courts73Open(route){
  if(row)courts73Page(route,row[1],row[2],courts73Section('Доступные ресурсы',COURTS73_RESOURCES[route])+'<p class="courts73-foot">Информация открывается на внешнем сайте. Данные из карточек дел не передаются.</p>','home');
 }
 function courts148OpenContacts(route){
- var c=courts146Court(route);if(!c||!unlocked)return;
- courts73Open(route);var sh=$('#sheet'),panel=sh&&sh.querySelector('.courts148-contacts-panel');if(!panel)return;
+ var c=courts146Court(route);if(!c||!navigation6137Allowed())return;
+ var sh=$('#sheet'),current=sh.querySelector('.courts73-page');
+ if(!current||current.dataset.route!==route||current.dataset.detailMode==='edit')courts644Navigate(route);
+ var panel=sh.querySelector('.courts148-contacts-panel');if(!panel)return;
  panel.open=true;var top=panel.getBoundingClientRect().top-sh.getBoundingClientRect().top;
  sh.scrollTop=Math.max(0,sh.scrollTop+top-80);
 }
 /* 6.44: restore the immediate parent, its search and scroll in memory only. */
-function courts644Navigate(route){
- var sh=$('#sheet'),old=sh.querySelector('.courts73-page'),snapshot=null;
- if(old&&old.dataset.route){
-  var field=old.querySelector('input[type=search]');
-  snapshot={route:old.dataset.route,q:field?field.value:null,y:sh.scrollTop,up:old._fsin642Back||null,opened:Array.from(old.querySelectorAll('.courts612-district[open]')).map(function(x){return x.dataset.district;})};
+/* 6.140: forms on court-service routes are restored from plain values in RAM.
+   Never persist these queries or reuse markup from an earlier page. */
+function nav6140CourtForm(page){
+ var route=page.dataset.route,values={};
+ if(route==='practice'){
+  var form=page.querySelector('.courts631-form');if(!form)return null;
+  ['law','words','area','stage'].forEach(function(k){values[k]=form.elements.namedItem(k).value;});
+  return {route:route,values:values};
  }
+ if(route==='jurisdiction'){
+  ['city','street','house','district'].forEach(function(k){values[k]=page.querySelector('#courts620-'+k).value;});
+  return {route:route,values:values,result:!!page.querySelector('#courts620-result').textContent};
+ }
+ return null;
+}
+function nav6140RestoreCourtForm(page,snapshot){
+ if(!snapshot||page.dataset.route!==snapshot.route)return;
+ var values=snapshot.values;
+ if(snapshot.route==='practice'){
+  var form=page.querySelector('.courts631-form');if(!form)return;
+  ['law','words'].forEach(function(k){form.elements.namedItem(k).value=values[k];});
+  ['area','stage'].forEach(function(k){
+   var picker=form.querySelector('.courts632-picker[data-picker="'+k+'"]');
+   var options=Array.from(picker.querySelectorAll('.courts632-option'));
+   var selected=options.find(function(b){return b.dataset.value===values[k];})||options[0];
+   form.elements.namedItem(k).value=selected.dataset.value;
+   picker.querySelector('.courts632-value').textContent=selected.querySelector('.courts632-option-label').textContent;
+   options.forEach(function(b){b.setAttribute('aria-pressed',String(b===selected));});
+  });
+ }else if(snapshot.route==='jurisdiction'){
+  ['city','street','house','district'].forEach(function(k){page.querySelector('#courts620-'+k).value=values[k];});
+  if(snapshot.result)courts620Result(page);else page.querySelector('#courts620-result').textContent='';
+ }
+}
+function nav6139CourtSnapshot(page){
+ if(!page||!unlocked)return null;
+ var field=page.querySelector('input[type=search]');
+ return {state:S,session:SESSION_KEY,route:page.dataset.route,scroll:$('#sheet').scrollTop,
+  search:field?{id:field.id,value:field.value}:null,form:nav6140CourtForm(page),
+  panels:Array.from(page.querySelectorAll('details')).map(function(x){return x.open;}),
+  list:page.classList.contains('courts64-page')?courts64State(page):null,
+  parent:page._nav6139Parent||null,oldParent:page._fsin642Back||null,oldCourt:page._court62ParentSnapshot||null};
+}
+function nav6139RestoreCourt(snapshot){
+ var sh=$('#sheet'),page=sh.querySelector('.courts73-page');
+ if(!snapshot||!unlocked||snapshot.state!==S||snapshot.session!==SESSION_KEY||!sh.classList.contains('open')||!page||page.dataset.route!==snapshot.route)return false;
+ page._nav6139Parent=snapshot.parent;page._fsin642Back=snapshot.oldParent;page._court62ParentSnapshot=snapshot.oldCourt;
+ if(snapshot.list&&page.classList.contains('courts64-page'))courts64Restore(page,snapshot.list);
+ else if(snapshot.search){var field=page.querySelector('input[type=search]');if(field&&field.id===snapshot.search.id){field.value=snapshot.search.value;field.dispatchEvent(new Event('input',{bubbles:true}));}}
+ nav6140RestoreCourtForm(page,snapshot.form);
+ Array.from(page.querySelectorAll('details')).forEach(function(d,i){if(typeof snapshot.panels[i]==='boolean'&&!d.classList.contains('courts632-picker'))d.open=snapshot.panels[i];});
+ nav6138RestoreScroll(sh,snapshot.scroll,function(){return unlocked&&sh.classList.contains('open')&&sh.querySelector('.courts73-page')===page;});return true;
+}
+function courts644Navigate(route){
+ if(!navigation6137Allowed())return;
+ var sh=$('#sheet'),old=sh.querySelector('.courts73-page'),snapshot=nav6139CourtSnapshot(old);
  courts73Open(route);
  var next=sh.querySelector('.courts73-page');
- if(snapshot&&next&&next!==old&&next.dataset.parent===snapshot.route)next._fsin642Back=snapshot;
+ if(snapshot&&next&&next!==old&&next.dataset.parent===snapshot.route)next._nav6139Parent=snapshot;
 }
 function courts73Back(){
  var sh=$('#sheet'),page=sh.querySelector('.courts73-page');if(!page)return false;
- var parent=page.dataset.parent,snapshot=page._court62ParentSnapshot,fsinBack=page._fsin642Back;
+ var parent=page.dataset.parent,snapshot=page._nav6139Parent,legacy=page._court62ParentSnapshot,fsinBack=page._fsin642Back;
  if(!parent){closeSheet();return true;}
- courts73Open(parent);if(snapshot)courts62Restore(snapshot);
+ courts73Open(parent);
+ if(snapshot&&nav6139RestoreCourt(snapshot))return true;
+ if(legacy)courts62Restore(legacy);
  if(fsinBack&&fsinBack.route===parent){
   var restored=sh.querySelector('.courts73-page');
   if(restored&&restored.dataset.route===parent){
    var field=restored.querySelector('input[type=search]');
-   if(field&&fsinBack.q!==null){field.value=fsinBack.q;field.dispatchEvent(new Event('input'));}
-   restored.querySelectorAll('.courts612-district').forEach(function(d){d.open=(fsinBack.opened||[]).includes(d.dataset.district);});restored._fsin642Back=fsinBack.up||null;sh.scrollTop=fsinBack.y;requestAnimationFrame(function(){if(sh.querySelector('.courts73-page')===restored)sh.scrollTop=fsinBack.y;});
+   if(field&&fsinBack.q!==null){field.value=fsinBack.q;field.dispatchEvent(new Event('input',{bubbles:true}));}
+   restored.querySelectorAll('.courts612-district').forEach(function(d){d.open=(fsinBack.opened||[]).includes(d.dataset.district);});restored._fsin642Back=fsinBack.up||null;sh.scrollTop=fsinBack.y;
   }
  }
  return true;
@@ -6055,16 +6111,17 @@ function courts74ForgetReturn(){
 }
 function courts74ReadReturn(){
  var state=COURTS74_RETURN;
- if(!state||!courts74ValidRoute(state.route)||!Number.isFinite(state.at)||Date.now()-state.at>10*60*1000||state.at>Date.now()+60000){courts74ForgetReturn();return null;}
+ if(!state)return null;
+ if(state.session!==SESSION_KEY||state.state!==S||!courts74ValidRoute(state.route)||!Number.isFinite(state.at)||Date.now()-state.at>10*60*1000||state.at>Date.now()+60000){courts74ForgetReturn();return null;}
  return state;
 }
 function courts74RestoreReturn(){
- if(!unlocked||SETTINGS60_LOCK_PENDING)return false;
+ if(!navigation6137Allowed()||VAULT_LOCK_AFTER||document.hidden)return false;
  var state=courts74ReadReturn();if(!state||!state.leftAt||state.session!==SESSION_KEY||state.state!==S)return false;
  var sh=$('#sheet'), current=sh.querySelector('.courts73-page');
  var already=S.ui.tab==='more'&&sh.classList.contains('open')&&current&&current.dataset.route===state.route;
  S.ui.tab='more';
- if(!already){render();closeAll();courts73Open(state.route);}
+ if(!already){render();closeAll();courts73Open(state.route);nav6139RestoreCourt(state.snapshot);}
  var restored=sh.classList.contains('open')&&sh.querySelector('.courts73-page');
  if(!restored||restored.dataset.route!==state.route){courts74ForgetReturn();return false;}
  var offset=Math.max(0,Math.min(100000,Number(state.scroll)||0));
@@ -6075,7 +6132,7 @@ function courts74RestoreReturn(){
 function courts6117MarkDeparture(){
  var r=COURTS74_RETURN;if(!r||r.leftAt)return;
  var elapsed=Date.now()-r.at;
- if(r.session!==SESSION_KEY||r.state!==S||elapsed<0||elapsed>5000){courts74ForgetReturn();return;}
+ if(r.session!==SESSION_KEY||r.state!==S||elapsed<0||elapsed>5000||!r.page||!r.page.isConnected||backSwipeSurface()!==$('#sheet')||$('#sheet.open .courts73-page')!==r.page){courts74ForgetReturn();return;}
  r.leftAt=Date.now();
 }
 function courts6117CanResume(){
@@ -6093,17 +6150,23 @@ function courts74JustRestored(){
  var sh=$('#sheet');return !!(COURTS74_RESTORED_AT&&Date.now()-COURTS74_RESTORED_AT<3000&&S.ui.tab==='more'&&sh.classList.contains('open')&&sh.querySelector('.courts73-page'));
 }
 document.addEventListener('click',function(e){
- if(!unlocked||SETTINGS60_LOCK_PENDING||Date.now()<SWIPE_CLICK_BLOCK_UNTIL)return;
  var sh=$('#sheet'), page=sh.querySelector('.courts73-page');
- var link=e.target.closest&&e.target.closest('a[target="_blank"]');
- if(link&&page&&sh.classList.contains('open')&&page.contains(link)&&courts74ValidRoute(page.dataset.route)&&/^https:\/\//.test(link.href)){
-   if(!navigator.onLine){e.preventDefault();courts74ForgetReturn();toast('Нет подключения к интернету. Повторите после восстановления связи.');return;}
-   COURTS74_RETURN={route:page.dataset.route,scroll:sh.scrollTop||0,at:Date.now(),session:SESSION_KEY,state:S,leftAt:0};
-   COURTS74_RESTORED_AT=0;
-   return; // native link navigation, with noopener/noreferrer unchanged
+ var link=e.target.closest&&e.target.closest('a[href]');
+ // The native default action must be cancelled, not merely ignored, when a
+ // link is hit by the trailing tap of a swipe or through an inactive overlay.
+ if(link&&page&&page.contains(link)){
+   if(e.defaultPrevented||!navigation6137Allowed()||VAULT_LOCK_AFTER||document.hidden||backSwipeSurface()!==sh||!sh.classList.contains('open')||Date.now()<SWIPE_CLICK_BLOCK_UNTIL){
+     e.preventDefault();e.stopImmediatePropagation();courts74ForgetReturn();return;
+   }
+   if(link.target==='_blank'&&/^https:\/\//.test(link.href)&&courts74ValidRoute(page.dataset.route)){
+     if(!navigator.onLine){e.preventDefault();courts74ForgetReturn();toast('Нет подключения к интернету. Повторите после восстановления связи.');return;}
+     COURTS74_RETURN={route:page.dataset.route,scroll:sh.scrollTop||0,at:Date.now(),session:SESSION_KEY,state:S,leftAt:0,page:page,snapshot:nav6139CourtSnapshot(page)};
+     COURTS74_RESTORED_AT=0;
+     return; // Native HTTPS navigation; no change to the lock policy.
+   }
  }
  // Continued interaction inside the app means no external return is pending.
- if(COURTS74_RETURN||courts74ReadReturn())courts74ForgetReturn();
+ if(COURTS74_RETURN)courts74ForgetReturn();
  COURTS74_RESTORED_AT=0;
 },true);
 
@@ -6314,9 +6377,57 @@ function render(){
   applyTheme();
   advUpgradeIconSurfaces(active);
 }
-var NAV_TABS=[];
-function go(tab,replaceHistory,transition,preserveCalendarDate){
+var NAV_TABS=[], NAV6138_SEARCH=null, NAV6138_QUICK=null;
+var NAV6138_FIELDS={tasks:['taskSeg','taskChip','taskType','q','_sq','taskGroupOpen'],matters:['matterCategory','matterScope','matterStatus','matterType','matterBasis','matterStage','matterSort','matterQ','matterSearchOpen','showArch'],cal:['calSel','calM','calView']};
+function nav6138CaptureTab(tab){
+  var fields={},screen=$('#sc-'+tab);
+  (NAV6138_FIELDS[tab]||[]).forEach(function(k){if(S.ui[k]!==undefined)fields[k]=clone(S.ui[k]);});
+  return {tab:tab,fields:fields,scroll:screen?screen.scrollTop:0,session:SESSION_KEY};
+}
+function nav6138RestoreScroll(el,y,valid){
+  if(!el||!valid())return;
+  var desired=Math.max(0,Number(y)||0);
+  el.scrollTop=Math.min(desired,Math.max(0,el.scrollHeight-el.clientHeight));
+  var assigned=el.scrollTop;
+  requestAnimationFrame(function(){if(el.isConnected&&valid()&&el.scrollTop===assigned)el.scrollTop=Math.min(desired,Math.max(0,el.scrollHeight-el.clientHeight));});
+}
+function nav6138DossierContext(){
+  var p=$('#page');return p&&p.classList.contains('open')&&p._navType==='matter'&&p._mid?{mid:p._mid,tab:p._matterTab||'general',scroll:p.scrollTop}:null;
+}
+function nav6138RestoreDossier(ctx){
+  if(!ctx||!matter(ctx.mid)||!unlocked)return false;
+  openMatter(ctx.mid,ctx.tab);var p=$('#page');
+  nav6138RestoreScroll(p,ctx.scroll,function(){return unlocked&&p.classList.contains('open')&&sameRecordId(p._mid,ctx.mid)&&p._matterTab===ctx.tab;});return true;
+}
+function nav6138CaptureSearch(){
+  return {query:GQ,tip:GSEARCH_TIP_HIDDEN,scroll:$('#gresults')?$('#gresults').scrollTop:0,session:SESSION_KEY,tab:S.ui.tab};
+}
+function nav6138SearchMatches(){
+  var c=NAV6138_SEARCH,sh=$('#sheet'),pg=$('#page');
+  if(!c||!unlocked||c.session!==SESSION_KEY||c.tab!==S.ui.tab)return null;
+  if(c.kind==='matter')return !sh.classList.contains('open')&&pg.classList.contains('open')&&pg._navType==='matter'&&sameRecordId(pg._mid,c.mid)?c:null;
+  if(!sh.classList.contains('open'))return null;
+  if(c.kind==='editor')return sh.classList.contains('task-editor-sheet')&&ED===c.draft?c:null;
+  if(c.kind==='result')return sh.classList.contains('hearing-result-sheet')&&HR===c.draft?c:null;
+  if(c.kind==='summary')return sh.classList.contains('hearing-result-sheet')&&sh.firstElementChild===c.node?c:null;
+  if(c.kind==='journal')return sh.classList.contains('journal-record-view-sheet')&&sh.firstElementChild===c.node?c:null;
+  return null;
+}
+function nav6138ReturnSearch(c){
+  if(!c||!unlocked||c.session!==SESSION_KEY||c.tab!==S.ui.tab)return false;
+  NAV6138_SEARCH=null;NAV6138_QUICK=null;closeAll();sheetGlobalSearch(c);return true;
+}
+function nav6138QuickBack(){
+  var c=NAV6138_QUICK,sh=$('#sheet');
+  if(!c||!unlocked||c.session!==SESSION_KEY||c.tab!==S.ui.tab||!sh.classList.contains('open'))return false;
+  if(!(c.draft&&c.draft===ED&&sh.classList.contains('task-editor-sheet'))&&!(c.node&&c.node===sh.firstElementChild&&sh.classList.contains('journal-premium-sheet')))return false;
+  NAV6138_QUICK=null;closeSheet();sheetQuickAdd();return true;
+}
+function go(tab,replaceHistory,transition,preserveCalendarDate,returnContext){
   var cur=S.ui.tab;
+  if(!['today','tasks','matters','cal','more'].includes(tab))return;
+  var leaving=tab!==cur&&!replaceHistory?nav6138CaptureTab(cur):null;
+  NAV6138_SEARCH=null;NAV6138_QUICK=null;
   /* 5.0.1297.37.1: tapping the Calendar navigation (including tapping
      its already-active icon) enters MONTH at the real local date.
      Switching Month/Week/Day inside Calendar never calls go(), and the
@@ -6336,15 +6447,21 @@ function go(tab,replaceHistory,transition,preserveCalendarDate){
     S.ui.matterQ='';
   }
   if(tab!==cur && !replaceHistory){
-    if(!NAV_TABS.length || NAV_TABS[NAV_TABS.length-1]!==cur) NAV_TABS.push(cur);
+    if(!NAV_TABS.length||NAV_TABS[NAV_TABS.length-1].tab!==cur)NAV_TABS.push(leaving);
+    else NAV_TABS[NAV_TABS.length-1]=leaving;
     if(NAV_TABS.length>12) NAV_TABS.shift();
   }
   TAB_TRANSITION=transition||'';
-  S.ui.tab = tab; S.ui.q=''; S.ui._sq=false; save(); render();
-  var e = $('#sc-'+tab); if(e) e.scrollTop = 0;
+  S.ui.tab=tab;S.ui.q='';S.ui._sq=false;
+  var restore=returnContext&&returnContext.tab===tab&&returnContext.session===SESSION_KEY;
+  if(restore)Object.assign(S.ui,returnContext.fields);
+  save();render();
+  var e=$('#sc-'+tab);if(e)nav6138RestoreScroll(e,restore?returnContext.scroll:0,function(){return unlocked&&S.ui.tab===tab;});
 }
 function appBack(){
-  if(VAULT_BUSY||SETTINGS60_LOCK_PENDING||VAULT_UNSAVED_LOCK||!unlocked)return;
+  if(!navigation6137Allowed())return;
+  if(COURTS74_RETURN)courts74ForgetReturn();
+  var suggestions=$('#sheet.open .courts622-suggestions:not([hidden])');if(suggestions){$('#sheet').querySelectorAll('.courts622-suggestions').forEach(function(x){x.hidden=true;x.textContent='';});vib(5);return true;}
   var practicePicker=$('#sheet.open .courts632-picker[open]');if(practicePicker){practicePicker.open=false;practicePicker.querySelector('summary').focus({preventScroll:true});vib(5);return true;}
   var courtMenu=$('#sheet.open .courts64-page .courts64-select.is-open');if(courtMenu){courts64CloseSelects(courtMenu.closest('.courts64-page'),'');vib(5);return true;}
   if(document.getElementById('settings67-dialog')){settings67DismissDialog();vib(5);return true;}
@@ -6401,6 +6518,9 @@ function appBack(){
     var cr=COURTS146_RETURN;
     if((sheet.classList.contains('open')&&sheet.classList.contains('task-editor-sheet')&&cr.editor===ED)||(!sheet.classList.contains('open')&&page.classList.contains('open')&&cr.mid&&String(page._mid)===String(cr.mid))){courts146Return(cr);vib(5);return true;}
   }
+  var searchBack=nav6138SearchMatches();
+  if(searchBack&&nav6138ReturnSearch(searchBack)){vib(5);return true;}
+  if(nav6138QuickBack()){vib(5);return true;}
   if(sheet.classList.contains('open')){ closeSheet(); vib(5); return true; }
   if(page.classList.contains('open')){
     if(page._navType==='report' && REPORT && REPORT.backToBackup){
@@ -6411,7 +6531,9 @@ function appBack(){
       SETTINGS57_CHILD_ACTIVE=fromSettings; vib(5); return true;
     }
     if(page._navType==='report' && REPORT && REPORT.back && matter(REPORT.back)){
-      openMatter(REPORT.back); vib(5); return true;
+      var backContext=REPORT.backContext;
+      if(!nav6138RestoreDossier(backContext))openMatter(REPORT.back);
+      vib(5);return true;
     }
     closeAll(); vib(5); return true;
   }
@@ -6419,7 +6541,9 @@ function appBack(){
     matterCategoryReset();save();renderMatters();var sc=document.getElementById('sc-matters');if(sc)sc.scrollTop=0;vib(5);return true;
   }
   if(NAV_TABS.length){
-    var prev=NAV_TABS.pop(); go(prev,true); vib(5); return true;
+    var prev=NAV_TABS.pop();
+    if(prev&&prev.session===SESSION_KEY){go(prev.tab,true,'',true,prev);vib(5);return true;}
+    NAV_TABS=[];
   }
   if(S.ui.tab!=='today'){ go('today',true); vib(5); return true; }
   return false;
@@ -6448,24 +6572,10 @@ function calendarEntryDate(){
     ? window.AdvokatCalendar.safeDate(S.ui.calSel,today()) : today();
 }
 function renderPreservingCalendarPosition(){
-  var screen=S.ui.tab==='cal'?$('#sc-cal'):null;
-  var scroll=screen?screen.scrollTop:0;
-  var selected=screen?S.ui.calSel:null;
-  var view=screen?S.ui.calView:null;
+  // The same preservation rule applies to every root list, not just Calendar.
+  var tab=S.ui.tab,screen=$('#sc-'+tab),scroll=screen?screen.scrollTop:0;
   render();
-  if(screen && S.ui.tab==='cal'){
-    // The editor does not change the selected day, even when its record is
-    // rescheduled to another date. Retain the period the user was reviewing.
-    S.ui.calSel=selected; S.ui.calView=view;
-    var target=$('#sc-cal');
-    if(target){
-      var restore=function(){
-        if(S.ui.tab!=='cal')return;
-        target.scrollTop=Math.min(scroll,Math.max(0,target.scrollHeight-target.clientHeight));
-      };
-      restore();requestAnimationFrame(restore);
-    }
-  }
+  if(screen)nav6138RestoreScroll(screen,scroll,function(){return unlocked&&S.ui.tab===tab;});
 }
 function calendarEditorCaseShortcut(t){
   if(S.ui.tab!=='cal'||!t||!t.id||!t.mid||!matter(t.mid))return '';
@@ -6915,7 +7025,7 @@ function drawEditor(preserveScroll){
     if(preserveScroll){
       var restoreScroll=function(){
         var body=$('#sheet .shbody');
-        if(!body)return;
+        if(!body||body!==editorBody||ED!==t||!editorSheet.classList.contains('open'))return;
         var max=Math.max(0,body.scrollHeight-body.clientHeight);
         body.scrollTop=Math.min(previousScroll,max);
       };
@@ -7055,12 +7165,14 @@ function saveTask(){
   var returnPage=$('#page');
   var returnContext=returnPage&&returnPage.classList.contains('open')&&returnPage._mid?
     {mid:returnPage._mid,tab:returnPage._matterTab||'general',scroll:returnPage.scrollTop}:null;
+  var searchBack=nav6138SearchMatches();
   save();closeSheet();renderPreservingCalendarPosition();
   if(returnContext && matter(returnContext.mid)){
     openMatter(returnContext.mid,returnContext.tab);
     $('#page').scrollTop=returnContext.scroll;
   }
   if(COURTS146_RETURN&&COURTS146_RETURN.editor===ED&&COURTS146_RETURN.state===S)courts146Return(COURTS146_RETURN);
+  else if(searchBack)nav6138ReturnSearch(searchBack);
   toast(hearing?'Заседание сохранено':(meeting?'Встреча сохранена':(ED.kind==='deadline'?'Срок сохранён':'Задача сохранена')));schedule();
 }
 
@@ -9635,11 +9747,13 @@ function saveMatter(){
       if(tt&&tt.mid===MED.id&&tt.kind==='hearing') normalizeHearingKindByMatter(tt,savedMatter);
     });
   }
-  if(S.ui.tab==='matters' && (wasNew || S.ui.matterCategory==='agreement' || S.ui.matterCategory==='assigned')){
+  var targetCategory=o.basis==='assigned'?'assigned':'agreement';
+  if(S.ui.tab==='matters'&&(wasNew||(['agreement','assigned'].includes(S.ui.matterCategory)&&S.ui.matterCategory!==targetCategory))){
     S.ui.matterCategory=o.basis==='assigned'?'assigned':'agreement';
     S.ui.matterScope='active';S.ui.matterBasis='';S.ui.matterQ='';S.ui.matterSearchOpen=false;
   }
-  save(); closeSheet(); if($('#page').classList.contains('open'))openMatter(MED.id); render(); toast('Дело сохранено');
+  var parent=nav6138DossierContext();
+  save();closeSheet();renderPreservingCalendarPosition();if(parent)nav6138RestoreDossier(parent);toast('Дело сохранено');
 }
 
 function addJournal(mid,text,date,type,silent){
@@ -9777,7 +9891,7 @@ function sheetJournal(mid){
     '<input type="hidden" id="j-mid" value="'+esc(mid)+'">'+
     '<button class="btn journal-premium-save" data-act="j-save"><span class="journal-premium-save-icon">'+ico('qe-save','s')+'</span><b>Добавить в журнал</b></button>'
   );
-  $('#sheet').classList.add('sheet-premium-form','journal-premium-sheet','journal-paper-v1259');
+  $('#sheet').classList.add('sheet-premium-form','journal-premium-sheet','journal-record-view-sheet','journal-paper-v1259');
   document.body.classList.add('journal-sheet-open');
   mountJournalPaperFoundation($('#sheet'));
   setTimeout(function(){decorateJournalPremiumControls();},0);
@@ -10725,7 +10839,7 @@ function tpl656Render(ctx){
 }
 function sheetTemplates(mid,locked){tpl656Render({mid:mid||'',locked:!!locked,route:'home',query:'',stack:[]});}
 function tpl656Go(route){var ctx=tpl656State();if(!ctx)return;ctx.stack.push({route:ctx.route,scroll:$('#sheet').scrollTop});ctx.route=route;tpl656Render(ctx);}
-function tpl656Back(){var ctx=tpl656State();if(!ctx)return false;var prev=ctx.stack.pop();if(!prev){closeSheet();return true;}ctx.route=prev.route;tpl656Render(ctx);$('#sheet').scrollTop=prev.scroll;return true;}
+function tpl656Back(){var ctx=tpl656State();if(!ctx)return false;var prev=ctx.stack.pop();if(!prev){closeSheet();return true;}ctx.route=prev.route;tpl656Render(ctx);var sh=$('#sheet'),page=sh.querySelector('.tpl656-page');nav6138RestoreScroll(sh,prev.scroll,function(){return unlocked&&tpl656State()===ctx&&sh.querySelector('.tpl656-page')===page;});return true;}
 /* 6.61: select work items, preserve case linkage, no invented dates. */
 function tpl661Draft(ctx,t){ctx.drafts=ctx.drafts||{};return ctx.drafts[t.key]||(ctx.drafts[t.key]={selected:t.items.map(function(_,j){return j;}),mid:ctx.mid||'',variant:''});}
 function tpl663Resolved(t,d){
@@ -10988,7 +11102,7 @@ function renderSearchPremiumTask(t){
 function renderSearchPremiumJournal(j){
   var m=matter(j.mid), meta=[fmtD(j.date,true)];
   if(m&&m.title) meta.push(m.title);
-  return '<button class="search-premium-result" data-act="journal-open" data-id="'+esc(j.mid||'')+'">'+
+  return '<button class="search-premium-result" data-act="journal-open" data-id="'+esc(j.mid||'')+'" data-v="'+esc(j.id)+'">'+
     '<span class="search-premium-result-ico tone-sand">'+ico('doc','s')+'</span>'+
     '<span class="search-premium-result-copy"><b>'+esc(j.text||'Запись в журнале')+'</b>'+
     '<small>'+esc(meta.join(' · '))+'</small>'+
@@ -11012,9 +11126,10 @@ function globalSearchApprovedHelper(){
     '<button type="button" class="g118-helper-close" data-act="global-search-clear-tip" aria-label="Закрыть подсказку">'+ico('xmark','s')+'</button>'+
   '</div>';
 }
-function sheetGlobalSearch(){
-  GQ='';
-  GSEARCH_TIP_HIDDEN=false;
+function sheetGlobalSearch(snapshot){
+  NAV6138_SEARCH=null;
+  GQ=snapshot?snapshot.query:'';
+  GSEARCH_TIP_HIDDEN=!!(snapshot&&snapshot.tip);
   openSheet('<section class="gs166 gs153">'+
     '<header class="gs166-head gs153-head">'+
       '<div class="gs166-head-copy gs153-head-copy"><h2>Глобальный поиск</h2><p><span>Доверители, номера дел, суды, статьи,</span><span>задачи и журнал.</span></p></div>'+
@@ -11026,7 +11141,7 @@ function sheetGlobalSearch(){
         '<input id="gq" placeholder="Введите запрос..." autocomplete="off" autocapitalize="off" spellcheck="false">'+
         '<button class="gs153-clear" id="gq-clear" type="button" data-act="global-search-clear-query" aria-label="Очистить поиск">'+ico('xmark','s')+'</button>'+
         '<span class="gs153-search-sep"></span>'+
-        '<button class="gs153-mic" type="button" data-act="global-search-mic" aria-label="Голосовой поиск">'+searchPremiumMicIcon()+'</button>'+
+        '<button class="gs153-mic" type="button" disabled aria-disabled="true" title="Голосовой поиск пока недоступен" aria-label="Голосовой поиск пока недоступен">'+searchPremiumMicIcon()+'</button>'+
       '</label>'+
     '</div>'+
     '<div class="gs166-tip gs153-info" id="gsearch-tip">'+
@@ -11063,7 +11178,9 @@ function sheetGlobalSearch(){
     '<footer class="gs166-footer gs153-footer"><span></span><img src="reminder-footer-scales-exact.png?v=5966" alt=""><span></span><b>ПРАВО И ПОРЯДОК</b></footer>'+
   '</section>');
   $('#sheet').classList.add('global-search-premium-v166-sheet');
+  $('#gq').value=GQ;if(GSEARCH_TIP_HIDDEN)$('#gsearch-tip').style.display='none';
   renderGlobalSearch();
+  if(snapshot){var results=$('#gresults');nav6138RestoreScroll(results,snapshot.scroll,function(){return unlocked&&$('#gresults')===results&&$('#sheet').classList.contains('open')&&$('#sheet').classList.contains('global-search-premium-v166-sheet');});}
 }
 function renderGlobalSearch(){
   var box=$('#gresults'); if(!box)return;
@@ -11074,7 +11191,7 @@ function renderGlobalSearch(){
   var q=(GQ||'').trim();
   if(shell) shell.classList.toggle('has-query',!!q);
   if(clearBtn) clearBtn.style.display=q?'flex':'none';
-  if(helper) helper.style.display=q?'none':'';
+  if(helper)helper.style.display=q||GSEARCH_TIP_HIDDEN?'none':'';
   if(examples) examples.style.display=q?'none':'';
   if(!q){ box.innerHTML=''; return; }
   var r=globalSearchData(q), n=r.m.length+r.t.length+r.j.length;
@@ -11312,6 +11429,7 @@ async function vaultReplaceState(data){
   var current=clone(S),rollback=await encryptObj(current,SESSION_KEY),payload=await encryptObj(next,SESSION_KEY);
   await decryptObj(rollback,SESSION_KEY);await decryptObj(payload,SESSION_KEY);
   var committed=await vaultCommit(payload,META,VAULT_REV,rollback);
+  NAV_TABS=[];NAV6138_SEARCH=null;NAV6138_QUICK=null;
   vaultAdoptCommit(committed);S=next;mem=clone(next);PERSIST_ERROR_NOTIFIED=false;
 }
 async function restoreBackupObject(obj,password){
@@ -11349,7 +11467,7 @@ function printHTML(title,sub,rows,foot,text){
     '<div class="ft">'+esc(foot||('Сформировано '+fmtD(today(),true)+(S.settings.name?' · '+S.settings.name:'')))+'</div>';
   $('#printarea').innerHTML = body;
   var back = $('#page').classList.contains('open') ? $('#page')._mid : '';
-  REPORT = { title:title, text:text||'', back:back };
+  REPORT = {title:title,text:text||'',back:back,backContext:nav6138DossierContext()};
   openPage('<div class="shhead"><button class="iconbtn" data-act="rep-back">'+ico('left')+'</button>'+
     '<div style="flex:1"></div>'+
     '<button class="iconbtn" data-act="rep-share">'+ico('share')+'</button>'+
@@ -12004,7 +12122,8 @@ function showIntro(){
 async function wipeAll(premiumConfirmed){
   if(premiumConfirmed!==true && !confirm('Удалить ВСЕ локальные данные: дела, задачи, дни участия и журнал? Рекомендуется сначала создать резервную копию.'))return;
   try{await clearSecureStorage();}catch(e){toast('Не удалось очистить защищённое хранилище. Перезапустите приложение.');return;}
-  S.settings.seen=false;S.ui.q='';S.ui.taskChip='';S.ui.taskType='';S.ui.showArch=false;S.ui.matterType='';S.ui.matterBasis='';S.ui.matterStage='';S.ui.matterScope='active';S.ui.matterStatus='';S.ui.matterSort='priority';S.ui.matterQ='';S.ui.matterSearchOpen=false;save();closeAll();go('today');toast('Все данные удалены');setTimeout(showIntro,320);
+  NAV_TABS=[];NAV6138_SEARCH=null;NAV6138_QUICK=null;
+  S.settings.seen=false;S.ui.q='';S.ui.taskChip='';S.ui.taskType='';S.ui.showArch=false;S.ui.matterType='';S.ui.matterBasis='';S.ui.matterStage='';S.ui.matterScope='active';S.ui.matterStatus='';S.ui.matterSort='priority';S.ui.matterQ='';S.ui.matterSearchOpen=false;save();closeAll();go('today',true);toast('Все данные удалены');setTimeout(showIntro,320);
 }
 
 /* 5.0.1297.18: opt-in calendar agenda QA day. Real data is never replaced.
@@ -12284,6 +12403,34 @@ function demo(){
    EVENTS
    ===================================================================== */
 var SWIPE_CLICK_BLOCK_UNTIL=0;
+/* 6.141: one active surface for delegated actions, including keyboard activation.
+   Do not intercept the browser's file picker/download or PIN keypad. */
+function nav6141ActionAllowed(el){
+  if(!el||!el.isConnected||el.closest('[inert], [disabled], [aria-disabled="true"]'))return false;
+  if(!unlocked||document.hidden||VAULT_UNSAVED_LOCK||VAULT_LOCK_AFTER||$('#lock').classList.contains('on'))return false;
+  if(VAULT_BUSY||SETTINGS60_LOCK_PENDING||vaultOtherBusy()){
+    var dialog=$('#settings67-dialog');
+    return !!(VAULT_BUSY&&!SETTINGS60_LOCK_PENDING&&dialog&&dialog.classList.contains('vault6110-backup-dialog')&&typeof dialog._vaultResolve==='function'&&dialog.contains(el));
+  }
+  var top=backSwipeSurface();
+  if(top){
+    if(top.contains(el))return true;
+    var paired={'premium-date-modal':'date-scrim','premium-time-modal':'time-scrim','premium-list-modal':'list-scrim','matter-finish-outcome-modal':'matter-finish-outcome-scrim','stage-hearings-overlay':'stage-hearings-veil'};
+    return !!(paired[top.id]&&el.id===paired[top.id]);
+  }
+  if(el.closest('#sheet,#page,#premium-date-modal,#premium-time-modal,#premium-list-modal,#matter-finish-outcome-modal,.premium-delete-confirm-root'))return false;
+  var sc=el.closest('.screen');return !sc||sc.id==='sc-'+S.ui.tab;
+}
+document.addEventListener('click',function(e){
+  var el=e.target.closest&&e.target.closest('[data-act]');
+  if(!el||nav6141ActionAllowed(el))return;
+  if(e.cancelable)e.preventDefault();e.stopImmediatePropagation();
+},true);
+document.addEventListener('click',function(e){
+ if(Date.now()>=SWIPE_CLICK_BLOCK_UNTIL)return;
+ if(e.cancelable)e.preventDefault();e.stopImmediatePropagation();
+ courts74ForgetReturn();COURTS74_RESTORED_AT=0;
+},true);
 document.addEventListener('click', function(ev){
   if(ev.__advokatClickHandled) return;
   ev.__advokatClickHandled=true;
@@ -12298,6 +12445,8 @@ document.addEventListener('click', function(ev){
     SETTINGS57_CHILD_ACTIVE=true;
   }
   matterActionReturnTrack(a,id,el);
+  var searchOrigin=el.closest('#sheet.global-search-premium-v166-sheet .search-premium-result')?nav6138CaptureSearch():null;
+  var quickOrigin=el.closest('#sheet.quick-sheet')&&['qa-hearing','qa-meeting','qa-deadline','qa-task','qa-journal','qa-call'].includes(a);
   if(el.classList.contains('quickitem')) vib(7);
   switch(a){
     /* navigation / dashboard */
@@ -12395,7 +12544,7 @@ document.addEventListener('click', function(ev){
     case 'list-search-clear': if(LIST_PICKER){LIST_PICKER.query='';renderPremiumListPicker();var ls=$('#premium-list-search');if(ls)ls.focus({preventScroll:true});}break;
     case 'list-matter-clear': clearPremiumMatterChoice();break;
     case 'list-close': closePremiumListPicker();break;
-    case 'journal-open': closeSheet(); if(matter(id))openMatter(id); break;
+    case 'journal-open': if(matter(id)){if(searchOrigin&&v)dossierJournalViewRecord(v,id);else{closeSheet();openMatter(id,'journal');}}break;
     case 'reschedule': {var ov=S.tasks.filter(function(t){return matterTaskVisible(t)&&!t.done&&t.kind==='task'&&t.due&&dd(t.due)<0;});if(!ov.length)break;if(confirm('Перенести '+ov.length+' просроченных задач на сегодня?')){ov.forEach(function(t){t.due=today();});save();render();toast('Перенесено задач: '+ov.length);}break;}
     case 'f-late': go('tasks');S.ui.taskSeg='open';S.ui.taskChip='late';S.ui.taskType='';save();renderTasks();break;
     case 'f-today': go('tasks');S.ui.taskSeg='open';S.ui.taskChip='today';S.ui.taskType='';save();renderTasks();break;
@@ -12405,7 +12554,7 @@ document.addEventListener('click', function(ev){
     case 'f-deadline': go('tasks');S.ui.taskSeg='open';S.ui.taskChip='';S.ui.taskType='deadline';save();renderTasks();break;
     case 'seg': S.ui.taskSeg=v;save();renderTasks();break;
     case 'chip': S.ui.taskChip=v;save();renderTasks();break;
-    case 'search': S.ui._sq=!S.ui._sq;if(!S.ui._sq)S.ui.q='';save();renderTasks();break;
+    case 'search': S.ui._sq=!S.ui._sq;if(!S.ui._sq)S.ui.q='';save();renderTasks();if(S.ui._sq&&$('#q'))$('#q').focus({preventScroll:true});break;
     case 'task-search-clear': S.ui.q='';S.ui._sq=true;save();renderTasks();setTimeout(function(){var tq=$('#q');if(tq)tq.focus({preventScroll:true});},0);break;
     case 'reset-task-filters': S.ui.q='';S.ui._sq=false;S.ui.taskChip='';S.ui.taskType='';save();renderTasks();toast('Фильтры сброшены');break;
     case 'task-type-sheet': sheetTaskTypeFilters();break;
@@ -12492,7 +12641,7 @@ document.addEventListener('click', function(ev){
     case 'hearing-result-pick': pullHearingResult();if(HR){HR.status=v;drawHearingResultSheet();}break;
     case 'hearing-result-save': saveHearingResult();break;
     case 'dossier-hearing-result-view': sheetHearingResultSummary(id); break;
-    case 'task': {var tk=S.tasks.filter(function(x){return x.id===id;})[0];if(tk){if(tk.kind==='investigation')stageInvestigationSheet(tk.mid,tk.id);else if(hearingNeedsResult(tk))sheetHearingResult(tk.id);else if(hearingHasResult(tk)){if(S.ui.tab==='cal'&&el.closest('#sc-cal'))sheetHearingResultSummary(tk.id);else completedHearingFeedback(tk);}else editTask(tk);}break;}
+    case 'task': {var tk=S.tasks.filter(function(x){return x.id===id;})[0];if(tk){if(tk.kind==='investigation')stageInvestigationSheet(tk.mid,tk.id);else if(hearingNeedsResult(tk))sheetHearingResult(tk.id);else if(hearingHasResult(tk)){if(searchOrigin||S.ui.tab==='cal'&&el.closest('#sc-cal'))sheetHearingResultSummary(tk.id);else completedHearingFeedback(tk);}else editTask(tk);}break;}
     case 'task-action-edit': {var tae=S.tasks.filter(function(x){return x.id===id;})[0];if(tae){closeSheet();editTask(tae);}break;}
     case 'task-action-delete': deleteTaskById(id); break;
     case 'premium-delete-cancel': closePremiumDeleteConfirm(); break;
@@ -12500,11 +12649,11 @@ document.addEventListener('click', function(ev){
     case 'premium-delete-matter-confirm': performDeleteMatterById(id); break;
     case 'focus-field': {var fe=$('#'+(el.dataset.target||'')); if(fe){fe.focus({preventScroll:true}); if(fe.select)try{fe.select();}catch(_){}} break;}
     case 'task-del': deleteTaskById(id); break;
-    case 'task-matter': if(matter(id)){ closeSheet(); openMatter(id); } break;
+    case 'task-matter': if(matter(id)){var origin=nav6138SearchMatches();closeSheet();openMatter(id);if(origin){origin.kind='matter';origin.mid=id;delete origin.draft;delete origin.node;NAV6138_SEARCH=origin;}}break;
     case 'cal-open-matter': {
       if(!el.closest('#sheet')||!matter(id))break;
       if(!confirm('Открыть связанное дело? Несохранённые изменения записи будут потеряны.'))break;
-      closeSheet();openMatter(id,'events');break;
+      var origin=nav6138SearchMatches();closeSheet();openMatter(id,'events');if(origin){origin.kind='matter';origin.mid=id;delete origin.draft;delete origin.node;NAV6138_SEARCH=origin;}break;
     }
     case 'task-group': setTaskGroupOpen(v,!taskGroupOpen(v)); renderTaskList(); break;
     case 'ics-task': {var it=S.tasks.filter(function(x){return x.id===id;})[0];if(it)shareICS(it);break;}
@@ -12655,12 +12804,10 @@ document.addEventListener('click', function(ev){
       // previous filter showed only automatic records or an older period.
       // Reset presentation only; all journal data remain intact.
       if(dossierJournalFilterActive(jm))delete DOSSIER_JOURNAL_FILTERS[String(jm)];
-      save();closeSheet();
-      var currentPage=$('#page');
-      if(currentPage.classList.contains('open')&&sameRecordId(currentPage._mid,jm)&&currentPage._matterTab==='journal'){
-        dossierJournalRefresh(jm);
-      }else if(currentPage.classList.contains('open')&&sameRecordId(currentPage._mid,jm))openMatter(jm,currentPage._matterTab);
-      render();toast('Запись добавлена');break;
+      var parent=nav6138DossierContext();
+      save();closeSheet();renderPreservingCalendarPosition();
+      if(parent&&sameRecordId(parent.mid,jm)){if(parent.tab==='journal')dossierJournalRefresh(jm);else nav6138RestoreDossier(parent);}
+      toast('Запись добавлена');break;
     }
     case 'journal-del': {
       var toDelete=S.journal.find(function(j){return sameRecordId(j.id,id);});
@@ -12753,6 +12900,18 @@ document.addEventListener('click', function(ev){
     case 'intro': showIntro();break;
     case 'wipe': wipeAll();break;
     case 'skip': closeSheet();S.settings.seen=true;S.settings.dismissed=true;save();break;
+  }
+  if(searchOrigin){
+    var sh=$('#sheet'),pg=$('#page');
+    if(a==='matter'&&pg.classList.contains('open')&&sameRecordId(pg._mid,id)){searchOrigin.kind='matter';searchOrigin.mid=id;}
+    else if(sh.classList.contains('open')&&a==='task'&&sh.classList.contains('task-editor-sheet')){searchOrigin.kind='editor';searchOrigin.draft=ED;}
+    else if(sh.classList.contains('open')&&a==='task'&&sh.classList.contains('hearing-result-sheet')){searchOrigin.kind=sh.classList.contains('hearing-result-v355')?'result':'summary';searchOrigin.draft=searchOrigin.kind==='result'?HR:null;searchOrigin.node=sh.firstElementChild;}
+    else if(sh.classList.contains('open')&&a==='journal-open'&&sh.classList.contains('journal-record-view-sheet')){searchOrigin.kind='journal';searchOrigin.node=sh.firstElementChild;}
+    if(searchOrigin.kind)NAV6138_SEARCH=searchOrigin;
+  }
+  if(quickOrigin){
+    var sh=$('#sheet');
+    if(sh.classList.contains('open')&&(sh.classList.contains('task-editor-sheet')||sh.classList.contains('journal-premium-sheet'))){NAV6138_QUICK={session:SESSION_KEY,tab:S.ui.tab,draft:sh.classList.contains('task-editor-sheet')?ED:null,node:sh.firstElementChild};}
   }
 });
 document.addEventListener('change',function(e){
@@ -12983,14 +13142,13 @@ document.addEventListener('input',function(e){
   }
 });
 document.addEventListener('keydown',function(e){
-  if(e.key==='Escape'&&FINISH_OUTCOME_OPEN){e.preventDefault();closeMatterFinishOutcomePicker();return;}
-  if(e.key==='Escape'&&DATE_PICKER){e.preventDefault();closePremiumDatePicker();return;}
+  if(e.key==='Escape'&&!e.defaultPrevented&&navigation6137Allowed()&&backSwipeSurface()){e.preventDefault();appBack();return;}
   if(handlePhoneDeleteKey(e))return;
   if(e.key==='Enter'&&e.target.id==='e-title'){e.preventDefault();saveTask();}
 });
-document.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){if(!unlocked)return;go(b.dataset.tab);vib(5);};});
-$('#fab').onclick=function(){if(!unlocked)return;vib(); if(S.ui.tab==='matters' && !$('#page').classList.contains('open')){ closeSheet(); editMatter(null); } else sheetQuickAdd();};
-$('#scrim').onclick=function(){if(typeof stageWizardHearingBack==='function'&&stageWizardHearingBack())return;if(MATTER_ACTION_RETURN && $('#sheet').classList.contains('open')){appBack();return;}if($('#page').classList.contains('open')&&$('#sheet').classList.contains('open'))closeSheet();else closeAll();};
+document.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){if(!navigation6137Allowed()||backSwipeSurface()||Date.now()<SWIPE_CLICK_BLOCK_UNTIL)return;go(b.dataset.tab);vib(5);};});
+$('#fab').onclick=function(){if(!navigation6137Allowed()||backSwipeSurface()||Date.now()<SWIPE_CLICK_BLOCK_UNTIL)return;vib(); if(S.ui.tab==='matters' && !$('#page').classList.contains('open')){ closeSheet(); editMatter(null); } else sheetQuickAdd();};
+$('#scrim').onclick=function(){if(Date.now()<SWIPE_CLICK_BLOCK_UNTIL||!backSwipeSurface())return;appBack();};
 $('#lock-pad').onclick=function(e){var b=e.target.closest('button');if(!b)return;if(b.id==='vault6111-bio-retry')void vaultBioUnlock();else if(b.dataset.n)pinPress(b.dataset.n);};
 document.addEventListener('keydown',function(e){
   if(!$('#lock').classList.contains('on')||$('#lock-pad').style.display==='none'||e.ctrlKey||e.metaKey||e.altKey)return;
@@ -13032,6 +13190,7 @@ function backSwipeSurface(){
   if(pg&&pg.classList.contains('open'))return pg;
   return null;
 }
+function navigation6137Allowed(){return unlocked&&!VAULT_BUSY&&!SETTINGS60_LOCK_PENDING&&!VAULT_UNSAVED_LOCK&&!vaultOtherBusy();}
 function backSwipeReset(){EDGE_SWIPE.on=false;EDGE_SWIPE.moved=false;EDGE_SWIPE.surface=null;EDGE_SWIPE.routeNode=null;}
 function backSwipeTargetAllowed(target,surface,x){
   if(!target||!target.closest||!surface||!surface.contains(target))return false;
@@ -13042,15 +13201,15 @@ function backSwipeTargetAllowed(target,surface,x){
 }
 document.addEventListener('touchstart',function(e){
   backSwipeReset();
-  if(!unlocked||!e.touches||e.touches.length!==1)return;
+  if(!navigation6137Allowed()||!e.touches||e.touches.length!==1)return;
   var t=e.touches[0],surface=backSwipeSurface();
   if(!backSwipeTargetAllowed(e.target,surface,t.clientX))return;
-  EDGE_SWIPE.on=true;EDGE_SWIPE.surface=surface;EDGE_SWIPE.routeNode=surface.querySelector('.courts73-page');
+  EDGE_SWIPE.on=true;EDGE_SWIPE.surface=surface;EDGE_SWIPE.routeNode=surface.firstElementChild;
   EDGE_SWIPE.x=t.clientX;EDGE_SWIPE.y=t.clientY;EDGE_SWIPE.dx=0;EDGE_SWIPE.dy=0;
 },{passive:true,capture:true});
 document.addEventListener('touchmove',function(e){
   if(!EDGE_SWIPE.on)return;
-  if(!e.touches||e.touches.length!==1||backSwipeSurface()!==EDGE_SWIPE.surface||(EDGE_SWIPE.routeNode&&!EDGE_SWIPE.routeNode.isConnected)){backSwipeReset();return;}
+  if(!navigation6137Allowed()||!e.touches||e.touches.length!==1||backSwipeSurface()!==EDGE_SWIPE.surface||(EDGE_SWIPE.routeNode&&!EDGE_SWIPE.routeNode.isConnected)){backSwipeReset();return;}
   var t=e.touches[0];EDGE_SWIPE.dx=t.clientX-EDGE_SWIPE.x;EDGE_SWIPE.dy=t.clientY-EDGE_SWIPE.y;
   var dx=EDGE_SWIPE.dx,dy=EDGE_SWIPE.dy;
   if(!EDGE_SWIPE.moved){
@@ -13061,7 +13220,7 @@ document.addEventListener('touchmove',function(e){
 },{passive:false,capture:true});
 document.addEventListener('touchend',function(e){
   if(!EDGE_SWIPE.on)return;
-  if(!e.changedTouches||e.changedTouches.length!==1||backSwipeSurface()!==EDGE_SWIPE.surface||(EDGE_SWIPE.routeNode&&!EDGE_SWIPE.routeNode.isConnected)){backSwipeReset();return;}
+  if(!navigation6137Allowed()||!e.changedTouches||e.changedTouches.length!==1||backSwipeSurface()!==EDGE_SWIPE.surface||(EDGE_SWIPE.routeNode&&!EDGE_SWIPE.routeNode.isConnected)){backSwipeReset();return;}
   var t=e.changedTouches[0],dx=t.clientX-EDGE_SWIPE.x,dy=t.clientY-EDGE_SWIPE.y;
   var ok=dx>=58&&Math.abs(dy)<=70&&dx>Math.abs(dy)*1.35;
   backSwipeReset();
@@ -13079,9 +13238,9 @@ document.addEventListener('touchcancel',backSwipeReset,{passive:true,capture:tru
    Важно: визуальная геометрия раскрытия карточек не меняется, меняется только распознавание жеста. */
 var CARD_SWIPE_SENS={
   // 5.0.367: ещё более лёгкая реакция на короткий свайп без изменения визуального раскрытия.
-  lockX:4, verticalCancelY:28, verticalCancelRatio:1.20, lockRatio:.95,
-  fastMs:420, fastX:14, fastMaxY:64, fastRatio:.78,
-  normalX:22, normalMaxY:76, normalRatio:.88
+  lockX:9, verticalCancelY:14, verticalCancelRatio:1.12, lockRatio:1.25,
+  fastMs:420, fastX:14, fastMaxY:64, fastRatio:1.25,
+  normalX:22, normalMaxY:76, normalRatio:1.25
 };
 function refreshSwipeEndPoint(st,e){
   if(!st || !e || !e.changedTouches || !e.changedTouches.length) return;
@@ -13108,16 +13267,18 @@ function taskTouchReset(animate){
   }
   TASK_TOUCH.on=false;TASK_TOUCH.row=null;TASK_TOUCH.id='';TASK_TOUCH.dx=0;TASK_TOUCH.dy=0;TASK_TOUCH.horizontal=false;TASK_TOUCH.started=0;TASK_TOUCH.fired=false;
 }
+function nav6139CardCurrent(st,tab){return navigation6137Allowed()&&st.session===SESSION_KEY&&S.ui.tab===tab&&!backSwipeSurface()&&st.row&&st.row.isConnected&&st.row.closest('#sc-'+tab);}
 function finishTaskSwipe(openActions){
-  var id=TASK_TOUCH.id;
+  var id=TASK_TOUCH.id,row=TASK_TOUCH.row,session=SESSION_KEY;
   taskTouchReset(true);
   if(!openActions || !id) return;
   SWIPE_CLICK_BLOCK_UNTIL=Date.now()+520;
   vib(7);
-  setTimeout(function(){sheetTaskActions(id);},40);
+  setTimeout(function(){if(navigation6137Allowed()&&session===SESSION_KEY&&S.ui.tab==='tasks'&&!backSwipeSurface()&&row&&row.isConnected&&S.tasks.some(function(t){return sameRecordId(t.id,id);}))sheetTaskActions(id);},40);
 }
 document.addEventListener('touchstart',function(e){
-  if(!unlocked || S.ui.tab!=='tasks' || !e.touches || e.touches.length!==1 || backSwipeSurface()) return;
+  if(TASK_TOUCH.on)taskTouchReset(true);
+  if(!navigation6137Allowed() || S.ui.tab!=='tasks' || !e.touches || e.touches.length!==1 || backSwipeSurface()) return;
   var row=e.target.closest('#tasklist .pt-row');
   if(!row || e.target.closest('[data-act="toggle"]')) return;
   var id=row.dataset.id||'';
@@ -13126,12 +13287,13 @@ document.addEventListener('touchstart',function(e){
   if(!swipeKindOk) return;
   var t=e.touches[0];
   if(t.clientX<=44) return; // не конфликтуем с системным свайпом «Назад»
-  TASK_TOUCH.on=true;TASK_TOUCH.row=row;TASK_TOUCH.id=id;
+  TASK_TOUCH.on=true;TASK_TOUCH.row=row;TASK_TOUCH.id=id;TASK_TOUCH.session=SESSION_KEY;
   TASK_TOUCH.sx=t.clientX;TASK_TOUCH.sy=t.clientY;TASK_TOUCH.dx=0;TASK_TOUCH.dy=0;TASK_TOUCH.horizontal=false;TASK_TOUCH.started=Date.now();TASK_TOUCH.fired=false;
   row.classList.remove('swipe-snap');
 },{passive:true,capture:true});
 document.addEventListener('touchmove',function(e){
-  if(!TASK_TOUCH.on || !TASK_TOUCH.row || !e.touches || e.touches.length!==1) return;
+  if(!TASK_TOUCH.on)return;
+  if(!nav6139CardCurrent(TASK_TOUCH,'tasks')||!e.touches||e.touches.length!==1){taskTouchReset(true);return;}
   var t=e.touches[0];
   TASK_TOUCH.dx=t.clientX-TASK_TOUCH.sx;TASK_TOUCH.dy=t.clientY-TASK_TOUCH.sy;
   if(!TASK_TOUCH.horizontal){
@@ -13148,7 +13310,8 @@ document.addEventListener('touchmove',function(e){
   TASK_TOUCH.row.classList.toggle('swipe-ready',x<=-58);
 },{passive:false,capture:true});
 document.addEventListener('touchend',function(e){
-  if(!TASK_TOUCH.on) return;
+  if(!TASK_TOUCH.on)return;
+  if(!nav6139CardCurrent(TASK_TOUCH,'tasks')||!e.changedTouches||e.changedTouches.length!==1||Date.now()<SWIPE_CLICK_BLOCK_UNTIL){taskTouchReset(true);return;}
   // Берём конечную координату из changedTouches: на быстром flick iOS может не прислать
   // последнюю точку через touchmove, из-за чего раньше одинаковый жест срабатывал по-разному.
   var intentional=cardSwipeShouldOpen(TASK_TOUCH,e);
@@ -13183,27 +13346,29 @@ function resetAllTodayHearingSwipes(){
   });
 }
 function finishTodayHearingSwipe(openResult){
-  var id=TODAY_HEARING_TOUCH.id;
+  var id=TODAY_HEARING_TOUCH.id,row=TODAY_HEARING_TOUCH.row,session=SESSION_KEY;
   todayHearingTouchReset(true);
   if(!openResult || !id) return;
   SWIPE_CLICK_BLOCK_UNTIL=Date.now()+520;
   vib(7);
-  setTimeout(function(){sheetHearingResult(id);},40);
+  setTimeout(function(){if(navigation6137Allowed()&&session===SESSION_KEY&&S.ui.tab==='today'&&!backSwipeSurface()&&row&&row.isConnected&&S.tasks.some(function(t){return sameRecordId(t.id,id)&&hearingNeedsResult(t);}))sheetHearingResult(id);},40);
 }
 document.addEventListener('touchstart',function(e){
-  if(!unlocked || S.ui.tab!=='today' || !e.touches || e.touches.length!==1 || backSwipeSurface()) return;
+  if(TODAY_HEARING_TOUCH.on)todayHearingTouchReset(true);
+  if(!navigation6137Allowed() || S.ui.tab!=='today' || !e.touches || e.touches.length!==1 || backSwipeSurface()) return;
   var row=e.target.closest('#sc-today .today-hearing-swipe-row');
   if(!row) return;
   var id=row.dataset.id||'',rec=S.tasks.filter(function(x){return x.id===id;})[0];
   if(!rec || rec.kind!=='hearing' || !hearingNeedsResult(rec)) return;
   var t=e.touches[0];
   if(t.clientX<=44) return;
-  TODAY_HEARING_TOUCH.on=true;TODAY_HEARING_TOUCH.row=row;TODAY_HEARING_TOUCH.id=id;
+  TODAY_HEARING_TOUCH.on=true;TODAY_HEARING_TOUCH.row=row;TODAY_HEARING_TOUCH.id=id;TODAY_HEARING_TOUCH.session=SESSION_KEY;
   TODAY_HEARING_TOUCH.sx=t.clientX;TODAY_HEARING_TOUCH.sy=t.clientY;TODAY_HEARING_TOUCH.dx=0;TODAY_HEARING_TOUCH.dy=0;TODAY_HEARING_TOUCH.horizontal=false;TODAY_HEARING_TOUCH.started=Date.now();
   row.classList.remove('swipe-snap');
 },{passive:true,capture:true});
 document.addEventListener('touchmove',function(e){
-  if(!TODAY_HEARING_TOUCH.on || !TODAY_HEARING_TOUCH.row || !e.touches || e.touches.length!==1) return;
+  if(!TODAY_HEARING_TOUCH.on)return;
+  if(!nav6139CardCurrent(TODAY_HEARING_TOUCH,'today')||!e.touches||e.touches.length!==1){todayHearingTouchReset(true);return;}
   var t=e.touches[0];
   TODAY_HEARING_TOUCH.dx=t.clientX-TODAY_HEARING_TOUCH.sx;TODAY_HEARING_TOUCH.dy=t.clientY-TODAY_HEARING_TOUCH.sy;
   if(!TODAY_HEARING_TOUCH.horizontal){
@@ -13218,7 +13383,8 @@ document.addEventListener('touchmove',function(e){
   TODAY_HEARING_TOUCH.row.classList.toggle('swipe-ready',x<=-72);
 },{passive:false,capture:true});
 document.addEventListener('touchend',function(e){
-  if(!TODAY_HEARING_TOUCH.on) return;
+  if(!TODAY_HEARING_TOUCH.on)return;
+  if(!nav6139CardCurrent(TODAY_HEARING_TOUCH,'today')||!e.changedTouches||e.changedTouches.length!==1||Date.now()<SWIPE_CLICK_BLOCK_UNTIL){todayHearingTouchReset(true);return;}
   // Та же чувствительность, что у карточек на странице «Задачи».
   // Внешняя ширина визуального раскрытия остаётся прежней.
   var intentional=cardSwipeShouldOpen(TODAY_HEARING_TOUCH,e);
@@ -13234,22 +13400,24 @@ document.addEventListener('touchcancel',function(){
    ===================================================================== */
 var SHEET_SWIPE={on:false,settings:false,surface:null,picker:null,routeNode:null,started:0,x:0,y:0,dx:0,dy:0,moved:false};
 function sheetSwipeReset(){SHEET_SWIPE.on=false;SHEET_SWIPE.settings=false;SHEET_SWIPE.surface=null;SHEET_SWIPE.picker=null;SHEET_SWIPE.routeNode=null;SHEET_SWIPE.started=0;SHEET_SWIPE.moved=false;}
-function sheetSwipeStillCurrent(){return backSwipeSurface()===SHEET_SWIPE.surface&&(!SHEET_SWIPE.picker||LIST_PICKER===SHEET_SWIPE.picker)&&(!SHEET_SWIPE.routeNode||SHEET_SWIPE.routeNode.isConnected);}
+function sheetSwipeStillCurrent(){return navigation6137Allowed()&&backSwipeSurface()===SHEET_SWIPE.surface&&(!SHEET_SWIPE.routeNode||SHEET_SWIPE.routeNode.isConnected);}
 document.addEventListener('touchstart',function(e){
   sheetSwipeReset();
-  if(!unlocked || !e.touches || e.touches.length!==1) return;
-  var top=backSwipeSurface(),picker=LIST_PICKER&&(LIST_PICKER.target==='tpl661-mid'||LIST_PICKER.target==='matter-export'||meeting6116Picker(LIST_PICKER.target))&&top===$('#premium-list-modal');
+  if(!navigation6137Allowed() || !e.touches || e.touches.length!==1) return;
+  var top=backSwipeSurface();
+  var picker=top&&['premium-list-modal','premium-date-modal','premium-time-modal','matter-finish-outcome-modal'].includes(top.id);
   if(picker){
-    // Full-width grip and non-interactive header/ornament. List and search retain native scrolling.
+    // Only the top grip/header may dismiss; list, date grid and time wheels keep their own gestures.
     if(!top.classList.contains('open')||!top.contains(e.target)||!e.target.closest)return;
-    if(e.target.closest('button,input,textarea,select,[contenteditable],.premium-list-search,.premium-list-body,.premium-matter-clear,.premium-list-sign'))return;
-    if(!e.target.closest('.premium-list-grab,.premium-list-head,.premium-list-ornament'))return;
-    SHEET_SWIPE.on=true;SHEET_SWIPE.settings=true;SHEET_SWIPE.surface=top;SHEET_SWIPE.picker=LIST_PICKER;SHEET_SWIPE.started=Date.now();
+    if(e.target.closest('button,input,textarea,select,[contenteditable],.premium-list-search,.premium-list-body,.premium-time-wheel,.premium-matter-clear,.premium-list-sign'))return;
+    if(!e.target.closest('.premium-list-grab,.premium-list-head,.premium-list-ornament,.stage-outcome-head,.premium-date-grab,.premium-date-head,.premium-time-grab,.premium-time-head,.matter-finish-choice-grip,.matter-finish-choice-head'))return;
+    SHEET_SWIPE.on=true;SHEET_SWIPE.settings=true;SHEET_SWIPE.surface=top;SHEET_SWIPE.picker=true;SHEET_SWIPE.routeNode=top.firstElementChild;SHEET_SWIPE.started=Date.now();
     SHEET_SWIPE.x=e.touches[0].clientX;SHEET_SWIPE.y=e.touches[0].clientY;
     SHEET_SWIPE.dx=0;SHEET_SWIPE.dy=0;SHEET_SWIPE.moved=false;return;
   }
   var s=document.getElementById('stage-hearings-overlay')||$('#sheet');
   if(!s || !s.classList.contains('open') || backSwipeSurface()!==s || !s.contains(e.target)) return;
+  if(e.target.closest&&e.target.closest('button,input,textarea,select,[contenteditable]'))return;
   var isSettings=s.classList.contains('full')&&(s.classList.contains('settings-premium-v57')||s.classList.contains('settings60-child-sheet'));
   if(s.classList.contains('full') && !isSettings) return;
   var t=e.touches[0],r=s.getBoundingClientRect();
@@ -13259,9 +13427,9 @@ document.addEventListener('touchstart',function(e){
     if(s.scrollTop>2 || !(e.target.closest && e.target.closest('.settings57-header,.settings60-head,.tpl656-page[data-route="home"] .tpl665-head'))) return;
   }else{
     // Ordinary sheets retain their existing 108 px pull-down handle zone.
-    if(t.clientY < r.top || t.clientY > r.top+108) return;
+    if(s.scrollTop>2||t.clientY<r.top||t.clientY>r.top+108)return;
   }
-  SHEET_SWIPE.on=true;SHEET_SWIPE.settings=isSettings;SHEET_SWIPE.surface=s;SHEET_SWIPE.routeNode=s.querySelector('.tpl656-page');
+  SHEET_SWIPE.on=true;SHEET_SWIPE.settings=isSettings;SHEET_SWIPE.surface=s;SHEET_SWIPE.routeNode=s.firstElementChild;SHEET_SWIPE.started=Date.now();
   SHEET_SWIPE.x=t.clientX;SHEET_SWIPE.y=t.clientY;
   SHEET_SWIPE.dx=0;SHEET_SWIPE.dy=0;SHEET_SWIPE.moved=false;
 },{passive:true,capture:true});
@@ -13279,6 +13447,7 @@ document.addEventListener('touchmove',function(e){
     if(SHEET_SWIPE.moved&&e.cancelable)e.preventDefault();
     return;
   }
+  if(!SHEET_SWIPE.moved&&(SHEET_SWIPE.dy<-10||(Math.abs(SHEET_SWIPE.dx)>14&&Math.abs(SHEET_SWIPE.dx)>Math.abs(SHEET_SWIPE.dy)*1.3))){sheetSwipeReset();return;}
   if(SHEET_SWIPE.dy>10 && SHEET_SWIPE.dy>Math.abs(SHEET_SWIPE.dx)*1.15){
     SHEET_SWIPE.moved=true;
     if(e.cancelable) e.preventDefault();
@@ -13298,15 +13467,10 @@ document.addEventListener('touchend',function(e){
     var elapsed=Math.max(1,Date.now()-SHEET_SWIPE.started),dy=SHEET_SWIPE.dy,ax=Math.abs(SHEET_SWIPE.dx);
     ok=(dy>=30&&dy>ax*1.15)||(elapsed<=380&&dy>=18&&dy>ax*1.2);
   }
-  var fromSettings=SHEET_SWIPE.settings;
+  // Fast pull without touchmove must also work on ordinary sheet grips.
+  if(!SHEET_SWIPE.picker&&Date.now()-SHEET_SWIPE.started<=380&&SHEET_SWIPE.dy>=48&&SHEET_SWIPE.dy>Math.abs(SHEET_SWIPE.dx)*1.3)ok=true;
   sheetSwipeReset();
-  if(ok){
-    if(fromSettings){
-      SWIPE_CLICK_BLOCK_UNTIL=Date.now()+400;
-      appBack();return;
-    }
-    vib(5);if(typeof stageWizardHearingBack==='function'&&stageWizardHearingBack())return;closeSheet();
-  }
+  if(ok){SWIPE_CLICK_BLOCK_UNTIL=Date.now()+400;appBack();}
 },{passive:true,capture:true});
 document.addEventListener('touchcancel',sheetSwipeReset,{passive:true,capture:true});
 
@@ -13318,9 +13482,9 @@ document.addEventListener('touchcancel',sheetSwipeReset,{passive:true,capture:tr
    карточек всегда имеют приоритет.
    ===================================================================== */
 var MAIN_TAB_ORDER=['today','tasks','matters','cal','more'];
-var PAGE_SWIPE={on:false,sx:0,sy:0,dx:0,dy:0,horizontal:false};
+var PAGE_SWIPE={on:false,sx:0,sy:0,dx:0,dy:0,horizontal:false,tab:null,started:0};
 function pageSwipeReset(){
-  PAGE_SWIPE.on=false;PAGE_SWIPE.sx=0;PAGE_SWIPE.sy=0;PAGE_SWIPE.dx=0;PAGE_SWIPE.dy=0;PAGE_SWIPE.horizontal=false;
+  PAGE_SWIPE.on=false;PAGE_SWIPE.sx=0;PAGE_SWIPE.sy=0;PAGE_SWIPE.dx=0;PAGE_SWIPE.dy=0;PAGE_SWIPE.horizontal=false;PAGE_SWIPE.tab=null;PAGE_SWIPE.started=0;
 }
 function hasHorizontalScrollAncestor(target){
   var n=target;
@@ -13348,7 +13512,7 @@ function pageSwipeTargetAllowed(target){
 function finishPageSwipe(){
   if(!PAGE_SWIPE.on) return;
   var dx=PAGE_SWIPE.dx,dy=PAGE_SWIPE.dy;
-  var intentional=PAGE_SWIPE.horizontal && Math.abs(dx)>=72 && Math.abs(dy)<=76 && Math.abs(dx)>Math.abs(dy)*1.28;
+  var intentional=navigation6137Allowed()&&S.ui.tab===PAGE_SWIPE.tab&&(PAGE_SWIPE.horizontal||Date.now()-PAGE_SWIPE.started<=380) && Math.abs(dx)>=72 && Math.abs(dy)<=76 && Math.abs(dx)>Math.abs(dy)*1.28;
   pageSwipeReset();
   if(!intentional) return;
   // 6489: swipe right from either «Соглашения» or «Назначения» (including
@@ -13371,14 +13535,14 @@ function finishPageSwipe(){
 }
 document.addEventListener('touchstart',function(e){
   pageSwipeReset();
-  if(!unlocked || !e.touches || e.touches.length!==1) return;
+  if(!navigation6137Allowed() || !e.touches || e.touches.length!==1) return;
   if(!pageSwipeTargetAllowed(e.target)) return;
   var t=e.touches[0];
-  PAGE_SWIPE.on=true;PAGE_SWIPE.sx=t.clientX;PAGE_SWIPE.sy=t.clientY;PAGE_SWIPE.dx=0;PAGE_SWIPE.dy=0;PAGE_SWIPE.horizontal=false;
+  PAGE_SWIPE.on=true;PAGE_SWIPE.tab=S.ui.tab;PAGE_SWIPE.started=Date.now();PAGE_SWIPE.sx=t.clientX;PAGE_SWIPE.sy=t.clientY;PAGE_SWIPE.dx=0;PAGE_SWIPE.dy=0;PAGE_SWIPE.horizontal=false;
 },{passive:true,capture:true});
 document.addEventListener('touchmove',function(e){
   if(!PAGE_SWIPE.on)return;
-  if(!e.touches||e.touches.length!==1||backSwipeSurface()){pageSwipeReset();return;}
+  if(!navigation6137Allowed()||S.ui.tab!==PAGE_SWIPE.tab||!e.touches||e.touches.length!==1||backSwipeSurface()){pageSwipeReset();return;}
   var t=e.touches[0];
   PAGE_SWIPE.dx=t.clientX-PAGE_SWIPE.sx;PAGE_SWIPE.dy=t.clientY-PAGE_SWIPE.sy;
   if(!PAGE_SWIPE.horizontal){
@@ -13395,14 +13559,22 @@ document.addEventListener('touchcancel',pageSwipeReset,{passive:true,capture:tru
 var CAL_WEEK_TOUCH=null;
 document.addEventListener('touchstart',function(e){
   CAL_WEEK_TOUCH=null;
-  if(S.ui.tab!=='cal'||S.ui.calView!=='week'||!unlocked||!e.touches||e.touches.length!==1)return;
+  if(S.ui.tab!=='cal'||S.ui.calView!=='week'||!navigation6137Allowed()||!e.touches||e.touches.length!==1)return;
   var strip=e.target.closest&&e.target.closest('#sc-cal .cal-week-strip');
   if(!strip||backSwipeSurface())return;
-  var t=e.touches[0];CAL_WEEK_TOUCH={x:t.clientX,y:t.clientY};
+  var t=e.touches[0];CAL_WEEK_TOUCH={x:t.clientX,y:t.clientY,strip:strip,session:SESSION_KEY,date:S.ui.calSel,horizontal:false};
 },{passive:true,capture:true});
+function nav6139WeekCurrent(g){return g&&navigation6137Allowed()&&g.session===SESSION_KEY&&S.ui.tab==='cal'&&S.ui.calView==='week'&&S.ui.calSel===g.date&&g.strip.isConnected&&!backSwipeSurface();}
+document.addEventListener('touchmove',function(e){
+ var g=CAL_WEEK_TOUCH;if(!g)return;if(!nav6139WeekCurrent(g)||!e.touches||e.touches.length!==1){CAL_WEEK_TOUCH=null;return;}
+ var t=e.touches[0],dx=t.clientX-g.x,dy=t.clientY-g.y;
+ if(!g.horizontal&&Math.abs(dy)>14&&Math.abs(dy)>Math.abs(dx)*1.12){CAL_WEEK_TOUCH=null;return;}
+ if(Math.abs(dx)>16&&Math.abs(dx)>Math.abs(dy)*1.5)g.horizontal=true;
+ if(g.horizontal&&e.cancelable)e.preventDefault();
+},{passive:false,capture:true});
 document.addEventListener('touchend',function(e){
   var start=CAL_WEEK_TOUCH;CAL_WEEK_TOUCH=null;
-  if(!start||!e.changedTouches||e.changedTouches.length!==1||S.ui.calView!=='week')return;
+  if(!nav6139WeekCurrent(start)||!e.changedTouches||e.changedTouches.length!==1||Date.now()<SWIPE_CLICK_BLOCK_UNTIL)return;
   var t=e.changedTouches[0],dx=t.clientX-start.x,dy=t.clientY-start.y;
   if(Math.abs(dx)<60||Math.abs(dx)<=Math.abs(dy)*1.5||Math.abs(dy)>56)return;
   SWIPE_CLICK_BLOCK_UNTIL=Date.now()+460;
@@ -13671,7 +13843,7 @@ if('serviceWorker' in navigator){
   window.addEventListener('online',function(){app659Probe(true);vaultRefreshOffline();});
 }
 if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(function(){});}
-window.addEventListener('pagehide',function(){vaultBioCancel();if(!unlocked&&!VAULT_PIN_BUSY)BIO_AUTO_TRIED=false;vaultBioClearSetup();if($('#settings67-dialog.vault6110-backup-dialog'))settings67DismissDialog(true);if(unlocked){if(!hiddenAt)hiddenAt=Date.now();courts6117MarkDeparture();if(pinEnabled()&&!VAULT_UNSAVED_LOCK)vaultCover('Защита данных',true);if(!VAULT_BUSY&&!SETTINGS60_LOCK_PENDING)flushSave();}});
+window.addEventListener('pagehide',function(){COURTS74_RESTORED_AT=0;vaultBioCancel();if(!unlocked&&!VAULT_PIN_BUSY)BIO_AUTO_TRIED=false;vaultBioClearSetup();if($('#settings67-dialog.vault6110-backup-dialog'))settings67DismissDialog(true);if(unlocked){if(!hiddenAt)hiddenAt=Date.now();courts6117MarkDeparture();if(pinEnabled()&&!VAULT_UNSAVED_LOCK)vaultCover('Защита данных',true);if(!VAULT_BUSY&&!SETTINGS60_LOCK_PENDING)flushSave();}});
 window.addEventListener('offline',function(){vaultRefreshOffline();if(unlocked)toast('Нет подключения к интернету');});
 window.addEventListener('online',function(){if(unlocked)toast('Подключение восстановлено');});
 
