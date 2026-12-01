@@ -6,8 +6,8 @@
 
 /* Read the visible version and build from the same HTML metadata as the app shell.
    This prevents a stale Settings version when a new ZIP updates CSS, JS and SW. */
-var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.134';
-var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6735';
+var APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'6.135';
+var APP_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'6736';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -11524,8 +11524,36 @@ function sheetProfile(){
     '</div>';
   openSheet('<div class="profile51-content">'+head+fields+'</div>'+
     '<button type="button" class="btn profile51-save" data-act="p-save">Сохранить</button>');
-  $('#sheet').classList.add('profile-premium-v51');
+  var sheet=$('#sheet');
+  sheet.classList.add('profile-premium-v51');
+  sheet.style.removeProperty('--profile6135-keyboard-height');
+  sheet.style.removeProperty('--profile6135-keyboard-bottom');
+  sheet.querySelector('.shbody').scrollTop=0;
 }
+/* Only the profile sheet responds to a reduced visual viewport while editing. */
+function profile6135FitKeyboard(){
+  var sheet=$('#sheet'),vv=window.visualViewport;
+  if(!sheet||!sheet.classList.contains('profile-premium-v51')||!sheet.classList.contains('open'))return;
+  var field=document.activeElement,body=sheet.querySelector('.shbody');
+  var editing=field&&body&&body.contains(field)&&field.matches('input');
+  var layoutHeight=document.documentElement.clientHeight;
+  if(vv&&editing&&vv.scale===1&&layoutHeight-vv.height>100){
+    sheet.style.setProperty('--profile6135-keyboard-height',Math.max(120,Math.floor(vv.height)-12)+'px');
+    sheet.style.setProperty('--profile6135-keyboard-bottom',Math.max(0,Math.round(layoutHeight-vv.height-vv.offsetTop))+'px');
+    var bounds=body.getBoundingClientRect(),r=field.getBoundingClientRect();
+    if(r.bottom>bounds.bottom-8)body.scrollTop+=r.bottom-bounds.bottom+8;
+    else if(r.top<bounds.top+8)body.scrollTop+=r.top-bounds.top-8;
+  }else{
+    sheet.style.removeProperty('--profile6135-keyboard-height');
+    sheet.style.removeProperty('--profile6135-keyboard-bottom');
+  }
+}
+if(window.visualViewport){
+  window.visualViewport.addEventListener('resize',profile6135FitKeyboard,{passive:true});
+  window.visualViewport.addEventListener('scroll',profile6135FitKeyboard,{passive:true});
+}
+document.addEventListener('focusin',profile6135FitKeyboard);
+document.addEventListener('focusout',function(){requestAnimationFrame(profile6135FitKeyboard);});
 function profileSave(){
   var nameField=$('#p-name'),phoneField=$('#p-phone'),emailField=$('#p-email');
   if(!nameField||!phoneField||!emailField)return;

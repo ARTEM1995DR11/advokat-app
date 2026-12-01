@@ -2,10 +2,10 @@
 body.light #sheet.profile-premium-v51,
 #sheet.profile-premium-v51{
   z-index:42!important;
-  bottom:0!important;
+  bottom:var(--profile6135-keyboard-bottom,0px)!important;
   left:0!important;right:0!important;
-  height: min(78dvh, 830px)!important;
-  max-height: calc(100dvh - 100px)!important;
+  height:auto!important;
+  max-height:min(830px,calc(100dvh - max(24px,env(safe-area-inset-top,0px))),var(--profile6135-keyboard-height,100dvh))!important;
   padding: 8px 0 0!important;
   border:0!important;
   border-radius:30px 30px 0 0!important;
@@ -26,11 +26,13 @@ body.light #sheet.profile-premium-v51,
 }
 #sheet.profile-premium-v51.withfoot{display:flex!important;flex-direction:column!important;overflow:hidden!important;}
 #sheet.profile-premium-v51.withfoot>.shbody{
-  flex:1 1 auto!important;
+  flex:0 1 auto!important;
   overflow-x:hidden!important;
   overflow-y:auto!important;
   -webkit-overflow-scrolling:touch!important;
-  padding:0 15px 16px!important;
+  padding:0 15px 8px!important;
+  scrollbar-width:none!important;
+  overscroll-behavior-y:contain;
   min-height:0!important;
   background:transparent!important;
 }
@@ -231,3 +233,6 @@ body.light #sheet.profile-premium-v51,
   #sheet.profile-premium-v51{left:calc(50vw - 360px)!important;right:auto!important;width:720px!important;}
   #sheet.profile-premium-v51 .profile51-row{grid-template-columns:37% 63%;}
 }
+
+/* 6.135: natural-height profile; scroll only when content actually exceeds the available viewport. */
+#sheet.profile-premium-v51.withfoot>.shbody::-webkit-scrollbar{display:none!important;}
