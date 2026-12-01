@@ -4,11 +4,8 @@
    ===================================================================== */
 'use strict';
 
-/* Executed code is the authoritative version. HTML is checked independently. */
-var APP_VERSION='6.146', APP_BUILD='6747';
-var APP_HTML_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'';
-var APP_HTML_BUILD=(document.querySelector('meta[name="app-build"]')||{}).content||'';
-var APP146_MIXED=APP_HTML_VERSION!==APP_VERSION||APP_HTML_BUILD!==APP_BUILD;
+/* Version of the actual executing script. */
+var APP_VERSION='6.147', APP_BUILD='6748';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -5067,9 +5064,8 @@ function renderMore(){
       '<span class="more50-arrow" aria-hidden="true">'+ico('chev','s')+'</span></button>'+
     (backupDue()?'<p class="more50-backup-warning">Рекомендуется обновить резервную копию</p>':'')+
     '<footer class="more50-foot">'+
-      '<div class="more50-version"><i></i><span>'+ico('info','s')+'</span><b>Версия '+esc(APP_VERSION)+'</b><em>·</em><button type="button" data-act="app-update-check">Проверить обновление</button><i></i></div>'+
+      '<div class="more50-version"><i></i><span>'+ico('info','s')+'</span><b>Версия '+esc(APP_VERSION)+'</b><i></i></div>'+
       '<p>'+esc(offlineStatusText())+'</p>'+
-      '<p class="app145-status" role="status" aria-live="polite">'+esc(app145StatusText())+'</p>'+
 
     '</footer>'+
   '</div>';
@@ -13092,7 +13088,6 @@ document.addEventListener('click', function(ev){
     case 'demo-scenario-remove': removeDemoScenario1165();break;
     case 'demo': loadCompleteDemoCases();break;
     case 'new-task': editTask(null,S.ui.tab==='cal'&&S.ui.calSel?{due:S.ui.calSel}:{due:today()});break;
-    case 'app-update-check': checkForAppUpdate();break;
     case 'intro': showIntro();break;
     case 'wipe': wipeAll();break;
     case 'skip': closeSheet();S.settings.seen=true;S.settings.dismissed=true;save();break;
@@ -13935,159 +13930,37 @@ window.addEventListener('pageshow',function(event){
   render();
   settleFixedChrome();
 },{passive:true});
-/* 5.0.1280: server-version check bypasses both HTTP cache and the SW cache.
-   A ZIP must be deployed to the hosting root; a downloaded ZIP alone is not an update.
-   No local app data, PIN, or indexedDB storage is cleared. */
-/* 6.59 — distinguish a downloaded/active worker from the currently rendered shell.
-   Never reload or clear user storage automatically. */
-var APP659_CHECKING=false, APP659_LAST_CHECK=0, APP659_PROBING=false, APP659_NOTIFIED='';
-var APP145_REMOTE=null, APP145_ACTIVE='', APP145_CONTROLLER='', APP145_DETAIL='', APP145_FAILURE='';
-function app145StatusText(){
-  var text='Сборка '+APP_BUILD;
-  if(APP146_MIXED)text+=' · HTML '+(APP_HTML_VERSION||'?')+' / '+(APP_HTML_BUILD||'?')+' · файлы разных версий';
-  if(APP145_REMOTE)text+=' · '+(APP145_REMOTE.source==='verified-worker'?'проверенная SW-сборка ':'сервер ')+APP145_REMOTE.version+' / '+APP145_REMOTE.build;
-  if(APP145_ACTIVE)text+=' · SW '+APP145_ACTIVE;
-  if(APP145_CONTROLLER&&APP145_CONTROLLER!==APP145_ACTIVE)text+=' · текущий SW '+APP145_CONTROLLER;
-  return text+(APP145_DETAIL?' · '+APP145_DETAIL:'');
-}
-function app145Status(detail){
-  if(detail!==undefined)APP145_DETAIL=detail;
-  var el=$('#sc-more .app145-status');if(el)el.textContent=app145StatusText();
-}
-function app659Version(text){
-  var v=String(text||'').trim(),match=v.match(/^(\d+(?:\.\d+)+)(?=\s*(?:\r?\n|\/|$))/),b=v.match(/(?:^|\n)\s*Build\s*:\s*(\d+)\b/i)||v.match(/^\d+(?:\.\d+)+\s*\/\s*(\d+)\b/);
-  if(!match||!b)throw new Error('Invalid VERSION.txt');
-  return {version:match[1],build:b[1]};
-}
-async function app659RemoteVersion(){
-  var c=new AbortController(),timer=setTimeout(function(){c.abort();},12000);
-  try{var response=await fetch('./VERSION.txt?version_check='+Date.now(),{cache:'no-store',signal:c.signal});if(!response.ok)throw new Error('HTTP '+response.status);var v=app659Version(await response.text());if(response.headers&&response.headers.get('X-Advokat-Version-Source')==='verified-worker')v.source='verified-worker';return v;}
-  finally{clearTimeout(timer);}
-}
-function app145Busy(){return VAULT_BUSY||SETTINGS60_LOCK_PENDING||VAULT_UNSAVED_LOCK||vaultOtherBusy();}
-async function app145ReadWorkers(reg){
-  if(!('serviceWorker' in navigator))return;
-  APP145_ACTIVE=await app655WorkerBuild(reg&&reg.active);
-  APP145_CONTROLLER=await app655WorkerBuild(navigator.serviceWorker.controller);
-  app145Status();
-}
-async function app145RequestWorker(reg,build){
-  if(reg&&reg.active&&reg.active.state==='activated'&&await app655WorkerBuild(reg.active)===build)return reg;
-  // Use one stable worker URL for regular upgrades. A build-specific URL is
-  // a recovery path only when the hosting cache still serves an older worker.
-  if(reg&&reg.installing)return reg;
-  if(reg&&reg.waiting){reg.waiting.postMessage('SKIP_WAITING');return reg;}
-  if(!reg||new URL(reg.active&&reg.active.scriptURL||reg.scope).search){
-    return navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
-  }
-  await reg.update();
-  if(!reg.installing&&!reg.waiting&&await app655WorkerBuild(reg.active)!==build){
-    return navigator.serviceWorker.register('./sw.js?v='+encodeURIComponent(build),{updateViaCache:'none'});
-  }
-  return reg;
-}
-async function checkForAppUpdate(){
-  if(APP659_CHECKING||app145Busy()){toast('Дождитесь завершения текущей операции');return;}
-  if(!navigator.onLine){app145Status('нет интернета');toast('Для проверки обновления нужен интернет');return;}
-  APP659_CHECKING=true;APP145_FAILURE='';app145Status('проверяем сервер');
-  try{
-    var remote=await app659RemoteVersion(),remoteBuild=Number(remote.build),currentBuild=Number(APP_BUILD);
-    APP145_REMOTE=remote;app145Status('версия сервера получена');
-    var reg='serviceWorker' in navigator?await navigator.serviceWorker.getRegistration():null;
-    await app145ReadWorkers(reg);
-    if(remoteBuild<currentBuild){app145Status('сервер ещё не обновлён');toast('На сервере версия '+remote.version+'; локально '+APP_VERSION);return;}
-    var repair=remoteBuild===currentBuild&&(APP146_MIXED||(('serviceWorker' in navigator)&&(!reg||APP145_ACTIVE!==remote.build||APP145_CONTROLLER!==remote.build)));
-    if(remoteBuild===currentBuild&&!repair){app145Status(remote.source==='verified-worker'?'локальная сборка проверена; данные сервера устарели':'актуальная версия');toast(remote.source==='verified-worker'?'Установлена версия '+APP_VERSION+'. Сервер вернул устаревшие сведения.':'Установлена актуальная версия '+APP_VERSION);return;}
-    if(!confirm((repair?'Версия интерфейса актуальна, но офлайн-сборка не подтверждена. Восстановить её?':'Доступна версия '+remote.version+' (установлена '+APP_VERSION+'). Обновить приложение сейчас?'))) {app145Status('обновление отложено');return;}
-    if(app145Busy()||!unlocked||!(await flushSave())){app145Status('сначала сохраните данные');toast('Обновление отложено: сначала сохраните данные или резервную копию');return;}
-    if('serviceWorker' in navigator){
-      try{
-        app145Status('загружаем и проверяем файлы');
-        reg=await app145RequestWorker(reg,remote.build);
-        var ready=await app655WaitForBuild(reg,remote.build,90000);
-        if(!ready){
-          // Retry with a new URL when the stable URL/CDN served an old worker.
-          if(!reg.installing&&!APP145_FAILURE){reg=await navigator.serviceWorker.register('./sw.js?v='+encodeURIComponent(remote.build),{updateViaCache:'none'});ready=await app655WaitForBuild(reg,remote.build,45000);}
-        }
-        await app145ReadWorkers(reg);
-        if(!ready){app145Status(APP145_FAILURE||'новая сборка не активирована; проверьте публикацию');toast('Новая сборка ещё не готова. Текущая версия сохранена.');return;}
-      }catch(_e){app145Status(APP145_FAILURE||'не удалось подготовить новую сборку');toast('Обновление не завершено. Текущая версия сохранена.');return;}
-    }
-    app145Status('готово к перезапуску');
-    if(!confirm('Версия '+remote.version+' готова. Завершите открытое редактирование перед перезапуском. Перезапустить сейчас?'))return;
-    if(app145Busy()||!unlocked||document.hidden){app145Status('перезапуск отложен');return;}
-    vaultBegin();try{
-      if(!(await flushSave())){app145Status('данные не сохранены');toast('Не удалось сохранить данные. Перезапуск отменён.');return;}
-      // Do not change origin, scope, manifest identity, or local storage.
-      window.location.replace('./?app_update='+remoteBuild+'_'+Date.now());
-    }finally{vaultEnd();}
-  }catch(_e){app145Status('не удалось проверить сервер');toast('Не удалось проверить версию на сервере');}
-  finally{APP659_CHECKING=false;}
-}
-function app655WorkerBuild(worker){
-  return new Promise(function(resolve){
-    if(!worker||typeof MessageChannel==='undefined'){resolve('');return;}
-    var channel=new MessageChannel(),done=false,timer;
-    function finish(value){if(done)return;done=true;clearTimeout(timer);channel.port1.close();resolve(String(value||''));}
-    timer=setTimeout(function(){finish('');},1200);
-    channel.port1.onmessage=function(e){finish(e.data&&e.data.build);};
-    try{worker.postMessage({type:'GET_BUILD'},[channel.port2]);}catch(_e){finish('');}
-  });
-}
-async function app655WaitForBuild(reg,build,waitMs){
-  var deadline=Date.now()+(waitMs||90000);
-  while(Date.now()<deadline){
-    var active=reg.active,controller=navigator.serviceWorker.controller;
-    if(active&&active.state==='activated'&&await app655WorkerBuild(active)===build&&controller&&await app655WorkerBuild(controller)===build)return true;
-    if(APP145_FAILURE&&!reg.installing&&!reg.waiting)return false;
-    if(reg.waiting){try{reg.waiting.postMessage('SKIP_WAITING');}catch(_e){}}
-    await new Promise(function(resolve){setTimeout(resolve,400);});
-  }
-  return false;
-}
-async function app659NoticeReady(reg){
-  if(!reg||APP659_CHECKING||!unlocked||document.hidden)return;
-  await app145ReadWorkers(reg);
-  var build=APP145_ACTIVE;
-  if(Number(build)>Number(APP_BUILD)&&APP145_CONTROLLER===build&&APP659_NOTIFIED!==build){
-    APP659_NOTIFIED=build;app145Status('новая сборка готова к перезапуску');toast('Обновление готово. Откройте «Ещё» → «Проверить обновление».');
-  }
-}
-async function app659Probe(force){
-  if(APP659_CHECKING||APP659_PROBING||document.hidden||!navigator.onLine||(!force&&Date.now()-APP659_LAST_CHECK<60000))return;
-  APP659_LAST_CHECK=Date.now();APP659_PROBING=true;
-  try{
-    var reg=await navigator.serviceWorker.getRegistration();
-    if(!reg)return;
-    // A stale or unreachable VERSION.txt must never prevent a worker update.
-    await app659NoticeReady(reg);
-    if(!reg.installing&&!reg.waiting){try{await reg.update();}catch(_e){}}
-    await app659NoticeReady(reg);
-    try{APP145_REMOTE=await app659RemoteVersion();app145Status();}catch(_e){}
-  }catch(_e){}finally{APP659_PROBING=false;}
-}
+/* 6.147 — the browser's normal navigation loads the published application.
+   No release checks, update dialogs, version probes or automatic reloads.
+   The worker is retained exclusively for offline availability. */
 if('serviceWorker' in navigator){
-  navigator.serviceWorker.addEventListener('message',function(e){
-    var d=e.data;if(!d||d.type!=='APP_UPDATE_FAILED'||!/^\d+$/.test(String(d.build))||Number(d.build)<Number(APP_BUILD))return;
-    if(APP145_REMOTE&&String(d.build)!==APP145_REMOTE.build)return;
-    var name=String(d.resource||'').split('?')[0];
-    APP145_FAILURE='Не прошёл проверку '+(/^[.\/a-zA-Z0-9_-]+$/.test(name)?name:'файл сборки');app145Status(APP145_FAILURE);
-  });
   window.addEventListener('load',function(){
-    setTimeout(async function(){
+    async function prepareOffline(){
       try{
-        var reg=await navigator.serviceWorker.getRegistration();
-        if(!reg||(!reg.installing&&!reg.waiting&&reg.updateViaCache!=='none'))reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
-        function requestWarm(){if(reg.active)reg.active.postMessage({type:'WARM_OFFLINE_ASSETS',build:APP_BUILD});vaultRefreshOffline();}
-        vaultRefreshOffline();setTimeout(requestWarm,3500);setTimeout(vaultRefreshOffline,12000);
-        navigator.serviceWorker.addEventListener('controllerchange',function(){setTimeout(function(){requestWarm();app659NoticeReady(reg);},650);});
-        await app145ReadWorkers(reg);app659Probe(true);
-      }catch(_e){}
-    },1400);
+        var reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
+        function warm(){
+          var worker=navigator.serviceWorker.controller||reg.active;
+          if(worker)worker.postMessage({type:'WARM_OFFLINE_ASSETS',build:APP_BUILD});
+          vaultRefreshOffline();
+        }
+        warm();
+        navigator.serviceWorker.ready.then(warm).catch(function(){});
+        setTimeout(vaultRefreshOffline,12000);
+      }catch(_e){vaultRefreshOffline();}
+    }
+    navigator.serviceWorker.addEventListener('controllerchange',function(){
+      var worker=navigator.serviceWorker.controller;
+      if(worker)worker.postMessage({type:'WARM_OFFLINE_ASSETS',build:APP_BUILD});
+      vaultRefreshOffline();
+    });
+    prepareOffline();
   });
-  document.addEventListener('visibilitychange',function(){if(!document.hidden){app659Probe(false);vaultRefreshOffline();}});
-  window.addEventListener('pageshow',function(e){if(e.persisted)app659Probe(false);});
-  window.addEventListener('online',function(){app659Probe(true);vaultRefreshOffline();});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)vaultRefreshOffline();});
+  window.addEventListener('online',function(){
+    var worker=navigator.serviceWorker.controller;
+    if(worker)worker.postMessage({type:'WARM_OFFLINE_ASSETS',build:APP_BUILD});
+    vaultRefreshOffline();
+  });
 }
 if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(function(){});}
 window.addEventListener('pagehide',function(){globalSearchForget144();NAV6138_SEARCH=null;COURTS74_RESTORED_AT=0;vaultBioCancel();if(!unlocked&&!VAULT_PIN_BUSY)BIO_AUTO_TRIED=false;vaultBioClearSetup();if($('#settings67-dialog.vault6110-backup-dialog'))settings67DismissDialog(true);if(unlocked){if(!hiddenAt)hiddenAt=Date.now();courts6117MarkDeparture();if(pinEnabled()&&!VAULT_UNSAVED_LOCK)vaultCover('Защита данных',true);if(!VAULT_BUSY&&!SETTINGS60_LOCK_PENDING)flushSave();}});
