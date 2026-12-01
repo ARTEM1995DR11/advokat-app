@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.155', APP_BUILD='6756';
+var APP_VERSION='6.157', APP_BUILD='6758';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -378,6 +378,7 @@ function vaultValidateState(data){
    Never discard the decrypted state until pending writes are safely flushed. */
 var SETTINGS60_LAST_ACTIVITY=Date.now(), SETTINGS60_LOCK_PENDING=false;
 function vaultCover(message,wait){
+  TASK6758_UNDO=null;var undoToast=$('#toast');if(undoToast&&undoToast.classList.contains('task-undo6758')){clearTimeout(undoToast._t);undoToast.classList.remove('on');undoToast.textContent='';}
   if(typeof vaultBioClearSetup==='function')vaultBioClearSetup();
   var active=document.activeElement;if(active&&typeof active.blur==='function')active.blur();
   var dialog=$('#settings67-dialog');if(dialog&&dialog.classList.contains('vault6108-pin-confirm'))settings67DismissDialog(true);
@@ -394,7 +395,6 @@ function vaultUncover(){
   $('#lock').classList.remove('on');$('#lock-pad').style.display='';$('#lock-dots').style.display='';lock6110Refresh();
 }
 function vaultForgetScreens(){
-  TODAY6755_PREVIEW=null;TODAY6756_EXTRA=[];
   // Clear rendered client data and ordinary editor/report drafts, not just the visible screen.
   ['#sc-today','#sc-tasks','#sc-matters','#sc-cal','#sc-more','#sheet','#page','#printarea','#premium-list-modal','#premium-date-modal','#premium-time-modal','#toast','#pill-n'].forEach(function(sel){var el=$(sel);if(el)el.textContent='';});
   ED=MED=HR=REPORT=null;TXT='';GQ='';GSEARCH_CATEGORY='all';NAV_TABS=[];NAV6138_SEARCH=null;NAV6138_QUICK=null;
@@ -1313,6 +1313,7 @@ function relD(s){ var n = dd(s);
 function money(n){ return (Math.round(n)).toLocaleString('ru-RU')+' '+S.settings.cur; }
 function hm(min){ var h = Math.floor(min/60), m = min%60; return (h?h+' ч ':'')+(m||!h?m+' мин':''); }
 function toast(m){
+  TASK6758_UNDO=null;
   var t=$('#toast'); if(!t)return;
   var msg=String(m==null?'':m), low=msg.toLowerCase(), iconName='info', extra='';
   if(low.indexOf('напоминания выключены')>=0){iconName='bell';extra=' is-bell-off';}
@@ -2784,14 +2785,13 @@ function hearingStartTime(t){
   var d=new Date(t.due+'T'+t.time+':00');
   return isNaN(d.getTime())?null:d;
 }
-function hearingNeedsResult(t){return hearingNeedsResultAt6755(t,Date.now());}
-function hearingNeedsResultAt6755(t,referenceTime){
+function hearingNeedsResult(t){
   if(!t||t.kind!=='hearing'||t.done||hearingHasResult(t)||!t.due)return false;
   var diff=dd(t.due);
   if(diff<0)return true;
   if(diff>0)return false;
   var at=hearingStartTime(t);
-  return !!(at&&referenceTime>=at.getTime());
+  return !!(at&&Date.now()>=at.getTime());
 }
 function meeting6114Category(t){return t&&t.kind==='investigation'?'meeting':(t&&t.kind||'task');}
 function meeting6114IsMeeting(t){return !!t&&meeting6114Category(t)==='meeting';}
@@ -2814,14 +2814,13 @@ function meetingStartTime(t){
   var d=new Date(t.due+'T'+t.time+':00');
   return isNaN(d.getTime())?null:d;
 }
-function meetingOccurred(t){return meetingOccurredAt6756(t,Date.now());}
-function meetingOccurredAt6756(t,referenceTime){
+function meetingOccurred(t){
   if(!meeting6114IsMeeting(t)||t.done||meeting6117Cancelled(t)||!t.due)return false;
   var diff=dd(t.due);
   if(diff<0)return true;
   if(diff>0)return false;
   var at=meetingStartTime(t);
-  return !!(at&&referenceTime>=at.getTime());
+  return !!(at&&Date.now()>=at.getTime());
 }
 function isPastHearing(t){ return !!(t&&t.kind==='hearing'&&t.due&&dd(t.due)<0&&!hearingNeedsResult(t)); }
 function isActiveRecord(t){ return !!(t && !t.done && !meeting6117Cancelled(t) && !meetingOccurred(t)); }
@@ -3324,12 +3323,12 @@ function todayQuoteOfDay(){
 }
 // 6754: the daily agenda has one source of truth; historical and cancelled
 // records cannot appear as upcoming work. Preserve the existing priority order.
-function today6754Agenda(records,referenceTime){
-  var allOpen=(records===undefined?S.tasks:records).filter(function(t){return matterTaskVisible(t)&&(referenceTime===undefined?isActiveRecord(t):!!(t&&!t.done&&!meeting6117Cancelled(t)&&!meetingOccurredAt6756(t,referenceTime)))&&!hearingHasResult(t);});
-  var pendingHearingResults=allOpen.filter(function(t){return hearingNeedsResultAt6755(t,referenceTime===undefined?Date.now():referenceTime)||meeting6114NeedsResult(t);}).sort(sortT);
+function today6754Agenda(){
+  var allOpen=S.tasks.filter(function(t){return matterTaskVisible(t)&&isActiveRecord(t)&&!hearingHasResult(t);});
+  var pendingHearingResults=allOpen.filter(function(t){return hearingNeedsResult(t)||meeting6114NeedsResult(t);}).sort(sortT);
   var overdueDeadlines=allOpen.filter(function(t){return t.kind==='deadline'&&t.due&&dd(t.due)<0;}).sort(sortT);
   var overdueTasks=allOpen.filter(function(t){return t.kind==='task'&&t.due&&dd(t.due)<0;}).sort(sortTodayTasks);
-  var hearingsToday=allOpen.filter(function(t){return t.kind==='hearing'&&t.due===today()&&!hearingNeedsResultAt6755(t,referenceTime===undefined?Date.now():referenceTime);}).sort(sortT);
+  var hearingsToday=allOpen.filter(function(t){return t.kind==='hearing'&&t.due===today()&&!hearingNeedsResult(t);}).sort(sortT);
   var meetingsToday=allOpen.filter(function(t){return meeting6114IsMeeting(t)&&t.due===today()&&!meeting6114NeedsResult(t);}).sort(sortT);
   var tasksToday=allOpen.filter(function(t){return t.kind==='task'&&(t.due===today()||urgentTaskNeedsToday(t));}).sort(sortTodayTasks);
   var deadlinesToday=allOpen.filter(function(t){return t.kind==='deadline'&&t.due===today();}).sort(sortT);
@@ -3344,68 +3343,10 @@ function today6754Agenda(records,referenceTime){
   return {pendingHearingResults:pendingHearingResults,overdueDeadlines:overdueDeadlines,overdueTasks:overdueTasks,hearingsToday:hearingsToday,meetingsToday:meetingsToday,tasksToday:tasksToday,deadlinesToday:deadlinesToday,next7:next7,next7Total:next7Pool.length,attentionCount:attentionCount};
 }
 function today6754Empty(hasUpcoming){
-  var test=!!TODAY6755_PREVIEW;
-  return '<section class="today6754-empty" aria-label="Свободный день"><div class="today6756-empty-emblem" aria-hidden="true"><i></i><span class="today6754-empty-art">'+advEmbossIcon('calendar')+'</span><i></i></div><div class="today6754-empty-copy"><h2>Свободный день</h2><p>Нет событий на сегодня и записей,<wbr> требующих внимания.</p>'+(hasUpcoming?'<small>Ближайшие события — ниже.</small>':'')+'</div><button type="button" class="today6754-add" '+(test?'data-today6755-controls data-act="today6756-quick"':'data-act="quick-add"')+'>'+ico('plus','s')+'<span>Добавить запись</span></button></section>';
-}
-// Temporary interactive preview. Never insert fixtures into S, localStorage or IndexedDB.
-var TODAY6755_PREVIEW=null;
-var TODAY6756_EXTRA=[], TODAY6756_SERIAL=0;
-var TODAY6755_MODES=[['empty','Пустой день'],['future','Будущие события'],['overdue','Просроченные задачи'],['hearings','Заседания сегодня']];
-function today6755PreviewRecords(mode){
-  var date=today();
-  function record(id,kind,title,due,pri,extra){return Object.assign({id:'__today6755_preview_'+id,mid:'',kind:kind,title:title,due:due,pri:pri||'mid',done:false},extra||{});}
-  if(mode==='future')return [record('future-meeting','meeting','Тестовая встреча',addD(date,1),'mid',{time:'11:00',place:'Учебный офис'}),record('future-hearing','hearing','Тестовое заседание',addD(date,3),'mid',{time:'10:30',hearingTopic:'Тестовое заседание',hearingNumber:'2-0000/2026',place:'Учебный суд'})];
-  if(mode==='overdue')return [record('low','task','Проверить документы',addD(date,-3),'low'),record('high','task','Подготовить ходатайство',addD(date,-1),'high'),record('mid','task','Запросить материалы',addD(date,-2),'mid')];
-  if(mode==='hearings')return [record('hearing1','hearing','Тестовое заседание № 1',date,'mid',{time:'10:30',hearingTopic:'Тестовое заседание № 1',hearingNumber:'2-0001/2026',place:'Учебный суд'}),record('hearing2','hearing','Тестовое заседание № 2',date,'mid',{time:'14:00',hearingTopic:'Тестовое заседание № 2',hearingNumber:'2-0002/2026',place:'Учебный суд'})];
-  return [];
-}
-function today6755PreviewBar(mode){
-  return '<section class="today6755-testbar" data-today6755-controls aria-label="Тестовый просмотр">'+
-    '<div class="today6755-testhead"><b>Тестовый просмотр</b><button type="button" data-act="today6755-exit">Выйти '+ico('xmark','s')+'</button></div>'+
-    '<p>Условные записи · время 08:00 · данные защищены.</p><div class="today6755-modes">'+TODAY6755_MODES.map(function(m){return '<button type="button" data-act="today6755-mode" data-v="'+m[0]+'" aria-pressed="'+(m[0]===mode?'true':'false')+'" class="'+(m[0]===mode?'selected':'')+'">'+esc(m[1])+'</button>';}).join('')+'</div></section>';
-}
-function today6755PreviewStart(){
-  if(!navigation6137Allowed()||backSwipeSurface())return;
-  go('today');TODAY6756_EXTRA=[];TODAY6755_PREVIEW='empty';render();$('#sc-today').scrollTop=0;
-}
-function today6755PreviewSelect(mode){
-  if(!TODAY6755_PREVIEW||S.ui.tab!=='today'||!TODAY6755_MODES.some(function(m){return m[0]===mode;}))return;
-  TODAY6756_EXTRA=[];TODAY6755_PREVIEW=mode;renderToday();advUpgradeIconSurfaces($('#sc-today'));$('#sc-today').scrollTop=0;
-}
-function today6755PreviewExit(){
-  if(!TODAY6755_PREVIEW)return false;
-  TODAY6755_PREVIEW=null;TODAY6756_EXTRA=[];render();$('#sc-today').scrollTop=0;return true;
-}
-function today6756Quick(){
-  if(!TODAY6755_PREVIEW||S.ui.tab!=='today'||!navigation6137Allowed()||backSwipeSurface())return;
-  sheetQuickAdd(true);
-}
-function today6756Pick(kind){
-  if(!TODAY6755_PREVIEW||S.ui.tab!=='today'||!navigation6137Allowed()||!$('#sheet').classList.contains('open')||!$('#sheet').classList.contains('quick-sheet'))return;
-  if(['hearing','meeting','deadline','task','journal'].indexOf(kind)<0)return;
-  closeSheet();
-  if(kind==='journal'){toast('Журнал не входит в повестку дня. Тестовая запись не сохраняется.');return;}
-  var labels={hearing:'Тестовое заседание',meeting:'Тестовая встреча',deadline:'Тестовый процессуальный срок',task:'Тестовая задача'};
-  var record={id:'__today6756_extra_'+(++TODAY6756_SERIAL),mid:'',kind:kind,title:labels[kind],due:today(),pri:'mid',done:false};
-  if(kind==='hearing'){record.time='10:30';record.hearingTopic=record.title;record.place='Учебный суд';record.hearingNumber='2-0000/2026';}
-  if(kind==='meeting'){record.time='11:00';record.place='Учебный офис';}
-  if(kind==='deadline')record.pri='high';
-  TODAY6756_EXTRA.push(record);
-  renderToday();advUpgradeIconSurfaces($('#sc-today'));toast('Условная запись добавлена');
-}
-function today6755PreviewProtect(root){
-  // Strip every real action/record ID from the rendered preview, even for delegated handlers.
-  root.querySelectorAll('[data-act],[data-id]').forEach(function(el){
-    if(el.closest('[data-today6755-controls]'))return;
-    el.removeAttribute('data-act');el.removeAttribute('data-id');
-  });
-  root.querySelectorAll('button,a,input,select,textarea,[tabindex]').forEach(function(el){
-    if(el.closest('[data-today6755-controls]'))return;
-    el.setAttribute('inert','');el.setAttribute('tabindex','-1');el.setAttribute('aria-disabled','true');
-  });
+  return '<section class="today6754-empty" aria-label="Свободный день"><div class="today6756-empty-emblem" aria-hidden="true"><i></i><span class="today6754-empty-art">'+advEmbossIcon('calendar')+'</span><i></i></div><div class="today6754-empty-copy"><h2>Свободный день</h2><p>Нет событий на сегодня и записей,<wbr> требующих внимания.</p>'+(hasUpcoming?'<small>Ближайшие события — ниже.</small>':'')+'</div><button type="button" class="today6754-add" data-act="quick-add">'+ico('plus','s')+'<span>Добавить запись</span></button></section>';
 }
 function renderToday(){
-  var d=new Date(), preview=TODAY6755_PREVIEW, agenda=preview?today6754Agenda(today6755PreviewRecords(preview).concat(TODAY6756_EXTRA),new Date(today()+'T08:00:00').getTime()):today6754Agenda();
+  var d=new Date(), agenda=today6754Agenda();
   var pendingHearingResults=agenda.pendingHearingResults,overdueDeadlines=agenda.overdueDeadlines,overdueTasks=agenda.overdueTasks,hearingsToday=agenda.hearingsToday,meetingsToday=agenda.meetingsToday,tasksToday=agenda.tasksToday,deadlinesToday=agenda.deadlinesToday,next7=agenda.next7;
   var quote=todayQuoteOfDay();
 
@@ -3420,8 +3361,6 @@ function renderToday(){
     '<div class="today-head"><div><h1>Сегодня</h1><p>'+d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear()+' · '+cap(new Intl.DateTimeFormat('ru-RU',{weekday:'long'}).format(d))+'</p></div>'+
       '<div class="today-actions">'+headerSearch('global-search',false,'Глобальный поиск')+'</div></div>'+
     '<div class="today-quote"><div><b>'+quote[0]+'</b><span>'+quote[1]+'</span></div></div>';
-
-  if(preview)html+=today6755PreviewBar(preview);
 
   /* Финальный приоритет экрана «Сегодня»: сроки → заседания → встречи → задачи → ближайшее. */
   html += block('danger','flag','Просроченные процессуальные сроки',overdueDeadlines,todayDeadlineRow);
@@ -3444,7 +3383,6 @@ function renderToday(){
   }
 
   $('#sc-today').innerHTML=html;
-  if(preview)today6755PreviewProtect($('#sc-today'));
   setTimeout(resetAllTodayHearingSwipes,0);
 }
 
@@ -3495,15 +3433,43 @@ function toggleTaskActionRow(id){
   wrap.classList.toggle('open', willOpen);
   if(willOpen) vib(5);
 }
+function task6758Ordinary(t){return !!(t&&(!t.kind||t.kind==='task'));}
+function task6758Editable(t){return !!(t&&(!t.mid||(matter(t.mid)&&!matter(t.mid).archived)));}
+function task6758Find(id){return (S.tasks||[]).find(function(t){return sameRecordId(t.id,id);});}
+function task6758Pinned(t){return task6758Ordinary(t)&&!t.done&&t.pinned6758===true;}
+function task6758PinIcon(){return '<svg class="ico s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 3 6 6-3 1-3 5v3l-2 2-4-4-5 5m5-5-4-4 2-2h3l5-3z"/></svg>';}
+function task6758Pin(id){
+  var t=task6758Find(id);
+  if(!task6758Ordinary(t)||t.done||!task6758Editable(t))return;
+  t.pinned6758=!task6758Pinned(t);
+  closeSheet();save();renderPreservingCalendarPosition();
+  toast(t.pinned6758?'Задача закреплена':'Закрепление снято');
+}
+function task6758QuickMove(id,when){
+  var t=task6758Find(id);
+  if(!task6758Ordinary(t)||t.done||!task6758Editable(t)||['today','tomorrow'].indexOf(when)<0)return;
+  var date=when==='today'?today():addD(today(),1);
+  closeSheet();moveTaskToDate(id,date,when==='today'?'Перенесено на сегодня':'Перенесено на завтра');
+}
 function moveTaskToDate(id,date,label){
-  var t=S.tasks.filter(function(x){return x.id===id;})[0];
-  if(!t) return;
+  var t=task6758Find(id);
+  if(!t)return;
+  if(!task6758Editable(t)){toast('Сначала верните дело в работу');return;}
+  if(task6758Ordinary(t)&&t.done){toast('Сначала верните задачу в работу');return;}
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date||'')||!isFinite(parseD(date).getTime())||iso(parseD(date))!==date){toast('Укажите корректную дату');return;}
+  if(t.due===date){toast('Дата уже установлена');return;}
+  var parent=nav6138DossierContext();
   t.due=date;
   if(t.mid) addJournal(t.mid,'Перенесено: '+t.title+' — '+fmtD(date,true),today(),'task',true);
-  save();
-  render();
-  if($('#page').classList.contains('open')&&t.mid) openMatter(t.mid);
-  toast((label||'Перенесено')+' · '+t.title.slice(0,28));
+  save();renderPreservingCalendarPosition();
+  if(parent)nav6138RestoreDossier(parent);
+  toast((label||'Перенесено')+' · '+t.title.slice(0,28));schedule();
+}
+function task6758SortPins(items){
+  // Reorder only ordinary-task slots, keeping other events in their original positions.
+  var ordinary=items.filter(task6758Ordinary),pinned=ordinary.filter(task6758Pinned),rest=ordinary.filter(function(t){return !task6758Pinned(t);}),i=0;
+  var ordered=pinned.concat(rest);
+  return items.map(function(t){return task6758Ordinary(t)?ordered[i++]:t;});
 }
 function premiumDeleteCopy(t){
   var m={
@@ -3686,20 +3652,43 @@ function dossierRestoreTaskScroll(scrollPosition, expectedId){
   restore();
   requestAnimationFrame(restore);
 }
-var TASK_TOGGLE_GUARD=Object.create(null);
+var TASK_TOGGLE_GUARD=Object.create(null), TASK6758_UNDO=null;
+function task6758OfferUndo(t){
+  if(!task6758Ordinary(t)||!t.done||!t.doneAt||S.ui.tab!=='tasks')return;
+  var node=$('#toast');if(!node)return;
+  var offer={id:t.id,doneAt:t.doneAt,session:SESSION_KEY,state:S,expires:Date.now()+6500};
+  TASK6758_UNDO=offer;
+  node.classList.add('task-undo6758');
+  node.insertAdjacentHTML('beforeend','<button type="button" class="task-undo6758-button" data-act="task-undo6758">Отменить</button>');
+  clearTimeout(node._t);node._t=setTimeout(function(){if(TASK6758_UNDO===offer){TASK6758_UNDO=null;node.classList.remove('on');}},6500);
+}
+function task6758Undo(){
+  var offer=TASK6758_UNDO;TASK6758_UNDO=null;
+  var node=$('#toast');if(node)node.classList.remove('on');
+  if(!offer||offer.session!==SESSION_KEY||offer.state!==S||Date.now()>offer.expires||!unlocked||S.ui.tab!=='tasks')return;
+  var t=task6758Find(offer.id);
+  if(!task6758Ordinary(t)||!t.done||t.doneAt!==offer.doneAt||!task6758Editable(t))return;
+  // An intentional undo may immediately follow completion; consume its token once.
+  delete TASK_TOGGLE_GUARD[t.id];toggleTaskDone(t.id);
+}
+function task6758Restore(id){
+  var t=task6758Find(id);if(!task6758Ordinary(t)||!t.done||!task6758Editable(t))return;
+  closeSheet();delete TASK_TOGGLE_GUARD[t.id];toggleTaskDone(t.id);
+}
 function toggleTaskDone(id){
   // 5.0.1200: an archived dossier is read-only across every task entry
   // point, including the global task list (not only its paper tab).
-  var existingTask=(S.tasks||[]).find(function(t){return sameRecordId(t.id,id);});
-  if(existingTask&&existingTask.mid){
+  var existingTask=task6758Find(id);
+  if(!existingTask)return;
+  id=existingTask.id;
+  if(existingTask.mid){
     var owner=matter(existingTask.mid);
     if(owner&&owner.archived){toast('Сначала верните дело в работу');return;}
   }
   var now=Date.now();
   if(TASK_TOGGLE_GUARD[id] && now-TASK_TOGGLE_GUARD[id]<450) return;
   TASK_TOGGLE_GUARD[id]=now;
-  var t=S.tasks.filter(function(x){return x.id===id;})[0];
-  if(!t) return;
+  var t=existingTask;
   /* Заседание закрывается только через фиксацию результата. */
   if(meeting6114IsMeeting(t)){editTask(t);return;}
   if(t.kind==='hearing'){
@@ -3714,6 +3703,7 @@ function toggleTaskDone(id){
   vib(t.done?[10,40,14]:8);save();renderPreservingCalendarPosition();
   if(parent)nav6138RestoreDossier(parent);
   toast((t.done?'Выполнено':'Возвращено в работу')+' · '+t.title.slice(0,32));
+  if(t.done&&!parent)task6758OfferUndo(t);schedule();
 }
 
 var HR=null;
@@ -3844,6 +3834,7 @@ function sheetTaskActions(id){
     if(hearingNeedsResult(t)) sheetHearingResult(t.id); else completedHearingFeedback(t);
     return;
   }
+  if(!task6758Editable(t)){toast('Сначала верните дело в работу');return;}
   var cur=t.due||today();
   var kmeta={task:{icon:'check',title:'Задача',tone:'green'},meeting:{icon:'user',title:'Встреча',tone:'purple'},deadline:{icon:'clock',title:'Процессуальный срок',tone:'red'},hearing:{icon:'gavel',title:'Заседание',tone:'blue'}}[t.kind]||{icon:'check',title:'Запись',tone:'gold'};
   var deleteText=t.kind==='hearing'?'Удалить запланированное заседание':(t.kind==='meeting'?'Удалить встречу без возможности восстановления':(t.kind==='deadline'?'Удалить процессуальный срок без возможности восстановления':'Удалить задачу без возможности восстановления'));
@@ -3851,6 +3842,15 @@ function sheetTaskActions(id){
   var rows=editRow+'<button type="button" class="task-action-premium-row date" data-act="date-open-task" data-id="'+t.id+'" data-date-value="'+esc(cur)+'">'+
       '<span class="task-action-premium-icon">'+ico('cal')+'</span><span class="task-action-premium-copy"><b>Изменить дату</b><small>'+(t.due?('Сейчас: '+fmtD(t.due,true)):'Дата не установлена')+'</small></span><span class="task-action-premium-tail">'+ico('chev','s')+'</span></button>'+ 
       '<button class="task-action-premium-row delete" data-act="task-action-delete" data-id="'+t.id+'"><span class="task-action-premium-icon">'+ico('trash')+'</span><span class="task-action-premium-copy"><b>Удалить</b><small>'+deleteText+'</small></span><span class="task-action-premium-tail">'+ico('chev','s')+'</span></button>';
+  if(task6758Ordinary(t)){
+    function action(act,value,icon,title,sub,extra){return '<button type="button" class="task-action-premium-row '+(extra||'')+'" data-act="'+act+'" data-id="'+esc(t.id)+'" data-v="'+value+'"><span class="task-action-premium-icon">'+icon+'</span><span class="task-action-premium-copy"><b>'+title+'</b><small>'+sub+'</small></span><span class="task-action-premium-tail">'+ico('chev','s')+'</span></button>';}
+    if(t.done){
+      rows=action('task-restore6758','',advEmbossIcon('refresh'),'Вернуть в работу','Дата, приоритет и пункты задачи сохранятся')+action('task-action-delete','',ico('trash'),'Удалить',deleteText,'delete');
+    }else{
+      var quick='<div class="task-quick6758"><b>Быстрый перенос</b><div class="task-quick6758-buttons">'+['today','tomorrow'].map(function(when){var date=when==='today'?today():addD(today(),1);return '<button type="button" data-act="task-move6758" data-id="'+esc(t.id)+'" data-v="'+when+'"'+(t.due===date?' disabled':'')+'><span>'+advEmbossIcon('calendar')+'</span><b>'+(when==='today'?'Сегодня':'Завтра')+'</b><small>'+esc(fmtShort(date))+'</small></button>';}).join('')+'</div></div>';
+      rows=quick+action('task-pin6758','',task6758PinIcon(),task6758Pinned(t)?'Открепить задачу':'Закрепить задачу',task6758Pinned(t)?'Вернуть обычную сортировку':'Поднять среди задач в текущей группе','task-pin-action6758')+rows;
+    }
+  }
   openSheet('<div class="task-action-premium-head '+kmeta.tone+'"><span class="task-action-premium-head-icon">'+ico(kmeta.icon)+'</span><div><small>'+esc(kmeta.title)+'</small><h2>Быстрые действия</h2><p>'+esc(t.title)+(sub?' · '+esc(sub):'')+'</p></div></div><div class="task-action-premium-card">'+rows+'</div>');
   $('#sheet').classList.add('task-actions-premium');
 }
@@ -4196,6 +4196,7 @@ function taskProjectGroups(list){
     out[6].items.push(t);
   });
   out[4].items.sort(sortTodayTasks);
+  out.slice(3,8).forEach(function(g){g.items=task6758SortPins(g.items);});
   return out.filter(function(g){return g.items.length;});
 }
 function taskProjectBadge(t){
@@ -4249,7 +4250,7 @@ function taskProjectRow(t){
         : '<span class="pt-hearing-state '+(hearingHasResult(t)?'completed':'scheduled')+'">'+ico(hearingHasResult(t)?'check':'gavel','s')+'</span>')
     : (t.kind==='investigation'?'<button type="button" class="pt-check" data-act="task" data-id="'+esc(t.id)+'" aria-label="Открыть следственное действие">'+ico(t.done?'check':'brief','s')+'</button>':meetingOccurred(t)
         ? '<span class="pt-hearing-state past meeting-past">'+ico('clock','s')+'</span>'
-        : '<button class="pt-check" data-act="toggle" data-id="'+t.id+'">'+ico('check','s')+'</button>');
+        : '<button class="pt-check" data-act="toggle" data-id="'+t.id+'" aria-label="'+(t.done?'Вернуть в работу':'Отметить выполненной')+'">'+ico('check','s')+'</button>');
   var swipeAllowed=(t.kind==='task'||meeting6114IsMeeting(t)||t.kind==='deadline'||(t.kind==='hearing'&&!hearingHasResult(t)));
   var swipeCaption=(t.kind==='hearing'&&hearingNeedsResult(t))?'Результат':'Действия';
   var mainHtml='',wideDue='';
@@ -4298,6 +4299,7 @@ function taskProjectRow(t){
     mainHtml=
       '<button class="pt-open" data-act="task" data-id="'+t.id+'"><b>'+title+'</b></button>'+ 
       taskDoneKindBadge(t)+
+      (task6758Pinned(t)?'<span class="pt-pin6758">'+task6758PinIcon()+'Закреплено</span>':'')+
       (m?'<button class="pt-link" data-act="task-matter" data-id="'+m.id+'">'+record6120Context(m,true)+'</button>':'')+
       (t.note&&!(t.isDemoScenario1165&&meeting6114IsMeeting(t)&&t.note==='Встреча прошла, итог не указан')?'<small class="pt-note">'+esc(t.note)+'</small>':'')+
       due;
@@ -5137,7 +5139,6 @@ function renderMore(){
       '<span class="more50-arrow" aria-hidden="true">'+ico('chev','s')+'</span></button>'+
     (backupDue()?'<p class="more50-backup-warning">Рекомендуется обновить резервную копию</p>':'')+
     '<footer class="more50-foot">'+
-      '<button class="more6755-preview" type="button" data-act="today6755-start">'+advEmbossIcon('calendar')+'<span>Тестовый просмотр «Сегодня»<small>4 состояния · без изменения данных</small></span>'+ico('chev','s')+'</button>'+
       '<div class="more50-version"><i></i><span>'+ico('info','s')+'</span><b>Версия '+esc(APP_VERSION)+'</b><i></i></div>'+
       '<p>'+esc(offlineStatusText())+'</p>'+
 
@@ -6500,7 +6501,6 @@ function nav6138QuickBack(){
 function go(tab,replaceHistory,transition,preserveCalendarDate,returnContext){
   var cur=S.ui.tab;
   if(!['today','tasks','matters','cal','more'].includes(tab))return;
-  TODAY6755_PREVIEW=null;TODAY6756_EXTRA=[];
   var leaving=tab!==cur&&!replaceHistory?nav6138CaptureTab(cur):null;
   NAV6138_SEARCH=null;NAV6138_QUICK=null;
   /* 5.0.1297.37.1: tapping the Calendar navigation (including tapping
@@ -6535,8 +6535,6 @@ function go(tab,replaceHistory,transition,preserveCalendarDate,returnContext){
 }
 function appBack(){
   if(!navigation6137Allowed())return;
-  if(TODAY6755_PREVIEW&&$('#sheet').classList.contains('open')&&$('#sheet').classList.contains('quick-sheet')){closeSheet();return true;}
-  if(today6755PreviewExit())return true;
   if(COURTS74_RETURN)courts74ForgetReturn();
   var suggestions=$('#sheet.open .courts622-suggestions:not([hidden])');if(suggestions){$('#sheet').querySelectorAll('.courts622-suggestions').forEach(function(x){x.hidden=true;x.textContent='';});vib(5);return true;}
   var practicePicker=$('#sheet.open .courts632-picker[open]');if(practicePicker){practicePicker.open=false;practicePicker.querySelector('summary').focus({preventScroll:true});vib(5);return true;}
@@ -11072,18 +11070,14 @@ function sheetParticipationLog(){
     (logs.length?'<div class="card pad0">'+logs.slice(0,50).map(function(e){var m=matter(e.mid);return '<div class="row">'+ico('gavel')+'<span class="rl">'+esc(PART_KINDS[e.kind]||'Участие')+'<small>'+fmtD(e.date,true)+(m?' · '+esc(m.title):'')+(e.place?' · '+esc(e.place):'')+'</small></span><button data-act="part-del" data-id="'+e.id+'">'+ico('trash','s')+'</button></div>';}).join('')+'</div>':empty('gavel','Участий пока нет','Добавьте судебное заседание, следственное действие, выезд или другое фактическое участие.')));
 }
 
-function sheetQuickAdd(preview){
-  if(preview===true&&!TODAY6755_PREVIEW)return;
-  preview=preview===true;
-  var markup='<div class="quickintro">'+premiumHead('plus','Быстрая запись',S.ui.tab==='cal'?'Дата: '+fmtD(calendarEntryDate(),true)+' · выберите тип записи.':'Добавьте нужное действие без перехода по разделам.')+'</div><div class="quickgrid quickgrid-core">'+
+function sheetQuickAdd(){
+  openSheet('<div class="quickintro">'+premiumHead('plus','Быстрая запись',S.ui.tab==='cal'?'Дата: '+fmtD(calendarEntryDate(),true)+' · выберите тип записи.':'Добавьте нужное действие без перехода по разделам.')+'</div><div class="quickgrid quickgrid-core">'+
     quickItem('gavel','Заседание','qa-hearing','blue')+
     quickItem('user','Встреча','qa-meeting','purple')+
     quickItem('flag','Процессуальный срок','qa-deadline','red')+
     quickItem('check','Задача','qa-task','green')+
     quickItem('doc','Запись в журнал','qa-journal','gold')+
-  '</div>';
-  if(preview)markup=markup.replace('Добавьте нужное действие без перехода по разделам.','Тестовый просмотр · выбор создаёт только условную запись.').replace(/data-act="qa-([^"]+)"/g,'data-act="today6756-pick" data-v="$1"');
-  openSheet(markup);
+  '</div>');
   $('#sheet').classList.add('quick-sheet');
 }
 function quickItem(i,t,act,tone){
@@ -12732,11 +12726,6 @@ document.addEventListener('click', function(ev){
     case 'go-cal': go('cal'); break;
     case 'close': appBack(); break;
     case 'quick-add': sheetQuickAdd(); break;
-    case 'today6755-start': today6755PreviewStart(); break;
-    case 'today6755-mode': today6755PreviewSelect(v); break;
-    case 'today6755-exit': today6755PreviewExit(); break;
-    case 'today6756-quick': today6756Quick(); break;
-    case 'today6756-pick': today6756Pick(v); break;
     case 'global-search': sheetGlobalSearch(); break;
     case 'more50-agreement': toast('Калькулятор соглашений — следующий этап разработки'); break;
     case 'more50-courts': courts73Open('home'); break;
@@ -12911,6 +12900,10 @@ document.addEventListener('click', function(ev){
       }
       break;
     }
+    case 'task-pin6758': task6758Pin(id);break;
+    case 'task-move6758': task6758QuickMove(id,v);break;
+    case 'task-restore6758': task6758Restore(id);break;
+    case 'task-undo6758': task6758Undo();break;
     case 'toggle': toggleTaskDone(id); break;
     case 'hearing-result': sheetHearingResult(id); break;
     case 'hearing-result-pick': pullHearingResult();if(HR){HR.status=v;drawHearingResultSheet();}break;
@@ -13422,7 +13415,7 @@ document.addEventListener('keydown',function(e){
   if(e.key==='Enter'&&e.target.id==='e-title'){e.preventDefault();saveTask();}
 });
 document.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){if(!navigation6137Allowed()||backSwipeSurface()||Date.now()<SWIPE_CLICK_BLOCK_UNTIL)return;go(b.dataset.tab);vib(5);};});
-$('#fab').onclick=function(){if(!navigation6137Allowed()||backSwipeSurface()||Date.now()<SWIPE_CLICK_BLOCK_UNTIL)return;if(TODAY6755_PREVIEW){today6756Quick();return;}vib(); if(S.ui.tab==='matters' && !$('#page').classList.contains('open')){ closeSheet(); editMatter(null); } else sheetQuickAdd();};
+$('#fab').onclick=function(){if(!navigation6137Allowed()||backSwipeSurface()||Date.now()<SWIPE_CLICK_BLOCK_UNTIL)return;vib(); if(S.ui.tab==='matters' && !$('#page').classList.contains('open')){ closeSheet(); editMatter(null); } else sheetQuickAdd();};
 $('#scrim').onclick=function(){if(Date.now()<SWIPE_CLICK_BLOCK_UNTIL||!backSwipeSurface())return;appBack();};
 $('#lock-pad').onclick=function(e){var b=e.target.closest('button');if(!b)return;if(b.id==='vault6111-bio-retry')void vaultBioUnlock();else if(b.dataset.n)pinPress(b.dataset.n);};
 document.addEventListener('keydown',function(e){
@@ -13885,7 +13878,6 @@ var APP_STARTED=false,hiddenAt=0;
 function meeting6117ClockSignature(){return today()+'|'+S.tasks.filter(function(t){return matterTaskVisible(t)&&(hearingNeedsResult(t)||meetingOccurred(t));}).map(function(t){return t.id;}).sort().join('|');}
 function afterUnlock(){
   if(!unlocked)return;
-  TODAY6755_PREVIEW=null;TODAY6756_EXTRA=[];
   SETTINGS60_LAST_ACTIVITY=Date.now();
   /* 5.0.249: a stale invisible scrim must never block taps after launch. */
   try{
@@ -13955,7 +13947,7 @@ async function boot(){
 boot();
 
 document.addEventListener('visibilitychange',function(){
-  if(document.hidden){TODAY6755_PREVIEW=null;TODAY6756_EXTRA=[];globalSearchForget144();NAV6138_SEARCH=null;if(!unlocked&&!BIO_REQUEST&&!VAULT_PIN_BUSY){BIO_AUTO_TRIED=false;pinBuf='';paintDots();}if($('#settings67-dialog.vault6110-backup-dialog'))settings67DismissDialog(true);COURTS74_RESTORED_AT=0;if(!hiddenAt)hiddenAt=Date.now();courts6117MarkDeparture();if(pinEnabled()&&unlocked&&!VAULT_UNSAVED_LOCK)vaultCover('Защита данных',true);if(unlocked&&!VAULT_BUSY&&!SETTINGS60_LOCK_PENDING)flushSave();return;}
+  if(document.hidden){globalSearchForget144();NAV6138_SEARCH=null;if(!unlocked&&!BIO_REQUEST&&!VAULT_PIN_BUSY){BIO_AUTO_TRIED=false;pinBuf='';paintDots();}if($('#settings67-dialog.vault6110-backup-dialog'))settings67DismissDialog(true);COURTS74_RESTORED_AT=0;if(!hiddenAt)hiddenAt=Date.now();courts6117MarkDeparture();if(pinEnabled()&&unlocked&&!VAULT_UNSAVED_LOCK)vaultCover('Защита данных',true);if(unlocked&&!VAULT_BUSY&&!SETTINGS60_LOCK_PENDING)flushSave();return;}
   if(!unlocked||VAULT_UNSAVED_LOCK){lock6110Refresh();vaultBioAuto();}
   if(VAULT_UNSAVED_LOCK||SETTINGS60_LOCK_PENDING)return;
   if(courts6117Resume())return;
@@ -13994,7 +13986,6 @@ document.addEventListener('visibilitychange',function(){
 window.addEventListener('pageshow',function(event){
   /* 5.0.926: initial load is already rendered by boot(); only BFCache restores need a refresh. */
   if(!event.persisted||document.hidden)return;
-  TODAY6755_PREVIEW=null;TODAY6756_EXTRA=[];
   if(!unlocked){lock6110Refresh();vaultBioAuto();return;}
   if(SETTINGS60_LOCK_PENDING||VAULT_BUSY||VAULT_UNSAVED_LOCK)return;
   if(courts6117Resume()||courts74JustRestored()){hiddenAt=0;return;}
