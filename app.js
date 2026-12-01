@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.153', APP_BUILD='6754';
+var APP_VERSION='6.154', APP_BUILD='6755';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -394,6 +394,7 @@ function vaultUncover(){
   $('#lock').classList.remove('on');$('#lock-pad').style.display='';$('#lock-dots').style.display='';lock6110Refresh();
 }
 function vaultForgetScreens(){
+  TODAY6755_PREVIEW=null;
   // Clear rendered client data and ordinary editor/report drafts, not just the visible screen.
   ['#sc-today','#sc-tasks','#sc-matters','#sc-cal','#sc-more','#sheet','#page','#printarea','#premium-list-modal','#premium-date-modal','#premium-time-modal','#toast','#pill-n'].forEach(function(sel){var el=$(sel);if(el)el.textContent='';});
   ED=MED=HR=REPORT=null;TXT='';GQ='';GSEARCH_CATEGORY='all';NAV_TABS=[];NAV6138_SEARCH=null;NAV6138_QUICK=null;
@@ -2783,13 +2784,14 @@ function hearingStartTime(t){
   var d=new Date(t.due+'T'+t.time+':00');
   return isNaN(d.getTime())?null:d;
 }
-function hearingNeedsResult(t){
+function hearingNeedsResult(t){return hearingNeedsResultAt6755(t,Date.now());}
+function hearingNeedsResultAt6755(t,referenceTime){
   if(!t||t.kind!=='hearing'||t.done||hearingHasResult(t)||!t.due)return false;
   var diff=dd(t.due);
   if(diff<0)return true;
   if(diff>0)return false;
   var at=hearingStartTime(t);
-  return !!(at&&Date.now()>=at.getTime());
+  return !!(at&&referenceTime>=at.getTime());
 }
 function meeting6114Category(t){return t&&t.kind==='investigation'?'meeting':(t&&t.kind||'task');}
 function meeting6114IsMeeting(t){return !!t&&meeting6114Category(t)==='meeting';}
@@ -3321,12 +3323,12 @@ function todayQuoteOfDay(){
 }
 // 6754: the daily agenda has one source of truth; historical and cancelled
 // records cannot appear as upcoming work. Preserve the existing priority order.
-function today6754Agenda(){
-  var allOpen=S.tasks.filter(function(t){return matterTaskVisible(t)&&isActiveRecord(t)&&!hearingHasResult(t);});
-  var pendingHearingResults=allOpen.filter(function(t){return hearingNeedsResult(t)||meeting6114NeedsResult(t);}).sort(sortT);
+function today6754Agenda(records,referenceTime){
+  var allOpen=(records===undefined?S.tasks:records).filter(function(t){return matterTaskVisible(t)&&isActiveRecord(t)&&!hearingHasResult(t);});
+  var pendingHearingResults=allOpen.filter(function(t){return hearingNeedsResultAt6755(t,referenceTime===undefined?Date.now():referenceTime)||meeting6114NeedsResult(t);}).sort(sortT);
   var overdueDeadlines=allOpen.filter(function(t){return t.kind==='deadline'&&t.due&&dd(t.due)<0;}).sort(sortT);
   var overdueTasks=allOpen.filter(function(t){return t.kind==='task'&&t.due&&dd(t.due)<0;}).sort(sortTodayTasks);
-  var hearingsToday=allOpen.filter(function(t){return t.kind==='hearing'&&t.due===today()&&!hearingNeedsResult(t);}).sort(sortT);
+  var hearingsToday=allOpen.filter(function(t){return t.kind==='hearing'&&t.due===today()&&!hearingNeedsResultAt6755(t,referenceTime===undefined?Date.now():referenceTime);}).sort(sortT);
   var meetingsToday=allOpen.filter(function(t){return meeting6114IsMeeting(t)&&t.due===today()&&!meeting6114NeedsResult(t);}).sort(sortT);
   var tasksToday=allOpen.filter(function(t){return t.kind==='task'&&(t.due===today()||urgentTaskNeedsToday(t));}).sort(sortTodayTasks);
   var deadlinesToday=allOpen.filter(function(t){return t.kind==='deadline'&&t.due===today();}).sort(sortT);
@@ -3343,8 +3345,47 @@ function today6754Agenda(){
 function today6754Empty(hasUpcoming){
   return '<section class="today6754-empty" aria-label="Свободный день"><span class="today6754-empty-art">'+advEmbossIcon('calendar')+'</span><div class="today6754-empty-copy"><b>На сегодня всё спокойно</b><p>Нет записей на сегодня и просроченных записей, требующих внимания.'+(hasUpcoming?' Ближайшие события — ниже.':'')+'</p><button type="button" class="today6754-add" data-act="quick-add">Добавить запись '+ico('plus','s')+'</button></div></section>';
 }
+// Temporary, read-only visual test. Never insert fixtures into S, localStorage or IndexedDB.
+var TODAY6755_PREVIEW=null;
+var TODAY6755_MODES=[['empty','Пустой день'],['future','Только будущие события'],['overdue','Только просроченные задачи'],['hearings','Только заседания сегодня']];
+function today6755PreviewRecords(mode){
+  var date=today();
+  function record(id,kind,title,due,pri,extra){return Object.assign({id:'__today6755_preview_'+id,mid:'',kind:kind,title:title,due:due,pri:pri||'mid',done:false},extra||{});}
+  if(mode==='future')return [record('future-meeting','meeting','Тестовая встреча',addD(date,1),'mid',{time:'11:00',place:'Учебный офис'}),record('future-hearing','hearing','Тестовое заседание',addD(date,3),'mid',{time:'10:30',hearingTopic:'Тестовое заседание',hearingNumber:'2-0000/2026',place:'Учебный суд'})];
+  if(mode==='overdue')return [record('low','task','Проверить документы',addD(date,-3),'low'),record('high','task','Подготовить ходатайство',addD(date,-1),'high'),record('mid','task','Запросить материалы',addD(date,-2),'mid')];
+  if(mode==='hearings')return [record('hearing1','hearing','Тестовое заседание № 1',date,'mid',{time:'10:30',hearingTopic:'Тестовое заседание № 1',hearingNumber:'2-0001/2026',place:'Учебный суд'}),record('hearing2','hearing','Тестовое заседание № 2',date,'mid',{time:'14:00',hearingTopic:'Тестовое заседание № 2',hearingNumber:'2-0002/2026',place:'Учебный суд'})];
+  return [];
+}
+function today6755PreviewBar(mode){
+  return '<section class="today6755-testbar" data-today6755-controls aria-label="Тестовый просмотр">'+
+    '<div class="today6755-testhead"><b>Тестовый просмотр</b><button type="button" data-act="today6755-exit">Выйти '+ico('xmark','s')+'</button></div>'+
+    '<p>Только условные записи. Настоящие данные не изменяются. Время проверки — 08:00.</p><div class="today6755-modes">'+TODAY6755_MODES.map(function(m){return '<button type="button" data-act="today6755-mode" data-v="'+m[0]+'" aria-pressed="'+(m[0]===mode?'true':'false')+'" class="'+(m[0]===mode?'selected':'')+'">'+esc(m[1])+'</button>';}).join('')+'</div></section>';
+}
+function today6755PreviewStart(){
+  if(!navigation6137Allowed()||backSwipeSurface())return;
+  go('today');TODAY6755_PREVIEW='empty';render();$('#sc-today').scrollTop=0;
+}
+function today6755PreviewSelect(mode){
+  if(!TODAY6755_PREVIEW||S.ui.tab!=='today'||!TODAY6755_MODES.some(function(m){return m[0]===mode;}))return;
+  TODAY6755_PREVIEW=mode;renderToday();advUpgradeIconSurfaces($('#sc-today'));$('#sc-today').scrollTop=0;
+}
+function today6755PreviewExit(){
+  if(!TODAY6755_PREVIEW)return false;
+  TODAY6755_PREVIEW=null;render();$('#sc-today').scrollTop=0;return true;
+}
+function today6755PreviewProtect(root){
+  // Strip every real action/record ID from the rendered preview, even for delegated handlers.
+  root.querySelectorAll('[data-act],[data-id]').forEach(function(el){
+    if(el.closest('[data-today6755-controls]'))return;
+    el.removeAttribute('data-act');el.removeAttribute('data-id');
+  });
+  root.querySelectorAll('button,a,input,select,textarea,[tabindex]').forEach(function(el){
+    if(el.closest('[data-today6755-controls]'))return;
+    el.setAttribute('inert','');el.setAttribute('tabindex','-1');el.setAttribute('aria-disabled','true');
+  });
+}
 function renderToday(){
-  var d=new Date(), agenda=today6754Agenda();
+  var d=new Date(), preview=TODAY6755_PREVIEW, agenda=preview?today6754Agenda(today6755PreviewRecords(preview),new Date(today()+'T08:00:00').getTime()):today6754Agenda();
   var pendingHearingResults=agenda.pendingHearingResults,overdueDeadlines=agenda.overdueDeadlines,overdueTasks=agenda.overdueTasks,hearingsToday=agenda.hearingsToday,meetingsToday=agenda.meetingsToday,tasksToday=agenda.tasksToday,deadlinesToday=agenda.deadlinesToday,next7=agenda.next7;
   var quote=todayQuoteOfDay();
 
@@ -3359,6 +3400,8 @@ function renderToday(){
     '<div class="today-head"><div><h1>Сегодня</h1><p>'+d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear()+' · '+cap(new Intl.DateTimeFormat('ru-RU',{weekday:'long'}).format(d))+'</p></div>'+
       '<div class="today-actions">'+headerSearch('global-search',false,'Глобальный поиск')+'</div></div>'+
     '<div class="today-quote"><div><b>'+quote[0]+'</b><span>'+quote[1]+'</span></div></div>';
+
+  if(preview)html+=today6755PreviewBar(preview);
 
   /* Финальный приоритет экрана «Сегодня»: сроки → заседания → встречи → задачи → ближайшее. */
   html += block('danger','flag','Просроченные процессуальные сроки',overdueDeadlines,todayDeadlineRow);
@@ -3381,6 +3424,7 @@ function renderToday(){
   }
 
   $('#sc-today').innerHTML=html;
+  if(preview)today6755PreviewProtect($('#sc-today'));
   setTimeout(resetAllTodayHearingSwipes,0);
 }
 
@@ -5073,6 +5117,7 @@ function renderMore(){
       '<span class="more50-arrow" aria-hidden="true">'+ico('chev','s')+'</span></button>'+
     (backupDue()?'<p class="more50-backup-warning">Рекомендуется обновить резервную копию</p>':'')+
     '<footer class="more50-foot">'+
+      '<button class="more6755-preview" type="button" data-act="today6755-start">'+advEmbossIcon('calendar')+'<span>Тестовый просмотр «Сегодня»<small>4 состояния · без изменения данных</small></span>'+ico('chev','s')+'</button>'+
       '<div class="more50-version"><i></i><span>'+ico('info','s')+'</span><b>Версия '+esc(APP_VERSION)+'</b><i></i></div>'+
       '<p>'+esc(offlineStatusText())+'</p>'+
 
@@ -6435,6 +6480,7 @@ function nav6138QuickBack(){
 function go(tab,replaceHistory,transition,preserveCalendarDate,returnContext){
   var cur=S.ui.tab;
   if(!['today','tasks','matters','cal','more'].includes(tab))return;
+  TODAY6755_PREVIEW=null;
   var leaving=tab!==cur&&!replaceHistory?nav6138CaptureTab(cur):null;
   NAV6138_SEARCH=null;NAV6138_QUICK=null;
   /* 5.0.1297.37.1: tapping the Calendar navigation (including tapping
@@ -6469,6 +6515,7 @@ function go(tab,replaceHistory,transition,preserveCalendarDate,returnContext){
 }
 function appBack(){
   if(!navigation6137Allowed())return;
+  if(today6755PreviewExit())return true;
   if(COURTS74_RETURN)courts74ForgetReturn();
   var suggestions=$('#sheet.open .courts622-suggestions:not([hidden])');if(suggestions){$('#sheet').querySelectorAll('.courts622-suggestions').forEach(function(x){x.hidden=true;x.textContent='';});vib(5);return true;}
   var practicePicker=$('#sheet.open .courts632-picker[open]');if(practicePicker){practicePicker.open=false;practicePicker.querySelector('summary').focus({preventScroll:true});vib(5);return true;}
@@ -12660,6 +12707,9 @@ document.addEventListener('click', function(ev){
     case 'go-cal': go('cal'); break;
     case 'close': appBack(); break;
     case 'quick-add': sheetQuickAdd(); break;
+    case 'today6755-start': today6755PreviewStart(); break;
+    case 'today6755-mode': today6755PreviewSelect(v); break;
+    case 'today6755-exit': today6755PreviewExit(); break;
     case 'global-search': sheetGlobalSearch(); break;
     case 'more50-agreement': toast('Калькулятор соглашений — следующий этап разработки'); break;
     case 'more50-courts': courts73Open('home'); break;
@@ -13345,7 +13395,7 @@ document.addEventListener('keydown',function(e){
   if(e.key==='Enter'&&e.target.id==='e-title'){e.preventDefault();saveTask();}
 });
 document.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){if(!navigation6137Allowed()||backSwipeSurface()||Date.now()<SWIPE_CLICK_BLOCK_UNTIL)return;go(b.dataset.tab);vib(5);};});
-$('#fab').onclick=function(){if(!navigation6137Allowed()||backSwipeSurface()||Date.now()<SWIPE_CLICK_BLOCK_UNTIL)return;vib(); if(S.ui.tab==='matters' && !$('#page').classList.contains('open')){ closeSheet(); editMatter(null); } else sheetQuickAdd();};
+$('#fab').onclick=function(){if(!navigation6137Allowed()||backSwipeSurface()||Date.now()<SWIPE_CLICK_BLOCK_UNTIL)return;if(TODAY6755_PREVIEW){toast('Тестовый просмотр: выйдите для создания записи');return;}vib(); if(S.ui.tab==='matters' && !$('#page').classList.contains('open')){ closeSheet(); editMatter(null); } else sheetQuickAdd();};
 $('#scrim').onclick=function(){if(Date.now()<SWIPE_CLICK_BLOCK_UNTIL||!backSwipeSurface())return;appBack();};
 $('#lock-pad').onclick=function(e){var b=e.target.closest('button');if(!b)return;if(b.id==='vault6111-bio-retry')void vaultBioUnlock();else if(b.dataset.n)pinPress(b.dataset.n);};
 document.addEventListener('keydown',function(e){
@@ -13808,6 +13858,7 @@ var APP_STARTED=false,hiddenAt=0;
 function meeting6117ClockSignature(){return today()+'|'+S.tasks.filter(function(t){return matterTaskVisible(t)&&(hearingNeedsResult(t)||meetingOccurred(t));}).map(function(t){return t.id;}).sort().join('|');}
 function afterUnlock(){
   if(!unlocked)return;
+  TODAY6755_PREVIEW=null;
   SETTINGS60_LAST_ACTIVITY=Date.now();
   /* 5.0.249: a stale invisible scrim must never block taps after launch. */
   try{
@@ -13877,7 +13928,7 @@ async function boot(){
 boot();
 
 document.addEventListener('visibilitychange',function(){
-  if(document.hidden){globalSearchForget144();NAV6138_SEARCH=null;if(!unlocked&&!BIO_REQUEST&&!VAULT_PIN_BUSY){BIO_AUTO_TRIED=false;pinBuf='';paintDots();}if($('#settings67-dialog.vault6110-backup-dialog'))settings67DismissDialog(true);COURTS74_RESTORED_AT=0;if(!hiddenAt)hiddenAt=Date.now();courts6117MarkDeparture();if(pinEnabled()&&unlocked&&!VAULT_UNSAVED_LOCK)vaultCover('Защита данных',true);if(unlocked&&!VAULT_BUSY&&!SETTINGS60_LOCK_PENDING)flushSave();return;}
+  if(document.hidden){TODAY6755_PREVIEW=null;globalSearchForget144();NAV6138_SEARCH=null;if(!unlocked&&!BIO_REQUEST&&!VAULT_PIN_BUSY){BIO_AUTO_TRIED=false;pinBuf='';paintDots();}if($('#settings67-dialog.vault6110-backup-dialog'))settings67DismissDialog(true);COURTS74_RESTORED_AT=0;if(!hiddenAt)hiddenAt=Date.now();courts6117MarkDeparture();if(pinEnabled()&&unlocked&&!VAULT_UNSAVED_LOCK)vaultCover('Защита данных',true);if(unlocked&&!VAULT_BUSY&&!SETTINGS60_LOCK_PENDING)flushSave();return;}
   if(!unlocked||VAULT_UNSAVED_LOCK){lock6110Refresh();vaultBioAuto();}
   if(VAULT_UNSAVED_LOCK||SETTINGS60_LOCK_PENDING)return;
   if(courts6117Resume())return;
@@ -13916,6 +13967,7 @@ document.addEventListener('visibilitychange',function(){
 window.addEventListener('pageshow',function(event){
   /* 5.0.926: initial load is already rendered by boot(); only BFCache restores need a refresh. */
   if(!event.persisted||document.hidden)return;
+  TODAY6755_PREVIEW=null;
   if(!unlocked){lock6110Refresh();vaultBioAuto();return;}
   if(SETTINGS60_LOCK_PENDING||VAULT_BUSY||VAULT_UNSAVED_LOCK)return;
   if(courts6117Resume()||courts74JustRestored()){hiddenAt=0;return;}

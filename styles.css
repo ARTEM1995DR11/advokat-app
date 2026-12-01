@@ -50028,3 +50028,21 @@ body.light #sc-today .today6754-empty{background:rgba(255,253,249,.93);}
 #sc-today .today6754-more{width:100%;padding:8px 12px;border-top:1px solid var(--line);text-align:center;}
 body.light #sc-today :is(.today6754-add,.today6754-more){color:#8C6118;}
 #sc-today :is(.today6754-add,.today6754-more) .ico{width:15px;height:15px;flex:none;}
+
+/* 6.154 temporary read-only Today preview. Normal Today layout unchanged. */
+#sc-more .more6755-preview{width:100%;display:flex;align-items:center;gap:10px;padding:12px;margin:0 0 15px;border:1px solid rgba(185,138,52,.35);border-radius:14px;background:rgba(255,253,249,.93);color:#19344f;text-align:left;min-height:54px;font-size:13px;font-weight:700;}
+#sc-more .more6755-preview>span:nth-child(2){flex:1;min-width:0;}
+#sc-more .more6755-preview small{display:block;margin-top:3px;font-size:11px;font-weight:400;color:#53677c;}
+#sc-more .more6755-preview .adv-emboss-art{--emboss-size:28px;flex-shrink:0;}
+#sc-more .more6755-preview>.ico{width:18px;height:18px;color:#946d23;flex:none;}
+#sc-today .today6755-testbar{padding:12px;margin:12px 0;border:1px solid rgba(185,138,52,.45);border-radius:15px;background:var(--panel);color:var(--txt);}
+body.light #sc-today .today6755-testbar{background:rgba(255,253,249,.96);}
+#sc-today .today6755-testhead{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+#sc-today .today6755-testhead b{font-size:15px;}
+#sc-today .today6755-testhead button{display:flex;gap:5px;align-items:center;min-height:44px;color:var(--gold);font-size:13px;font-weight:700;}
+#sc-today .today6755-testhead .ico{width:14px;height:14px;}
+#sc-today .today6755-testbar p{font-size:12px;line-height:1.35;color:var(--txt2);margin:2px 0 10px;}
+#sc-today .today6755-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}
+#sc-today .today6755-modes button{min-height:44px;padding:7px 8px;border:1px solid rgba(185,138,52,.3);border-radius:10px;color:var(--txt);font-size:12px;line-height:1.25;font-weight:600;white-space:normal;}
+#sc-today .today6755-modes button.selected{border-color:#ae8136;background:rgba(194,152,69,.15);box-shadow:inset 0 0 0 1px rgba(185,138,52,.24);}
+body.light #sc-today .today6755-testhead button{color:#8c6118;}
