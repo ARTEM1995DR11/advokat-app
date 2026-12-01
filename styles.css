@@ -49886,3 +49886,55 @@ html body :is(#app,#page,#sheet) :is(.dossier-task-summary-reading strong,.pt-gr
  font-family:var(--adv-counter-font)!important;font-variant-numeric:lining-nums tabular-nums!important;font-feature-settings:"lnum" 1,"tnum" 1,"onum" 0!important;font-style:normal!important;
 }
 html body #sc-today .today-next7-premium .today-count{font-family:var(--adv-counter-font)!important;font-variant-numeric:lining-nums tabular-nums!important;}
+
+/* 6.136 — stage 3 final: adaptive examples and entry headings/subtitles.
+   Keep the approved palette, two-column cards, gold surface and scroll shell. */
+html body #sheet.global-search-premium-v166-sheet .gs153-chiprow .search-premium-chip{
+  min-width:0!important;max-width:100%!important;
+}
+@media(max-width:372px){
+  html body #sheet.global-search-premium-v166-sheet .gs153-chiprow .search-premium-chip:nth-child(n){
+    width:auto!important;flex:0 1 auto!important;padding-inline:6px!important;gap:4px!important;
+  }
+  html body #sheet.global-search-premium-v166-sheet .gs153-chiprow .search-premium-chip-ico{width:14px!important;min-width:14px!important;flex:0 0 14px!important}
+  html body #sheet.global-search-premium-v166-sheet .gs153-chiprow .search-premium-chip>span:last-child{
+    min-width:0!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.13!important;text-align:left!important;
+  }
+  html body #sheet.global-search-premium-v166-sheet .gs153-chiprow{gap:5px!important}
+}
+/* Use the actual available heading width; never extend beneath Back. */
+html body #sheet.task-editor-sheet.qe190-sheet.entry-premium-sheet .qe190-heading,
+html body #sheet.task-editor-sheet.qe190-sheet.entry-premium-sheet .qe190-heading-center{
+  height:auto!important;max-height:none!important;
+}
+html body #sheet.task-editor-sheet.qe190-sheet.entry-premium-sheet .qe190-kind-deadline .qe190-heading h2:not(.qe190-title-edit){
+  width:100%!important;max-width:100%!important;margin-inline:0!important;max-height:none!important;
+  font-size:clamp(17.5px,5.65vw,21.6px)!important;line-height:.98!important;
+}
+html body #sheet.task-editor-sheet.qe190-sheet.entry-premium-sheet .qe190-kind-deadline .qe-new-deadline-main{
+  width:100%!important;max-width:100%!important;white-space:normal!important;overflow-wrap:normal!important;
+}
+html body #sheet.task-editor-sheet.qe190-sheet.entry-premium-sheet .qe190-heading .qe190-motto{
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;gap:clamp(3px,1vw,8px)!important;
+}
+@media(max-width:360px){
+  html body #sheet.task-editor-sheet.qe190-sheet.entry-premium-sheet .qe190-heading h2:not(.qe190-title-edit):not(.qe190-title-long){
+    font-size:clamp(22px,7.8vw,28px)!important;white-space:normal!important;line-height:1!important;
+  }
+  html body #sheet.task-editor-sheet.qe190-sheet.entry-premium-sheet .qe190-mode-edit .qe190-heading h2.qe190-title-edit{
+    height:auto!important;max-height:none!important;
+  }
+  html body #sheet.task-editor-sheet.qe190-sheet.entry-premium-sheet .qe190-mode-edit .qe190-heading h2.qe190-title-edit :is(.qe-edit-title-main,.qe-edit-title-kind){
+    max-width:100%!important;white-space:normal!important;font-size:clamp(16px,5vw,20px)!important;line-height:1.05!important;
+  }
+  html body #sheet.task-editor-sheet.qe190-sheet.entry-premium-sheet .qe190-motto span{font-size:7.3px!important;letter-spacing:.08em!important}
+}
+html body #sheet.task-editor-sheet.qe190-sheet.entry-premium-sheet .qe190-type-card .qe190-type-copy small{
+  display:block!important;width:100%!important;max-width:100%!important;white-space:normal!important;
+  overflow:visible!important;text-overflow:clip!important;line-height:1.12!important;overflow-wrap:normal!important;
+}
+@media(max-width:360px){
+  html body #sheet.task-editor-sheet.qe190-sheet.entry-premium-sheet .qe190-type-card .qe190-type-copy b{font-size:14px!important}
+  html body #sheet.task-editor-sheet.qe190-sheet.entry-premium-sheet .qe190-type-card .qe190-type-copy small{font-size:9.15px!important}
+  html body #sheet.task-editor-sheet.qe190-sheet.entry-premium-sheet .qe190-type-deadline .qe190-deadline-word:first-child{font-size:inherit!important;transform:scaleX(.9)!important}
+}
