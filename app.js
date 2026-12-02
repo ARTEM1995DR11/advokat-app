@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.164', APP_BUILD='6765';
+var APP_VERSION='6.166', APP_BUILD='6767';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -9875,7 +9875,8 @@ function matter6764Write(){
   var state=S,key=SESSION_KEY,signature=JSON.stringify(S.matterDraft6764),job={key:key,promise:null};
   MATTER6764_WRITING=job;
   job.promise=save().then(function(ok){
-    if(S===state&&SESSION_KEY===key&&matter6764Active()&&JSON.stringify(S.matterDraft6764)===signature)matter6764Status(ok?(S.matterDraft6764?'Черновик сохранён':''):'Черновик не сохранён');
+    // Autosave must not insert or change a banner while a fresh form is being filled.
+    // persistNow reports actual write failures separately.
     return ok;
   }).finally(function(){
     if(MATTER6764_WRITING===job)MATTER6764_WRITING=null;
@@ -9886,7 +9887,10 @@ function matter6764Capture(immediate){
   if(!matter6764Active()||VAULT_BUSY||SETTINGS60_LOCK_PENDING)return;
   var next=matter6764Snapshot();
   if(JSON.stringify(next)!==JSON.stringify(S.matterDraft6764||null)){
-    S.matterDraft6764=next;matter6764Status(next?'Сохранение черновика…':'');
+    S.matterDraft6764=next;
+    // Keep the layout stable during input; a restored-draft banner is only
+    // created on reopening an existing draft, not on the first keystroke.
+    if(!next)matter6764Status('');
     matter6764CancelTimer();MATTER6764_TIMER=setTimeout(matter6764Write,450);
   }
   if(immediate&&(MATTER6764_TIMER!==null||JSON.stringify(S.matterDraft6764||null)!==JSON.stringify(mem&&mem.matterDraft6764||null)))matter6764Write();
@@ -9921,7 +9925,9 @@ async function matter6764Discard(){
 function editMatter(m){
   if(m&&m.archived){toast('Для редактирования верните дело в работу');return;}
   matter6764Capture(true);
-  MED = m ? clone(m) : (matter6764CleanDraft(S.matterDraft6764)||matter6764Blank());
+  var restoredDraft=m?null:matter6764CleanDraft(S.matterDraft6764);
+  if(!matter6764HasContent(restoredDraft))restoredDraft=null;
+  MED = m ? clone(m) : (restoredDraft||matter6764Blank());
   MED = sanitizeMatterByType(MED);
   if(!MATTER_BASIS[MED.basis]) MED.basis='agreement';
   openSheet(
@@ -9941,7 +9947,7 @@ function editMatter(m){
   var matterFoot=$('#sheet .shfoot'),matterMotto=$('#sheet .matter-editor-motto');
   if(matterFoot&&matterMotto)matterFoot.appendChild(matterMotto);
   renderMatterDynamic();
-  if(!m)matter6764Status(S.matterDraft6764?(MATTER6764_TIMER!==null?'Сохранение черновика…':'Черновик восстановлен'):'');
+  if(!m)matter6764Status(restoredDraft&&S.matterDraft6764?'Черновик восстановлен':'');
 }
 
 async function saveMatter(){
