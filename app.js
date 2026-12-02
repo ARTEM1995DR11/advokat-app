@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.163', APP_BUILD='6764';
+var APP_VERSION='6.164', APP_BUILD='6765';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -3955,7 +3955,7 @@ function matter6761PinButton(m){
   return '<button type="button" class="matter-pin6761-head" data-act="m-pin6760" data-id="'+esc(m.id)+'" aria-pressed="'+(matter6760Pinned(m)?'true':'false')+'" aria-label="'+esc(label)+'" title="'+esc(label)+'">'+matter6760PinArt()+'</button>';
 }
 function matter6761RefreshOnReturn(){
-  if(!MATTER6761_LIST_DIRTY||MATTER6761_LIST_DIRTY!==SESSION_KEY||!unlocked||document.hidden||S.ui.tab!=='matters')return;
+  if(!MATTER6761_LIST_DIRTY||MATTER6761_LIST_DIRTY!==SESSION_KEY||!unlocked||document.hidden||VAULT_BUSY||SETTINGS60_LOCK_PENDING||S.ui.tab!=='matters')return;
   var screen=$('#sc-matters'),scroll=screen?screen.scrollTop:0;
   try{renderMatters();if(screen)nav6138RestoreScroll(screen,scroll,function(){return unlocked&&S.ui.tab==='matters';});}
   catch(e){console.error('Case list refresh failed',e);}
@@ -9837,7 +9837,7 @@ function matterEditorSectionHead(icon,title,num){
   '</div>';
 }
 // 6.4: one encrypted new-case draft, separate from actual dossiers.
-var MATTER6764_TIMER=null;
+var MATTER6764_TIMER=null,MATTER6764_WRITING=null;
 function matter6764Blank(){return {id:null,title:'',type:'civil',basis:'agreement',client:'',phone:'',number:'',court:'',judge:'',investigator:'',article:'',role:'',restraint:'',opponent:'',stage:'Первая инстанция',executionIssue:'',executionInstitution:'',dayRate:'',notes:'',archived:false};}
 function matter6764CleanDraft(value){
   if(!value||typeof value!=='object'||Array.isArray(value)||value.id)return null;
@@ -9870,8 +9870,17 @@ function matter6764Snapshot(){
 }
 function matter6764Write(){
   matter6764CancelTimer();if(!unlocked||VAULT_BUSY||SETTINGS60_LOCK_PENDING)return;
-  var state=S,key=SESSION_KEY,signature=JSON.stringify(S.matterDraft6764);
-  return save().then(function(ok){if(S===state&&SESSION_KEY===key&&matter6764Active()&&JSON.stringify(S.matterDraft6764)===signature)matter6764Status(ok?(S.matterDraft6764?'Черновик сохранён':''):'Черновик не сохранён');return ok;});
+  // At most one draft autosave is in flight; capture keeps the newest values in S.
+  if(MATTER6764_WRITING&&MATTER6764_WRITING.key===SESSION_KEY)return MATTER6764_WRITING.promise;
+  var state=S,key=SESSION_KEY,signature=JSON.stringify(S.matterDraft6764),job={key:key,promise:null};
+  MATTER6764_WRITING=job;
+  job.promise=save().then(function(ok){
+    if(S===state&&SESSION_KEY===key&&matter6764Active()&&JSON.stringify(S.matterDraft6764)===signature)matter6764Status(ok?(S.matterDraft6764?'Черновик сохранён':''):'Черновик не сохранён');
+    return ok;
+  }).finally(function(){
+    if(MATTER6764_WRITING===job)MATTER6764_WRITING=null;
+    if(S===state&&SESSION_KEY===key&&unlocked&&!VAULT_BUSY&&!SETTINGS60_LOCK_PENDING&&!document.hidden&&JSON.stringify(S.matterDraft6764)!==signature&&MATTER6764_TIMER===null)MATTER6764_TIMER=setTimeout(matter6764Write,450);
+  });return job.promise;
 }
 function matter6764Capture(immediate){
   if(!matter6764Active()||VAULT_BUSY||SETTINGS60_LOCK_PENDING)return;
@@ -9889,8 +9898,12 @@ function matter6764Duplicates(o,rows){
   return rows.filter(function(m){if(!m||m.type!==o.type)return false;
     var mn=matter6764Number(m.number);if(n&&mn&&n===mn)return true;
     if(n&&mn&&n!==mn)return false;
-    if(!c||c!==matter6764Norm(m.client))return false;
-    return !!((a&&a===matter6764Norm(m.article))||(notes&&notes===matter6764Norm(m.notes))||(court&&court===matter6764Norm(m.court)));
+    var mc=matter6764Norm(m.client);
+    if(!c||!mc)return false;
+    // A surname alone is a weak match, not proof of identity. Warn, never block.
+    var surnameOnly=/^[а-яa-z-]+$/i.test(c)&&c===mc.split(/[\s.,]+/)[0];
+    if(c!==mc&&!surnameOnly)return false;
+    return !!((a&&a===matter6764Norm(m.article))||(notes&&notes===matter6764Norm(m.notes))||(court&&court===matter6764Norm(m.court))||(!n&&!a&&!notes&&!court));
   });
 }
 async function matter6764Discard(){
@@ -9935,7 +9948,8 @@ async function saveMatter(){
   if(!navigation6137Allowed()||!MED||!$('#sheet.open.matter-editor-sheet')||$('#settings67-dialog'))return;
   // Direct handler guard: an old editor must not mutate an archived dossier.
   if(MED&&MED.id&&((matter(MED.id)||{}).archived)){toast('Архивное дело доступно только для просмотра');return;}
-  matter6764Capture(true);
+  // The explicit save owns this snapshot. Do not queue a second draft write.
+  matter6764Capture(false);
   pullMatterDraft();
   if(!MED||!MATTER_BASIS[MED.basis]){toast('Выберите основание ведения');return;}
   if(MED.type==='criminal'&&MED.stage==='Исполнение приговора'&&!MED.executionIssue){toast('Выберите вопрос исполнения приговора');return;}
@@ -9957,8 +9971,10 @@ async function saveMatter(){
     }
   }
   try{vaultBegin();}catch(e){toast(e.message);return;}
-  matter6764CancelTimer();var before=clone(S),savedId=MED.id,committed=false;
+  matter6764CancelTimer();var before=null,savedId=MED.id,committed=false;
   try{
+  var active=document.activeElement;if(active&&active.blur)active.blur();
+  before=clone(S);
   var oldPosition=MED.id?normalizeMatterPosition((matter(MED.id)||{}).position):normalizeMatterPosition({});
   var positionChanged=MATTER_POSITION_FIELDS.some(function(f){return oldPosition[f[0]]!==o.position[f[0]];});
   if(positionChanged)o.position.updatedAt=new Date().toISOString();
@@ -9981,10 +9997,32 @@ async function saveMatter(){
   }
   var parent=nav6138DossierContext();
   if(!(await persistNow()))throw new Error('Не удалось сохранить дело. Повторите попытку.');
-  committed=true;MED.id=savedId;
-  closeSheet();renderPreservingCalendarPosition();if(parent)nav6138RestoreDossier(parent);toast('Дело сохранено');
-  }catch(e){if(!committed){S=before;if(wasNew&&S.matterDraft6764)matter6764Status('Дело не сохранено · черновик сохраните повторно');toast(e.message||'Не удалось сохранить дело');}else toast('Дело сохранено. Откройте список дел повторно.');}
-  finally{vaultEnd();}
+  committed=true;before=null;
+  if(SESSION_KEY!==key||S!==state||!unlocked)return;
+  // No UI work while iOS is suspending or presenting the lock screen.
+  if(MED===editor)MED.id=savedId;
+  if(document.hidden||VAULT_LOCK_AFTER||SETTINGS60_LOCK_PENDING){MED=null;return;}
+  closeSheet();MED=null;
+  // Let the editor's exit animation and keyboard dismissal finish before allocating
+  // a new tree of complex folder SVGs. Never keep two full copies of that tree.
+  await new Promise(function(resolve){setTimeout(resolve,400);});
+  if(SESSION_KEY!==key||S!==state||!unlocked||document.hidden||VAULT_LOCK_AFTER||SETTINGS60_LOCK_PENDING)return;
+  var sh=$('#sheet');if(sh&&!sh.classList.contains('open'))sh.textContent='';
+  if(S.ui.tab==='matters'&&!parent){
+    var screen=$('#sc-matters'),scroll=screen?screen.scrollTop:0;
+    if(screen)screen.textContent='';
+    MATTER6761_LIST_DIRTY=null;
+    render();
+    if(screen)nav6138RestoreScroll(screen,scroll,function(){return unlocked&&S.ui.tab==='matters';});
+  }else{
+    renderPreservingCalendarPosition();if(parent)nav6138RestoreDossier(parent);
+  }
+  toast('Дело сохранено');
+  }catch(e){
+    if(!committed){if(before)S=before;if(wasNew&&S.matterDraft6764)matter6764Status('Дело не сохранено · повторите сохранение');if(!document.hidden&&!VAULT_LOCK_AFTER)toast(e.message||'Не удалось сохранить дело');}
+    else{console.error('Post-save matter UI refresh failed',e);if(!document.hidden&&!VAULT_LOCK_AFTER)toast('Дело сохранено. Откройте список дел повторно.');}
+  }finally{vaultEnd();}
+
 }
 
 function addJournal(mid,text,date,type,silent){
