@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.157', APP_BUILD='6758';
+var APP_VERSION='6.158', APP_BUILD='6759';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -3438,6 +3438,7 @@ function task6758Editable(t){return !!(t&&(!t.mid||(matter(t.mid)&&!matter(t.mid
 function task6758Find(id){return (S.tasks||[]).find(function(t){return sameRecordId(t.id,id);});}
 function task6758Pinned(t){return task6758Ordinary(t)&&!t.done&&t.pinned6758===true;}
 function task6758PinIcon(){return '<svg class="ico s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 3 6 6-3 1-3 5v3l-2 2-4-4-5 5m5-5-4-4 2-2h3l5-3z"/></svg>';}
+function task6759PinArt(){return '<svg class="task6759-pin-art" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="task6759-pin-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF1C7"/><stop offset=".28" stop-color="#D7AF61"/><stop offset=".53" stop-color="#F1D69B"/><stop offset=".78" stop-color="#B48637"/><stop offset="1" stop-color="#936420"/></linearGradient></defs><path d="M13.5 18.5 5.2 27" fill="none" stroke="#896226" stroke-width="2.6" stroke-linecap="round"/><path d="M13.5 18.1 5.4 26.4" fill="none" stroke="#EBD39B" stroke-width="1.1" stroke-linecap="round"/><path d="M20.1 3.9 28.1 11.9 24.7 12.5 19.8 19.1 20 22.2 17.8 24.4 7.6 14.2 9.8 12 12.9 12.2 19.5 7.3Z" fill="url(#task6759-pin-gold)" stroke="#9E702B" stroke-width="1.25" stroke-linejoin="round"/><path d="m20.6 6 5.2 5.2M10.1 14.3l7.5 7.5M14.4 13.2l6.3-5.3" fill="none" stroke="#FFF0C8" stroke-width="1.25" stroke-linecap="round" opacity=".8"/></svg>';}
 function task6758Pin(id){
   var t=task6758Find(id);
   if(!task6758Ordinary(t)||t.done||!task6758Editable(t))return;
@@ -3840,7 +3841,7 @@ function sheetTaskActions(id){
   var deleteText=t.kind==='hearing'?'Удалить запланированное заседание':(t.kind==='meeting'?'Удалить встречу без возможности восстановления':(t.kind==='deadline'?'Удалить процессуальный срок без возможности восстановления':'Удалить задачу без возможности восстановления'));
   var editRow=t.kind==='hearing'?'<button type="button" class="task-action-premium-row edit" data-act="task-action-edit" data-id="'+t.id+'"><span class="task-action-premium-icon">'+ico('edit')+'</span><span class="task-action-premium-copy"><b>Изменить заседание</b><small>Дата, время, суд, судья и примечание</small></span><span class="task-action-premium-tail">'+ico('chev','s')+'</span></button>':'';
   var rows=editRow+'<button type="button" class="task-action-premium-row date" data-act="date-open-task" data-id="'+t.id+'" data-date-value="'+esc(cur)+'">'+
-      '<span class="task-action-premium-icon">'+ico('cal')+'</span><span class="task-action-premium-copy"><b>Изменить дату</b><small>'+(t.due?('Сейчас: '+fmtD(t.due,true)):'Дата не установлена')+'</small></span><span class="task-action-premium-tail">'+ico('chev','s')+'</span></button>'+ 
+      '<span class="task-action-premium-icon">'+advEmbossIcon('calendar')+'</span><span class="task-action-premium-copy"><b>Изменить дату</b><small>'+(t.due?('Сейчас: '+fmtD(t.due,true)):'Дата не установлена')+'</small></span><span class="task-action-premium-tail">'+ico('chev','s')+'</span></button>'+ 
       '<button class="task-action-premium-row delete" data-act="task-action-delete" data-id="'+t.id+'"><span class="task-action-premium-icon">'+ico('trash')+'</span><span class="task-action-premium-copy"><b>Удалить</b><small>'+deleteText+'</small></span><span class="task-action-premium-tail">'+ico('chev','s')+'</span></button>';
   if(task6758Ordinary(t)){
     function action(act,value,icon,title,sub,extra){return '<button type="button" class="task-action-premium-row '+(extra||'')+'" data-act="'+act+'" data-id="'+esc(t.id)+'" data-v="'+value+'"><span class="task-action-premium-icon">'+icon+'</span><span class="task-action-premium-copy"><b>'+title+'</b><small>'+sub+'</small></span><span class="task-action-premium-tail">'+ico('chev','s')+'</span></button>';}
@@ -3848,7 +3849,7 @@ function sheetTaskActions(id){
       rows=action('task-restore6758','',advEmbossIcon('refresh'),'Вернуть в работу','Дата, приоритет и пункты задачи сохранятся')+action('task-action-delete','',ico('trash'),'Удалить',deleteText,'delete');
     }else{
       var quick='<div class="task-quick6758"><b>Быстрый перенос</b><div class="task-quick6758-buttons">'+['today','tomorrow'].map(function(when){var date=when==='today'?today():addD(today(),1);return '<button type="button" data-act="task-move6758" data-id="'+esc(t.id)+'" data-v="'+when+'"'+(t.due===date?' disabled':'')+'><span>'+advEmbossIcon('calendar')+'</span><b>'+(when==='today'?'Сегодня':'Завтра')+'</b><small>'+esc(fmtShort(date))+'</small></button>';}).join('')+'</div></div>';
-      rows=quick+action('task-pin6758','',task6758PinIcon(),task6758Pinned(t)?'Открепить задачу':'Закрепить задачу',task6758Pinned(t)?'Вернуть обычную сортировку':'Поднять среди задач в текущей группе','task-pin-action6758')+rows;
+      rows=quick+action('task-pin6758','',task6759PinArt(),task6758Pinned(t)?'Открепить задачу':'Закрепить задачу',task6758Pinned(t)?'Вернуть обычную сортировку':'Поднять среди задач в текущей группе','task-pin-action6758')+rows;
     }
   }
   openSheet('<div class="task-action-premium-head '+kmeta.tone+'"><span class="task-action-premium-head-icon">'+ico(kmeta.icon)+'</span><div><small>'+esc(kmeta.title)+'</small><h2>Быстрые действия</h2><p>'+esc(t.title)+(sub?' · '+esc(sub):'')+'</p></div></div><div class="task-action-premium-card">'+rows+'</div>');

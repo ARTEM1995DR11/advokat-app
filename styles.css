@@ -50058,3 +50058,9 @@ html body:not(.light) #sc-tasks .pt-row .pt-main>.pt-pin6758{color:#e6c27a!impor
 .toast.premium-toast.task-undo6758.on .task-undo6758-button{pointer-events:auto!important;}
 /* The expanded action list remains reachable on compact screens. */
 body #sheet.task-actions-premium{overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;}
+
+/* 6759 — action icons: same warm gold relief, same existing row geometry. */
+body.light #sheet.task-actions-premium :is(.task-pin-action6758,.task-action-premium-row.date) .task-action-premium-icon{
+  color:#A77C32!important;background:linear-gradient(145deg,#FFFCF5,#F3E9D5)!important;border-color:rgba(184,140,45,.28)!important;
+}
+#sheet.task-actions-premium .task6759-pin-art{display:block;width:27px!important;height:27px!important;flex:none;filter:drop-shadow(0 1px 1px rgba(104,71,24,.24));pointer-events:none;}
