@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.160', APP_BUILD='6761';
+var APP_VERSION='6.162', APP_BUILD='6763';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -3947,7 +3947,7 @@ var MATTER6761_LIST_DIRTY=null;
 function matter6761PinLabel(m){return matter6760Pinned(m)?'Открепить дело':'Закрепить дело';}
 function matter6761PinButton(m){
   var label=matter6761PinLabel(m);
-  return '<button type="button" class="matter-pin6761-head" data-act="m-pin6760" data-id="'+esc(m.id)+'" aria-pressed="'+(matter6760Pinned(m)?'true':'false')+'" aria-label="'+esc(label)+'">'+matter6760PinArt()+'<span>'+esc(label)+'</span></button>';
+  return '<button type="button" class="matter-pin6761-head" data-act="m-pin6760" data-id="'+esc(m.id)+'" aria-pressed="'+(matter6760Pinned(m)?'true':'false')+'" aria-label="'+esc(label)+'" title="'+esc(label)+'">'+matter6760PinArt()+'</button>';
 }
 function matter6761RefreshOnReturn(){
   if(!MATTER6761_LIST_DIRTY||MATTER6761_LIST_DIRTY!==SESSION_KEY||!unlocked||document.hidden||S.ui.tab!=='matters')return;
@@ -3973,7 +3973,7 @@ async function matter6760TogglePin(id){
       if(btn&&sameRecordId(btn.dataset.id,id)){
         var label=matter6761PinLabel(matter(id));
         btn.setAttribute('aria-pressed',next?'true':'false');btn.setAttribute('aria-label',label);
-        btn.querySelector('span').textContent=label;
+        btn.setAttribute('title',label);
       }
     }
     toast(next?'Дело закреплено':'Закрепление снято');
@@ -7545,8 +7545,9 @@ function sheetMatterMore(id){
   openSheet(
     '<section class="matter-actions-paper" role="region" aria-labelledby="matter-actions-heading">'+
       '<div class="matter-actions-head">'+
-        '<div class="matter-actions-head-icon" aria-hidden="true">'+ico('brief')+'</div>'+
-        '<div class="matter-actions-head-copy"><small>Управление делом</small><h2 id="matter-actions-heading">Действия по делу</h2><p title="'+esc(caseLine)+'">'+esc(caseLine)+'</p>'+(!m.archived?matter6761PinButton(m):'')+'</div>'+
+        '<div class="matter-actions-head-icon" aria-hidden="true">'+advEmbossIcon('brief')+'</div>'+
+        '<div class="matter-actions-head-copy"><small>Управление делом</small><h2 id="matter-actions-heading">Действия по делу</h2><p title="'+esc(caseLine)+'">'+esc(caseLine)+'</p></div>'+
+        (m.archived?'':matter6761PinButton(m))+
       '</div>'+
       '<div class="matter-actions-card">'+rows+'</div>'+
     '</section>'
@@ -14676,7 +14677,6 @@ function matterCard(m, idx){
   // 5.0.796 — stage 4: approved basis pill; civil X adds a small air gap.
   // 5.0.796 — stage 5: standalone blue chevron added; all lower content remains hidden.
   var inner='<span class="case-folder-label">'+esc(label)+'</span>';
-  if(matter6760Pinned(m))inner+='<span class="case-folder-pin6760" title="Закреплено" aria-hidden="true">'+matter6760PinArt()+'</span>';
   var stage3Kind=matterFolderStage3IconType(type);
   if(stage3Kind && MATTER_FOLDER_SHOW_STAGE3_ICONS){
     inner+= '<span class="case-folder-content case-folder-content-stage3 case-folder-content-stage3-'+stage3Kind+'">'+

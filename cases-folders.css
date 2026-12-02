@@ -740,9 +740,6 @@ html body.light:has(#sc-matters:not(.hide)) #app{
   background-repeat:no-repeat!important;
 }
 
-/* 6.159 — small pin on the paper tab, preserving the approved folder geometry. */
-#sc-matters .case-folder-pin6760{position:absolute;z-index:7;right:13%;top:8%;width:clamp(16px,5vw,25px);height:clamp(16px,5vw,25px);display:grid;place-items:center;pointer-events:none;border:1px solid #d5b779;border-radius:50%;background:linear-gradient(145deg,#fffdf5,#f5e5bb);box-shadow:0 1px 3px #8b6a3840;box-sizing:border-box}
-#sc-matters .case-folder-pin6760 svg{width:80%;height:80%;display:block}
 #sc-matters .case-folder-event6760{display:flex;align-items:center;min-width:0;gap:0;flex:1}
 #sc-matters .case-folder-event-kind6760{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto}
 #sc-matters .case-folder-event-date6760{white-space:pre;flex:none}
@@ -753,8 +750,13 @@ html body.light:has(#sc-matters:not(.hide)) #app{
 #sheet.matter-actions-premium.open{display:flex!important;flex-direction:column!important;overflow:hidden!important;}
 #sheet.matter-actions-premium.open>.matter-actions-paper{flex:1 1 auto!important;min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;scrollbar-width:none;}
 #sheet.matter-actions-premium.open>.matter-actions-paper::-webkit-scrollbar{display:none;}
-#sheet.matter-actions-premium.open .matter-actions-head:has(.matter-pin6761-head){margin-bottom:8px!important;}
-#sheet.matter-actions-premium.open .matter-pin6761-head{display:inline-flex!important;align-items:center;justify-content:center;gap:6px;max-width:100%;min-height:44px;padding:4px 10px;margin-top:3px;border:1px solid #d5b779;border-radius:12px;background:linear-gradient(145deg,#fffdf5,#f5e8cb);color:#785014;font:700 12px/1.2 system-ui,-apple-system,sans-serif;box-sizing:border-box;cursor:pointer;}
-#sheet.matter-actions-premium.open .matter-pin6761-head[aria-pressed="true"]{background:#e8d5a9;border-color:#ad8240;}
-#sheet.matter-actions-premium.open .matter-pin6761-head .task6759-pin-art{display:block;width:21px;height:21px;flex:none;pointer-events:none;}
+/* 6.162 — right-hand icon-only control; no visual mark on case folders. */
+#sheet.matter-actions-premium.open .matter-actions-head:has(.matter-pin6761-head){gap:8px!important;margin-right:4px!important;}
+#sheet.matter-actions-premium.open .matter-actions-head:has(.matter-pin6761-head) .matter-actions-head-copy>h2{font-size:clamp(20px,5.75vw,26px)!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;}
+#sheet.matter-actions-premium.open .matter-actions-head:has(.matter-pin6761-head) .matter-actions-head-copy>small{font-size:clamp(8px,2.25vw,10px)!important;letter-spacing:.13em!important;gap:4px!important;}
+#sheet.matter-actions-premium.open .matter-actions-head:has(.matter-pin6761-head) .matter-actions-head-copy>small::after{flex:0 1 24px!important;width:24px!important;min-width:0!important;}
+#sheet.matter-actions-premium.open .matter-pin6761-head{appearance:none!important;-webkit-appearance:none!important;display:grid!important;place-items:center!important;flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;padding:0!important;margin:0!important;border:1px solid #d9c8a9!important;border-radius:13px!important;cursor:pointer;box-sizing:border-box;background:linear-gradient(145deg,#fffefa,#f9f2e3)!important;box-shadow:inset 0 1px 1px #fff,0 2px 4px #7d54261a!important;}
+#sheet.matter-actions-premium.open .matter-pin6761-head[aria-pressed="false"] .task6759-pin-art{filter:grayscale(1);opacity:.58;}
+#sheet.matter-actions-premium.open .matter-pin6761-head[aria-pressed="true"]{background:linear-gradient(145deg,#fff3d4,#e7c889)!important;border-color:#aa803b!important;}
+#sheet.matter-actions-premium.open .matter-pin6761-head .task6759-pin-art{display:block;width:25px!important;height:25px!important;pointer-events:none;}
 #sheet.matter-actions-premium.open .matter-pin6761-head:focus-visible{outline:2px solid #a47731;outline-offset:2px;}
