@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.168', APP_BUILD='6769';
+var APP_VERSION='6.167', APP_BUILD='6768';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -9916,15 +9916,14 @@ function matter6768DuplicateCount(n){
   return 'Найдено: '+n+' '+(!teen&&last===1?'дело':!teen&&last>=2&&last<=4?'дела':'дел');
 }
 function matter6768DuplicateRows(rows){
-  return '<div class="matter6768-count" id="matter6768-count"><span>НАЙДЕННЫЕ ДЕЛА</span><strong aria-label="'+esc(matter6768DuplicateCount(rows.length))+'">'+rows.length+'</strong></div>'+
+  return '<div class="matter6768-count" id="matter6768-count">'+esc(matter6768DuplicateCount(rows.length))+'</div>'+
     '<div class="matter6768-list" role="region" aria-labelledby="matter6768-count" tabindex="0"><ol>'+rows.map(function(m){
       var client=String(m.client||'').trim(), title=String(m.title||'').trim(), number=String(m.number||'').trim();
       var subject=title&&matter6764Norm(title)!==matter6764Norm(client)?title:'';
       if(client&&subject.indexOf(client+' — ')===0)subject=subject.slice(client.length+3);
-      var kind=matterFolderStage3IconType(m.type), art=kind?matterFolderStage3IconSrc(kind):'';
-      return '<li class="matter6768-record"><span class="matter6768-art" aria-hidden="true">'+(art?'<img src="'+esc(art)+'" alt="">':advEmbossIcon('folder'))+'</span><div class="matter6768-copy"><div class="matter6768-name">'+esc(client||title||'Дело без названия')+'</div>'+
+      return '<li class="matter6768-record"><span class="matter6768-art">'+advEmbossIcon('folder')+'</span><div class="matter6768-copy"><div class="matter6768-name">'+esc(client||title||'Дело без названия')+'</div>'+
         (client&&subject?'<div class="matter6768-meta">'+esc(subject)+'</div>':'')+
-        '<div class="matter6768-number'+(number?'':' is-missing')+'">'+esc(number?(/^№/.test(number)?number:'№ '+number):'Номер не указан')+'</div>'+
+        '<div class="matter6768-number">'+esc(number?(/^№/.test(number)?number:'№ '+number):'Номер не указан')+'</div>'+
         (m.court?'<div class="matter6768-meta">'+esc(m.court)+'</div>':'')+
         '<div class="matter6768-status"><span class="matter6768-state'+(m.archived?' is-archive':'')+'">'+(m.archived?'В архиве':'В работе')+'</span>'+(m.stage?'<span>'+esc(m.stage)+'</span>':'')+'</div></div></li>';
     }).join('')+'</ol></div>';
@@ -9991,7 +9990,7 @@ async function saveMatter(){
   if(wasNew){
     var duplicates=matter6764Duplicates(o,S.matters);
     if(duplicates.length){
-      var confirmed=await vault6110Dialog({plain:true,kicker:'НОВОЕ ДЕЛО',title:'Возможный дубликат',desc:'Проверьте похожие дела, прежде чем создать новое.',duplicateRows:duplicates, cancel:'Вернуться',ok:'Создать отдельно'});
+      var confirmed=await vault6110Dialog({plain:true,kicker:'НОВОЕ ДЕЛО',title:'Возможный дубликат',desc:'Похожие дела уже есть в приложении. Проверьте их перед сохранением.',duplicateRows:duplicates, cancel:'Вернуться',ok:'Создать отдельно'});
       if(!confirmed||MED!==editor||S!==state||SESSION_KEY!==key||!matter6764Active()||!navigation6137Allowed())return;
     }
   }
@@ -11875,7 +11874,7 @@ function vault6110Dialog(opts){
     var active=document.activeElement;if(active&&active.blur)active.blur();root._returnFocus=active;
     root._vaultResolve=resolve;
     root.innerHTML='<div class="settings67-dialog-veil" data-act="settings67-dialog-cancel" aria-hidden="true"></div><section class="settings67-dialog-card" role="dialog" aria-modal="true" aria-labelledby="vault6110-title" aria-describedby="vault6110-desc">'+
-      (opts.duplicateRows?'<header class="matter6769-head"><span class="matter6769-emblem" aria-hidden="true">'+advEmbossIcon('search')+'</span><div class="matter6769-head-copy"><div class="vault6108-confirm-kicker">'+esc(opts.kicker||'НОВОЕ ДЕЛО')+'</div><h2 id="vault6110-title">'+esc(opts.title)+'</h2></div></header>':(opts.plain?'':'<div class="vault6108-confirm-emblem" aria-hidden="true"><img src="settings57-backup.webp?v='+APP_BUILD+'" alt=""></div>')+'<div class="vault6108-confirm-kicker">'+esc(opts.kicker||'РЕЗЕРВНОЕ КОПИРОВАНИЕ')+'</div><h2 id="vault6110-title">'+esc(opts.title)+'</h2>')+'<div class="vault6108-rule" aria-hidden="true"><i></i><span></span><i></i></div><p id="vault6110-desc">'+esc(opts.desc)+'</p>'+
+      (opts.plain?'':'<div class="vault6108-confirm-emblem" aria-hidden="true"><img src="settings57-backup.webp?v='+APP_BUILD+'" alt=""></div>')+'<div class="vault6108-confirm-kicker">'+esc(opts.kicker||'РЕЗЕРВНОЕ КОПИРОВАНИЕ')+'</div><h2 id="vault6110-title">'+esc(opts.title)+'</h2><div class="vault6108-rule" aria-hidden="true"><i></i><span></span><i></i></div><p id="vault6110-desc">'+esc(opts.desc)+'</p>'+
       (opts.duplicateRows?matter6768DuplicateRows(opts.duplicateRows):(opts.summary?'<div class="vault6110-summary">'+esc(opts.summary)+'</div>':''))+
       (opts.warning?'<div class="vault6108-confirm-warning">'+ico('alert','s')+'<span>'+esc(opts.warning)+'</span></div>':'')+
       (opts.password?'<form class="vault6110-passform"><label for="vault6110-pass">Пароль резервной копии</label><input id="vault6110-pass" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required placeholder="Введите пароль"><p class="vault6110-error" role="status" hidden></p></form>':'')+
