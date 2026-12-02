@@ -164,3 +164,25 @@ body #lock #lock-pad #vault6111-bio-retry:disabled{opacity:.5;}
 #sheet .vault6111-bio-form .vault6108-field:focus-within{border-color:#ac7933;box-shadow:0 0 0 2px #dbba7d70;}
 #sheet .vault6111-bio-form .vault6108-field svg{width:22px;height:22px;margin:0 12px;flex:none;color:#9d702b;}
 #sheet .vault6111-bio-form .vault6108-field input{flex:1;min-width:0;margin:0!important;padding:0 16px 0 0!important;border:0!important;box-shadow:none!important;outline:none!important;background:transparent!important;font-size:24px!important;letter-spacing:.45em;text-align:center;}
+
+/* 6.167 / 6768: duplicate warning only; existing confirmation dialogs unchanged. */
+#settings67-dialog.matter6768-duplicates .settings67-dialog-card{padding:21px 16px 19px;max-height:calc(100vh - 44px);max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 36px);display:flex;flex-direction:column;overflow-y:auto;}
+#settings67-dialog.matter6768-duplicates .vault6108-confirm-kicker,#settings67-dialog.matter6768-duplicates h2,#settings67-dialog.matter6768-duplicates .vault6108-rule,#settings67-dialog.matter6768-duplicates p,#settings67-dialog.matter6768-duplicates .matter6768-count,#settings67-dialog.matter6768-duplicates .settings67-dialog-actions{flex:none;}
+#settings67-dialog.matter6768-duplicates .vault6108-rule{margin:11px auto;}
+#settings67-dialog.matter6768-duplicates #vault6110-desc{font-size:14px!important;line-height:1.38!important;margin:0 auto 12px!important;}
+.matter6768-count{color:#89622b;text-align:left;font:700 12px/1.3 -apple-system,BlinkMacSystemFont,Arial,sans-serif;letter-spacing:.045em;margin:0 2px 8px;}
+.matter6768-list{min-height:72px;flex:0 1 auto;max-height:48vh;max-height:48dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;text-align:left;padding:0 2px 2px;scrollbar-width:thin;scrollbar-color:#c4a779 transparent;}
+.matter6768-list:focus-visible{outline:2px solid #b78731;outline-offset:2px;border-radius:12px;}
+.matter6768-list ol{display:flex;flex-direction:column;gap:7px;padding:0;margin:0;list-style:none;}
+.matter6768-record{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:start;gap:10px;padding:10px;border:1px solid #dfca9f;border-radius:12px;background:linear-gradient(145deg,#fffefa,#faf1e0);box-shadow:inset 0 1px #fff;}
+.matter6768-art{width:36px;height:36px;border:1px solid #ddc79e;background:#f7edda;border-radius:10px;display:grid;place-items:center;}
+.matter6768-art .adv-emboss-art{--emboss-size:25px;}
+.matter6768-copy{min-width:0;display:flex;flex-direction:column;gap:3px;overflow-wrap:anywhere;font:400 13px/1.34 -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:#43576d;}
+.matter6768-name{font-weight:700;font-size:15px;color:#182e49;line-height:1.25;}
+.matter6768-number{font-weight:600;color:#735628;}
+.matter6768-status{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;margin-top:2px;font-size:11.5px;}
+.matter6768-state{color:#246a53;background:#e8f1e9;border:1px solid #d0e4d6;padding:2px 7px;border-radius:20px;font-weight:600;}
+.matter6768-state.is-archive{color:#6d665b;background:#eeeae2;border-color:#ddd5c8;}
+#settings67-dialog.matter6768-duplicates .settings67-dialog-actions{margin-top:14px;gap:9px;}
+#settings67-dialog.matter6768-duplicates .settings67-dialog-actions button{min-height:49px;padding:9px 5px;font-size:clamp(14px,4vw,17px);}
+@media(max-height:520px){#settings67-dialog.matter6768-duplicates .settings67-dialog-card{padding:12px 14px 15px;}#settings67-dialog.matter6768-duplicates .vault6108-rule{margin:7px auto;}#settings67-dialog.matter6768-duplicates .matter6768-list{max-height:32dvh;}#settings67-dialog.matter6768-duplicates .settings67-dialog-actions{margin-top:8px;}}

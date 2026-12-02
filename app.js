@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.166', APP_BUILD='6767';
+var APP_VERSION='6.167', APP_BUILD='6768';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -9910,6 +9910,24 @@ function matter6764Duplicates(o,rows){
     return !!((a&&a===matter6764Norm(m.article))||(notes&&notes===matter6764Norm(m.notes))||(court&&court===matter6764Norm(m.court))||(!n&&!a&&!notes&&!court));
   });
 }
+// 6768: individual, escaped records instead of a truncated joined summary.
+function matter6768DuplicateCount(n){
+  var last=n%10,teen=n%100>=11&&n%100<=14;
+  return 'Найдено: '+n+' '+(!teen&&last===1?'дело':!teen&&last>=2&&last<=4?'дела':'дел');
+}
+function matter6768DuplicateRows(rows){
+  return '<div class="matter6768-count" id="matter6768-count">'+esc(matter6768DuplicateCount(rows.length))+'</div>'+
+    '<div class="matter6768-list" role="region" aria-labelledby="matter6768-count" tabindex="0"><ol>'+rows.map(function(m){
+      var client=String(m.client||'').trim(), title=String(m.title||'').trim(), number=String(m.number||'').trim();
+      var subject=title&&matter6764Norm(title)!==matter6764Norm(client)?title:'';
+      if(client&&subject.indexOf(client+' — ')===0)subject=subject.slice(client.length+3);
+      return '<li class="matter6768-record"><span class="matter6768-art">'+advEmbossIcon('folder')+'</span><div class="matter6768-copy"><div class="matter6768-name">'+esc(client||title||'Дело без названия')+'</div>'+
+        (client&&subject?'<div class="matter6768-meta">'+esc(subject)+'</div>':'')+
+        '<div class="matter6768-number">'+esc(number?(/^№/.test(number)?number:'№ '+number):'Номер не указан')+'</div>'+
+        (m.court?'<div class="matter6768-meta">'+esc(m.court)+'</div>':'')+
+        '<div class="matter6768-status"><span class="matter6768-state'+(m.archived?' is-archive':'')+'">'+(m.archived?'В архиве':'В работе')+'</span>'+(m.stage?'<span>'+esc(m.stage)+'</span>':'')+'</div></div></li>';
+    }).join('')+'</ol></div>';
+}
 async function matter6764Discard(){
   if(!matter6764Active()||!navigation6137Allowed())return;
   matter6764Capture(true);var state=S,editor=MED,key=SESSION_KEY;
@@ -9972,7 +9990,7 @@ async function saveMatter(){
   if(wasNew){
     var duplicates=matter6764Duplicates(o,S.matters);
     if(duplicates.length){
-      var confirmed=await vault6110Dialog({plain:true,kicker:'НОВОЕ ДЕЛО',title:'Возможный дубликат',desc:'Найдено дел с похожими реквизитами: '+duplicates.length+'. Проверьте, не создано ли это дело ранее.',summary:duplicates.slice(0,3).map(function(m){return [m.client||m.title||'Дело',m.number,m.court,m.archived?'В архиве':''].filter(Boolean).join(' · ');}).join(' | '),ok:'Создать отдельно'});
+      var confirmed=await vault6110Dialog({plain:true,kicker:'НОВОЕ ДЕЛО',title:'Возможный дубликат',desc:'Похожие дела уже есть в приложении. Проверьте их перед сохранением.',duplicateRows:duplicates, cancel:'Вернуться',ok:'Создать отдельно'});
       if(!confirmed||MED!==editor||S!==state||SESSION_KEY!==key||!matter6764Active()||!navigation6137Allowed())return;
     }
   }
@@ -11852,15 +11870,15 @@ function vault6110Dialog(opts){
   if(!unlocked||document.hidden||VAULT_LOCK_AFTER||SETTINGS60_LOCK_PENDING||$('#settings67-dialog'))return Promise.resolve(null);
   if(document.body.classList.contains('vault6107-covered'))vaultUncover();
   return new Promise(function(resolve){
-    var root=document.createElement('div');root.id='settings67-dialog';root.className='settings67-dialog-root vault6108-pin-confirm vault6110-backup-dialog';
+    var root=document.createElement('div');root.id='settings67-dialog';root.className='settings67-dialog-root vault6108-pin-confirm vault6110-backup-dialog';if(opts.duplicateRows)root.classList.add('matter6768-duplicates');
     var active=document.activeElement;if(active&&active.blur)active.blur();root._returnFocus=active;
     root._vaultResolve=resolve;
     root.innerHTML='<div class="settings67-dialog-veil" data-act="settings67-dialog-cancel" aria-hidden="true"></div><section class="settings67-dialog-card" role="dialog" aria-modal="true" aria-labelledby="vault6110-title" aria-describedby="vault6110-desc">'+
       (opts.plain?'':'<div class="vault6108-confirm-emblem" aria-hidden="true"><img src="settings57-backup.webp?v='+APP_BUILD+'" alt=""></div>')+'<div class="vault6108-confirm-kicker">'+esc(opts.kicker||'РЕЗЕРВНОЕ КОПИРОВАНИЕ')+'</div><h2 id="vault6110-title">'+esc(opts.title)+'</h2><div class="vault6108-rule" aria-hidden="true"><i></i><span></span><i></i></div><p id="vault6110-desc">'+esc(opts.desc)+'</p>'+
-      (opts.summary?'<div class="vault6110-summary">'+esc(opts.summary)+'</div>':'')+
+      (opts.duplicateRows?matter6768DuplicateRows(opts.duplicateRows):(opts.summary?'<div class="vault6110-summary">'+esc(opts.summary)+'</div>':''))+
       (opts.warning?'<div class="vault6108-confirm-warning">'+ico('alert','s')+'<span>'+esc(opts.warning)+'</span></div>':'')+
       (opts.password?'<form class="vault6110-passform"><label for="vault6110-pass">Пароль резервной копии</label><input id="vault6110-pass" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required placeholder="Введите пароль"><p class="vault6110-error" role="status" hidden></p></form>':'')+
-      '<div class="settings67-dialog-actions"><button type="button" class="settings67-dialog-cancel" data-act="settings67-dialog-cancel">Отмена</button><button type="button" class="vault6108-confirm-off vault6110-submit">'+esc(opts.ok)+'</button></div></section>';
+      '<div class="settings67-dialog-actions"><button type="button" class="settings67-dialog-cancel" data-act="settings67-dialog-cancel">'+esc(opts.cancel||'Отмена')+'</button><button type="button" class="vault6108-confirm-off vault6110-submit">'+esc(opts.ok)+'</button></div></section>';
     document.body.appendChild(root);
     root._vaultInert=Array.from(document.body.children).filter(function(el){return el!==root&&el.id!=='lock'&&el.tagName!=='SCRIPT'&&el.tagName.toLowerCase()!=='svg'&&!el.hasAttribute('inert');});root._vaultInert.forEach(function(el){el.setAttribute('inert','');});
     function submit(){if(document.hidden||!unlocked){settings67DismissDialog(true);return;}var input=root.querySelector('#vault6110-pass'),value=input?input.value:true;if(input&&!value){var error=root.querySelector('.vault6110-error');error.hidden=false;error.textContent='Введите пароль.';input.focus();return;}root._vaultResult=value;settings67DismissDialog();}
@@ -11868,7 +11886,7 @@ function vault6110Dialog(opts){
     // Handle cancellation locally, independent of global navigation/swipe dispatch.
     root.addEventListener('click',function(e){e.stopPropagation();if(e.target.closest('[data-act="settings67-dialog-cancel"]'))settings67DismissDialog();});
     var form=root.querySelector('form');if(form)form.addEventListener('submit',function(e){e.preventDefault();submit();});
-    root.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();settings67DismissDialog();return;}if(e.key==='Tab'){var nodes=root.querySelectorAll('input,button'),first=nodes[0],last=nodes[nodes.length-1];if((e.shiftKey&&document.activeElement===first)||(!e.shiftKey&&document.activeElement===last)){e.preventDefault();(e.shiftKey?last:first).focus();}}});
+    root.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();settings67DismissDialog();return;}if(e.key==='Tab'){var nodes=root.querySelectorAll('input,button,[tabindex="0"]'),first=nodes[0],last=nodes[nodes.length-1];if((e.shiftKey&&document.activeElement===first)||(!e.shiftKey&&document.activeElement===last)){e.preventDefault();(e.shiftKey?last:first).focus();}}});
     // Do not open the iPhone keyboard automatically underneath the dialog.
     root.querySelector('.settings67-dialog-cancel').focus({preventScroll:true});
   });
