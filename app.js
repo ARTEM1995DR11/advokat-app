@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.162', APP_BUILD='6763';
+var APP_VERSION='6.163', APP_BUILD='6764';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -15,7 +15,7 @@ var DB_STORE = 'vault';
 var DB_VER = 1;
 
 var DEF = {
-  matters: [], tasks: [], participation: [], journal: [], time: [], stagePayments: [], savedCourts: [], courtProfiles: {},
+  matterDraft6764:null, matters: [], tasks: [], participation: [], journal: [], time: [], stagePayments: [], savedCourts: [], courtProfiles: {},
   settings: {
     name:'', profileStatus:'Адвокат', profilePhone:'', profileEmail:'', profileChamber:'', profileRegistry:'', profilePhoto:'', dayRate:0, cur:'₽', notify:false,
     seen:false, dismissed:false, backupEveryDays:1, lastBackup:'', backupDailyV3132:true,
@@ -80,6 +80,7 @@ function mergeState(d){
   out.ui.matterQ='';
   out.ui.matterSearchOpen=false;
   out.ui.matterCategory='';
+  out.matterDraft6764=matter6764CleanDraft(d.matterDraft6764);
   out.matters = Array.isArray(d.matters)?d.matters:[];
   out.tasks = Array.isArray(d.tasks)?d.tasks:[];
   out.participation = Array.isArray(d.participation)?d.participation:[];
@@ -395,6 +396,7 @@ function vaultUncover(){
   $('#lock').classList.remove('on');$('#lock-pad').style.display='';$('#lock-dots').style.display='';lock6110Refresh();
 }
 function vaultForgetScreens(){
+  matter6764CancelTimer();
   // Clear rendered client data and ordinary editor/report drafts, not just the visible screen.
   ['#sc-today','#sc-tasks','#sc-matters','#sc-cal','#sc-more','#sheet','#page','#printarea','#premium-list-modal','#premium-date-modal','#premium-time-modal','#toast','#pill-n'].forEach(function(sel){var el=$(sel);if(el)el.textContent='';});
   ED=MED=HR=REPORT=null;TXT='';GQ='';GSEARCH_CATEGORY='all';NAV_TABS=[];NAV6138_SEARCH=null;NAV6138_QUICK=null;
@@ -405,6 +407,7 @@ function settings60LockVault(message,autoBio){
   if(SETTINGS60_LOCK_PENDING||VAULT_UNSAVED_LOCK||!pinEnabled()||!unlocked)return Promise.resolve(false);
   if(VAULT_BUSY||vaultOtherBusy()){if(autoBio)BIO_AUTO_ON_LOCK=true;VAULT_LOCK_AFTER=true;vaultCover('Завершается сохранение данных…',true);return Promise.resolve(false);}
   autoBio=!!(autoBio||BIO_AUTO_ON_LOCK);BIO_AUTO_ON_LOCK=false;
+  matter6764Capture(false);matter6764CancelTimer();
   SETTINGS60_LOCK_PENDING=true;vaultCover('Сохраняем данные перед блокировкой…',true);
   timers.forEach(clearTimeout);timers=[];
   return flushSave().then(function(ok){
@@ -2266,6 +2269,7 @@ function renderMatterDynamic(){
   var box=$('#matter-dynamic');if(!box)return;
   box.innerHTML=matterDynamicFields();
   upgradePremiumSelects(box);styleMatterStageFields(box);
+  matter6764Capture(false);
 }
 function normalizeLegacyMatterStage(o){
   if(!o)return o;
@@ -2952,6 +2956,7 @@ function openSheet(html){
 function openPage(html){ var p = $('#page'); p.innerHTML = html; p._mid = null; p._navType = 'page';
   p.classList.remove('dossier-page');p.classList.add('open'); $('#scrim').classList.add('open'); p.scrollTop = 0; requestAnimationFrame(function(){advUpgradeIconSurfaces(p);}); }
 function closeAll(){
+  matter6764Capture(true);
   matter6761ReleaseOutline();
   globalSearchForget144();
   closePremiumDeleteConfirm();
@@ -2967,7 +2972,7 @@ function closeAll(){
   matterActionReturnReset();
   document.body.classList.remove('stage-hearings-backdrop-open','dossier-status-masked','matter-actions-open','matter-event-backdrop-open','matter-event-dossier-backdrop-open','matter-finish-backdrop-open','matter-archive-backdrop-open','matter-export-backdrop-open'); if(LIST_PICKER)closePremiumListPicker(); if(TIME_PICKER)closePremiumTimePicker(); if(DATE_PICKER)closePremiumDatePicker(); document.body.classList.remove('journal-sheet-open','premium-matter-picker-open','task-filter-open','matter-filter-open'); $('#sheet').classList.remove('open'); $('#page').classList.remove('open');
   $('#page')._mid=null; $('#page')._navType=''; $('#scrim').classList.remove('open'); matter6761RefreshOnReturn(); }
-function closeSheet(){ matter6761ReleaseOutline(); globalSearchForget144();if(NAV6138_SEARCH&&NAV6138_SEARCH.kind!=='matter')NAV6138_SEARCH=null;NAV6138_QUICK=null;vaultBioClearSetup();settings67DismissDialog(); SETTINGS57_CHILD_ACTIVE=false; if(typeof stageWizardHearingOverlayRemove==='function')stageWizardHearingOverlayRemove(); if(JOURNAL_FOUNDATION_OBSERVER){JOURNAL_FOUNDATION_OBSERVER.disconnect();JOURNAL_FOUNDATION_OBSERVER=null;} if(FINISH_OUTCOME_OPEN)closeMatterFinishOutcomePicker();matterActionReturnReset(); document.body.classList.remove('stage-hearings-backdrop-open','journal-sheet-open','task-filter-open','matter-filter-open','premium-matter-picker-open','matter-actions-open','matter-event-backdrop-open','matter-event-dossier-backdrop-open','matter-finish-backdrop-open','matter-archive-backdrop-open','matter-export-backdrop-open'); var sh=$('#sheet');
+function closeSheet(){ matter6764Capture(true);matter6761ReleaseOutline(); globalSearchForget144();if(NAV6138_SEARCH&&NAV6138_SEARCH.kind!=='matter')NAV6138_SEARCH=null;NAV6138_QUICK=null;vaultBioClearSetup();settings67DismissDialog(); SETTINGS57_CHILD_ACTIVE=false; if(typeof stageWizardHearingOverlayRemove==='function')stageWizardHearingOverlayRemove(); if(JOURNAL_FOUNDATION_OBSERVER){JOURNAL_FOUNDATION_OBSERVER.disconnect();JOURNAL_FOUNDATION_OBSERVER=null;} if(FINISH_OUTCOME_OPEN)closeMatterFinishOutcomePicker();matterActionReturnReset(); document.body.classList.remove('stage-hearings-backdrop-open','journal-sheet-open','task-filter-open','matter-filter-open','premium-matter-picker-open','matter-actions-open','matter-event-backdrop-open','matter-event-dossier-backdrop-open','matter-finish-backdrop-open','matter-archive-backdrop-open','matter-export-backdrop-open'); var sh=$('#sheet');
   sh.style.removeProperty('transform');
   sh.style.removeProperty('opacity');
   sh.classList.remove('open');
@@ -9831,9 +9836,79 @@ function matterEditorSectionHead(icon,title,num){
     '<i></i><em>'+esc(num)+'</em>'+
   '</div>';
 }
+// 6.4: one encrypted new-case draft, separate from actual dossiers.
+var MATTER6764_TIMER=null;
+function matter6764Blank(){return {id:null,title:'',type:'civil',basis:'agreement',client:'',phone:'',number:'',court:'',judge:'',investigator:'',article:'',role:'',restraint:'',opponent:'',stage:'Первая инстанция',executionIssue:'',executionInstitution:'',dayRate:'',notes:'',archived:false};}
+function matter6764CleanDraft(value){
+  if(!value||typeof value!=='object'||Array.isArray(value)||value.id)return null;
+  var d=matter6764Blank();
+  Object.keys(d).forEach(function(k){if(typeof d[k]==='string'&&typeof value[k]==='string')d[k]=value[k];});
+  if(typeof value.dayRate==='number'&&Number.isFinite(value.dayRate))d.dayRate=value.dayRate;
+  if(!['criminal','civil','admin','koap'].includes(d.type))return null;
+  if(!['agreement','assigned'].includes(d.basis))return null;
+  if(value.position&&typeof value.position==='object'&&!Array.isArray(value.position)){
+    d.position={};
+    // Use the application's position fields when initialized; never copy arbitrary keys.
+    if(typeof MATTER_POSITION_FIELDS!=='undefined'&&MATTER_POSITION_FIELDS)MATTER_POSITION_FIELDS.forEach(function(f){if(typeof value.position[f[0]]==='string')d.position[f[0]]=value.position[f[0]];});
+  }
+  return d;
+}
+function matter6764HasContent(d){
+  if(!d)return false;
+  var blank=matter6764Blank();
+  return Object.keys(blank).some(function(k){return typeof blank[k]==='string'&&k!=='title'&&String(d[k]||'').trim()!==blank[k];})||!!(d.position&&Object.values(d.position).some(function(v){return typeof v==='string'&&v.trim();}));
+}
+function matter6764Active(){var sh=$('#sheet');return !!(unlocked&&MED&&!MED.id&&sh&&sh.classList.contains('open')&&sh.classList.contains('matter-editor-sheet')&&$('#m-type'));}
+function matter6764Status(text){var b=$('#matter6764-draftbar');if(!b)return;b.hidden=!text;b.querySelector('.matter6764-drafttext').textContent=text||'';}
+function matter6764CancelTimer(){clearTimeout(MATTER6764_TIMER);MATTER6764_TIMER=null;}
+function matter6764Snapshot(){
+  var d=matter6764CleanDraft(MED);if(!d)return null;
+  var fields={type:'type',basis:'basis',client:'client',phone:'phone',number:'number',stage:'stage',executionIssue:'execution-issue',executionInstitution:'execution-institution',court:'court',judge:'judge',investigator:'investigator',article:'article',role:'role',restraint:'restraint',opponent:'opponent',dayRate:'dayrate',notes:'notes'};
+  Object.keys(fields).forEach(function(k){var el=$('#m-'+fields[k]);if(el)d[k]=el.value;});
+  if(typeof MATTER_POSITION_FIELDS!=='undefined')MATTER_POSITION_FIELDS.forEach(function(f){var el=$('#m-position-'+f[0]);if(el){d.position=d.position||{};d.position[f[0]]=el.value;}});
+  return matter6764HasContent(d)?d:null;
+}
+function matter6764Write(){
+  matter6764CancelTimer();if(!unlocked||VAULT_BUSY||SETTINGS60_LOCK_PENDING)return;
+  var state=S,key=SESSION_KEY,signature=JSON.stringify(S.matterDraft6764);
+  return save().then(function(ok){if(S===state&&SESSION_KEY===key&&matter6764Active()&&JSON.stringify(S.matterDraft6764)===signature)matter6764Status(ok?(S.matterDraft6764?'Черновик сохранён':''):'Черновик не сохранён');return ok;});
+}
+function matter6764Capture(immediate){
+  if(!matter6764Active()||VAULT_BUSY||SETTINGS60_LOCK_PENDING)return;
+  var next=matter6764Snapshot();
+  if(JSON.stringify(next)!==JSON.stringify(S.matterDraft6764||null)){
+    S.matterDraft6764=next;matter6764Status(next?'Сохранение черновика…':'');
+    matter6764CancelTimer();MATTER6764_TIMER=setTimeout(matter6764Write,450);
+  }
+  if(immediate&&(MATTER6764_TIMER!==null||JSON.stringify(S.matterDraft6764||null)!==JSON.stringify(mem&&mem.matterDraft6764||null)))matter6764Write();
+}
+function matter6764Norm(v){return String(v||'').toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ').trim();}
+function matter6764Number(v){return matter6764Norm(v).replace(/^(?:дело|материал)\s*/,'').replace(/[№\s]/g,'').replace(/[‐‑‒–—−]/g,'-');}
+function matter6764Duplicates(o,rows){
+  var n=matter6764Number(o.number),c=matter6764Norm(o.client),a=matter6764Norm(o.article),notes=matter6764Norm(o.notes),court=matter6764Norm(o.court);
+  return rows.filter(function(m){if(!m||m.type!==o.type)return false;
+    var mn=matter6764Number(m.number);if(n&&mn&&n===mn)return true;
+    if(n&&mn&&n!==mn)return false;
+    if(!c||c!==matter6764Norm(m.client))return false;
+    return !!((a&&a===matter6764Norm(m.article))||(notes&&notes===matter6764Norm(m.notes))||(court&&court===matter6764Norm(m.court)));
+  });
+}
+async function matter6764Discard(){
+  if(!matter6764Active()||!navigation6137Allowed())return;
+  matter6764Capture(true);var state=S,editor=MED,key=SESSION_KEY;
+  if(!S.matterDraft6764)return;
+  var ok=await vault6110Dialog({kicker:'НОВОЕ ДЕЛО',plain:true,title:'Удалить черновик?',desc:'Введённые в новую форму сведения будут удалены. Существующие дела не изменятся.',ok:'Удалить черновик'});
+  if(!ok||S!==state||MED!==editor||SESSION_KEY!==key||!matter6764Active()||!navigation6137Allowed())return;
+  var before=S.matterDraft6764;
+  try{vaultBegin();}catch(e){toast(e.message);return;}
+  try{matter6764CancelTimer();S.matterDraft6764=null;if(!(await persistNow())){S.matterDraft6764=before;toast('Не удалось удалить черновик');return;}
+    MED=null;closeSheet();editMatter(null);toast('Черновик удалён');
+  }finally{vaultEnd();}
+}
 function editMatter(m){
   if(m&&m.archived){toast('Для редактирования верните дело в работу');return;}
-  MED = m ? clone(m) : {id:null,title:'',type:'civil',basis:'agreement',client:'',phone:'',number:'',court:'',judge:'',investigator:'',article:'',role:'',restraint:'',opponent:'',stage:'Первая инстанция',executionIssue:'',executionInstitution:'',dayRate:'',notes:'',archived:false};
+  matter6764Capture(true);
+  MED = m ? clone(m) : (matter6764CleanDraft(S.matterDraft6764)||matter6764Blank());
   MED = sanitizeMatterByType(MED);
   if(!MATTER_BASIS[MED.basis]) MED.basis='agreement';
   openSheet(
@@ -9842,6 +9917,7 @@ function editMatter(m){
     '<div class="matter-editor-titlecopy"><h2>'+(m?'Изменить дело':'Новое дело')+'</h2><p class="sh-sub">Основная карточка доверителя и производства.</p></div>'+
   '</div>'+ 
   '<section class="matter-editor-card matter-editor-card-params">'+matterEditorSectionHead('nm-folder','Параметры дела','01')+
+  (!m?'<div class="matter6764-draftbar" id="matter6764-draftbar" hidden><span class="matter6764-drafttext" role="status" aria-live="polite"></span><button type="button" data-act="m-draft-discard6764">Удалить черновик</button></div>':'')+
     '<div class="fld"><label>Тип производства</label><select id="m-type">'+((MED.type==='other')?'<option value="other" selected disabled>Иное (старое дело — выберите новый тип)</option>':'')+MATTER_TYPE_KEYS.map(function(k){return '<option value="'+k+'"'+(MED.type===k?' selected':'')+'>'+MATTER_TYPES[k].n+'</option>';}).join('')+'</select></div>'+ 
     '<div class="fld"><label>Основание ведения <span class="required-star">*</span></label><select id="m-basis">'+Object.keys(MATTER_BASIS).map(function(k){return '<option value="'+k+'"'+(MED.basis===k?' selected':'')+'>'+MATTER_BASIS[k].n+'</option>';}).join('')+'</select></div>'+ 
   '</section>'+ 
@@ -9852,11 +9928,14 @@ function editMatter(m){
   var matterFoot=$('#sheet .shfoot'),matterMotto=$('#sheet .matter-editor-motto');
   if(matterFoot&&matterMotto)matterFoot.appendChild(matterMotto);
   renderMatterDynamic();
+  if(!m)matter6764Status(S.matterDraft6764?(MATTER6764_TIMER!==null?'Сохранение черновика…':'Черновик восстановлен'):'');
 }
 
-function saveMatter(){
+async function saveMatter(){
+  if(!navigation6137Allowed()||!MED||!$('#sheet.open.matter-editor-sheet')||$('#settings67-dialog'))return;
   // Direct handler guard: an old editor must not mutate an archived dossier.
   if(MED&&MED.id&&((matter(MED.id)||{}).archived)){toast('Архивное дело доступно только для просмотра');return;}
+  matter6764Capture(true);
   pullMatterDraft();
   if(!MED||!MATTER_BASIS[MED.basis]){toast('Выберите основание ведения');return;}
   if(MED.type==='criminal'&&MED.stage==='Исполнение приговора'&&!MED.executionIssue){toast('Выберите вопрос исполнения приговора');return;}
@@ -9868,19 +9947,31 @@ function saveMatter(){
   // Unchanged stages retain their custom descriptive name.
   if(MED.id&&matter(MED.id)&&matter(MED.id).stage!==o.stage)o.stageInstanceLabel=o.stage;
   var wasNew=!MED.id;
+  if(wasNew&&(!MATTER_TYPE_KEYS.includes(o.type)||![o.client,o.number,o.phone,o.article,o.notes].some(function(v){return String(v||'').trim();}))){toast('Укажите доверителя или сведения о деле');return;}
+  var editor=MED,state=S,key=SESSION_KEY;
+  if(wasNew){
+    var duplicates=matter6764Duplicates(o,S.matters);
+    if(duplicates.length){
+      var confirmed=await vault6110Dialog({plain:true,kicker:'НОВОЕ ДЕЛО',title:'Возможный дубликат',desc:'Найдено дел с похожими реквизитами: '+duplicates.length+'. Проверьте, не создано ли это дело ранее.',summary:duplicates.slice(0,3).map(function(m){return [m.client||m.title||'Дело',m.number,m.court,m.archived?'В архиве':''].filter(Boolean).join(' · ');}).join(' | '),ok:'Создать отдельно'});
+      if(!confirmed||MED!==editor||S!==state||SESSION_KEY!==key||!matter6764Active()||!navigation6137Allowed())return;
+    }
+  }
+  try{vaultBegin();}catch(e){toast(e.message);return;}
+  matter6764CancelTimer();var before=clone(S),savedId=MED.id,committed=false;
+  try{
   var oldPosition=MED.id?normalizeMatterPosition((matter(MED.id)||{}).position):normalizeMatterPosition({});
   var positionChanged=MATTER_POSITION_FIELDS.some(function(f){return oldPosition[f[0]]!==o.position[f[0]];});
   if(positionChanged)o.position.updatedAt=new Date().toISOString();
   else if(MED.id)o.position.updatedAt=oldPosition.updatedAt;
-  if(MED.id) Object.assign(matter(MED.id),o); else {o.id=uid();o.archived=false;o.created=new Date().toISOString();S.matters.unshift(o);MED.id=o.id;}
-  addJournal(MED.id,wasNew?'Досье создано':'Досье обновлено',today(),'system',true);
-  if(positionChanged)addJournal(MED.id,wasNew||!matterPositionHasContent(oldPosition)?'Сформирована позиция по делу':'Изменена позиция по делу',today(),'system',true);
+  if(MED.id){if(!matter(MED.id)||matter(MED.id).archived)throw new Error('Дело недоступно');Object.assign(matter(MED.id),o);} else {o.id=uid();o.archived=false;o.created=new Date().toISOString();S.matters.unshift(o);savedId=o.id;S.matterDraft6764=null;}
+  addJournal(savedId,wasNew?'Досье создано':'Досье обновлено',today(),'system',true);
+  if(positionChanged)addJournal(savedId,wasNew||!matterPositionHasContent(oldPosition)?'Сформирована позиция по делу':'Изменена позиция по делу',today(),'system',true);
   /* If a case is moved back to a pre-trial stage, linked "hearing" records
      cannot remain judicial hearings. Convert them to ordinary tasks. */
-  var savedMatter=matter(MED.id);
+  var savedMatter=matter(savedId);
   if(savedMatter && !hearingMatterIsJudicial(savedMatter)){
     (S.tasks||[]).forEach(function(tt){
-      if(tt&&tt.mid===MED.id&&tt.kind==='hearing') normalizeHearingKindByMatter(tt,savedMatter);
+      if(tt&&tt.mid===savedId&&tt.kind==='hearing') normalizeHearingKindByMatter(tt,savedMatter);
     });
   }
   var targetCategory=o.basis==='assigned'?'assigned':'agreement';
@@ -9889,7 +9980,11 @@ function saveMatter(){
     S.ui.matterScope='active';S.ui.matterBasis='';S.ui.matterQ='';S.ui.matterSearchOpen=false;
   }
   var parent=nav6138DossierContext();
-  save();closeSheet();renderPreservingCalendarPosition();if(parent)nav6138RestoreDossier(parent);toast('Дело сохранено');
+  if(!(await persistNow()))throw new Error('Не удалось сохранить дело. Повторите попытку.');
+  committed=true;MED.id=savedId;
+  closeSheet();renderPreservingCalendarPosition();if(parent)nav6138RestoreDossier(parent);toast('Дело сохранено');
+  }catch(e){if(!committed){S=before;if(wasNew&&S.matterDraft6764)matter6764Status('Дело не сохранено · черновик сохраните повторно');toast(e.message||'Не удалось сохранить дело');}else toast('Дело сохранено. Откройте список дел повторно.');}
+  finally{vaultEnd();}
 }
 
 function addJournal(mid,text,date,type,silent){
@@ -11717,7 +11812,7 @@ function vault6110Dialog(opts){
     var active=document.activeElement;if(active&&active.blur)active.blur();root._returnFocus=active;
     root._vaultResolve=resolve;
     root.innerHTML='<div class="settings67-dialog-veil" data-act="settings67-dialog-cancel" aria-hidden="true"></div><section class="settings67-dialog-card" role="dialog" aria-modal="true" aria-labelledby="vault6110-title" aria-describedby="vault6110-desc">'+
-      '<div class="vault6108-confirm-emblem" aria-hidden="true"><img src="settings57-backup.webp?v='+APP_BUILD+'" alt=""></div><div class="vault6108-confirm-kicker">РЕЗЕРВНОЕ КОПИРОВАНИЕ</div><h2 id="vault6110-title">'+esc(opts.title)+'</h2><div class="vault6108-rule" aria-hidden="true"><i></i><span></span><i></i></div><p id="vault6110-desc">'+esc(opts.desc)+'</p>'+
+      (opts.plain?'':'<div class="vault6108-confirm-emblem" aria-hidden="true"><img src="settings57-backup.webp?v='+APP_BUILD+'" alt=""></div>')+'<div class="vault6108-confirm-kicker">'+esc(opts.kicker||'РЕЗЕРВНОЕ КОПИРОВАНИЕ')+'</div><h2 id="vault6110-title">'+esc(opts.title)+'</h2><div class="vault6108-rule" aria-hidden="true"><i></i><span></span><i></i></div><p id="vault6110-desc">'+esc(opts.desc)+'</p>'+
       (opts.summary?'<div class="vault6110-summary">'+esc(opts.summary)+'</div>':'')+
       (opts.warning?'<div class="vault6108-confirm-warning">'+ico('alert','s')+'<span>'+esc(opts.warning)+'</span></div>':'')+
       (opts.password?'<form class="vault6110-passform"><label for="vault6110-pass">Пароль резервной копии</label><input id="vault6110-pass" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required placeholder="Введите пароль"><p class="vault6110-error" role="status" hidden></p></form>':'')+
@@ -12958,6 +13053,7 @@ document.addEventListener('click', function(ev){
     case 'm-moremenu': sheetMatterMore(id||$('#page')._mid); break;
     case 'm-pin6760': matter6760TogglePin(id);break;
     case 'm-save': saveMatter();break;
+    case 'm-draft-discard6764': matter6764Discard();break;
     case 'm-add': {var ma=matter(id);if(!ma){toast('Дело не найдено');break;}if(ma.archived){toast('Сначала верните дело в работу');break;}editTask(null,{mid:String(ma.id),due:today()});break;}
     case 'm-hearing': {var mh=matter(id);if(mh&&mh.archived){toast('Сначала верните дело в работу');break;}editTask(null,{mid:id,kind:'hearing',pri:'mid',due:'',time:''});break;}
     case 'm-deadline': {var md=matter(id);if(md&&md.archived){toast('Сначала верните дело в работу');break;}sheetDeadline(id);break;}
@@ -13367,6 +13463,7 @@ document.addEventListener('input',function(e){
     try{e.target.setSelectionRange(caret,caret);}catch(_){ }
   }
 });
+['input','change'].forEach(function(type){document.addEventListener(type,function(e){if(e.target&&e.target.closest('#sheet.matter-editor-sheet'))matter6764Capture(false);});});
 document.addEventListener('keydown',function(e){
   if(e.key==='Escape'&&!e.defaultPrevented&&navigation6137Allowed()&&backSwipeSurface()){e.preventDefault();appBack();return;}
   if(handlePhoneDeleteKey(e))return;
@@ -13905,7 +14002,7 @@ async function boot(){
 boot();
 
 document.addEventListener('visibilitychange',function(){
-  if(document.hidden){globalSearchForget144();NAV6138_SEARCH=null;if(!unlocked&&!BIO_REQUEST&&!VAULT_PIN_BUSY){BIO_AUTO_TRIED=false;pinBuf='';paintDots();}if($('#settings67-dialog.vault6110-backup-dialog'))settings67DismissDialog(true);COURTS74_RESTORED_AT=0;if(!hiddenAt)hiddenAt=Date.now();courts6117MarkDeparture();if(pinEnabled()&&unlocked&&!VAULT_UNSAVED_LOCK)vaultCover('Защита данных',true);if(unlocked&&!VAULT_BUSY&&!SETTINGS60_LOCK_PENDING)flushSave();return;}
+  if(document.hidden){matter6764Capture(false);matter6764CancelTimer();globalSearchForget144();NAV6138_SEARCH=null;if(!unlocked&&!BIO_REQUEST&&!VAULT_PIN_BUSY){BIO_AUTO_TRIED=false;pinBuf='';paintDots();}if($('#settings67-dialog.vault6110-backup-dialog'))settings67DismissDialog(true);COURTS74_RESTORED_AT=0;if(!hiddenAt)hiddenAt=Date.now();courts6117MarkDeparture();if(pinEnabled()&&unlocked&&!VAULT_UNSAVED_LOCK)vaultCover('Защита данных',true);if(unlocked&&!VAULT_BUSY&&!SETTINGS60_LOCK_PENDING)flushSave();return;}
   if(!unlocked||VAULT_UNSAVED_LOCK){lock6110Refresh();vaultBioAuto();}
   if(VAULT_UNSAVED_LOCK||SETTINGS60_LOCK_PENDING)return;
   if(courts6117Resume())return;
@@ -13997,7 +14094,7 @@ if('serviceWorker' in navigator){
   });
 }
 if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(function(){});}
-window.addEventListener('pagehide',function(){globalSearchForget144();NAV6138_SEARCH=null;COURTS74_RESTORED_AT=0;vaultBioCancel();if(!unlocked&&!VAULT_PIN_BUSY)BIO_AUTO_TRIED=false;vaultBioClearSetup();if($('#settings67-dialog.vault6110-backup-dialog'))settings67DismissDialog(true);if(unlocked){if(!hiddenAt)hiddenAt=Date.now();courts6117MarkDeparture();if(pinEnabled()&&!VAULT_UNSAVED_LOCK)vaultCover('Защита данных',true);if(!VAULT_BUSY&&!SETTINGS60_LOCK_PENDING)flushSave();}});
+window.addEventListener('pagehide',function(){matter6764Capture(false);matter6764CancelTimer();globalSearchForget144();NAV6138_SEARCH=null;COURTS74_RESTORED_AT=0;vaultBioCancel();if(!unlocked&&!VAULT_PIN_BUSY)BIO_AUTO_TRIED=false;vaultBioClearSetup();if($('#settings67-dialog.vault6110-backup-dialog'))settings67DismissDialog(true);if(unlocked){if(!hiddenAt)hiddenAt=Date.now();courts6117MarkDeparture();if(pinEnabled()&&!VAULT_UNSAVED_LOCK)vaultCover('Защита данных',true);if(!VAULT_BUSY&&!SETTINGS60_LOCK_PENDING)flushSave();}});
 window.addEventListener('offline',function(){vaultRefreshOffline();if(unlocked)toast('Нет подключения к интернету');});
 window.addEventListener('online',function(){if(unlocked)toast('Подключение восстановлено');});
 

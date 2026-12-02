@@ -50064,3 +50064,9 @@ body.light #sheet.task-actions-premium :is(.task-pin-action6758,.task-action-pre
   color:#A77C32!important;background:linear-gradient(145deg,#FFFCF5,#F3E9D5)!important;border-color:rgba(184,140,45,.28)!important;
 }
 #sheet.task-actions-premium .task6759-pin-art{display:block;width:27px!important;height:27px!important;flex:none;filter:drop-shadow(0 1px 1px rgba(104,71,24,.24));pointer-events:none;}
+
+/* 6.163: unobtrusive encrypted new-case draft status. */
+#sheet.matter-editor-sheet .matter6764-draftbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 10px;padding:8px 11px;border:1px solid #e0cba2;border-radius:12px;background:#fff9ed;color:#6b542d;font-size:12px;line-height:1.35}
+#sheet.matter-editor-sheet .matter6764-draftbar[hidden]{display:none!important}
+#sheet.matter-editor-sheet .matter6764-draftbar button{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:#916126;font:inherit;font-weight:650;padding:7px 4px;min-height:34px;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+#sheet.matter-editor-sheet .matter6764-drafttext{flex:1 1 130px;overflow-wrap:anywhere}
