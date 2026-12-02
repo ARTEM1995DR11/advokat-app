@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.167', APP_BUILD='6768';
+var APP_VERSION='6.171', APP_BUILD='6772';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -567,7 +567,8 @@ function applyPremiumDatePicker(){
   if(dp.target==='st-new-date'&&(!dp.selected||(typeof STAGE_WIZARD!=='undefined'&&STAGE_WIZARD&&dp.selected<STAGE_WIZARD.closeDate))){toast('Дата новой стадии не может быть раньше завершения предыдущей');return;}
   if(dp.mode==='task'){
     if(!dp.selected){toast('Выберите дату');return;}
-    closePremiumDatePicker();closeSheet();moveTaskToDate(dp.taskId,dp.selected,'Дата изменена');return;
+    if(!event6772CanMove(task6758Find(dp.taskId)))return;
+    closePremiumDatePicker();moveTaskToDate(dp.taskId,dp.selected,'Дата изменена');return;
   }
   var value=dp.selected||'';
   var inp=dp.target?$('#'+dp.target):null;
@@ -3457,21 +3458,54 @@ function task6758QuickMove(id,when){
   var t=task6758Find(id);
   if(!task6758Ordinary(t)||t.done||!task6758Editable(t)||['today','tomorrow'].indexOf(when)<0)return;
   var date=when==='today'?today():addD(today(),1);
-  closeSheet();moveTaskToDate(id,date,when==='today'?'Перенесено на сегодня':'Перенесено на завтра');
+  moveTaskToDate(id,date,when==='today'?'Перенесено на сегодня':'Перенесено на завтра');
 }
-function moveTaskToDate(id,date,label){
+// 6772: event history and durable writes, using the existing vault lock.
+function event6772When(t){return (t.due?fmtD(t.due,true):'Дата не указана')+(t.time?' в '+t.time:'');}
+function event6772ChangedDate(a,b){return !!a&&(String(a.due||'')!==String(b.due||'')||String(a.time||'')!==String(b.time||''));}
+function event6772TransferLabel(a,b){
+  var label=(b.kind==='deadline'?'Пересчитан процессуальный срок':b.kind==='hearing'?'Перенесено судебное заседание':b.kind==='investigation'?'Перенесено следственное действие':b.kind==='meeting'?(b.meetingType==='consultation'?'Перенесена консультация':'Перенесена встреча'):'Перенесена задача');
+  return label+': '+(b.title||'')+' — '+event6772When(a)+' → '+event6772When(b)+(b.note&&b.note!==a.note?'. Примечание: '+b.note:'');
+}
+function event6772Visible(){return unlocked&&!document.hidden&&!VAULT_LOCK_AFTER&&!SETTINGS60_LOCK_PENDING&&!VAULT_UNSAVED_LOCK;}
+async function event6772Commit(change,onSuccess){
+  if(!navigation6137Allowed())return false;
+  var before=null,begun=false,key=SESSION_KEY,state=S,committed=false;
+  try{
+    vaultBegin();begun=true;before=clone(S);
+    change();
+    if(!(await persistNow()))throw new Error('Не удалось сохранить изменения. Повторите попытку.');
+    committed=true;before=null;
+  }catch(e){
+    if(before&&S===state&&SESSION_KEY===key&&unlocked){S=before;mem=clone(S);}
+    if(event6772Visible())toast(e.message||'Не удалось сохранить изменения');
+    return false;
+  }finally{if(begun)vaultEnd();}
+  if(committed&&S===state&&SESSION_KEY===key&&event6772Visible()){
+    try{onSuccess();}catch(e){console.error('Post-save event refresh failed',e);toast('Изменения сохранены. Откройте раздел повторно.');}
+  }
+  return committed;
+}
+function event6772CanMove(t){
+  if(!t)return false;
+  if(!task6758Editable(t)){toast('Сначала верните дело в работу');return false;}
+  if(t.done||hearingHasResult(t)||hearingNeedsResult(t)||meeting6117Cancelled(t)){toast('Завершённая запись сохраняется в истории');return false;}
+  if(t.kind==='deadline'){toast('Измените исходную дату и пересчитайте срок в форме');return false;}
+  return true;
+}
+async function moveTaskToDate(id,date,label){
   var t=task6758Find(id);
-  if(!t)return;
-  if(!task6758Editable(t)){toast('Сначала верните дело в работу');return;}
-  if(task6758Ordinary(t)&&t.done){toast('Сначала верните задачу в работу');return;}
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(date||'')||!isFinite(parseD(date).getTime())||iso(parseD(date))!==date){toast('Укажите корректную дату');return;}
-  if(t.due===date){toast('Дата уже установлена');return;}
-  var parent=nav6138DossierContext();
-  t.due=date;
-  if(t.mid) addJournal(t.mid,'Перенесено: '+t.title+' — '+fmtD(date,true),today(),'task',true);
-  save();renderPreservingCalendarPosition();
-  if(parent)nav6138RestoreDossier(parent);
-  toast((label||'Перенесено')+' · '+t.title.slice(0,28));schedule();
+  if(!event6772CanMove(t))return false;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date||'')||!isFinite(parseD(date).getTime())||iso(parseD(date))!==date){toast('Укажите корректную дату');return false;}
+  if(t.due===date){toast('Дата уже установлена');return false;}
+  var parent=nav6138DossierContext(),previous=clone(t);
+  return event6772Commit(function(){
+    t.due=date;
+    if(t.mid)addJournal(t.mid,event6772TransferLabel(previous,t),today(),'task',true);
+  },function(){
+    closeSheet();renderPreservingCalendarPosition();if(parent)nav6138RestoreDossier(parent);
+    toast((label||'Перенесено')+' · '+t.title.slice(0,28));schedule();
+  });
 }
 function task6758SortPins(items){
   // Reorder only ordinary-task slots, keeping other events in their original positions.
@@ -3785,22 +3819,26 @@ function sheetHearingResult(id){
   drawHearingResultSheet();
 }
 function saveHearingResult(){
-  if(!HR)return; pullHearingResult();
+  if(!HR||!navigation6137Allowed())return; pullHearingResult();
   var t=S.tasks.filter(function(x){return x.id===HR.id;})[0]; if(!t)return;
-  if(!HR.status){toast('Выберите результат заседания');return;}
+  if(!task6758Editable(t)||!hearingNeedsResult(t)||hearingHasResult(t)||t.done){toast('Заседание недоступно для изменения');return;}
+  if(!HEARING_RESULTS[HR.status]){toast('Выберите результат заседания');return;}
   var isFollow=HR.status==='postponed';
   if(isFollow && ((HR.nextDate&&!HR.nextTime)||(!HR.nextDate&&HR.nextTime))){toast('Для следующего заседания укажите дату и время');return;}
   if(isFollow&&HR.nextTime&&!isHearingTime(HR.nextTime)){toast('Следующее заседание можно назначить с 08:00 до 18:00');openPremiumTimePicker('hr-next-time',HR.nextTime,'hearing');return;}
-  var now=new Date().toISOString(),ri=HEARING_RESULTS[HR.status];
+  if(isFollow&&HR.nextDate&&(!stageISODateValid(HR.nextDate)||HR.nextDate<t.due||(HR.nextDate===t.due&&HR.nextTime<=t.time))){toast('Следующее заседание должно быть позже предыдущего');return;}
+  var now=new Date().toISOString(),ri=HEARING_RESULTS[HR.status],next=null;
+  var returnToStage=typeof stageWizardHearingIsEditing==='function'&&stageWizardHearingIsEditing(t);
+  var parent=nav6138DossierContext(),searchBack=nav6138SearchMatches();
+  return event6772Commit(function(){
   t.hearingResultStatus=HR.status;
   t.hearingResultText=HR.note||'';
   t.hearingResultAt=now;
-  t.hearingNextDate=HR.nextDate||'';
-  t.hearingNextTime=HR.nextTime||'';
+  t.hearingNextDate=isFollow?HR.nextDate||'':'';
+  t.hearingNextTime=isFollow?HR.nextTime||'':'';
   t.done=true;t.doneAt=now;
-  var next=null;
   if(isFollow&&HR.nextDate&&HR.nextTime){
-    next={id:uid(),title:'Судебное заседание',mid:t.mid||'',note:'',due:HR.nextDate,time:HR.nextTime,place:t.place||'',pri:'mid',kind:'hearing',sourceDate:'',sourceTime:'',rule:'',ruleCode:'',ruleArticle:'',deadlineCode:'GPK',deadlineRuleId:'gpk-appeal',hearingClient:t.hearingClient||'',hearingNumber:t.hearingNumber||'',hearingJudge:t.hearingJudge||'',done:false,doneAt:null,steps:[],created:now,hearingPreviousId:t.id};
+    next={id:uid(),title:'Судебное заседание',mid:t.mid||'',note:'',due:HR.nextDate,time:HR.nextTime,place:t.place||'',pri:'mid',kind:'hearing',sourceDate:'',sourceTime:'',rule:'',ruleCode:'',ruleArticle:'',deadlineCode:'GPK',deadlineRuleId:'gpk-appeal',hearingClient:t.hearingClient||'',hearingNumber:t.hearingNumber||'',hearingJudge:t.hearingJudge||'',hearingTopic:t.hearingTopic||'',done:false,doneAt:null,steps:[],created:now,hearingPreviousId:t.id};
     S.tasks.unshift(next);t.hearingFollowupId=next.id;
   }
   if(t.mid){
@@ -3809,9 +3847,8 @@ function saveHearingResult(){
     if(next)label+='. Следующее заседание — '+fmtD(next.due,true)+' в '+next.time;
     addJournal(t.mid,label,t.due||today(),'hearing-result',true);
   }
-  var returnToStage=typeof stageWizardHearingIsEditing==='function'&&stageWizardHearingIsEditing(t);
-  var parent=nav6138DossierContext(),searchBack=nav6138SearchMatches();
-  HR=null;vib([12,35,12]);save();
+  },function(){
+  HR=null;vib([12,35,12]);
   if(returnToStage){
     renderPreservingCalendarPosition();
     stageWizardHearingAfterSave(t);
@@ -3822,6 +3859,7 @@ function saveHearingResult(){
   }
   toast(next?'Результат сохранён · следующее заседание создано':'Результат заседания сохранён');
   schedule();
+  });
 }
 function sheetHearingResultSummary(id){
   var t=S.tasks.filter(function(x){return x.id===id;})[0]; if(!t||!hearingHasResult(t))return;
@@ -3848,7 +3886,7 @@ function sheetTaskActions(id){
   var deleteText=t.kind==='hearing'?'Удалить запланированное заседание':(t.kind==='meeting'?'Удалить встречу без возможности восстановления':(t.kind==='deadline'?'Удалить процессуальный срок без возможности восстановления':'Удалить задачу без возможности восстановления'));
   var editRow=t.kind==='hearing'?'<button type="button" class="task-action-premium-row edit" data-act="task-action-edit" data-id="'+t.id+'"><span class="task-action-premium-icon">'+ico('edit')+'</span><span class="task-action-premium-copy"><b>Изменить заседание</b><small>Дата, время, суд, судья и примечание</small></span><span class="task-action-premium-tail">'+ico('chev','s')+'</span></button>':'';
   var rows=editRow+'<button type="button" class="task-action-premium-row date" data-act="date-open-task" data-id="'+t.id+'" data-date-value="'+esc(cur)+'">'+
-      '<span class="task-action-premium-icon">'+advEmbossIcon('calendar')+'</span><span class="task-action-premium-copy"><b>Изменить дату</b><small>'+(t.due?('Сейчас: '+fmtD(t.due,true)):'Дата не установлена')+'</small></span><span class="task-action-premium-tail">'+ico('chev','s')+'</span></button>'+ 
+      '<span class="task-action-premium-icon">'+advEmbossIcon('calendar')+'</span><span class="task-action-premium-copy"><b>'+(t.kind==='deadline'?'Пересчитать срок':'Изменить дату')+'</b><small>'+(t.kind==='deadline'?'Изменить исходную дату или правило расчёта':(t.due?('Сейчас: '+fmtD(t.due,true)):'Дата не установлена'))+'</small></span><span class="task-action-premium-tail">'+ico('chev','s')+'</span></button>'+ 
       '<button class="task-action-premium-row delete" data-act="task-action-delete" data-id="'+t.id+'"><span class="task-action-premium-icon">'+ico('trash')+'</span><span class="task-action-premium-copy"><b>Удалить</b><small>'+deleteText+'</small></span><span class="task-action-premium-tail">'+ico('chev','s')+'</span></button>';
   if(task6758Ordinary(t)){
     function action(act,value,icon,title,sub,extra){return '<button type="button" class="task-action-premium-row '+(extra||'')+'" data-act="'+act+'" data-id="'+esc(t.id)+'" data-v="'+value+'"><span class="task-action-premium-icon">'+icon+'</span><span class="task-action-premium-copy"><b>'+title+'</b><small>'+sub+'</small></span><span class="task-action-premium-tail">'+ico('chev','s')+'</span></button>';}
@@ -7218,6 +7256,7 @@ function enforceHearingStageCompatibilityInEditor(){
 }
 
 function saveTask(){
+  if(!ED||!navigation6137Allowed())return;
   if(typeof STAGE_INV_SAVE_BUSY!=='undefined'&&STAGE_INV_SAVE_BUSY)return;
   /* 5.0.425: "Заседание" is strictly a judicial event. */
   try{
@@ -7240,6 +7279,10 @@ function saveTask(){
     if(!targetCase){toast('Дело не найдено. Выберите действующее дело');return;}
     if(targetCase.archived){toast('Дело в архиве: сначала верните его в работу');return;}
   }
+  var priorRecord=ED.id?task6758Find(ED.id):null;
+  if(priorRecord&&!task6758Editable(priorRecord)){toast('Сначала верните дело в работу');return;}
+  if(priorRecord&&priorRecord.kind==='deadline'&&(priorRecord.done||ED.kind!=='deadline')){toast('Завершённый срок сохраняется в истории; тип срока изменять нельзя');return;}
+  if(priorRecord&&priorRecord.kind==='hearing'&&(hearingHasResult(priorRecord)||hearingNeedsResult(priorRecord)||priorRecord.done)){toast('Завершённое заседание сохраняется в истории');return;}
   var hearing=ED.kind==='hearing', meeting=ED.kind==='meeting';
   if(meeting){return meeting6114SaveInvestigation(ED);}
   if(ED.id&&S.tasks.some(function(x){return sameRecordId(x.id,ED.id)&&x.kind==='investigation';})){toast('Следственное действие сохраняется в категории «Встреча»');return;}
@@ -7262,7 +7305,7 @@ function saveTask(){
   }else if(ED.kind==='deadline'){
     var dc=applyDeadlineRuleFromDom();
     if(!dc||!dc.rule){toast('Выберите процессуальное действие');return;}
-    if(!ED.sourceDate){toast('Укажите исходную дату');var se=$('#e-source');if(se)se.focus();return;}
+    if(!stageISODateValid(ED.sourceDate)){toast('Укажите корректную исходную дату');var se=$('#e-source');if(se)se.focus();return;}
     if(dc.rule.requiresTime&&!ED.sourceTime){toast('Укажите точное время получения');var ste=$('#e-source-time');if(ste)ste.focus();return;}
     if(!dc.res){toast('Не удалось рассчитать срок');return;}
     ED.due=dc.res.end;ED.title=dc.rule.name;ED.rule=dc.rule.article;ED.ruleCode=legalDeadlineCode(dc.rule.code).name;ED.ruleArticle=dc.rule.article;ED.pri='high';ED.time=dc.res.endTime||'';ED.steps=[];
@@ -7270,12 +7313,28 @@ function saveTask(){
   if(meeting){ED.meetingType=ED.meetingType==='consultation'?'consultation':'other';}
   else delete ED.meetingType;
   delete ED.investigationType;delete ED.investigationOther;delete ED.investigationStatus;
-  var isNew=!ED.id;
+  var isNew=!ED.id,previous=priorRecord?clone(priorRecord):null,editor=ED,record=clone(ED);
+  if(!isNew&&!priorRecord){toast('Запись не найдена');return;}
+  return event6772Commit(function(){
   if(ED.id){
-    var t = S.tasks.filter(function(x){ return x.id===ED.id; })[0]; if(!t){toast('Задача не найдена');return;} Object.assign(t, ED);if(!meeting){delete t.meetingType;delete t.meetingCancelled;}
+    var t = S.tasks.filter(function(x){ return x.id===ED.id; })[0]; if(!t)throw new Error('Запись не найдена'); Object.assign(t, record);if(!meeting){delete t.meetingType;delete t.meetingCancelled;}
   } else {
-    ED.id=uid();ED.created=new Date().toISOString();ED.done=false;S.tasks.unshift(ED);
+    record.id=uid();record.created=new Date().toISOString();record.done=false;S.tasks.unshift(record);
   }
+  if(ED.mid && (isNew || ED.kind==='hearing' || ED.kind==='meeting' || ED.kind==='deadline')){
+    var label='';
+    if(ED.kind==='hearing') label='Назначено заседание'+(ED.due?' — '+fmtD(ED.due,true):'')+(ED.time?' в '+ED.time:'')+(ED.place?' · '+ED.place:'');
+    else if(ED.kind==='meeting') label=(ED.meetingType==='consultation'?'Консультация: ':'Назначена встреча: ')+ED.title+(ED.due?' — '+fmtD(ED.due,true):'')+(ED.time?' в '+ED.time:'')+(ED.place?' · '+ED.place:'');
+    else if(ED.kind==='deadline') label='Поставлен процессуальный срок: '+ED.title+(ED.due?' — '+fmtD(ED.due,true):'')+(ED.time?' в '+ED.time:'');
+    else label='Добавлена задача: '+ED.title+(ED.due?' — '+fmtD(ED.due,true):'');
+    if(previous&&event6772ChangedDate(previous,record))label=event6772TransferLabel(previous,record);
+    else if(previous&&ED.kind==='hearing')label=label.replace('Назначено заседание','Изменено заседание');
+    else if(previous&&ED.kind==='deadline')label=label.replace('Поставлен процессуальный срок','Изменён процессуальный срок');
+    addJournal(ED.mid,label,today(),'task',true);
+  }
+  },function(){
+  if(ED!==editor)return;
+  if(isNew)editor.id=record.id;
   // 5.0.1200: when an event is created inside a filtered Events tab,
   // restore «Все» for THIS matter so the new record is immediately visible.
   // Preserve filters of other dossiers and do not reset them on ordinary edits.
@@ -7286,28 +7345,21 @@ function saveTask(){
       DOSSIER_EVENT_FILTER_STATE[String(ED.mid)]='all';
     }
   }
-  if(ED.mid && (isNew || ED.kind==='hearing' || ED.kind==='meeting' || ED.kind==='deadline')){
-    var label='';
-    if(ED.kind==='hearing') label='Назначено заседание'+(ED.due?' — '+fmtD(ED.due,true):'')+(ED.time?' в '+ED.time:'')+(ED.place?' · '+ED.place:'');
-    else if(ED.kind==='meeting') label=(ED.meetingType==='consultation'?'Консультация: ':'Назначена встреча: ')+ED.title+(ED.due?' — '+fmtD(ED.due,true):'')+(ED.time?' в '+ED.time:'')+(ED.place?' · '+ED.place:'');
-    else if(ED.kind==='deadline') label='Поставлен процессуальный срок: '+ED.title+(ED.due?' — '+fmtD(ED.due,true):'')+(ED.time?' в '+ED.time:'');
-    else label='Добавлена задача: '+ED.title+(ED.due?' — '+fmtD(ED.due,true):'');
-    addJournal(ED.mid,label,today(),'task',true);
-  }
   /* Refresh the original dossier in place after save; do not send the user
      to its General tab or lose a long Events/Tasks/Journal scroll position. */
   var returnPage=$('#page');
   var returnContext=returnPage&&returnPage.classList.contains('open')&&returnPage._mid?
     {mid:returnPage._mid,tab:returnPage._matterTab||'general',scroll:returnPage.scrollTop}:null;
   var searchBack=nav6138SearchMatches();
-  save();closeSheet();renderPreservingCalendarPosition();
+  closeSheet();renderPreservingCalendarPosition();
   if(returnContext && matter(returnContext.mid)){
     openMatter(returnContext.mid,returnContext.tab);
     $('#page').scrollTop=returnContext.scroll;
   }
   if(COURTS146_RETURN&&COURTS146_RETURN.editor===ED&&COURTS146_RETURN.state===S)courts146Return(COURTS146_RETURN);
   else if(searchBack)nav6138ReturnSearch(searchBack);
-  toast(hearing?'Заседание сохранено':(meeting?'Встреча сохранена':(ED.kind==='deadline'?'Срок сохранён':'Задача сохранена')));schedule();
+  toast(hearing?'Заседание сохранено':(meeting?'Встреча сохранена':(record.kind==='deadline'?'Срок сохранён':'Задача сохранена')));schedule();
+  });
 }
 
 /* =====================================================================
@@ -9916,14 +9968,15 @@ function matter6768DuplicateCount(n){
   return 'Найдено: '+n+' '+(!teen&&last===1?'дело':!teen&&last>=2&&last<=4?'дела':'дел');
 }
 function matter6768DuplicateRows(rows){
-  return '<div class="matter6768-count" id="matter6768-count">'+esc(matter6768DuplicateCount(rows.length))+'</div>'+
+  return '<div class="matter6768-count" id="matter6768-count"><span>НАЙДЕННЫЕ ДЕЛА</span><strong aria-label="'+esc(matter6768DuplicateCount(rows.length))+'">'+rows.length+'</strong></div>'+
     '<div class="matter6768-list" role="region" aria-labelledby="matter6768-count" tabindex="0"><ol>'+rows.map(function(m){
       var client=String(m.client||'').trim(), title=String(m.title||'').trim(), number=String(m.number||'').trim();
       var subject=title&&matter6764Norm(title)!==matter6764Norm(client)?title:'';
       if(client&&subject.indexOf(client+' — ')===0)subject=subject.slice(client.length+3);
-      return '<li class="matter6768-record"><span class="matter6768-art">'+advEmbossIcon('folder')+'</span><div class="matter6768-copy"><div class="matter6768-name">'+esc(client||title||'Дело без названия')+'</div>'+
+      var kind=matterFolderStage3IconType(m.type), art=kind?matterFolderStage3IconSrc(kind):'';
+      return '<li class="matter6768-record"><span class="matter6768-art" aria-hidden="true">'+(art?'<img src="'+esc(art)+'" alt="">':advEmbossIcon('folder'))+'</span><div class="matter6768-copy"><div class="matter6768-name">'+esc(client||title||'Дело без названия')+'</div>'+
         (client&&subject?'<div class="matter6768-meta">'+esc(subject)+'</div>':'')+
-        '<div class="matter6768-number">'+esc(number?(/^№/.test(number)?number:'№ '+number):'Номер не указан')+'</div>'+
+        '<div class="matter6768-number'+(number?'':' is-missing')+'">'+esc(number?(/^№/.test(number)?number:'№ '+number):'Номер не указан')+'</div>'+
         (m.court?'<div class="matter6768-meta">'+esc(m.court)+'</div>':'')+
         '<div class="matter6768-status"><span class="matter6768-state'+(m.archived?' is-archive':'')+'">'+(m.archived?'В архиве':'В работе')+'</span>'+(m.stage?'<span>'+esc(m.stage)+'</span>':'')+'</div></div></li>';
     }).join('')+'</ol></div>';
@@ -9990,7 +10043,7 @@ async function saveMatter(){
   if(wasNew){
     var duplicates=matter6764Duplicates(o,S.matters);
     if(duplicates.length){
-      var confirmed=await vault6110Dialog({plain:true,kicker:'НОВОЕ ДЕЛО',title:'Возможный дубликат',desc:'Похожие дела уже есть в приложении. Проверьте их перед сохранением.',duplicateRows:duplicates, cancel:'Вернуться',ok:'Создать отдельно'});
+      var confirmed=await vault6110Dialog({plain:true,kicker:'НОВОЕ ДЕЛО',title:'Возможный дубликат',desc:'Проверьте похожие дела, прежде чем создать новое.',duplicateRows:duplicates, cancel:'Вернуться',ok:'Создать отдельно'});
       if(!confirmed||MED!==editor||S!==state||SESSION_KEY!==key||!matter6764Active()||!navigation6137Allowed())return;
     }
   }
@@ -11874,7 +11927,7 @@ function vault6110Dialog(opts){
     var active=document.activeElement;if(active&&active.blur)active.blur();root._returnFocus=active;
     root._vaultResolve=resolve;
     root.innerHTML='<div class="settings67-dialog-veil" data-act="settings67-dialog-cancel" aria-hidden="true"></div><section class="settings67-dialog-card" role="dialog" aria-modal="true" aria-labelledby="vault6110-title" aria-describedby="vault6110-desc">'+
-      (opts.plain?'':'<div class="vault6108-confirm-emblem" aria-hidden="true"><img src="settings57-backup.webp?v='+APP_BUILD+'" alt=""></div>')+'<div class="vault6108-confirm-kicker">'+esc(opts.kicker||'РЕЗЕРВНОЕ КОПИРОВАНИЕ')+'</div><h2 id="vault6110-title">'+esc(opts.title)+'</h2><div class="vault6108-rule" aria-hidden="true"><i></i><span></span><i></i></div><p id="vault6110-desc">'+esc(opts.desc)+'</p>'+
+      (opts.duplicateRows?'<header class="matter6769-head"><span class="matter6769-emblem" aria-hidden="true">'+advEmbossIcon('search')+'</span><div class="matter6769-head-copy"><div class="vault6108-confirm-kicker">'+esc(opts.kicker||'НОВОЕ ДЕЛО')+'</div><h2 id="vault6110-title">'+esc(opts.title)+'</h2></div></header>':(opts.plain?'':'<div class="vault6108-confirm-emblem" aria-hidden="true"><img src="settings57-backup.webp?v='+APP_BUILD+'" alt=""></div>')+'<div class="vault6108-confirm-kicker">'+esc(opts.kicker||'РЕЗЕРВНОЕ КОПИРОВАНИЕ')+'</div><h2 id="vault6110-title">'+esc(opts.title)+'</h2>')+'<div class="vault6108-rule" aria-hidden="true"><i></i><span></span><i></i></div><p id="vault6110-desc">'+esc(opts.desc)+'</p>'+
       (opts.duplicateRows?matter6768DuplicateRows(opts.duplicateRows):(opts.summary?'<div class="vault6110-summary">'+esc(opts.summary)+'</div>':''))+
       (opts.warning?'<div class="vault6108-confirm-warning">'+ico('alert','s')+'<span>'+esc(opts.warning)+'</span></div>':'')+
       (opts.password?'<form class="vault6110-passform"><label for="vault6110-pass">Пароль резервной копии</label><input id="vault6110-pass" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required placeholder="Введите пароль"><p class="vault6110-error" role="status" hidden></p></form>':'')+
@@ -12889,7 +12942,7 @@ document.addEventListener('click', function(ev){
     case 'global-search-mic': globalSearchDictation144();break;
     case 'global-search-dictation-close': globalSearchHideDictation144();break;
     case 'date-open': {var dt=el.dataset.target||'',di=dt?$('#'+dt):null;openPremiumDatePicker(dt,di?di.value:'','field','');break;}
-    case 'date-open-task': openPremiumDatePicker('',el.dataset.dateValue||today(),'task',id);break;
+    case 'date-open-task': {var moveRecord=task6758Find(id);if(moveRecord&&moveRecord.kind==='deadline'&&!moveRecord.done&&task6758Editable(moveRecord)){closeSheet();editTask(moveRecord);}else if(event6772CanMove(moveRecord))openPremiumDatePicker('',el.dataset.dateValue||today(),'task',id);break;}
     case 'date-prev': if(DATE_PICKER){var prevMonth=datePickerShiftMonth(DATE_PICKER.month,-1);if(DATE_PICKER.target!=='st-new-date'||!STAGE_WIZARD||prevMonth>=STAGE_WIZARD.closeDate.slice(0,7)){DATE_PICKER.month=prevMonth;renderPremiumDatePicker();}}break;
     case 'date-next': if(DATE_PICKER){var nextMonth=datePickerShiftMonth(DATE_PICKER.month,1);if(!['matter-close-date','st-close-date'].includes(DATE_PICKER.target)||nextMonth<=today().slice(0,7)){DATE_PICKER.month=nextMonth;renderPremiumDatePicker();}}break;
     case 'date-day': if(DATE_PICKER&&(!['matter-close-date','st-close-date'].includes(DATE_PICKER.target)||v<=today())&&(DATE_PICKER.target!=='st-new-date'||!STAGE_WIZARD||v>=STAGE_WIZARD.closeDate)){DATE_PICKER.selected=v;DATE_PICKER.month=v.slice(0,7);renderPremiumDatePicker();vib(4);}break;

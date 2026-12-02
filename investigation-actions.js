@@ -35,6 +35,7 @@ function meeting6117Changed(a,b){
 }
 function meeting6117JournalLabel(record,previous){
  var name=meeting6114Label(record),prefix=!previous?'Назначено':meeting6117Cancelled(record)?'Отменено':meeting6117Cancelled(previous)?'Возобновлено':previous.due!==record.due||(previous.time||'')!==record.time?'Перенесено':'Изменено';
+ if(prefix==='Перенесено')return event6772TransferLabel(previous,record)+(record.place?' · '+record.place:'');
  return prefix+': '+name+' — '+record.title+' · '+fmtD(record.due,true)+(record.time?' в '+record.time:'')+(record.place?' · '+record.place:'');
 }
 async function meeting6114SaveInvestigation(draft){
@@ -71,9 +72,11 @@ async function meeting6114SaveInvestigation(draft){
   var parent=$('#page'),context=parent&&parent.classList.contains('open')&&parent._mid?{mid:parent._mid,tab:parent._matterTab||'events',scroll:parent.scrollTop}:null;
   if(!captured.id&&context&&sameRecordId(context.mid,captured.mid)&&context.tab==='events')DOSSIER_EVENT_FILTER_STATE[String(context.mid)]='all';
   var courtReturn=COURTS146_RETURN&&COURTS146_RETURN.editor===ED&&COURTS146_RETURN.state===S?COURTS146_RETURN:null;
+  var searchBack=nav6138SearchMatches();
   closeSheet();renderPreservingCalendarPosition();
   if(context&&matter(context.mid)){openMatter(context.mid,context.tab);$('#page').scrollTop=context.scroll;}
   if(courtReturn)courts146Return(courtReturn);
+  else if(searchBack)nav6138ReturnSearch(searchBack);
   toast(changed?'Встреча сохранена':'Изменений нет');schedule();return true;
  }catch(e){if(before&&unlocked&&activeKey===SESSION_KEY){S=before;mem=clone(S);}if(unlocked)toast(e.message||'Не удалось сохранить встречу');return false;}
  finally{STAGE_INV_SAVE_BUSY=false;if(button&&button.isConnected)button.disabled=false;if(begun)vaultEnd();}
