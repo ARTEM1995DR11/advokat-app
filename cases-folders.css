@@ -746,5 +746,15 @@ html body.light:has(#sc-matters:not(.hide)) #app{
 #sc-matters .case-folder-event6760{display:flex;align-items:center;min-width:0;gap:0;flex:1}
 #sc-matters .case-folder-event-kind6760{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto}
 #sc-matters .case-folder-event-date6760{white-space:pre;flex:none}
-#sheet.matter-actions-premium.open .matter-actions-card>.matter-act-row[data-act="m-pin6760"]{--ma-icon-ink:#a67a31;--ma-icon-top:#fffdf5;--ma-icon-bottom:#f4e7ca;--ma-icon-edge:#dec69b;--ma-icon-shadow:rgba(121,85,31,.15)}
 #sheet.matter-actions-premium .matter-act-ico .task6759-pin-art,#sheet.matter-filter-premium .filter-premium-icon .task6759-pin-art{display:block;width:24px;height:24px;flex:none;pointer-events:none}
+
+/* 6.160: restore seven approved action rows. The compact pin lives in the header.
+   The scrollable inner leaf cannot escape the decorative outer frame. */
+#sheet.matter-actions-premium.open{display:flex!important;flex-direction:column!important;overflow:hidden!important;}
+#sheet.matter-actions-premium.open>.matter-actions-paper{flex:1 1 auto!important;min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;scrollbar-width:none;}
+#sheet.matter-actions-premium.open>.matter-actions-paper::-webkit-scrollbar{display:none;}
+#sheet.matter-actions-premium.open .matter-actions-head:has(.matter-pin6761-head){margin-bottom:8px!important;}
+#sheet.matter-actions-premium.open .matter-pin6761-head{display:inline-flex!important;align-items:center;justify-content:center;gap:6px;max-width:100%;min-height:44px;padding:4px 10px;margin-top:3px;border:1px solid #d5b779;border-radius:12px;background:linear-gradient(145deg,#fffdf5,#f5e8cb);color:#785014;font:700 12px/1.2 system-ui,-apple-system,sans-serif;box-sizing:border-box;cursor:pointer;}
+#sheet.matter-actions-premium.open .matter-pin6761-head[aria-pressed="true"]{background:#e8d5a9;border-color:#ad8240;}
+#sheet.matter-actions-premium.open .matter-pin6761-head .task6759-pin-art{display:block;width:21px;height:21px;flex:none;pointer-events:none;}
+#sheet.matter-actions-premium.open .matter-pin6761-head:focus-visible{outline:2px solid #a47731;outline-offset:2px;}

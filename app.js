@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.159', APP_BUILD='6760';
+var APP_VERSION='6.160', APP_BUILD='6761';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -2924,6 +2924,7 @@ function openSheet(html){
     s._matterEventPaperScroll=null;
   }
   // Release the approved raised-folder SVG listener when changing sheet.
+  if(s._maOutlineResizeHandler){window.removeEventListener('resize',s._maOutlineResizeHandler);s._maOutlineResizeHandler=null;}
   if(s._maOutlineScrollHandler){
     s.removeEventListener('scroll',s._maOutlineScrollHandler);
     s._maOutlineScrollHandler=null;
@@ -2951,6 +2952,7 @@ function openSheet(html){
 function openPage(html){ var p = $('#page'); p.innerHTML = html; p._mid = null; p._navType = 'page';
   p.classList.remove('dossier-page');p.classList.add('open'); $('#scrim').classList.add('open'); p.scrollTop = 0; requestAnimationFrame(function(){advUpgradeIconSurfaces(p);}); }
 function closeAll(){
+  matter6761ReleaseOutline();
   globalSearchForget144();
   closePremiumDeleteConfirm();
   NAV6138_SEARCH=null;NAV6138_QUICK=null;
@@ -2964,8 +2966,8 @@ function closeAll(){
   if(FINISH_OUTCOME_OPEN)closeMatterFinishOutcomePicker();
   matterActionReturnReset();
   document.body.classList.remove('stage-hearings-backdrop-open','dossier-status-masked','matter-actions-open','matter-event-backdrop-open','matter-event-dossier-backdrop-open','matter-finish-backdrop-open','matter-archive-backdrop-open','matter-export-backdrop-open'); if(LIST_PICKER)closePremiumListPicker(); if(TIME_PICKER)closePremiumTimePicker(); if(DATE_PICKER)closePremiumDatePicker(); document.body.classList.remove('journal-sheet-open','premium-matter-picker-open','task-filter-open','matter-filter-open'); $('#sheet').classList.remove('open'); $('#page').classList.remove('open');
-  $('#page')._mid=null; $('#page')._navType=''; $('#scrim').classList.remove('open'); }
-function closeSheet(){ globalSearchForget144();if(NAV6138_SEARCH&&NAV6138_SEARCH.kind!=='matter')NAV6138_SEARCH=null;NAV6138_QUICK=null;vaultBioClearSetup();settings67DismissDialog(); SETTINGS57_CHILD_ACTIVE=false; if(typeof stageWizardHearingOverlayRemove==='function')stageWizardHearingOverlayRemove(); if(JOURNAL_FOUNDATION_OBSERVER){JOURNAL_FOUNDATION_OBSERVER.disconnect();JOURNAL_FOUNDATION_OBSERVER=null;} if(FINISH_OUTCOME_OPEN)closeMatterFinishOutcomePicker();matterActionReturnReset(); document.body.classList.remove('stage-hearings-backdrop-open','journal-sheet-open','task-filter-open','matter-filter-open','premium-matter-picker-open','matter-actions-open','matter-event-backdrop-open','matter-event-dossier-backdrop-open','matter-finish-backdrop-open','matter-archive-backdrop-open','matter-export-backdrop-open'); var sh=$('#sheet');
+  $('#page')._mid=null; $('#page')._navType=''; $('#scrim').classList.remove('open'); matter6761RefreshOnReturn(); }
+function closeSheet(){ matter6761ReleaseOutline(); globalSearchForget144();if(NAV6138_SEARCH&&NAV6138_SEARCH.kind!=='matter')NAV6138_SEARCH=null;NAV6138_QUICK=null;vaultBioClearSetup();settings67DismissDialog(); SETTINGS57_CHILD_ACTIVE=false; if(typeof stageWizardHearingOverlayRemove==='function')stageWizardHearingOverlayRemove(); if(JOURNAL_FOUNDATION_OBSERVER){JOURNAL_FOUNDATION_OBSERVER.disconnect();JOURNAL_FOUNDATION_OBSERVER=null;} if(FINISH_OUTCOME_OPEN)closeMatterFinishOutcomePicker();matterActionReturnReset(); document.body.classList.remove('stage-hearings-backdrop-open','journal-sheet-open','task-filter-open','matter-filter-open','premium-matter-picker-open','matter-actions-open','matter-event-backdrop-open','matter-event-dossier-backdrop-open','matter-finish-backdrop-open','matter-archive-backdrop-open','matter-export-backdrop-open'); var sh=$('#sheet');
   sh.style.removeProperty('transform');
   sh.style.removeProperty('opacity');
   sh.classList.remove('open');
@@ -3939,14 +3941,43 @@ function matter6760Attention(m){return !!(m&&!m.archived&&(matterHasToday(m)||ma
 function matter6760Pinned(m){return !!(m&&!m.archived&&m.pinned6760===true);}
 var MATTER6760_PIN_SEQ=0;
 function matter6760PinArt(){return task6759PinArt().replace(/task6759-pin-gold/g,'matter6760-pin-'+(++MATTER6760_PIN_SEQ));}
-function matter6760TogglePin(id){
-  if(!navigation6137Allowed())return;
-  var m=matter(id);if(!m||m.archived)return;
-  var parent=nav6138DossierContext();
-  m.pinned6760=!matter6760Pinned(m);
-  var pinned=m.pinned6760;
-  closeSheet();renderPreservingCalendarPosition();if(parent)nav6138RestoreDossier(parent);
-  return save().then(function(ok){if(ok&&unlocked)toast(pinned?'Дело закреплено':'Закрепление снято');return ok;});
+// Save before touching the interface. Do not rebuild the dossier or its SVG
+// artwork while the actions sheet is open. Refresh the list on return only.
+var MATTER6761_LIST_DIRTY=null;
+function matter6761PinLabel(m){return matter6760Pinned(m)?'Открепить дело':'Закрепить дело';}
+function matter6761PinButton(m){
+  var label=matter6761PinLabel(m);
+  return '<button type="button" class="matter-pin6761-head" data-act="m-pin6760" data-id="'+esc(m.id)+'" aria-pressed="'+(matter6760Pinned(m)?'true':'false')+'" aria-label="'+esc(label)+'">'+matter6760PinArt()+'<span>'+esc(label)+'</span></button>';
+}
+function matter6761RefreshOnReturn(){
+  if(!MATTER6761_LIST_DIRTY||MATTER6761_LIST_DIRTY!==SESSION_KEY||!unlocked||document.hidden||S.ui.tab!=='matters')return;
+  var screen=$('#sc-matters'),scroll=screen?screen.scrollTop:0;
+  try{renderMatters();if(screen)nav6138RestoreScroll(screen,scroll,function(){return unlocked&&S.ui.tab==='matters';});}
+  catch(e){console.error('Case list refresh failed',e);}
+}
+async function matter6760TogglePin(id){
+  if(!navigation6137Allowed())return false;
+  var m=matter(id);if(!m||m.archived)return false;
+  var next=!matter6760Pinned(m),state=S,session=SESSION_KEY;
+  return persistMatterLifecycle(function(){
+    var current=matter(id);
+    if(!current||current.archived)throw new Error('Дело недоступно');
+    current.pinned6760=next;
+  },function(){
+    if(S!==state||SESSION_KEY!==session||!unlocked)return;
+    MATTER6761_LIST_DIRTY=session;
+    if(document.hidden||VAULT_LOCK_AFTER)return;
+    var sh=$('#sheet');
+    if(sh&&sh.classList.contains('open')&&sh.classList.contains('matter-actions-premium')){
+      var btn=sh.querySelector('.matter-pin6761-head');
+      if(btn&&sameRecordId(btn.dataset.id,id)){
+        var label=matter6761PinLabel(matter(id));
+        btn.setAttribute('aria-pressed',next?'true':'false');btn.setAttribute('aria-label',label);
+        btn.querySelector('span').textContent=label;
+      }
+    }
+    toast(next?'Дело закреплено':'Закрепление снято');
+  });
 }
 function matterStatusMatch(m,status){
   if(status==='today') return matterHasToday(m);
@@ -4098,8 +4129,6 @@ function sheetMatterFilters(){
     '<section class="filter-premium-section"><div class="filter-premium-label">ОСНОВАНИЕ ВЕДЕНИЯ</div><div class="matter-filter-premium-card">'+basis+'</div></section>'+ 
     '<section class="filter-premium-section"><div class="filter-premium-label">СТАДИЯ ПРОИЗВОДСТВА</div><div class="matter-filter-premium-card">'+stages+'</div></section>'+ 
     '<section class="filter-premium-section"><div class="filter-premium-label">СОРТИРОВКА</div><div class="matter-filter-premium-card">'+sort+'</div></section>'+ 
-    '<section class="filter-premium-section"><div class="filter-premium-label">ТЕСТОВЫЕ ДЕЛА · УЧЕБНЫЙ РЕЖИМ</div><div class="matter-demo-tools"><p>Примеры с полным досье, заседаниями, задачами, журналом и завершёнными делами. Ваши существующие данные не заменяются.</p><button type="button" data-act="demo816-load">Загрузить 7 вымышленных дел</button>'+
-     (S.matters.some(function(m){return m.isDemo816;})?'<button type="button" class="demo-remove" data-act="demo816-remove">Удалить только учебные дела</button>':'')+'</div></section>'+
     '<button type="button" class="matter-filter-reset-btn" data-act="matter-filter-reset"><span>Сбросить фильтры и сортировку</span></button>'
   );
   $('#sheet').classList.add('filter-premium-sheet','matter-filter-premium');
@@ -7500,8 +7529,7 @@ function sheetMatterMore(id){
       (m.basis==='assigned'&&stagePaymentDrafts(m).length?row('stage-payment-view','#b08c53','doc','Расчёт по назначению','Проверить черновик оплаты'):'' )+
       (stageCaseHasLinks(m)?'':row('m-del','#ce504b','trash','Удалить дело','Безвозвратное удаление связанных данных','danger'));
   }else{
-    rows+=row('m-pin6760','#B78626','matter-pin6760',matter6760Pinned(m)?'Открепить дело':'Закрепить дело',matter6760Pinned(m)?'Вернуть обычную сортировку':'Поднять в списке текущих дел')+
-      row('m-edit','#5279a7','edit','Редактировать дело','Реквизиты, суд, доверитель, стадия')+
+    rows+=row('m-edit','#5279a7','edit','Редактировать дело','Реквизиты, суд, доверитель, стадия')+
       row('m-add','#198b69','matter-task','Добавить задачу','Поручение, контроль, подготовка документов')+
       row('m-event','#3776c6','cal','Добавить событие','Заседание, встреча или процессуальный срок')+
       row('m-journal','#258f6f','doc','Запись в журнал','Зафиксировать действие по делу')+
@@ -7518,7 +7546,7 @@ function sheetMatterMore(id){
     '<section class="matter-actions-paper" role="region" aria-labelledby="matter-actions-heading">'+
       '<div class="matter-actions-head">'+
         '<div class="matter-actions-head-icon" aria-hidden="true">'+ico('brief')+'</div>'+
-        '<div class="matter-actions-head-copy"><small>Управление делом</small><h2 id="matter-actions-heading">Действия по делу</h2><p title="'+esc(caseLine)+'">'+esc(caseLine)+'</p></div>'+
+        '<div class="matter-actions-head-copy"><small>Управление делом</small><h2 id="matter-actions-heading">Действия по делу</h2><p title="'+esc(caseLine)+'">'+esc(caseLine)+'</p>'+(!m.archived?matter6761PinButton(m):'')+'</div>'+
       '</div>'+
       '<div class="matter-actions-card">'+rows+'</div>'+
     '</section>'
@@ -7531,6 +7559,12 @@ function sheetMatterMore(id){
    Coordinates are calculated at the displayed size to avoid stretching rounded
    corners on different phone heights. Pure decoration: pointer-events none. */
 var MATTER_ACTIONS_OUTLINE_OBSERVER=null;
+function matter6761ReleaseOutline(){
+  var sh=$('#sheet');
+  if(MATTER_ACTIONS_OUTLINE_OBSERVER){MATTER_ACTIONS_OUTLINE_OBSERVER.disconnect();MATTER_ACTIONS_OUTLINE_OBSERVER=null;}
+  if(sh&&sh._maOutlineScrollHandler){sh.removeEventListener('scroll',sh._maOutlineScrollHandler);sh._maOutlineScrollHandler=null;}
+  if(sh&&sh._maOutlineResizeHandler){window.removeEventListener('resize',sh._maOutlineResizeHandler);sh._maOutlineResizeHandler=null;}
+}
 function mountMatterActionsOutline(panel){
   if(!panel)return;
   if(MATTER_ACTIONS_OUTLINE_OBSERVER){MATTER_ACTIONS_OUTLINE_OBSERVER.disconnect();MATTER_ACTIONS_OUTLINE_OBSERVER=null;}
@@ -7560,7 +7594,7 @@ function mountMatterActionsOutline(panel){
   panel._maOutlineScrollHandler=function(){svg.style.transform='translateY('+panel.scrollTop+'px)';};
   panel.addEventListener('scroll',panel._maOutlineScrollHandler,{passive:true});
   function outline(){
-    if(!panel.isConnected)return;
+    if(!panel.isConnected||!svg.isConnected||!panel.classList.contains('open')||!panel.classList.contains('matter-actions-premium'))return;
     var w=Math.round(panel.clientWidth),h=Math.round(panel.clientHeight);
     if(w<200||h<160)return;
     var cx=w/2, lf=2, rt=w-2;
@@ -7605,7 +7639,7 @@ function mountMatterActionsOutline(panel){
     MATTER_ACTIONS_OUTLINE_OBSERVER=new ResizeObserver(outline);
     MATTER_ACTIONS_OUTLINE_OBSERVER.observe(panel);
   } else {
-    window.addEventListener('resize',outline,{passive:true});
+    panel._maOutlineResizeHandler=outline;window.addEventListener('resize',outline,{passive:true});
   }
   requestAnimationFrame(outline);
   panel._maOutlineScrollHandler();
@@ -12406,7 +12440,7 @@ function showIntro(){
     infoRow('lock','Конфиденциальность','Локальная база в IndexedDB шифруется; резервные копии защищаются паролем')+
   '</div><p class="sh-sub" style="margin:14px 2px 8px">С чего начать</p>'+
   '<button class="btn" data-act="new-matter">Завести первое дело</button><button class="btn ghost" data-act="quick-add" style="margin-top:8px">Быстрая запись</button>'+
-  '<button class="btn ghost" data-act="demo" style="margin-top:8px">Загрузить примеры</button><button class="btn danger" data-act="skip">Закрыть</button>');
+  '<button class="btn danger" data-act="skip">Закрыть</button>');
 }
 async function wipeAll(premiumConfirmed){
   if(premiumConfirmed!==true && !confirm('Удалить ВСЕ локальные данные: дела, задачи, дни участия и журнал? Рекомендуется сначала создать резервную копию.'))return;
@@ -12561,107 +12595,6 @@ function removeDemoScenario1165(){
   S.journal=S.journal.filter(function(x){return !x || !sameRecordId(x.mid,id);});
   S.participation=S.participation.filter(function(x){return !x || !sameRecordId(x.mid,id);});
   save();closeAll();go('more');toast('Тестовая карточка и её записи удалены');schedule();
-}
-
-/* 5.0.816 — opt-in, fully fictional workflow fixtures. No real-case data is modified. */
-function loadCompleteDemoCases(){
-  if(S.matters.some(function(m){return m.isDemo816;})){
-    toast('Учебные дела уже загружены. Удалите их перед повторной загрузкой.');return;
-  }
-  if(!confirm('Добавить 7 полностью ВЫМЫШЛЕННЫХ дел (4 действующих и 3 завершённых) вместе с задачами, событиями, журналом и итогами? Существующие данные сохранятся.'))return;
-  var specs=[
-    {type:'admin',basis:'agreement',client:'Морозова Анна Викторовна',number:'2-1856/2026',
-      court:'Северный городской суд',judge:'Леонтьева Е. П.',role:'административный истец',opponent:'Управление благоустройства города',
-      stage:'Первая инстанция',notes:'Оспаривание отказа администрации в согласовании перепланировки. Цель — признать отказ незаконным.',
-      entries:[[-15,'Изучены причины отказа и получена копия решения органа.'],[-10,'Подано административное исковое заявление.'],[-6,'Суд принял иск к производству.'],[-1,'Получены письменные возражения административного ответчика.']],
-      tasks:[['hearing','Судебное заседание',11,'10:30','Северный городской суд',false],['deadline','Представить письменные объяснения',6,'','',false],['task','Подготовить вопросы представителю органа',4,'','',false],['task','Проверить доказательства направления документов',-2,'','',true]]},
-    {type:'criminal',basis:'assigned',client:'Воронцов Пётр Александрович',number:'120260010000089',
-      court:'Следственное подразделение ОМВД по Северному району',investigator:'Старший следователь Громов С. В.',
-      article:'ч. 2 ст. 158 УК РФ',role:'подозреваемый',stage:'Следствие МВД',restraint:'Подписка о невыезде',
-      notes:'Защита на предварительном следствии: проверка алиби, показаний очевидцев и записей камер.',
-      entries:[[-19,'Принято поручение по назначению.'],[-12,'Проведено свидание с подзащитным.'],[-8,'Подано ходатайство об истребовании записи камеры.'],[-2,'Получено уведомление о допросе.']],
-      tasks:[['meeting','Допрос подозреваемого',3,'11:00','Следственный отдел',false],['task','Подготовить письменное ходатайство о свидетеле',2,'','',false],['deadline','Контроль ответа на ходатайство',8,'','',false],['task','Ознакомиться с постановлением о назначении экспертизы',-1,'','',true]]},
-    {type:'civil',basis:'agreement',client:'Орлова Наталья Сергеевна',number:'2-2104/2026',
-      court:'Приволжский районный суд',judge:'Исаева Т. Д.',role:'истец',opponent:'Орлов Сергей Геннадьевич',stage:'Первая инстанция',
-      notes:'Раздел совместного имущества: квартира, автомобиль и долговые обязательства. Требуется оценка доказательств.',
-      entries:[[-25,'Подписано соглашение об оказании юридической помощи.'],[-16,'Подано исковое заявление.'],[-10,'Иск принят судом.'],[-3,'Направлены запросы оценщику.']],
-      tasks:[['hearing','Предварительное судебное заседание',18,'14:00','Приволжский районный суд',false],['task','Получить заключение специалиста',7,'','',false],['deadline','Направить дополнительные документы ответчику',12,'','',false],['task','Проверить выписку ЕГРН',-4,'','',true]]},
-    {type:'koap',basis:'agreement',client:'Селиванов Артём Борисович',number:'5-846/2026',
-      court:'Мировой судья судебного участка № 6',judge:'Павлова И. А.',role:'лицо, в отношении которого ведётся производство',
-      opponent:'Отдел Госавтоинспекции',stage:'Первая инстанция',article:'ч. 1 ст. 12.8 КоАП РФ',
-      notes:'Проверка законности освидетельствования и соблюдения порядка оформления материалов.',
-      entries:[[-14,'Получены копии протоколов.'],[-8,'Ознакомление с материалами дела.'],[-3,'Заявлено ходатайство о вызове инспектора.']],
-      tasks:[['hearing','Рассмотрение дела об административном правонарушении',9,'09:40','Судебный участок № 6',false],['task','Подготовить вопросы инспектору',6,'','',false],['deadline','Проверить срок на представление пояснений',4,'','',false],['task','Изучить видеозапись',-2,'','',true]]},
-    {type:'civil',basis:'agreement',client:'Алексеева Ирина Михайловна',number:'2-734/2026',
-      court:'Приозёрский городской суд',judge:'Белов А. Н.',role:'истец',opponent:'ООО «Пример-Сервис»',stage:'Первая инстанция',
-      notes:'Взыскание стоимости некачественного ремонта и убытков. Иск удовлетворён; доверителю разъяснён порядок исполнения.',
-      close:['favorable',-12,'Суд удовлетворил заявленные требования. Решение получено и передано доверителю.'],
-      entries:[[-65,'Приняты документы и составлен иск.'],[-50,'Иск поступил в суд.'],[-18,'Состоялось рассмотрение по существу.'],[-12,'Получено решение. Поручение завершено.']],
-      tasks:[['hearing','Судебное заседание',-18,'12:00','Приозёрский городской суд',true],['task','Подготовить исковое заявление',-55,'','',true],['task','Получить заверенную копию решения',-12,'','',true]]},
-    {type:'criminal',basis:'assigned',client:'Сафонов Максим Игоревич',number:'126001000000044',
-      court:'Следственный отдел по Центральному району',investigator:'Следователь Котова Н. В.',
-      article:'ч. 1 ст. 167 УК РФ',role:'подозреваемый',stage:'Следствие СК',restraint:'Не избиралась',
-      notes:'Дело прекращено в связи с отсутствием состава преступления; постановление вручено и разъяснено.',
-      close:['terminated',-7,'Получено постановление о прекращении уголовного дела. Копия передана подзащитному.'],
-      entries:[[-52,'Принято поручение по назначению.'],[-34,'Ознакомление с заключением эксперта.'],[-20,'Подано ходатайство о прекращении дела.'],[-7,'Получено постановление о прекращении.']],
-      tasks:[['meeting','Ознакомление с материалами проверки',-26,'11:20','Следственный отдел',true],['task','Подать ходатайство о прекращении дела',-20,'','',true],['task','Получить постановление о прекращении',-7,'','',true]]},
-    {type:'admin',basis:'agreement',client:'Костина Ольга Андреевна',number:'2а-963/2026',
-      court:'Заречный районный суд',judge:'Крылова Е. А.',role:'административный истец',opponent:'Отдел по вопросам миграции',
-      stage:'Первая инстанция',notes:'Оспаривание решения административного органа. Суд отказал в иске; клиент выбрал не подавать апелляцию.',
-      close:['unfavorable',-5,'В удовлетворении административного иска отказано. Перспективы обжалования разъяснены; поручение закрыто по решению доверителя.'],
-      entries:[[-58,'Заключено соглашение.'],[-38,'Административный иск принят судом.'],[-16,'Исследованы доказательства.'],[-5,'Получена резолютивная часть решения, обсуждены дальнейшие действия.']],
-      tasks:[['hearing','Судебное заседание',-8,'10:00','Заречный районный суд',true],['task','Подготовить письменные объяснения',-15,'','',true],['task','Обсудить обжалование с доверителем',-5,'','',true]]}
-  ];
-  // Демонстрационный набор: проверяем заполненное и незаполненное досье без пользовательских данных.
-  var demoPositionSamples=[
-    ['Отменить отказ администрации','Оспорить законность отказа и проверить мотивировку.','Решение органа, заявление, переписка.','Возражения органа по срокам.','Подготовить объяснения и запросить документы.'],
-    ['Проверить обоснованность подозрения','Проверка алиби и допустимости доказательств.','Видеозаписи, свидетели, протоколы.','Не все материалы переданы защите.','Добиться получения записи и провести допросы.'],
-    ['Защитить имущественные интересы доверителя','Определение состава имущества и размера долей.','ЕГРН, оценка, кредитные документы.','Необходима дополнительная оценка.','Получить заключение и подготовить возражения.'],
-    null,
-    ['Добиться возмещения убытков','Нарушение обязательств по ремонту подтверждается документами.','Договор, переписка, чеки и заключения.','Оценить возможность исполнения решения.','Получить исполнительный лист.'],
-    ['Прекращение уголовного преследования','Отсутствуют достаточные признаки состава преступления.','Заключение эксперта, объяснения свидетелей.','Проверить вступление постановления в силу.','Выдать итоговые документы подзащитному.'],
-    ['Оценить законность административного решения','Проверить основания решения и перспективы обжалования.','Решение и материалы административного производства.','Суд отказал в требованиях.','Разъяснить доверителю последствия и сроки.']
-  ];
-  var created=[];
-  specs.forEach(function(x,i){
-    var id='demo816-'+uid()+'-'+i;
-    var m={id:id,type:x.type,basis:x.basis,client:x.client,number:x.number,court:x.court||'',judge:x.judge||'',investigator:x.investigator||'',
-      article:x.article||'',role:x.role||'',opponent:x.opponent||'',restraint:x.restraint||'',stage:x.stage,notes:x.notes,phone:'',dayRate:0,
-      archived:!!x.close,isDemo816:true,created:new Date().toISOString()};
-    if(demoPositionSamples[i]){var sample=demoPositionSamples[i];m.position={goal:sample[0],arguments:sample[1],evidence:sample[2],risks:sample[3],plan:sample[4],updatedAt:new Date().toISOString()};}
-    m.title=matterAutoTitle(m);
-    if(x.close)m.closure={outcome:x.close[0],date:addD(today(),x.close[1]),summary:x.close[2],recordedAt:new Date().toISOString()};
-    created.push(m);
-    x.tasks.forEach(function(e,k){
-      var d=addD(today(),e[2]),isDone=!!e[5],isHearing=e[0]==='hearing';
-      S.tasks.push({id:'demo816-t-'+uid()+'-'+k,mid:id,title:e[1],kind:e[0],due:d,time:e[3],pri:k===0?'high':'mid',
-        place:e[4]||'',note:'Учебная запись для проверки карточки дела',done:isDone,doneAt:isDone?new Date().toISOString():'',
-        hearingResultStatus:(isHearing&&isDone)?'completed':'',hearingResultText:(isHearing&&isDone)?'Судебное заседание состоялось. Результат внесён в историю.':'',
-        steps:[],created:new Date().toISOString(),isDemo816:true});
-    });
-    x.entries.forEach(function(e){S.journal.push({id:'demo816-j-'+uid(),mid:id,date:addD(today(),e[0]),text:e[1],type:'note',isDemo816:true,created:new Date().toISOString()});});
-    if(x.close){S.journal.push({id:'demo816-j-'+uid(),mid:id,date:m.closure.date,
-      text:'Дело завершено. '+matterCloseOutcome(m)+'. '+m.closure.summary,type:'closure',isDemo816:true,created:new Date().toISOString()});}
-    S.participation.push({id:'demo816-p-'+uid(),mid:id,date:addD(today(),x.close?-25:-8),kind:x.type==='criminal'?'visit':'meeting',
-      place:x.court,desc:'Учебное участие адвоката по делу',rate:0,created:new Date().toISOString(),isDemo816:true});
-  });
-  S.matters=created.concat(S.matters);
-  S.ui.matterScope='active';S.ui.showArch=false;S.ui.matterStatus='';S.ui.matterType='';S.ui.matterStage='';S.ui.matterBasis='';S.ui.matterQ='';
-  S.ui.matterSearchOpen=false;S.ui.matterSort='priority';save();closeSheet();go('matters');
-  toast('Создано 7 учебных дел: 4 в работе, 3 в архиве');
-}
-function removeCompleteDemoCases(){
-  var ids=S.matters.filter(function(m){return !!m.isDemo816;}).map(function(m){return m.id;});
-  if(!ids.length){toast('Учебных дел нет');return;}
-  if(!confirm('Удалить '+ids.length+' учебных дел и все привязанные к ним тестовые записи? Настоящие дела останутся нетронутыми.'))return;
-  var seen={};ids.forEach(function(id){seen[id]=1;});
-  S.matters=S.matters.filter(function(m){return !seen[m.id];});
-  S.tasks=S.tasks.filter(function(t){return !seen[t.mid];});
-  S.journal=S.journal.filter(function(j){return !seen[j.mid];});
-  S.participation=S.participation.filter(function(p){return !seen[p.mid];});
-  S.time=S.time.filter(function(t){return !seen[t.mid];});
-  S.ui.matterScope='active';S.ui.matterStatus='';S.ui.matterType='';S.ui.matterStage='';S.ui.matterBasis='';S.ui.matterQ='';
-  S.ui.matterSort='priority';save();closeSheet();go('matters');toast('Удалены только учебные дела');
 }
 
 function demo(){
@@ -12850,8 +12783,6 @@ document.addEventListener('click', function(ev){
     case 'task-type-sheet': sheetTaskTypeFilters();break;
     case 'task-type-filter': S.ui.taskType=v||'';save();closeSheet();renderTasks();break;
     case 'arch': if(!S.ui.matterCategory)S.ui.matterCategory='search';S.ui.showArch=!S.ui.showArch;S.ui.matterScope=S.ui.showArch?'archive':'active';save();renderMatters();break;
-    case 'demo816-load': loadCompleteDemoCases();break;
-    case 'demo816-remove': removeCompleteDemoCases();break;
     case 'matter-scope': if(!S.ui.matterCategory)S.ui.matterCategory='search';S.ui.matterScope=v||'active';S.ui.matterStatus='';S.ui.showArch=S.ui.matterScope==='archive';save();closeSheet();renderMatters();break;
     case 'matter-search': if(!S.ui.matterCategory)S.ui.matterCategory='search';S.ui.matterSearchOpen=!S.ui.matterSearchOpen;if(!S.ui.matterSearchOpen)S.ui.matterQ='';save();renderMatters();if(S.ui.matterSearchOpen){setTimeout(function(){var mq=$('#matter-q');if(mq){try{mq.focus({preventScroll:true});mq.setSelectionRange(mq.value.length,mq.value.length);}catch(_){mq.focus();}}},0);}break;
     case 'matter-search-clear': {if(!S.ui.matterCategory)S.ui.matterCategory='search';S.ui.matterQ='';S.ui.matterSearchOpen=true;save();var mq=$('#matter-q');if(mq){mq.value='';var mw=mq.closest('.matters-local-search-field'),mc=mw&&mw.querySelector('.matters-local-search-clear');if(mc)mc.classList.remove('is-visible');refreshMatterSearchResultsOnly();setTimeout(function(){try{mq.focus({preventScroll:true});mq.setSelectionRange(0,0);}catch(_){mq.focus();}},0);}else renderMatters();break;}
@@ -13189,7 +13120,6 @@ document.addEventListener('click', function(ev){
     case 'calendar-qa-remove': removeCalendarQaDay();break;
     case 'demo-scenario-open': openDemoScenario1165();break;
     case 'demo-scenario-remove': removeDemoScenario1165();break;
-    case 'demo': loadCompleteDemoCases();break;
     case 'new-task': editTask(null,S.ui.tab==='cal'&&S.ui.calSel?{due:S.ui.calSel}:{due:today()});break;
     case 'intro': showIntro();break;
     case 'wipe': wipeAll();break;
@@ -14877,6 +14807,7 @@ function renderMatterCategories(){
   document.getElementById('sc-matters').innerHTML=html;
 }
 function renderMatters(){
+  MATTER6761_LIST_DIRTY=null;
   if(S.ui&&S.ui.matterType==='other'){S.ui.matterType='';save();}
   if(!S.ui.matterCategory){renderMatterCategories();return;}
   var scope=S.ui.matterScope||'active';

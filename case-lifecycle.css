@@ -20,10 +20,6 @@
 .matter-closure-head h2 {margin:0;font:700 22px Georgia,'Times New Roman',serif;}
 .matter-closure-card p {margin:6px 0;line-height:1.4;font-size:15px;overflow-wrap:anywhere;}
 .matter-closure-card small {display:block;margin-top:14px;padding-top:11px;border-top:1px solid #d9e5db;color:#71897b;font-size:12px;line-height:1.4;}
-.matter-demo-tools {border:1px solid #dfd2b8;border-radius:16px;background:linear-gradient(145deg,#fffdf8,#f8f0e2);padding:15px 14px;}
-.matter-demo-tools p {font-size:13px;line-height:1.45;margin:0 0 12px;color:#53677b;}
-.matter-demo-tools button {width:100%;border:1px solid #d2b77f;background:#fffaf1;color:#665027;font-weight:700;padding:12px;border-radius:11px;text-align:center;font-size:14px;}
-.matter-demo-tools button.demo-remove {margin-top:9px;color:#a14744;border-color:#e5bbb9;background:#fff8f7;}
 
 
 /* ========================================================================
