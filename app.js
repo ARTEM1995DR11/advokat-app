@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.184', APP_BUILD='6785';
+var APP_VERSION='6.185', APP_BUILD='6786';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -740,6 +740,7 @@ function clearPremiumTimePicker(){
 /* ------------------------- premium list picker ------------------------- */
 var LIST_PICKER=null;
 function listPickerMeta(target){
+  if(target==='dc185-code')target='e-deadline-code';else if(target==='dc185-rule')target='e-deadline-rule';
   if(target==='m-role'){
     var rt=(MED&&MED.type)||'other',rs=(MED&&MED.stage)||'';
     var mapped=!!(MATTER_ROLE_STAGE_MAP[rt]&&rs&&MATTER_ROLE_STAGE_MAP[rt][rs]);
@@ -775,6 +776,7 @@ function listPickerMeta(target){
   return map[target]||{title:'Выбор',sub:'Выберите значение из списка',search:'Поиск…',icon:'list'};
 }
 function premiumListItemExtra(target,value,label){
+  if(target==='dc185-code')target='e-deadline-code';else if(target==='dc185-rule')target='e-deadline-rule';
   if((target==='tpl661-mid'||target==='e-mid'||target==='j-mid-select'||target==='pt-mid')&&value){
     var m=matter(value); if(m){
       var bits=[]; if(m.client)bits.push(m.client); if(m.number)bits.push('№ '+m.number); if(m.court)bits.push(m.court);
@@ -838,6 +840,7 @@ function meeting6116PickerMeta(target,value){
   return {type:'meeting-'+item[0],color:item[1],icon:item[2]};
 }
 function premiumListMatterMeta(target,value){
+  if(target==='dc185-code')target='e-deadline-code';else if(target==='dc185-rule')target='e-deadline-rule';
   if(target==='gsearch-category143'){var icons={all:'search',m:'folder',task:'check',hearing:'gavel',meeting:'calendar',consultation:'user',investigation:'document-check',deadline:'clock',j:'doc'};return {type:'search-'+value,color:'#B78A2F',icon:icons[value]||'list'};}
   if(meeting6116Picker(target))return meeting6116PickerMeta(target,value);
   // 6466 — Stage 2 deliberately reuses the same row palette/icon mechanism as
@@ -913,6 +916,7 @@ function premiumListIsMatterPicker(target){
   return ['e-mid','j-mid-select','pt-mid','tpl661-mid'].indexOf(target)>=0;
 }
 function premiumListUsesApprovedMarble(target){
+  if(target==='dc185-code')target='e-deadline-code';else if(target==='dc185-rule')target='e-deadline-rule';
   return target==='gsearch-category143'||target==='matter-export'||meeting6116Picker(target)||['e-mid','j-mid-select','pt-mid','tpl661-mid','e-hjudge-choice','m-judge-choice','e-court-choice','m-court-choice','m-stage','m-execution-issue','m-restraint-choice','m-type','m-basis','m-role','e-deadline-code','e-deadline-rule','pt-kind','st-new-stage'].indexOf(target)>=0;
 }
 function premiumMatterPickerBasis(value){
@@ -11485,6 +11489,51 @@ function applyTpl(i,mid){if(!TPL[i])return;sheetTemplates(mid);tpl656Go('preview
 /* =====================================================================
    КАЛЬКУЛЯТОР СРОКОВ
    ===================================================================== */
+/* 7.1: standalone scratch calculation. State lives only in this page's DOM;
+   no ED, task id, S mutation, journal, reminder, or storage operation. */
+function deadlineCalculator185Page(){return $('#page.open > .dc185-page');}
+function deadlineCalculator185Options(code){return '<option value="" disabled selected>Выберите срок</option>'+legalDeadlineRuleOptions(code,'');}
+function openDeadlineCalculator185(){
+  openPage('<div class="dc185-page">'+
+    '<header class="dc185-head"><button type="button" class="report6785-back" data-act="rep-back" aria-label="Назад">'+ico('left')+'</button><div class="dc185-head-copy"><small>ПРОФЕССИОНАЛЬНЫЕ ИНСТРУМЕНТЫ</small><h2>Калькулятор сроков</h2></div></header>'+
+    '<div class="dc185-scroll"><p class="dc185-intro">Разовый расчёт без создания задачи или привязки к делу.</p>'+
+    '<section class="dc185-card"><div class="dc185-section"><img src="more-icon-deadline-v6490.webp?v='+APP_BUILD+'" alt=""><b>Исходные данные</b><i></i></div>'+
+    '<div class="fld"><label for="dc185-code">Кодекс / закон</label><select id="dc185-code">'+legalDeadlineCodeOptions('GPK')+'</select></div>'+
+    '<div class="fld"><label for="dc185-rule">Что рассчитываем</label><select id="dc185-rule">'+deadlineCalculator185Options('GPK')+'</select></div>'+
+    '<div class="fld"><label id="dc185-date-label">Исходная дата</label>'+premiumDateControl('dc185-date','','Выберите дату',false)+'</div>'+
+    '<div class="fld" id="dc185-time-wrap" hidden><label id="dc185-time-label">Точное время</label>'+premiumTimeControl('dc185-time','','default','Укажите время')+'</div></section>'+
+    '<section class="dc185-card dc185-output"><div class="dc185-section"><b>Результат расчёта</b><i></i></div><div id="dc185-result" aria-live="polite">'+deadlineCalcResultHTML(null,null)+'</div></section>'+
+    '<p class="dc185-note">Расчёт справочный. Проверьте применимость нормы, исходное событие и актуальный производственный календарь. Данные не сохраняются в ежедневнике.</p></div>'+
+    '<footer class="dc185-actions"><button type="button" class="dc185-reset" data-act="dc185-reset">'+advEmbossIcon('refresh')+'<span>Сбросить</span></button><button type="button" class="dc185-copy" data-act="dc185-copy" disabled>'+ico('clipboard','s')+'<span>Копировать результат</span></button></footer></div>');
+  var p=deadlineCalculator185Page();if(p){upgradePremiumSelects(p);deadlineCalculator185Change('');}
+}
+function deadlineCalculator185Read(){
+  var p=deadlineCalculator185Page();if(!p)return null;
+  var code=p.querySelector('#dc185-code').value,id=p.querySelector('#dc185-rule').value,date=p.querySelector('#dc185-date').value,time=p.querySelector('#dc185-time').value;
+  var rule=legalDeadlineRule(id);if(rule&&rule.code!==code)rule=null;
+  // Refuse malformed dates rather than letting Date normalise them silently.
+  var valid=/^\d{4}-\d{2}-\d{2}$/.test(date)&&isFinite(parseD(date).getTime())&&iso(parseD(date))===date;
+  var validTime=/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time);
+  return {rule:rule,res:valid&&rule&&(!rule.requiresTime||validTime)?calculateLegalDeadline(rule,date,rule.requiresTime?time:''):null};
+}
+function deadlineCalculator185Change(id){
+  var p=deadlineCalculator185Page();if(!p)return;
+  if(id==='dc185-code'){
+    var select=p.querySelector('#dc185-rule');select.innerHTML=deadlineCalculator185Options(p.querySelector('#dc185-code').value);select.value='';syncPremiumSelectButton('dc185-rule');
+  }
+  var data=deadlineCalculator185Read(),rule=data.rule;
+  p.querySelector('#dc185-date-label').textContent=rule?rule.dateLabel:'Исходная дата';
+  p.querySelector('#dc185-time-wrap').hidden=!(rule&&rule.requiresTime);
+  p.querySelector('#dc185-time-label').textContent=rule&&rule.timeLabel||'Точное время';
+  p.querySelector('#dc185-result').innerHTML=deadlineCalcResultHTML(rule,data.res).replace('Крайний срок подачи','Окончание срока');
+  p.querySelector('[data-act="dc185-copy"]').disabled=!data.res;
+}
+function copyDeadlineCalculator185(){
+  var d=deadlineCalculator185Read();if(!d||!d.res)return;
+  var p=deadlineCalculator185Page();if(!p)return;
+  var r=d.res, text=d.rule.name+'\n'+d.rule.article+'\n'+d.rule.dateLabel+': '+fmtD(r.from,true)+(r.fromTime?' · '+r.fromTime:'')+'\n'+Array.from(p.querySelector('#dc185-result .deadline-calc-result').children).map(function(el){return el.innerText;}).join('\n')+'\nРасчёт справочный; проверьте применимость нормы и календарь.';
+  copyText(text);
+}
 function sheetDeadline(mid){
   // A calendar launch starts from its selected day as an *initial source* date.
   // The due date is always derived by the established legal deadline calculator.
@@ -13447,7 +13496,9 @@ document.addEventListener('click', function(ev){
     case 'tpl656-back': appBack();break;
     case 'tpl656-apply': tpl656Apply(+v);break;
     case 'tpl661-all': tpl661All();break;
-    case 'deadline': sheetDeadline('');break;
+    case 'deadline': openDeadlineCalculator185();break;
+    case 'dc185-reset': if(deadlineCalculator185Page())openDeadlineCalculator185();break;
+    case 'dc185-copy': copyDeadlineCalculator185();break;
     case 'dl-add': break;
     case 'reports': sheetReports();break;
     case 'notify-sheet': sheetNotify();break;
@@ -13510,6 +13561,7 @@ document.addEventListener('change',function(e){
   setTimeout(enforceHearingStageCompatibilityInEditor,0);
 
   if(e.target&&e.target.tagName==='SELECT'&&e.target.id) syncPremiumSelectButton(e.target.id);
+  if(e.target&&/^dc185-(code|rule|date|time)$/.test(e.target.id)){deadlineCalculator185Change(e.target.id);return;}
   if(e.target&&e.target.id==='j-mid-select'){syncJournalMatterMeta();return;}
   if(e.target.id==='e-hjudge-choice'&&ED){
     var jv=e.target.value, ji=$('#e-hjudge');
