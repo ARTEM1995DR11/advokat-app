@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.185', APP_BUILD='6786';
+var APP_VERSION='6.189', APP_BUILD='6790';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -740,6 +740,8 @@ function clearPremiumTimePicker(){
 /* ------------------------- premium list picker ------------------------- */
 var LIST_PICKER=null;
 function listPickerMeta(target){
+  if(target==='dc185-code')return {title:'Кодекс / закон',sub:'Выберите один кодекс или поиск по всей базе',search:'Поиск…',icon:'doc'};
+  if(target==='dc185-rule'){var cs=$('#dc185-code'),code=cs?cs.value:'all';return {title:'Процессуальный срок',sub:code==='all'?'Все кодексы и законы · '+legalDeadlineCount()+' правил':legalDeadlineCode(code).name+' · '+legalDeadlineCount(code)+' правил',search:'Например: 389.4, апелляция…',icon:'clock'};}
   if(target==='dc185-code')target='e-deadline-code';else if(target==='dc185-rule')target='e-deadline-rule';
   if(target==='m-role'){
     var rt=(MED&&MED.type)||'other',rs=(MED&&MED.stage)||'';
@@ -767,6 +769,8 @@ function listPickerMeta(target){
     'e-meeting-type':{title:'Вид встречи',sub:'Выберите вид встречи',search:'',icon:'calendar'},
     'e-inv-type':{title:'Вид следственного действия',sub:'Выберите действие',search:'Поиск по видам действий…',icon:'gavel'},
     'e-meeting-state':{title:'Отмена встречи',sub:'Выберите состояние встречи',search:'',icon:'check'},
+    'dc186-unit':{title:'Единица срока',sub:'Выберите единицу измерения',search:'',icon:'clock'},
+    'dc186-shift':{title:'Нерабочий день',sub:'Выберите правило переноса результата',search:'',icon:'calendar'},
     'e-deadline-code':{title:'Производство / кодекс',sub:'Выберите применимый кодекс',search:'Поиск…',icon:'doc'},
     'e-deadline-rule':{title:'Процессуальный срок',sub:'Выберите правило расчёта · '+legalDeadlineCount()+' сроков в базе',search:'Поиск по сроку или статье…',icon:'clock'},
     'pt-kind':{title:'Вид участия',sub:'Выберите вид процессуального действия',search:'Поиск…',icon:'gavel'},
@@ -776,6 +780,7 @@ function listPickerMeta(target){
   return map[target]||{title:'Выбор',sub:'Выберите значение из списка',search:'Поиск…',icon:'list'};
 }
 function premiumListItemExtra(target,value,label){
+  if(target==='dc185-code'&&value==='all')return legalDeadlineCount()+' правил во всех разделах';
   if(target==='dc185-code')target='e-deadline-code';else if(target==='dc185-rule')target='e-deadline-rule';
   if((target==='tpl661-mid'||target==='e-mid'||target==='j-mid-select'||target==='pt-mid')&&value){
     var m=matter(value); if(m){
@@ -917,7 +922,7 @@ function premiumListIsMatterPicker(target){
 }
 function premiumListUsesApprovedMarble(target){
   if(target==='dc185-code')target='e-deadline-code';else if(target==='dc185-rule')target='e-deadline-rule';
-  return target==='gsearch-category143'||target==='matter-export'||meeting6116Picker(target)||['e-mid','j-mid-select','pt-mid','tpl661-mid','e-hjudge-choice','m-judge-choice','e-court-choice','m-court-choice','m-stage','m-execution-issue','m-restraint-choice','m-type','m-basis','m-role','e-deadline-code','e-deadline-rule','pt-kind','st-new-stage'].indexOf(target)>=0;
+  return target==='dc186-unit'||target==='dc186-shift'||target==='gsearch-category143'||target==='matter-export'||meeting6116Picker(target)||['e-mid','j-mid-select','pt-mid','tpl661-mid','e-hjudge-choice','m-judge-choice','e-court-choice','m-court-choice','m-stage','m-execution-issue','m-restraint-choice','m-type','m-basis','m-role','e-deadline-code','e-deadline-rule','pt-kind','st-new-stage'].indexOf(target)>=0;
 }
 function premiumMatterPickerBasis(value){
   if(!value)return null;
@@ -955,7 +960,7 @@ function openPremiumListPicker(target,inputId){
   });
   // Пустые служебные варианты («выбрать судью», «выбрать меру», «выбрать вопрос» и т.п.)
   // остаются только техническим состоянием поля и не показываются отдельной строкой premium-списка.
-  if(matterEditorPickerWithoutEmptyRow(target))items=items.filter(function(it){return !!String(it.value||'').trim();});
+  if(matterEditorPickerWithoutEmptyRow(target)||target==='dc185-rule')items=items.filter(function(it){return !!String(it.value||'').trim();});
   if(target==='tpl661-mid'){
     var templateType=sel.getAttribute('data-template-case-type')||'';
     items=items.filter(function(it){return tpl6103MatterAllowed(matter(it.value),templateType);});
@@ -1145,6 +1150,7 @@ function renderPremiumListPicker(){
   var q=noSearch?'':(LIST_PICKER.query||'').trim().toLowerCase().replace(/ё/g,'е');
   var rows=LIST_PICKER.items.filter(function(it){
     if(!q)return true;
+    if(LIST_PICKER.target==='dc185-rule')return dc187RuleMatches(legalDeadlineRule(it.value),q);
     var basis=it.basisMeta?((it.basisMeta.label||'')+' '+(it.basisMeta.short||'')):'';
     return ((it.label||'')+' '+(it.extra||'')+' '+basis).toLowerCase().replace(/ё/g,'е').indexOf(q)>=0;
   });
@@ -11492,46 +11498,162 @@ function applyTpl(i,mid){if(!TPL[i])return;sheetTemplates(mid);tpl656Go('preview
 /* 7.1: standalone scratch calculation. State lives only in this page's DOM;
    no ED, task id, S mutation, journal, reminder, or storage operation. */
 function deadlineCalculator185Page(){return $('#page.open > .dc185-page');}
-function deadlineCalculator185Options(code){return '<option value="" disabled selected>Выберите срок</option>'+legalDeadlineRuleOptions(code,'');}
+function dc187CodeOptions(){return '<option value="all" selected>Все кодексы и законы · '+legalDeadlineCount()+'</option>'+legalDeadlineCodeOptions('');}
+function deadlineCalculator185Options(code){return '<option value="" disabled selected>Выберите срок</option>'+(code==='all'?LEGAL_DEADLINE_RULES.map(function(r){return '<option value="'+esc(r.id)+'">'+esc(legalDeadlineCode(r.code).name+' · '+(r.shortName||r.name))+'</option>';}).join(''):legalDeadlineRuleOptions(code,''));}
+// Search only the scratch calculator's rules, not case data or legal engine.
+function dc187RuleMatches(rule,query){
+  if(!rule)return false;
+  function norm(s){return String(s||'').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9.]+/g,' ').replace(/(^|\s)ст\.(?=\s|\d)/g,'$1ст ').trim();}
+  var text=norm([rule.name,rule.shortName,rule.article,legalDeadlineCode(rule.code).name,legalDeadlineTerm(rule)].join(' '));
+  return norm(query).split(/\s+/).filter(Boolean).every(function(token){var stems={апелляция:'апелляц',апелляции:'апелляц',кассация:'кассац',кассации:'кассац'};return text.indexOf(stems[token]||token)>=0;});
+}
+function dc187DateRelation(end,reference){
+  if(!dc186ValidDate(end)||!dc186ValidDate(reference))return null;
+  var delta=Math.round((Date.parse(end+'T00:00:00Z')-Date.parse(reference+'T00:00:00Z'))/86400000);
+  return {delta:delta,reference:reference,text:delta===0?'Рассчитанная дата — сегодня':(delta>0?'До рассчитанной даты: ':'После рассчитанной даты прошло: ')+Math.abs(delta)+' '+plural(Math.abs(delta),'календарный день','календарных дня','календарных дней')};
+}
+// 6.188: presentation only; use the existing result and its legal caveats.
+function dc188Weekday(date){return ['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'][parseD(date).getDay()]||'';}
+function dc188Hero(label,when,sub){
+  return '<div class="dc188-hero"><div class="dc188-hero-icon"><img src="more-icon-deadline-v6490.webp?v='+APP_BUILD+'" alt=""></div><div class="dc188-hero-copy"><small>'+esc(label)+'</small><b>'+esc(when)+'</b>'+(sub?'<em>'+esc(sub)+'</em>':'')+'</div></div>';
+}
+function dc187LawResult(rule,res){
+  if(!rule||!res)return deadlineCalcResultHTML(rule,res);
+  var html=deadlineCalcResultHTML(rule,res),when=fmtD(res.end,true)+(res.endTime?' · '+res.endTime:''),dow=res.endTime?'':dc188Weekday(res.end);
+  var heading=res.reverse?'Крайняя дата подачи':'Окончание срока';
+  var relation=res.endTime?null:dc187DateRelation(res.end,today());
+  var relationBlock=relation?'<div class="dc187-relation"><strong>'+esc(relation.text)+'</strong><span>На '+esc(fmtD(relation.reference,true))+(res.calendarExact?'':' · предварительный расчёт')+'</span></div>':'';
+  var meta='<div class="dc188-meta"><div><span>Срок по закону</span><strong>'+esc(legalDeadlineTerm(rule))+'</strong></div><div><span>Правовое основание</span><strong>'+esc(rule.article)+'</strong></div></div>';
+  // Retain every existing note, special rule, delivery condition, shift and calendar warning.
+  return html.replace(/<small>.*?<\/div>(?=<p>)/s,dc188Hero(heading,when,dow)+relationBlock+meta);
+}
+/* 7.1.2–4: three independent scratch modes; no access to the case database. */
+function dc186ValidDate(s){return /^\d{4}-\d{2}-\d{2}$/.test(s)&&Number(s.slice(0,4))>=1000&&isFinite(parseD(s).getTime())&&iso(parseD(s))===s;}
+function dc186CalendarVerified(a,b){return a.slice(0,4)==='2026'&&b.slice(0,4)==='2026';}
+function dc186Term(n,u){var m={days:['календарный день','календарных дня','календарных дней'],workdays:['рабочий день','рабочих дня','рабочих дней'],weeks:['неделя','недели','недель'],months:['месяц','месяца','месяцев'],years:['год','года','лет']};return n+' '+plural(n,...m[u]);}
+function dc186Free(date,num,unit,dir,shift){
+  if(!date||!num)return {empty:'Укажите исходную дату и продолжительность.'};
+  if(!dc186ValidDate(date))return {error:'Укажите корректную исходную дату.'};
+  var limits={days:36600,workdays:10000,weeks:5200,months:1200,years:100};
+  var n=Number(num);if(!/^\d+$/.test(num)||!limits[unit]||!Number.isSafeInteger(n)||n<1||n>limits[unit])return {error:'Введите целое число от 1 до '+(limits[unit]||100)+'.'};
+  if(dir!==1&&dir!==-1)return {error:'Выберите направление расчёта.'};
+  if(!['none','next','prev'].includes(shift))return {error:'Выберите правило переноса.'};
+  var raw=date,end=date;
+  if(unit==='workdays'){
+    var count=0,guard=0;while(count<n&&guard++<36600){raw=addD(raw,dir);if(!dc186ValidDate(raw))return {error:'Дата вне допустимого диапазона.'};if(!isNonWorkingDate(raw))count++;}
+    if(count!==n)return {error:'Слишком большой период для расчёта рабочих дней.'};
+  }else if(unit==='months'||unit==='years')raw=addM(date,dir*n*(unit==='years'?12:1));
+  else raw=addD(date,dir*n*(unit==='weeks'?7:1));
+  if(!dc186ValidDate(raw))return {error:'Дата вне допустимого диапазона.'};
+  end=raw;
+  if(unit!=='workdays'&&shift!=='none'){
+    var guard2=0;while(isNonWorkingDate(end)&&guard2++<30)end=addD(end,shift==='next'?1:-1);
+    if(!dc186ValidDate(end)||isNonWorkingDate(end))return {error:'Не удалось определить рабочий день.'};
+  }
+  return {date:date,raw:raw,end:end,term:dc186Term(n,unit),dir:dir,unit:unit,shift:unit==='workdays'?'none':shift,calendarSensitive:unit==='workdays'||shift!=='none',calendarExact:dc186CalendarVerified(date,raw)&&dc186CalendarVerified(date,end)};
+}
+function dc186Between(from,to,include){
+  if(!from||!to)return {empty:'Выберите обе даты.'};
+  if(!dc186ValidDate(from)||!dc186ValidDate(to))return {error:'Укажите корректные даты.'};
+  var days=Math.round((Date.parse(to+'T00:00:00Z')-Date.parse(from+'T00:00:00Z'))/86400000);
+  if(days<0)return {error:'Конечная дата не может быть раньше начальной.'};
+  if(days>36600)return {error:'Для подсчёта рабочих дней выберите период не более 36 600 дней.'};
+  var d=include?from:addD(from,1),work=0,total=days+(include?1:0);
+  for(var i=0;i<total;i++){if(!isNonWorkingDate(d))work++;d=addD(d,1);}
+  return {from:from,to:to,include:include,days:total,work:work,nonwork:total-work,calendarExact:dc186CalendarVerified(from,to)};
+}
+function dc186ModeButtons(){return [['law','scroll','По закону'],['free','clock','Свой срок'],['range','calendar','Период']].map(function(x,i){return '<button type="button" class="dc186-mode'+(i===0?' selected':'')+'" data-act="dc186-mode" data-v="'+x[0]+'" aria-pressed="'+(i===0?'true':'false')+'">'+advEmbossIcon(x[1])+'<span>'+x[2]+'</span></button>';}).join('');}
+function dc186DateField(id,label){return '<div class="fld"><label for="'+id+'">'+label+'</label><div class="dc186-date-row">'+premiumDateControl(id,'','Выберите дату',false)+'<button type="button" class="dc186-today" data-act="dc186-today" data-v="'+id+'">Сегодня</button></div></div>';}
 function openDeadlineCalculator185(){
-  openPage('<div class="dc185-page">'+
-    '<header class="dc185-head"><button type="button" class="report6785-back" data-act="rep-back" aria-label="Назад">'+ico('left')+'</button><div class="dc185-head-copy"><small>ПРОФЕССИОНАЛЬНЫЕ ИНСТРУМЕНТЫ</small><h2>Калькулятор сроков</h2></div></header>'+
-    '<div class="dc185-scroll"><p class="dc185-intro">Разовый расчёт без создания задачи или привязки к делу.</p>'+
-    '<section class="dc185-card"><div class="dc185-section"><img src="more-icon-deadline-v6490.webp?v='+APP_BUILD+'" alt=""><b>Исходные данные</b><i></i></div>'+
-    '<div class="fld"><label for="dc185-code">Кодекс / закон</label><select id="dc185-code">'+legalDeadlineCodeOptions('GPK')+'</select></div>'+
-    '<div class="fld"><label for="dc185-rule">Что рассчитываем</label><select id="dc185-rule">'+deadlineCalculator185Options('GPK')+'</select></div>'+
-    '<div class="fld"><label id="dc185-date-label">Исходная дата</label>'+premiumDateControl('dc185-date','','Выберите дату',false)+'</div>'+
-    '<div class="fld" id="dc185-time-wrap" hidden><label id="dc185-time-label">Точное время</label>'+premiumTimeControl('dc185-time','','default','Укажите время')+'</div></section>'+
-    '<section class="dc185-card dc185-output"><div class="dc185-section"><b>Результат расчёта</b><i></i></div><div id="dc185-result" aria-live="polite">'+deadlineCalcResultHTML(null,null)+'</div></section>'+
-    '<p class="dc185-note">Расчёт справочный. Проверьте применимость нормы, исходное событие и актуальный производственный календарь. Данные не сохраняются в ежедневнике.</p></div>'+
-    '<footer class="dc185-actions"><button type="button" class="dc185-reset" data-act="dc185-reset">'+advEmbossIcon('refresh')+'<span>Сбросить</span></button><button type="button" class="dc185-copy" data-act="dc185-copy" disabled>'+ico('clipboard','s')+'<span>Копировать результат</span></button></footer></div>');
-  var p=deadlineCalculator185Page();if(p){upgradePremiumSelects(p);deadlineCalculator185Change('');}
+  openPage('<div class="dc185-page dc186-page" data-mode="law" data-dir="1" data-include="0">'+
+    '<header class="dc185-head"><button type="button" class="report6785-back" data-act="rep-back" aria-label="Назад">'+ico('left')+'</button><div class="dc185-head-copy"><span class="dc188-emblem"><img src="pin6109-emblem.webp?v='+APP_BUILD+'" alt=""></span><h2>Калькулятор сроков</h2><div class="dc188-ornament" aria-hidden="true"><i></i><b>◆</b><i></i></div></div></header>'+
+    '<div class="dc186-modes" role="group" aria-label="Вид расчёта">'+dc186ModeButtons()+'</div>'+
+    '<div class="dc185-scroll"><p class="dc185-intro" id="dc186-intro">Расчёт по норме закона без создания задачи.</p>'+
+    '<section class="dc185-card"><div class="dc185-section">'+advEmbossIcon('doc')+'<b>Исходные данные</b><i></i></div>'+
+    '<div class="dc186-panel" data-panel="law"><div class="fld"><label for="dc185-code">Кодекс</label><select id="dc185-code">'+dc187CodeOptions()+'</select></div>'+
+    '<div class="fld"><label for="dc185-rule">Что необходимо сделать?</label><select id="dc185-rule">'+deadlineCalculator185Options('all')+'</select></div>'+
+    '<div class="fld"><label id="dc185-date-label">Исходная дата</label><div class="dc186-date-row">'+premiumDateControl('dc185-date','','Выберите дату',false)+'<button type="button" class="dc186-today" data-act="dc186-today" data-v="dc185-date">Сегодня</button></div><p class="dc186-help" id="dc187-source-notice" hidden>Для новой нормы требуется дата другого события. Укажите её заново.</p></div>'+
+    '<div class="fld" id="dc185-time-wrap" hidden><label id="dc185-time-label">Точное время</label>'+premiumTimeControl('dc185-time','','default','Укажите время')+'</div></div>'+
+    '<div class="dc186-panel" data-panel="free" hidden>'+dc186DateField('dc186-free-date','Исходная дата')+
+    '<div class="fld"><label>Направление</label><div class="dc186-segments" role="group" aria-label="Направление расчёта"><button type="button" class="selected" data-act="dc186-dir" data-v="1" aria-pressed="true">Прибавить</button><button type="button" data-act="dc186-dir" data-v="-1" aria-pressed="false">Вычесть</button></div></div>'+
+    '<div class="dc186-duration"><div class="fld"><label for="dc186-number">Количество</label><input id="dc186-number" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="10" autocomplete="off"></div><div class="fld"><label for="dc186-unit">Единица</label><select id="dc186-unit"><option value="days">Календарные дни</option><option value="workdays">Рабочие дни</option><option value="weeks">Недели</option><option value="months">Месяцы</option><option value="years">Годы</option></select></div></div>'+
+    '<div class="fld" id="dc186-shift-wrap"><label for="dc186-shift">Если результат выпал на нерабочий день</label><select id="dc186-shift"><option value="none">Не переносить</option><option value="next">На следующий рабочий день</option><option value="prev">На предыдущий рабочий день</option></select></div></div>'+
+    '<div class="dc186-panel" data-panel="range" hidden>'+dc186DateField('dc186-range-from','Начальная дата')+dc186DateField('dc186-range-to','Конечная дата')+
+    '<div class="fld"><label>Учёт начальной даты</label><div class="dc186-segments" role="group" aria-label="Учёт начальной даты"><button type="button" class="selected" data-act="dc186-include" data-v="0" aria-pressed="true">Не включать</button><button type="button" data-act="dc186-include" data-v="1" aria-pressed="false">Включать</button></div><p class="dc186-help">Конечная дата включается в подсчёт.</p></div></div></section>'+
+    '<section class="dc185-card dc185-output" aria-label="Результат расчёта"><div id="dc185-result" aria-live="polite">'+deadlineCalcResultHTML(null,null)+'</div></section>'+
+    '<p class="dc185-note" id="dc186-note">Расчёт справочный. Проверьте применимость нормы и производственный календарь. Данные не сохраняются в ежедневнике.</p>'+
+    '<footer class="dc185-actions"><button type="button" class="dc185-copy" data-act="dc185-copy" disabled>'+ico('clipboard','s')+'<span>Копировать</span></button><button type="button" class="dc185-reset" data-act="dc185-reset">'+advEmbossIcon('refresh')+'<span>Сбросить</span></button></footer></div></div>');
+  var p=deadlineCalculator185Page();if(p){upgradePremiumSelects(p);dc188FieldIcons(p);deadlineCalculator185Change('');}
+}
+function dc188FieldIcons(p){
+  var marks={'dc185-code':'scroll','dc185-rule':'gavel','dc185-date':'calendar','dc185-time':'clock','dc186-free-date':'calendar','dc186-range-from':'calendar','dc186-range-to':'calendar','dc186-unit':'clock','dc186-shift':'calendar'};
+  Object.keys(marks).forEach(function(id){var b=p.querySelector('[data-premium-select-for="'+id+'"],[data-date-for="'+id+'"],[data-time-for="'+id+'"]');if(b&&!b.querySelector('.dc188-field-icon'))b.insertAdjacentHTML('afterbegin','<span class="dc188-field-icon">'+advEmbossIcon(marks[id])+'</span>');});
 }
 function deadlineCalculator185Read(){
   var p=deadlineCalculator185Page();if(!p)return null;
   var code=p.querySelector('#dc185-code').value,id=p.querySelector('#dc185-rule').value,date=p.querySelector('#dc185-date').value,time=p.querySelector('#dc185-time').value;
-  var rule=legalDeadlineRule(id);if(rule&&rule.code!==code)rule=null;
+  var rule=legalDeadlineRule(id);if(rule&&code!=='all'&&rule.code!==code)rule=null;
   // Refuse malformed dates rather than letting Date normalise them silently.
-  var valid=/^\d{4}-\d{2}-\d{2}$/.test(date)&&isFinite(parseD(date).getTime())&&iso(parseD(date))===date;
+  var valid=dc186ValidDate(date);
   var validTime=/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time);
   return {rule:rule,res:valid&&rule&&(!rule.requiresTime||validTime)?calculateLegalDeadline(rule,date,rule.requiresTime?time:''):null};
 }
+
+function dc186Result(data,mode){
+  if(data.empty||data.error)return '<div class="deadline-calc-empty'+(data.error?' dc186-invalid':'')+'">'+esc(data.error||data.empty)+'</div>';
+  var warn='<div class="deadline-calc-warn">Переносы выходных за пределами 2026 года не проверены. Расчёт рабочих дней предварительный.</div>';
+  if(mode==='free'){
+    var when=fmtD(data.end,true),shift=data.raw!==data.end?'<div class="deadline-calc-shift">Дата перенесена с '+fmtD(data.raw,true)+' на '+(data.shift==='next'?'следующий':'предыдущий')+' рабочий день.</div>':'';
+    var note=data.unit==='workdays'?'Исходный день не учитывается. Рабочие дни определяются по встроенному календарю.':'Исходная дата '+(data.dir===1?'плюс ':'минус ')+data.term+'.'+(data.shift==='none'?' Автоматического переноса нет.':' Учитывается выбранное правило переноса.');
+    return '<div class="deadline-calc-result">'+dc188Hero('Результирующая дата',when,dc188Weekday(data.end))+'<div class="deadline-calc-law"><strong>'+fmtD(data.date,true)+'</strong><span>'+(data.dir===1?'+':'−')+' '+esc(data.term)+'</span></div><p>'+esc(note)+'</p>'+shift+(data.calendarSensitive&&!data.calendarExact?warn:'')+'</div>';
+  }
+  return '<div class="deadline-calc-result dc186-range-result">'+dc188Hero('Продолжительность периода',data.days+' '+plural(data.days,'день','дня','дней'),'Календарные дни')+'<div class="dc186-counts"><div><strong>'+data.work+'</strong><span>Рабочих</span></div><div><strong>'+data.nonwork+'</strong><span>Нерабочих</span></div></div><p>'+fmtD(data.from,true)+' — '+fmtD(data.to,true)+'. '+(data.include?'Обе даты включены.':'Начальный день исключён, конечный включён.')+'</p>'+(!data.calendarExact?warn:'')+'</div>';
+}
+function dc186Value(p,id){return p.querySelector('#'+id).value;}
+function dc186Read(p){var mode=p.dataset.mode;if(mode==='law')return deadlineCalculator185Read();if(mode==='free')return dc186Free(dc186Value(p,'dc186-free-date'),dc186Value(p,'dc186-number'),dc186Value(p,'dc186-unit'),Number(p.dataset.dir),dc186Value(p,'dc186-shift'));return dc186Between(dc186Value(p,'dc186-range-from'),dc186Value(p,'dc186-range-to'),p.dataset.include==='1');}
 function deadlineCalculator185Change(id){
   var p=deadlineCalculator185Page();if(!p)return;
   if(id==='dc185-code'){
     var select=p.querySelector('#dc185-rule');select.innerHTML=deadlineCalculator185Options(p.querySelector('#dc185-code').value);select.value='';syncPremiumSelectButton('dc185-rule');
   }
-  var data=deadlineCalculator185Read(),rule=data.rule;
-  p.querySelector('#dc185-date-label').textContent=rule?rule.dateLabel:'Исходная дата';
-  p.querySelector('#dc185-time-wrap').hidden=!(rule&&rule.requiresTime);
-  p.querySelector('#dc185-time-label').textContent=rule&&rule.timeLabel||'Точное время';
-  p.querySelector('#dc185-result').innerHTML=deadlineCalcResultHTML(rule,data.res).replace('Крайний срок подачи','Окончание срока');
-  p.querySelector('[data-act="dc185-copy"]').disabled=!data.res;
+  var mode=p.dataset.mode,data=dc186Read(p),rule=mode==='law'?data.rule:null;
+  if(mode==='law'){
+    var previous=legalDeadlineRule(p.dataset.lastLawRule),notice=p.querySelector('#dc187-source-notice');
+    if(rule&&previous&&previous.id!==rule.id){
+      var sourceChanged=previous.dateLabel!==rule.dateLabel;
+      if(sourceChanged&&dc186Value(p,'dc185-date')){dc186SetDate('dc185-date','');notice.hidden=false;}
+      if(sourceChanged||!!previous.requiresTime!==!!rule.requiresTime||previous.timeLabel!==rule.timeLabel){
+        p.querySelector('#dc185-time').value='';var tb=p.querySelector('[data-time-for="dc185-time"]');tb.classList.add('empty');tb.querySelector('b').textContent='Укажите время';
+      }
+      data=dc186Read(p);
+    }
+    if(rule)p.dataset.lastLawRule=rule.id;
+    if(dc186Value(p,'dc185-date'))notice.hidden=true;
+    p.querySelector('#dc185-date-label').textContent=rule?rule.dateLabel:'Исходная дата';
+    p.querySelector('#dc185-time-wrap').hidden=!(rule&&rule.requiresTime);
+    p.querySelector('#dc185-time-label').textContent=rule&&rule.timeLabel||'Точное время';
+  }
+  p.querySelector('#dc186-shift-wrap').hidden=dc186Value(p,'dc186-unit')==='workdays';
+  p.querySelector('#dc185-result').innerHTML=mode==='law'?dc187LawResult(rule,data.res):dc186Result(data,mode);
+  p.querySelector('[data-act="dc185-copy"]').disabled=mode==='law'?!data.res:!!(data.empty||data.error);
+  p.querySelector('#dc186-note').textContent=mode==='law'?'Расчёт справочный. Проверьте применимость нормы и производственный календарь. Данные не сохраняются.':'Арифметический расчёт, не определяет юридический срок. Данные не сохраняются.';
+}
+function dc186ToggleButtons(p,act,value){p.querySelectorAll('[data-act="'+act+'"]').forEach(function(b){var on=b.dataset.v===String(value);b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on));});}
+function dc186Switch(mode){var p=deadlineCalculator185Page();if(!p||!['law','free','range'].includes(mode))return;p.dataset.mode=mode;dc186ToggleButtons(p,'dc186-mode',mode);p.querySelectorAll('[data-panel]').forEach(function(el){el.hidden=el.dataset.panel!==mode;});p.querySelector('#dc186-intro').textContent={law:'Расчёт по норме закона без создания задачи.',free:'Прибавьте или вычтите нужное количество дней, недель, месяцев или лет.',range:'Узнайте продолжительность периода в календарных и рабочих днях.'}[mode];deadlineCalculator185Change('');p.querySelector('.dc185-scroll').scrollTop=0;}
+function dc186SetDate(id,value){var p=deadlineCalculator185Page();if(!p||!['dc185-date','dc186-free-date','dc186-range-from','dc186-range-to'].includes(id))return;var inp=p.querySelector('#'+id),b=p.querySelector('[data-date-for="'+id+'"]');inp.value=value;b.classList.toggle('empty',!value);b.querySelector('b').textContent=value?fmtD(value,true):'Выберите дату';}
+function dc186Choice(act,v){var p=deadlineCalculator185Page();if(!p||!(act==='dc186-dir'&&['1','-1'].includes(v)||act==='dc186-include'&&['0','1'].includes(v)))return;p.dataset[act==='dc186-dir'?'dir':'include']=v;dc186ToggleButtons(p,act,v);deadlineCalculator185Change('');}
+function dc186Reset(){var p=deadlineCalculator185Page();if(!p)return;var mode=p.dataset.mode;function set(id,v){p.querySelector('#'+id).value=v;syncPremiumSelectButton(id);}
+  if(mode==='law'){delete p.dataset.lastLawRule;p.querySelector('#dc187-source-notice').hidden=true;set('dc185-code','all');p.querySelector('#dc185-rule').innerHTML=deadlineCalculator185Options('all');set('dc185-rule','');dc186SetDate('dc185-date','');set('dc185-time','');var t=p.querySelector('[data-time-for="dc185-time"]');t.classList.add('empty');t.querySelector('b').textContent='Укажите время';}
+  else if(mode==='free'){dc186SetDate('dc186-free-date','');set('dc186-number','');set('dc186-unit','days');set('dc186-shift','none');p.dataset.dir='1';dc186ToggleButtons(p,'dc186-dir','1');}
+  else{dc186SetDate('dc186-range-from','');dc186SetDate('dc186-range-to','');p.dataset.include='0';dc186ToggleButtons(p,'dc186-include','0');}
+  deadlineCalculator185Change('');p.querySelector('.dc185-scroll').scrollTop=0;
 }
 function copyDeadlineCalculator185(){
-  var d=deadlineCalculator185Read();if(!d||!d.res)return;
-  var p=deadlineCalculator185Page();if(!p)return;
-  var r=d.res, text=d.rule.name+'\n'+d.rule.article+'\n'+d.rule.dateLabel+': '+fmtD(r.from,true)+(r.fromTime?' · '+r.fromTime:'')+'\n'+Array.from(p.querySelector('#dc185-result .deadline-calc-result').children).map(function(el){return el.innerText;}).join('\n')+'\nРасчёт справочный; проверьте применимость нормы и календарь.';
+  var p=deadlineCalculator185Page();if(!p)return;var mode=p.dataset.mode,d=dc186Read(p);if(mode==='law'&&!d.res||mode!=='law'&&(d.empty||d.error))return;
+  deadlineCalculator185Change('');
+  var text=Array.from(p.querySelector('#dc185-result .deadline-calc-result').children).map(function(el){return el.innerText;}).join('\n');
+  if(mode==='law'){var r=d.res;text=d.rule.name+'\n'+d.rule.article+'\n'+d.rule.dateLabel+': '+fmtD(r.from,true)+(r.fromTime?' · '+r.fromTime:'')+'\n'+text+'\nРасчёт справочный; проверьте применимость нормы и календарь.';}
+  else text=(mode==='free'?'Свободный расчёт':'Период между датами')+'\n'+text+'\nАрифметический расчёт, не определяет юридический срок.';
   copyText(text);
 }
 function sheetDeadline(mid){
@@ -13497,7 +13619,10 @@ document.addEventListener('click', function(ev){
     case 'tpl656-apply': tpl656Apply(+v);break;
     case 'tpl661-all': tpl661All();break;
     case 'deadline': openDeadlineCalculator185();break;
-    case 'dc185-reset': if(deadlineCalculator185Page())openDeadlineCalculator185();break;
+    case 'dc185-reset': dc186Reset();break;
+    case 'dc186-mode': dc186Switch(v);break;
+    case 'dc186-dir': case 'dc186-include': dc186Choice(a,v);break;
+    case 'dc186-today': dc186SetDate(v,today());deadlineCalculator185Change(v);break;
     case 'dc185-copy': copyDeadlineCalculator185();break;
     case 'dl-add': break;
     case 'reports': sheetReports();break;
@@ -13561,7 +13686,7 @@ document.addEventListener('change',function(e){
   setTimeout(enforceHearingStageCompatibilityInEditor,0);
 
   if(e.target&&e.target.tagName==='SELECT'&&e.target.id) syncPremiumSelectButton(e.target.id);
-  if(e.target&&/^dc185-(code|rule|date|time)$/.test(e.target.id)){deadlineCalculator185Change(e.target.id);return;}
+  if(e.target&&/^(dc185-(code|rule|date|time)|dc186-(free-date|number|unit|shift|range-from|range-to))$/.test(e.target.id)){deadlineCalculator185Change(e.target.id);return;}
   if(e.target&&e.target.id==='j-mid-select'){syncJournalMatterMeta();return;}
   if(e.target.id==='e-hjudge-choice'&&ED){
     var jv=e.target.value, ji=$('#e-hjudge');
@@ -13725,6 +13850,7 @@ document.addEventListener('focusin',function(e){
 document.addEventListener('input',function(e){
   if(e.target&&e.target.id==='p-name'){var preview=$('#p-name-preview');if(preview)preview.textContent=e.target.value.trim()||'Адвокат';}
   if(e.__advokatInputHandled)return; e.__advokatInputHandled=true;
+  if(e.target.id==='dc186-number'){deadlineCalculator185Change(e.target.id);return;}
   if(e.target.id==='premium-list-search'&&LIST_PICKER){LIST_PICKER.query=e.target.value;renderPremiumListPicker();var q=$('#premium-list-search');if(q){q.focus({preventScroll:true});try{q.setSelectionRange(q.value.length,q.value.length);}catch(_){}}return;}
   if(e.target.id==='j-text'){var jc=e.target.closest('.journal-note-shell');var jb=jc&&jc.querySelector('.journal-note-clear');if(jb)jb.classList.toggle('is-visible',!!e.target.value.trim());}
   if(e.target.id==='e-title'){
