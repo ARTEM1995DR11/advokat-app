@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.171', APP_BUILD='6772';
+var APP_VERSION='6.176', APP_BUILD='6777';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -39,6 +39,7 @@ var VAULT_UNSAVED_LOCK=false, VAULT_PIN_BUSY=false, VAULT_INERT=[];
 var BOOT_ONCE=false;
 
 function clone(x){ return JSON.parse(JSON.stringify(x)); }
+function audit6773Remember(s){mem={matterDraft6764:clone(s&&s.matterDraft6764||null)};}
 function normalizeSavedCourts(value){
   // Keep stable string IDs (including IDs from newer catalog versions), never duplicates.
   return Array.isArray(value)?Array.from(new Set(value.filter(function(id){return typeof id==='string' && id.trim()!=='';}))):[];
@@ -137,9 +138,9 @@ function mergeState(d){
 }
 
 function b64(bytes){
-  var s=''; bytes = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
-  for(var i=0;i<bytes.length;i++) s += String.fromCharCode(bytes[i]);
-  return btoa(s);
+  bytes=bytes instanceof Uint8Array?bytes:new Uint8Array(bytes);var chunks=[];
+  for(var i=0;i<bytes.length;i+=16384)chunks.push(String.fromCharCode.apply(null,bytes.subarray(i,i+16384)));
+  return btoa(chunks.join(''));
 }
 function unb64(s){
   var x=atob(s), a=new Uint8Array(x.length); for(var i=0;i<x.length;i++) a[i]=x.charCodeAt(i); return a;
@@ -176,7 +177,8 @@ async function vaultCommit(payload,meta,expected,recovery){
   return new Promise(function(resolve,reject){
     var tx=db.transaction(DB_STORE,'readwrite'),store=tx.objectStore(DB_STORE),failure=null;
     tx.oncomplete=function(){resolve(next);};
-    tx.onerror=tx.onabort=function(){reject(failure||tx.error||new Error('Запись защищённой базы прервана'));};
+    tx.onerror=function(){failure=failure||tx.error;};
+    tx.onabort=function(){reject(failure||tx.error||new Error('Запись защищённой базы прервана'));};
     var r=store.get('state');
     r.onsuccess=function(){
       try{
@@ -190,7 +192,7 @@ async function vaultCommit(payload,meta,expected,recovery){
 function vaultAdoptCommit(committed){VAULT_REV=committed.revision;VAULT_RECOVERY=!!committed.hasRecovery;}
 function vaultOtherBusy(){
   return (typeof MATTER_LIFECYCLE_BUSY!=='undefined'&&MATTER_LIFECYCLE_BUSY)||(typeof MATTER_DELETE_BUSY!=='undefined'&&MATTER_DELETE_BUSY)||
-    (typeof STAGE_WIZARD_COMMIT_BUSY!=='undefined'&&STAGE_WIZARD_COMMIT_BUSY)||(typeof STAGE_PAYMENT_SAVE_BUSY!=='undefined'&&STAGE_PAYMENT_SAVE_BUSY)||
+    (typeof STAGE_COMMIT_BUSY!=='undefined'&&STAGE_COMMIT_BUSY)||(typeof STAGE_WIZARD_COMMIT_BUSY!=='undefined'&&STAGE_WIZARD_COMMIT_BUSY)||(typeof STAGE_PAYMENT_SAVE_BUSY!=='undefined'&&STAGE_PAYMENT_SAVE_BUSY)||
     (typeof COURTS143_PENDING!=='undefined'&&COURTS143_PENDING)||(typeof COURTS146_PENDING!=='undefined'&&COURTS146_PENDING)||
     (typeof NOTIFY_TOGGLE_BUSY!=='undefined'&&NOTIFY_TOGGLE_BUSY);
 }
@@ -200,13 +202,14 @@ function vaultBegin(){
 }
 function vaultEnd(){
   VAULT_BUSY=false;
-  if(VAULT_LOCK_AFTER&&pinEnabled()){VAULT_LOCK_AFTER=false;settings60LockVault('Введите PIN для продолжения');}
-  else if(unlocked&&!document.hidden&&!SETTINGS60_LOCK_PENDING&&!VAULT_UNSAVED_LOCK){VAULT_LOCK_AFTER=false;vaultUncover();}
+  if(VAULT_LOCK_AFTER&&pinEnabled()){VAULT_LOCK_AFTER=false;AUDIT6774_RESUME_PENDING=false;settings60LockVault('Введите PIN для продолжения');}
+  else if(AUDIT6774_RESUME_PENDING&&!document.hidden){audit6774AfterBusy();}
+  else if(unlocked&&!document.hidden&&!SETTINGS60_LOCK_PENDING&&!VAULT_UNSAVED_LOCK){VAULT_LOCK_AFTER=false;if(document.body.classList.contains('vault6107-covered')||$('#lock').classList.contains('on'))vaultUncover();}
 }
 // Prevent edits, duplicate submissions and navigation during an exclusive write.
 ['click','keydown','pointerdown','touchstart','touchmove','touchend','submit','change','input'].forEach(function(type){
   document.addEventListener(type,function(e){
-    if(!(VAULT_BUSY||SETTINGS60_LOCK_PENDING)||!e.isTrusted)return;
+    if(!(VAULT_BUSY||SETTINGS60_LOCK_PENDING||vaultOtherBusy())||!e.isTrusted)return;
     // Only the live confirmation belonging to this exclusive operation is interactive.
     var dialog=document.getElementById('settings67-dialog');
     if(VAULT_BUSY&&!SETTINGS60_LOCK_PENDING&&!VAULT_LOCK_AFTER&&!document.hidden&&unlocked&&dialog&&dialog.classList.contains('vault6110-backup-dialog')&&typeof dialog._vaultResolve==='function'&&dialog.contains(e.target))return;
@@ -216,20 +219,29 @@ function vaultEnd(){
 function pinEnabled(){ return !!(META && META.mode==='pin'); }
 
 function openDB(){
-  if(DBP) return DBP;
-  DBP = new Promise(function(resolve,reject){
+  if(DBP)return DBP;
+  var pending,failed=false;
+  pending=new Promise(function(resolve,reject){
     var req=indexedDB.open(DB_NAME,DB_VER);
-    req.onupgradeneeded=function(){ var db=req.result; if(!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE); };
-    req.onsuccess=function(){ var db=req.result;db.onversionchange=function(){db.close();DBP=null;};resolve(db); };
-    req.onerror=function(){ reject(req.error||new Error('IndexedDB')); };
-  });
-  DBP=DBP.catch(function(e){DBP=null;throw e;});
-  return DBP;
+    function fail(error){failed=true;reject(error);}
+    req.onupgradeneeded=function(){
+      if(failed){try{req.transaction.abort();}catch(e){}return;}
+      var db=req.result;if(!db.objectStoreNames.contains(DB_STORE))db.createObjectStore(DB_STORE);
+    };
+    req.onblocked=function(){fail(new Error('Локальная база занята другим окном приложения. Закройте его и повторите запуск.'));};
+    req.onsuccess=function(){
+      var db=req.result;if(failed){db.close();return;}
+      function release(){if(DBP===pending)DBP=null;}
+      db.onversionchange=function(){db.close();release();};db.onclose=release;resolve(db);
+    };
+    req.onerror=function(){fail(req.error||new Error('IndexedDB'));};
+  }).catch(function(e){if(DBP===pending)DBP=null;throw e;});
+  DBP=pending;return pending;
 }
 async function idbGet(k){
   var db=await openDB(); return new Promise(function(resolve,reject){
     var tx=db.transaction(DB_STORE,'readonly'), r=tx.objectStore(DB_STORE).get(k);
-    r.onsuccess=function(){ resolve(r.result||null); }; r.onerror=function(){ reject(r.error); };
+    var value=null,failure=null;r.onsuccess=function(){value=r.result||null;};tx.oncomplete=function(){resolve(value);};tx.onerror=function(){failure=failure||tx.error;};tx.onabort=function(){reject(failure||tx.error||new Error('Чтение защищённой базы прервано'));};
   });
 }
 
@@ -258,7 +270,7 @@ function persistNow(){
     try{
       var payload=await encryptObj(snapshot,activeKey);
       var committed=await vaultCommit(payload,activeMeta,VAULT_REV);
-      vaultAdoptCommit(committed);mem=snapshot;PERSIST_ERROR_NOTIFIED=false;
+      vaultAdoptCommit(committed);audit6773Remember(snapshot);PERSIST_ERROR_NOTIFIED=false;
       return true;
     }catch(e){
       try{console.error('Encrypted local save failed',e);}catch(_e){}
@@ -269,11 +281,23 @@ function persistNow(){
   PERSIST_QUEUE=PERSIST_QUEUE.then(write,write);
   return PERSIST_QUEUE;
 }
+var AUDIT6773_NORMAL_SAVE=null;
 function save(){
-  // Start durable writes immediately rather than waiting for a background timer.
-  // Explicit operations own their snapshot until commit.
-  if(VAULT_BUSY||SETTINGS60_LOCK_PENDING||!unlocked)return Promise.resolve(false);
-  clearTimeout(saveTimer);saveTimer=null;return persistNow();
+  // At most one ordinary snapshot in flight and one follow-up request.
+  // Explicit transactions/flushSave still use the serialized persistNow directly.
+  if(VAULT_BUSY||SETTINGS60_LOCK_PENDING||vaultOtherBusy()||!unlocked)return Promise.resolve(false);
+  clearTimeout(saveTimer);saveTimer=null;
+  var state=S,key=SESSION_KEY,active=AUDIT6773_NORMAL_SAVE;
+  if(active&&active.state===state&&active.key===key){
+    if(!active.next)active.next=active.promise.then(function(){
+      if(S!==state||SESSION_KEY!==key||!unlocked||VAULT_BUSY||SETTINGS60_LOCK_PENDING||vaultOtherBusy())return false;
+      return save();
+    });
+    return active.next;
+  }
+  var job={state:state,key:key,promise:null,next:null};AUDIT6773_NORMAL_SAVE=job;
+  job.promise=persistNow().finally(function(){if(AUDIT6773_NORMAL_SAVE===job)AUDIT6773_NORMAL_SAVE=null;});
+  return job.promise;
 }
 function flushSave(){
   clearTimeout(saveTimer);saveTimer=null;return persistNow();
@@ -310,7 +334,7 @@ async function loadForSecret(secret,payload,meta){
     var committed=await vaultCommit(packed,meta,vaultRevision(payload),null);
     vaultAdoptCommit(committed);
   }else{vaultAdoptCommit(payload);}
-  META=meta;SESSION_KEY=key;S=next;mem=clone(next);unlocked=true;putMeta();
+  META=meta;SESSION_KEY=key;S=next;audit6773Remember(next);unlocked=true;putMeta();
   // Only remove a legacy plaintext database after the encrypted transaction.
   try{localStorage.removeItem(KEY);}catch(e){}
   return S;
@@ -348,7 +372,7 @@ async function vaultRotate(mode,secret,currentPin){
     }
     await decryptObj(payload,key);
     var committed=await vaultCommit(payload,next,VAULT_REV,recovery);
-    vaultAdoptCommit(committed);META=next;SESSION_KEY=key;mem=snapshot;putMeta();vault6110PinReset();
+    vaultAdoptCommit(committed);META=next;SESSION_KEY=key;audit6773Remember(snapshot);putMeta();vault6110PinReset();
     return true;
   }finally{vaultEnd();}
 }
@@ -360,7 +384,7 @@ async function clearSecureStorage(){
     if(!(await flushSave()))throw new Error('Текущие данные не сохранены');
     var next=vaultNewMeta('device'),key=await deriveKey(next.deviceSecret,next.salt),snapshot=clone(DEF);
     var committed=await vaultCommit(await encryptObj(snapshot,key),next,VAULT_REV,null);
-    vaultAdoptCommit(committed);META=next;SESSION_KEY=key;S=snapshot;mem=clone(S);putMeta();
+    vaultAdoptCommit(committed);META=next;SESSION_KEY=key;S=snapshot;audit6773Remember(S);putMeta();
     try{localStorage.removeItem(KEY);}catch(e){}
   }finally{vaultEnd();}
 }
@@ -378,7 +402,43 @@ function vaultValidateState(data){
 /* V60: configurable lock on resume and while app is inactive.
    Never discard the decrypted state until pending writes are safely flushed. */
 var SETTINGS60_LAST_ACTIVITY=Date.now(), SETTINGS60_LOCK_PENDING=false;
+var AUDIT6774_RESUME_PENDING=false,AUDIT6774_BACKGROUND_SAVED=false,AUDIT6774_RESUME_AT=0;
+function audit6774BackgroundSave(){
+  if(!unlocked||VAULT_BUSY||SETTINGS60_LOCK_PENDING||vaultOtherBusy()||AUDIT6774_BACKGROUND_SAVED)return;
+  AUDIT6774_BACKGROUND_SAVED=true;
+  flushSave().then(function(ok){if(!ok)AUDIT6774_BACKGROUND_SAVED=false;}).catch(function(){AUDIT6774_BACKGROUND_SAVED=false;});
+}
+function audit6774AfterBusy(){
+  if(VAULT_BUSY||vaultOtherBusy()||SETTINGS60_LOCK_PENDING||!unlocked)return;
+  if(VAULT_LOCK_AFTER&&pinEnabled()&&!VAULT_UNSAVED_LOCK){AUDIT6774_RESUME_PENDING=false;AUDIT6774_RESUME_AT=0;settings60LockVault('Введите PIN для продолжения');return;}
+  if(VAULT_LOCK_AFTER&&!pinEnabled())VAULT_LOCK_AFTER=false;
+  if(AUDIT6774_RESUME_PENDING&&!document.hidden)audit6774Resume();
+}
+function audit6774Resume(){
+  if(document.hidden)return;
+  AUDIT6774_BACKGROUND_SAVED=false;
+  if(!unlocked||VAULT_UNSAVED_LOCK){AUDIT6774_RESUME_PENDING=false;AUDIT6774_RESUME_AT=0;lock6110Refresh();vaultBioAuto();return;}
+  if(SETTINGS60_LOCK_PENDING)return;
+  if(!hiddenAt&&!AUDIT6774_RESUME_PENDING&&!VAULT_LOCK_AFTER&&!document.body.classList.contains('vault6107-covered'))return;
+  if(!AUDIT6774_RESUME_AT)AUDIT6774_RESUME_AT=Date.now();
+  if(VAULT_BUSY||vaultOtherBusy()){AUDIT6774_RESUME_PENDING=true;return;}
+  AUDIT6774_RESUME_PENDING=false;
+  var returnedAt=AUDIT6774_RESUME_AT;AUDIT6774_RESUME_AT=0;
+  if(courts6117Resume()){hiddenAt=0;return;}
+  var mins=settings60LockValue(),away=hiddenAt?Math.max(0,returnedAt-hiddenAt):0;
+  if(pinEnabled()&&(VAULT_LOCK_AFTER||(mins!=='off'&&hiddenAt&&away>=(mins===0?0:mins*60000)))){
+    hiddenAt=0;VAULT_LOCK_AFTER=false;settings60LockVault('Введите PIN после возврата в приложение',true);return;
+  }
+  vaultUncover();SETTINGS60_LAST_ACTIVITY=Date.now();
+  if(courts74RestoreReturn()||courts74JustRestored()){hiddenAt=0;schedule();settleFixedChrome();return;}
+  if(hiddenAt){
+    hiddenAt=0;S.ui.tab='today';S.ui.calView='month';S.ui.calSel=today();S.ui.calM=S.ui.calSel.slice(0,7);S.ui.q='';S.ui._sq=false;NAV_TABS=[];
+    closeAll();save();
+  }
+  try{render();schedule();settleFixedChrome();}catch(e){console.error('UI resume failed',e&&e.name||'Error');if(unlocked&&!document.hidden)toast('Не удалось обновить экран. Откройте раздел повторно.');}
+}
 function vaultCover(message,wait){
+  audit6776CancelImport();
   TASK6758_UNDO=null;var undoToast=$('#toast');if(undoToast&&undoToast.classList.contains('task-undo6758')){clearTimeout(undoToast._t);undoToast.classList.remove('on');undoToast.textContent='';}
   if(typeof vaultBioClearSetup==='function')vaultBioClearSetup();
   var active=document.activeElement;if(active&&typeof active.blur==='function')active.blur();
@@ -399,7 +459,7 @@ function vaultForgetScreens(){
   matter6764CancelTimer();
   // Clear rendered client data and ordinary editor/report drafts, not just the visible screen.
   ['#sc-today','#sc-tasks','#sc-matters','#sc-cal','#sc-more','#sheet','#page','#printarea','#premium-list-modal','#premium-date-modal','#premium-time-modal','#toast','#pill-n'].forEach(function(sel){var el=$(sel);if(el)el.textContent='';});
-  ED=MED=HR=REPORT=null;TXT='';GQ='';GSEARCH_CATEGORY='all';NAV_TABS=[];NAV6138_SEARCH=null;NAV6138_QUICK=null;
+  ED=MED=HR=REPORT=null;TXT='';GQ='';GSEARCH_CATEGORY='all';NAV_TABS=[];NAV6138_SEARCH=null;NAV6138_QUICK=null;TASK_TOGGLE_GUARD=Object.create(null);
   if(typeof STAGE_WIZARD!=='undefined')STAGE_WIZARD=null;
   if(typeof STAGE_HEARING_NAV!=='undefined')STAGE_HEARING_NAV=null;
 }
@@ -408,7 +468,7 @@ function settings60LockVault(message,autoBio){
   if(VAULT_BUSY||vaultOtherBusy()){if(autoBio)BIO_AUTO_ON_LOCK=true;VAULT_LOCK_AFTER=true;vaultCover('Завершается сохранение данных…',true);return Promise.resolve(false);}
   autoBio=!!(autoBio||BIO_AUTO_ON_LOCK);BIO_AUTO_ON_LOCK=false;
   matter6764Capture(false);matter6764CancelTimer();
-  SETTINGS60_LOCK_PENDING=true;vaultCover('Сохраняем данные перед блокировкой…',true);
+  AUDIT6774_RESUME_PENDING=false;AUDIT6774_RESUME_AT=0;VAULT_LOCK_AFTER=false;SETTINGS60_LOCK_PENDING=true;vaultCover('Сохраняем данные перед блокировкой…',true);
   timers.forEach(clearTimeout);timers=[];
   return flushSave().then(function(ok){
     if(!ok)throw new Error('save');
@@ -426,9 +486,11 @@ function settings60Activity(){SETTINGS60_LAST_ACTIVITY=Date.now();}
 document.addEventListener('touchstart',settings60Activity,{passive:true,capture:true});
 document.addEventListener('pointerdown',settings60Activity,{passive:true,capture:true});
 document.addEventListener('keydown',settings60Activity,{capture:true});
+document.addEventListener('input',settings60Activity,{capture:true});
+document.addEventListener('click',settings60Activity,{capture:true});
 setInterval(function(){
   if(!unlocked||!pinEnabled())return;
-  if(VAULT_LOCK_AFTER&&!VAULT_BUSY&&!vaultOtherBusy()){VAULT_LOCK_AFTER=false;settings60LockVault('Введите PIN для продолжения');return;}
+  if(VAULT_LOCK_AFTER&&!VAULT_BUSY&&!vaultOtherBusy()){audit6774AfterBusy();return;}
   if(document.hidden||VAULT_BUSY||VAULT_UNSAVED_LOCK||!S.settings.lockOnReturn)return;
   var mins=settings60LockValue();
   if(mins==='off'||mins===0)return;
@@ -1169,6 +1231,7 @@ function startPremiumSelectObserver(){
     var roots=[];
     muts.forEach(function(m){Array.prototype.forEach.call(m.addedNodes||[],function(n){if(n&&n.nodeType===1)roots.push(n);});});
     roots.forEach(function(n){
+      if(!n.isConnected)return;
       if(n.matches&&n.matches('select')) upgradePremiumSelects(n.parentNode||document);
       else if(n.querySelector&&n.querySelector('select')) upgradePremiumSelects(n);
     });
@@ -1332,7 +1395,7 @@ function toast(m){
   requestAnimationFrame(function(){t.classList.add('on');});
   clearTimeout(t._t); t._t=setTimeout(function(){t.classList.remove('on');},2600);
 }
-function vib(n){ if(navigator.vibrate) navigator.vibrate(n||8); }
+function vib(n){ try{if(navigator.vibrate) navigator.vibrate(n||8);}catch(_e){} }
 
 var PAL = ['#C9A227','#4E86C6','#2FA36B','#8B7BD8','#D9724A','#3FA9A0','#C05C8E','#7A8FA6'];
 function mColor(id){ var h = 0; for(var i=0;i<String(id).length;i++) h = (h*31 + String(id).charCodeAt(i))>>>0;
@@ -2369,7 +2432,7 @@ function participationOf(id){ return S.participation.filter(function(p){ return 
 function journalOf(id){ return S.journal.filter(function(j){ return sameRecordId(j.mid,id); }); }
 
 
-function matter(id){ return S.matters.filter(function(m){ return sameRecordId(m.id,id); })[0]; }
+function matter(id){ return S.matters.find(function(m){ return sameRecordId(m.id,id); }); }
 function tasksOf(id){ return S.tasks.filter(function(t){ return sameRecordId(t.mid,id); }); }
 function activeM(){ return S.matters.filter(function(m){ return !m.archived; }); }
 // Archived work stays in the encrypted case history, not in live work queues.
@@ -2451,16 +2514,16 @@ async function persistMatterLifecycle(change,onSuccess){
     if(!(await persistNow()))throw new Error('Изменения не сохранены в защищённой базе. Попробуйте ещё раз');
     // Never roll back durable data merely because refreshing the screen failed.
     before=null;
-    try{onSuccess();}catch(uiError){
-      try{console.error('Post-save case UI refresh failed',uiError);}catch(_){}
+    try{if(event6772Visible())onSuccess();}catch(uiError){
+      try{console.error('Post-save case UI refresh failed',uiError&&uiError.name||'Error');}catch(_){}
       toast('Изменение сохранено, но экран не обновился. Откройте раздел «Дела» повторно.');
     }
     return true;
   }catch(e){
-    if(before){S=before;mem=clone(S);}
+    if(before){S=before;}
     toast(e&&e.message||'Не удалось сохранить изменения дела');
     return false;
-  }finally{MATTER_LIFECYCLE_BUSY=false;}
+  }finally{MATTER_LIFECYCLE_BUSY=false;audit6774AfterBusy();}
 }
 async function archiveMatter(id){
   var m=matter(id);if(!m||m.archived)return false;
@@ -2919,7 +2982,7 @@ function openSheet(html){
   if($('#gq')&&!html.includes('id="gq"'))globalSearchForget144();
   vaultBioClearSetup();
   if(typeof stageWizardHearingOverlayRemove==='function')stageWizardHearingOverlayRemove();
-  var s = $('#sheet');
+  var s = $('#sheet');clearTimeout(s._auditReleaseTimer);s._auditReleaseTimer=null;
   if(JOURNAL_FOUNDATION_OBSERVER){JOURNAL_FOUNDATION_OBSERVER.disconnect();JOURNAL_FOUNDATION_OBSERVER=null;}
   if(FINISH_OUTCOME_OPEN)closeMatterFinishOutcomePicker();
   if(FINISH_FOUNDATION_OBSERVER){FINISH_FOUNDATION_OBSERVER.disconnect();FINISH_FOUNDATION_OBSERVER=null;}
@@ -2954,7 +3017,7 @@ function openSheet(html){
   document.body.classList.remove('matter-actions-open','matter-event-backdrop-open','matter-event-dossier-backdrop-open','matter-finish-backdrop-open','matter-export-backdrop-open'); s.classList.add('open'); $('#scrim').classList.add('open'); s.scrollTop = 0;
   setTimeout(function(){upgradePremiumSelects(s);advUpgradeIconSurfaces(s);},0);
 }
-function openPage(html){ var p = $('#page'); p.innerHTML = html; p._mid = null; p._navType = 'page';
+function openPage(html){ var p = $('#page');audit6773ReleasePage();p.textContent='';p.innerHTML = html; p._mid = null; p._navType = 'page';
   p.classList.remove('dossier-page');p.classList.add('open'); $('#scrim').classList.add('open'); p.scrollTop = 0; requestAnimationFrame(function(){advUpgradeIconSurfaces(p);}); }
 function closeAll(){
   matter6764Capture(true);
@@ -2972,11 +3035,11 @@ function closeAll(){
   if(FINISH_OUTCOME_OPEN)closeMatterFinishOutcomePicker();
   matterActionReturnReset();
   document.body.classList.remove('stage-hearings-backdrop-open','dossier-status-masked','matter-actions-open','matter-event-backdrop-open','matter-event-dossier-backdrop-open','matter-finish-backdrop-open','matter-archive-backdrop-open','matter-export-backdrop-open'); if(LIST_PICKER)closePremiumListPicker(); if(TIME_PICKER)closePremiumTimePicker(); if(DATE_PICKER)closePremiumDatePicker(); document.body.classList.remove('journal-sheet-open','premium-matter-picker-open','task-filter-open','matter-filter-open'); $('#sheet').classList.remove('open'); $('#page').classList.remove('open');
-  $('#page')._mid=null; $('#page')._navType=''; $('#scrim').classList.remove('open'); matter6761RefreshOnReturn(); }
+  $('#page')._mid=null; $('#page')._navType=''; $('#scrim').classList.remove('open'); audit6773ReleaseSheet();audit6773ReleasePage();$('#page').textContent=''; if(event6772Visible()){if(!AUDIT6773_ROOT_DIRTY)matter6761RefreshOnReturn();audit6773RenderRootIfNeeded();} }
 function closeSheet(){ matter6764Capture(true);matter6761ReleaseOutline(); globalSearchForget144();if(NAV6138_SEARCH&&NAV6138_SEARCH.kind!=='matter')NAV6138_SEARCH=null;NAV6138_QUICK=null;vaultBioClearSetup();settings67DismissDialog(); SETTINGS57_CHILD_ACTIVE=false; if(typeof stageWizardHearingOverlayRemove==='function')stageWizardHearingOverlayRemove(); if(JOURNAL_FOUNDATION_OBSERVER){JOURNAL_FOUNDATION_OBSERVER.disconnect();JOURNAL_FOUNDATION_OBSERVER=null;} if(FINISH_OUTCOME_OPEN)closeMatterFinishOutcomePicker();matterActionReturnReset(); document.body.classList.remove('stage-hearings-backdrop-open','journal-sheet-open','task-filter-open','matter-filter-open','premium-matter-picker-open','matter-actions-open','matter-event-backdrop-open','matter-event-dossier-backdrop-open','matter-finish-backdrop-open','matter-archive-backdrop-open','matter-export-backdrop-open'); var sh=$('#sheet');
   sh.style.removeProperty('transform');
   sh.style.removeProperty('opacity');
-  sh.classList.remove('open');
+  sh.classList.remove('open');audit6773ReleaseSheet();
   if(!$('#page').classList.contains('open')) $('#scrim').classList.remove('open');
   setTimeout(function(){
     if(!sh.classList.contains('open')){
@@ -3450,9 +3513,7 @@ function task6759PinArt(){return '<svg class="task6759-pin-art" viewBox="0 0 32 
 function task6758Pin(id){
   var t=task6758Find(id);
   if(!task6758Ordinary(t)||t.done||!task6758Editable(t))return;
-  t.pinned6758=!task6758Pinned(t);
-  closeSheet();save();renderPreservingCalendarPosition();
-  toast(t.pinned6758?'Задача закреплена':'Закрепление снято');
+  var parent=nav6138DossierContext();return event6772Commit(function(){t.pinned6758=!task6758Pinned(t);},function(){closeSheet();renderPreservingCalendarPosition();if(parent)nav6138RestoreDossier(parent);toast(t.pinned6758?'Задача закреплена':'Закрепление снято');});
 }
 function task6758QuickMove(id,when){
   var t=task6758Find(id);
@@ -3467,7 +3528,7 @@ function event6772TransferLabel(a,b){
   var label=(b.kind==='deadline'?'Пересчитан процессуальный срок':b.kind==='hearing'?'Перенесено судебное заседание':b.kind==='investigation'?'Перенесено следственное действие':b.kind==='meeting'?(b.meetingType==='consultation'?'Перенесена консультация':'Перенесена встреча'):'Перенесена задача');
   return label+': '+(b.title||'')+' — '+event6772When(a)+' → '+event6772When(b)+(b.note&&b.note!==a.note?'. Примечание: '+b.note:'');
 }
-function event6772Visible(){return unlocked&&!document.hidden&&!VAULT_LOCK_AFTER&&!SETTINGS60_LOCK_PENDING&&!VAULT_UNSAVED_LOCK;}
+function event6772Visible(){return unlocked&&!document.hidden&&!AUDIT6774_RESUME_PENDING&&!VAULT_LOCK_AFTER&&!SETTINGS60_LOCK_PENDING&&!VAULT_UNSAVED_LOCK&&!document.body.classList.contains('vault6107-covered');}
 async function event6772Commit(change,onSuccess){
   if(!navigation6137Allowed())return false;
   var before=null,begun=false,key=SESSION_KEY,state=S,committed=false;
@@ -3477,12 +3538,17 @@ async function event6772Commit(change,onSuccess){
     if(!(await persistNow()))throw new Error('Не удалось сохранить изменения. Повторите попытку.');
     committed=true;before=null;
   }catch(e){
-    if(before&&S===state&&SESSION_KEY===key&&unlocked){S=before;mem=clone(S);}
+    if(before&&S===state&&SESSION_KEY===key&&unlocked){S=before;}
     if(event6772Visible())toast(e.message||'Не удалось сохранить изменения');
     return false;
-  }finally{if(begun)vaultEnd();}
-  if(committed&&S===state&&SESSION_KEY===key&&event6772Visible()){
-    try{onSuccess();}catch(e){console.error('Post-save event refresh failed',e);toast('Изменения сохранены. Откройте раздел повторно.');}
+  }finally{
+    try{
+      if(committed&&S===state&&SESSION_KEY===key&&event6772Visible()){
+        SETTINGS60_LAST_ACTIVITY=Date.now();
+        AUDIT6773_CLOCK_SIG=meeting6117ClockSignature();
+        try{onSuccess();}catch(e){console.error('Post-save event refresh failed',e&&e.name||'Error');toast('Изменения сохранены. Откройте раздел повторно.');}
+      }
+    }finally{if(begun)vaultEnd();}
   }
   return committed;
 }
@@ -3663,22 +3729,18 @@ async function performDeleteMatterById(id){
         today(),'system',true);
     }
     if(!(await persistNow()))throw new Error('Не удалось сохранить удаление в защищённую базу.');
-    closePremiumDeleteConfirm();closeAll();render();
-    toast(parent?'Новая папка удалена; архив предыдущей стадии сохранён':'Дело удалено');
+    before=null;
+    if(event6772Visible()){try{closePremiumDeleteConfirm();closeAll();render();toast(parent?'Новая папка удалена; архив предыдущей стадии сохранён':'Дело удалено');}catch(uiError){console.error('Post-delete UI refresh failed',uiError&&uiError.name||'Error');toast('Дело удалено. Откройте список дел повторно.');}}
   }catch(e){
-    if(before){S=before;mem=clone(S);}
+    if(before){S=before;}
     toast(e&&e.message||'Не удалось удалить дело');
-  }finally{MATTER_DELETE_BUSY=false;}
+  }finally{MATTER_DELETE_BUSY=false;audit6774AfterBusy();}
 }
 function performDeleteTaskById(id){
   var t=S.tasks.filter(function(x){return x.id===id;})[0];
-  if(!t)return;
-  S.tasks=S.tasks.filter(function(x){return x.id!==id;});
+  if(!task6758Editable(t)||hearingHasResult(t)||hearingNeedsResult(t)){toast('Запись недоступна для удаления');return;}
   var parent=nav6138DossierContext(),searchBack=nav6138SearchMatches();
-  save();closePremiumDeleteConfirm();closeSheet();renderPreservingCalendarPosition();
-  if(parent)nav6138RestoreDossier(parent);
-  if(searchBack)nav6138ReturnSearch(searchBack);
-  toast('Удалено');
+  return event6772Commit(function(){S.tasks=S.tasks.filter(function(x){return x.id!==id;});},function(){closePremiumDeleteConfirm();closeSheet();renderPreservingCalendarPosition();if(parent)nav6138RestoreDossier(parent);if(searchBack)nav6138ReturnSearch(searchBack);toast('Удалено');});
 }
 function deleteTaskById(id){ openPremiumDeleteConfirm(id); }
 // 5.0.1185: the case dossier scrolls inside #page, not window. Record the
@@ -3715,9 +3777,10 @@ function task6758Undo(){
 }
 function task6758Restore(id){
   var t=task6758Find(id);if(!task6758Ordinary(t)||!t.done||!task6758Editable(t))return;
-  closeSheet();delete TASK_TOGGLE_GUARD[t.id];toggleTaskDone(t.id);
+  delete TASK_TOGGLE_GUARD[t.id];return toggleTaskDone(t.id,true);
 }
-function toggleTaskDone(id){
+function toggleTaskDone(id,closeOnSuccess){
+  if(!navigation6137Allowed())return false;
   // 5.0.1200: an archived dossier is read-only across every task entry
   // point, including the global task list (not only its paper tab).
   var existingTask=task6758Find(id);
@@ -3728,6 +3791,7 @@ function toggleTaskDone(id){
     if(owner&&owner.archived){toast('Сначала верните дело в работу');return;}
   }
   var now=Date.now();
+  Object.keys(TASK_TOGGLE_GUARD).forEach(function(k){if(now-TASK_TOGGLE_GUARD[k]>=450)delete TASK_TOGGLE_GUARD[k];});
   if(TASK_TOGGLE_GUARD[id] && now-TASK_TOGGLE_GUARD[id]<450) return;
   TASK_TOGGLE_GUARD[id]=now;
   var t=existingTask;
@@ -3739,13 +3803,8 @@ function toggleTaskDone(id){
     else toast('Результат можно указать после начала заседания');
     return;
   }
-  t.done=!t.done; t.doneAt=t.done?new Date().toISOString():null;
-  if(t.mid) addJournal(t.mid,(t.done?'Выполнено: ':'Возвращено в работу: ')+t.title,today(),'task',true);
   var parent=nav6138DossierContext();
-  vib(t.done?[10,40,14]:8);save();renderPreservingCalendarPosition();
-  if(parent)nav6138RestoreDossier(parent);
-  toast((t.done?'Выполнено':'Возвращено в работу')+' · '+t.title.slice(0,32));
-  if(t.done&&!parent)task6758OfferUndo(t);schedule();
+  return event6772Commit(function(){t.done=!t.done;t.doneAt=t.done?new Date().toISOString():null;if(t.mid)addJournal(t.mid,(t.done?'Выполнено: ':'Возвращено в работу: ')+t.title,today(),'task',true);},function(){if(closeOnSuccess)closeSheet();vib(t.done?[10,40,14]:8);renderPreservingCalendarPosition();if(parent)nav6138RestoreDossier(parent);toast((t.done?'Выполнено':'Возвращено в работу')+' · '+String(t.title||'').slice(0,32));if(t.done&&!parent)task6758OfferUndo(t);schedule();}).then(function(ok){if(!ok&&TASK_TOGGLE_GUARD[id]===now)delete TASK_TOGGLE_GUARD[id];return ok;});
 }
 
 var HR=null;
@@ -4009,7 +4068,7 @@ async function matter6760TogglePin(id){
   },function(){
     if(S!==state||SESSION_KEY!==session||!unlocked)return;
     MATTER6761_LIST_DIRTY=session;
-    if(document.hidden||VAULT_LOCK_AFTER)return;
+    if(!event6772Visible())return;
     var sh=$('#sheet');
     if(sh&&sh.classList.contains('open')&&sh.classList.contains('matter-actions-premium')){
       var btn=sh.querySelector('.matter-pin6761-head');
@@ -5924,7 +5983,7 @@ function courts146Detail(c,route){
 }
 function courts146Editor(route,scope){var c=courts146Court(route);if(!c)return;scope=scope==='contacts'||scope==='notes'?scope:'all';var p=courts147DisplayProfile(c[0]);var parentSnapshot=nav6139CourtSnapshot($('#sheet.open .courts73-page'));var scroll=$('#sheet').scrollTop,buildings=courts152Buildings(c),own=courts146Profile(c[0]);var fields=COURTS146_FIELDS.slice(0,8).map(function(f,i){if(scope==='contacts'&&i>=5||scope==='notes'&&i<5)return '';if(buildings.length&&i<3&&!own[f[0]]&&!(c[0]==='supreme'&&i===1))return ''; var multi=i===0||i>=4;return '<label class="courts146-field"><span>'+esc(buildings.length&&i<3&&!(c[0]==='supreme'&&i===1)?'Ранее уточнённые сведения: '+f[1]:f[0]==='office'?(p.officeLabel||f[1]):f[0]==='reception'?(p.receptionLabel||f[1]):f[1])+'</span>'+((f[0]==='contacts'||f[0]==='comments')?'<small>Разделяйте отдельные записи пустой строкой.</small>':'')+(multi?'<textarea id="court146-'+f[0]+'" maxlength="'+f[2]+'" rows="'+(i>=5?4:2)+'">'+esc(p[f[0]]||'')+'</textarea>':'<input id="court146-'+f[0]+'" maxlength="'+f[2]+'" type="'+(i===3?'email':i===1||i===2?'tel':'text')+'" value="'+esc(p[f[0]]||'')+'" autocomplete="off">')+'</label>';}).join('');if(buildings.length&&scope!=='notes')fields=buildings.map(function(b){return '<section class="courts152-building courts152-edit-building"><h4>'+esc(b.title)+'</h4><label class="courts146-field"><span>Адрес здания</span><textarea rows="2" maxlength="500" id="court146-'+b.key+'address">'+esc(b.address)+'</textarea></label><label class="courts146-field"><span>'+esc(b.label||'Телефон здания')+'</span><input type="tel" maxlength="120" id="court146-'+b.key+'phone" value="'+esc(b.phone)+'"></label></section>';}).join('')+fields;courts73Page(route,scope==='notes'?'Личные заметки':'Сведения суда',scope==='contacts'?'Контактная информация':'Личные данные и заметки','<div class="courts146-detail"><div class="courts146-panel courts146-form"><h3>'+esc(c[1])+'</h3><p class="courts146-help">Сведения сохраняются только в защищённой базе. Вносите проверенные контакты. Они не меняют официальный справочник.</p>'+fields+'</div><button class="settings60-gold-action courts146-edit" type="button" data-act="courts146-save" data-v="'+esc(route)+'">Сохранить сведения</button></div>',route);$('#sheet').classList.add('courts139-mine-sheet','courts146-detail-sheet');$('#sheet .courts73-page').dataset.detailMode='edit';$('#sheet .courts73-page').dataset.editScope=scope;$('#sheet .courts73-page').dataset.returnScroll=scroll;$('#sheet .courts73-page')._nav6139Parent=parentSnapshot;}
 var COURTS146_PENDING=false;
-async function courts146Save(route){if(COURTS146_PENDING||COURTS143_PENDING||!unlocked||!SESSION_KEY||SETTINGS60_LOCK_PENDING)return false;var c=courts146Court(route),page=$('#sheet .courts73-page');if(!c||!page||page.dataset.detailMode!=='edit'||page.dataset.route!==route)return false;var p=Object.assign({},courts146Profile(c[0]));COURTS146_FIELDS.forEach(function(f){var el=$('#court146-'+f[0]);if(!el)return;var val=el.value.trim().slice(0,f[2]);var original=COURTS147_PUBLIC[c[0]]&&COURTS147_PUBLIC[c[0]][f[0]],match=/^building([1-4])(address|phone)$/.exec(f[0]);if(match){var building=(COURTS152_BUILDINGS[c[0]]||[])[Number(match[1])-1];original=building&&building[match[2]];if(building&&match[2]==='phone'&&building.legacy&&p[building.legacy])original=p[building.legacy];}if(val&&val!==original)p[f[0]]=val;else delete p[f[0]];});var old=S.courtProfiles||{},next=Object.assign({},old);if(Object.keys(p).length)next[c[0]]=p;else delete next[c[0]];var state=S,key=SESSION_KEY,button=page.querySelector('[data-act="courts146-save"]');COURTS146_PENDING=true;if(button)button.disabled=true;S.courtProfiles=next;try{var ok=await flushSave();if(S!==state||SESSION_KEY!==key||!unlocked)return false;if(!ok){S.courtProfiles=old;mem=clone(S);await flushSave();if(unlocked&&S===state)toast('Не удалось сохранить сведения. Повторите действие.');return false;}if($('#sheet .courts73-page')===page){var y=Number(page.dataset.returnScroll)||0,snapshot=page._nav6139Parent;courts73Open(route);if(!nav6139RestoreCourt(snapshot))$('#sheet').scrollTop=y;}toast('Сведения суда сохранены');return true;}finally{COURTS146_PENDING=false;if(button&&button.isConnected)button.disabled=false;}}
+async function courts146Save(route){if(COURTS146_PENDING||COURTS143_PENDING||!unlocked||!SESSION_KEY||SETTINGS60_LOCK_PENDING)return false;var c=courts146Court(route),page=$('#sheet .courts73-page');if(!c||!page||page.dataset.detailMode!=='edit'||page.dataset.route!==route)return false;var p=Object.assign({},courts146Profile(c[0]));COURTS146_FIELDS.forEach(function(f){var el=$('#court146-'+f[0]);if(!el)return;var val=el.value.trim().slice(0,f[2]);var original=COURTS147_PUBLIC[c[0]]&&COURTS147_PUBLIC[c[0]][f[0]],match=/^building([1-4])(address|phone)$/.exec(f[0]);if(match){var building=(COURTS152_BUILDINGS[c[0]]||[])[Number(match[1])-1];original=building&&building[match[2]];if(building&&match[2]==='phone'&&building.legacy&&p[building.legacy])original=p[building.legacy];}if(val&&val!==original)p[f[0]]=val;else delete p[f[0]];});var old=S.courtProfiles||{},next=Object.assign({},old);if(Object.keys(p).length)next[c[0]]=p;else delete next[c[0]];var state=S,key=SESSION_KEY,button=page.querySelector('[data-act="courts146-save"]');COURTS146_PENDING=true;if(button)button.disabled=true;S.courtProfiles=next;try{var ok=await flushSave();if(S!==state||SESSION_KEY!==key||!unlocked)return false;if(!ok){S.courtProfiles=old;audit6773Remember(S);await flushSave();if(unlocked&&S===state)toast('Не удалось сохранить сведения. Повторите действие.');return false;}if($('#sheet .courts73-page')===page){var y=Number(page.dataset.returnScroll)||0,snapshot=page._nav6139Parent;courts73Open(route);if(!nav6139RestoreCourt(snapshot))$('#sheet').scrollTop=y;}toast('Сведения суда сохранены');return true;}finally{COURTS146_PENDING=false;if(button&&button.isConnected)button.disabled=false;audit6774AfterBusy();}}
 async function courts146Copy(field){var page=$('#sheet .courts73-page'),c=page&&courts146Court(page.dataset.route);if(!c)return;var match=/^building([1-4])(address|email)$/.exec(field),text;if(match){var building=courts152Buildings(c)[Number(match[1])-1];text=building&&building[match[2]];}else if(['address','email'].indexOf(field)>=0){text=courts147DisplayProfile(c[0])[field];}else return;if(!text)return;try{await navigator.clipboard.writeText(text);toast('Скопировано');}catch(e){toast('Не удалось скопировать. Выделите текст вручную.');}}
 var COURTS146_RETURN=null;
 function courts146Action(kind,id){var page=$('#sheet.open .courts73-page'),route=page&&page.dataset.route,c=route&&courts146Court(route),mode=courts62Mode(route);if(!c||!unlocked||kind!=='matter'||!mode)return;var m=matter(id);if(!m||!courts62Matters(c,mode).some(function(x){return sameRecordId(x.id,m.id);}))return;var back={state:S,route:route,scroll:$('#sheet').scrollTop,kind:kind,mid:m.id,parentSnapshot:page._court62ParentSnapshot,listState:courts64State(page),snapshot:nav6139CourtSnapshot(page)};closeSheet();openMatter(m.id);COURTS146_RETURN=back;}
@@ -6239,7 +6298,7 @@ async function courts73Toggle(route,removeOnly){
    var ok=await flushSave();
    if(S!==state||SESSION_KEY!==key||!unlocked)return false;
    if(!ok){
-     S.savedCourts=before;mem=clone(S);
+     S.savedCourts=before;
      // A concurrent full-state snapshot could contain the tentative list.
      // Queue a corrected snapshot after it, without rolling back other edits.
      await flushSave();
@@ -6258,7 +6317,7 @@ async function courts73Toggle(route,removeOnly){
    toast(adding?'Суд сохранён в «Мои суды»':'Суд удалён из «Мои суды»');return true;
  }finally{
    COURTS143_PENDING=false;
-   if(button&&button.isConnected){button.disabled=false;button.removeAttribute('aria-busy');}
+   if(button&&button.isConnected){button.disabled=false;button.removeAttribute('aria-busy');}audit6774AfterBusy();
  }
 }
 document.addEventListener('input',function(e){if(e.target.id==='courts141-search'&&!COURTS143_PENDING){var cards=$('#courts141-cards');if(cards)cards.innerHTML=courts141Cards(e.target.value);}});
@@ -6418,7 +6477,7 @@ function settings67DismissDialog(noFocus){
     (root._vaultInert||[]).forEach(function(el){el.removeAttribute('inert');});
     var input=root.querySelector('#vault6110-pass');if(input){input.blur();input.value='';}
     var resolve=root._vaultResolve,result=root._vaultResult;root._vaultResolve=null;root._vaultResult=null;root.remove();
-    if(!noFocus&&focusTarget&&focusTarget.isConnected&&focusTarget.tagName!=='INPUT'&&typeof focusTarget.focus==='function')focusTarget.focus({preventScroll:true});
+    try{if(!noFocus&&focusTarget&&focusTarget.isConnected&&focusTarget.tagName!=='INPUT'&&typeof focusTarget.focus==='function')focusTarget.focus({preventScroll:true});}catch(e){}
     if(resolve)resolve(result===undefined?null:result);return;
   }
   if(root.classList.contains('vault6108-pin-confirm')){
@@ -6526,6 +6585,9 @@ function row(i,t,s,act){
    ===================================================================== */
 var TAB_TRANSITION='';
 function render(){
+  if(!['today','tasks','matters','cal','more'].includes(S.ui.tab))S.ui.tab='today';
+  AUDIT6773_ROOT_DIRTY=false;AUDIT6773_CLOCK_SIG=meeting6117ClockSignature();
+  ['today','tasks','matters','cal','more'].forEach(function(k){if(k!==S.ui.tab){var inactive=$('#sc-'+k);if(inactive&&inactive.firstChild)inactive.textContent='';}});
   document.body.classList.toggle('matters-mockup', S.ui.tab==='matters');
   ['today','tasks','matters','cal','more'].forEach(function(k){
     $('#sc-'+k).classList.toggle('hide', S.ui.tab!==k); });
@@ -6743,7 +6805,32 @@ function calendarEntryDate(){
   return S.ui.tab==='cal' && window.AdvokatCalendar
     ? window.AdvokatCalendar.safeDate(S.ui.calSel,today()) : today();
 }
+var AUDIT6773_ROOT_DIRTY=false;
+var AUDIT6773_CLOCK_SIG=null;
+function audit6773ReleasePage(){
+  var p=$('#page');if(!p)return;
+  // Retire confidential print/text buffers whenever their owning page exits.
+  REPORT=null;TXT='';var printArea=$('#printarea');if(printArea)printArea.textContent='';
+  p._matterTab=null;
+  audit6775CancelLayout();
+  ['_dossierFooterObserver','_dossierNameResizeObserver'].forEach(function(k){if(p[k]){p[k].disconnect();p[k]=null;}});
+}
+function audit6773ReleaseSheet(){
+  var sh=$('#sheet');if(!sh)return;
+  if(FINISH_FOUNDATION_OBSERVER){FINISH_FOUNDATION_OBSERVER.disconnect();FINISH_FOUNDATION_OBSERVER=null;}
+  if(MATTER_EVENT_PAPER_OBSERVER){MATTER_EVENT_PAPER_OBSERVER.disconnect();MATTER_EVENT_PAPER_OBSERVER=null;}
+  if(sh._matterEventPaperScroll){sh.removeEventListener('scroll',sh._matterEventPaperScroll);sh._matterEventPaperScroll=null;}
+  var node=sh.firstElementChild;
+  clearTimeout(sh._auditReleaseTimer);sh._auditReleaseTimer=setTimeout(function(){sh._auditReleaseTimer=null;if(!sh.classList.contains('open')&&sh.firstElementChild===node)sh.textContent='';},420);
+}
+function audit6773RenderRootIfNeeded(){
+  if(!AUDIT6773_ROOT_DIRTY||!event6772Visible()||$('#page').classList.contains('open'))return;
+  renderPreservingCalendarPosition();
+}
 function renderPreservingCalendarPosition(){
+  AUDIT6773_CLOCK_SIG=meeting6117ClockSignature();
+  if($('#page').classList.contains('open')){AUDIT6773_ROOT_DIRTY=true;return;}
+  AUDIT6773_ROOT_DIRTY=false;
   // The same preservation rule applies to every root list, not just Calendar.
   var tab=S.ui.tab,screen=$('#sc-'+tab),scroll=screen?screen.scrollTop:0;
   render();
@@ -7502,12 +7589,8 @@ function saveMatterPosition(id){
   var changed=MATTER_POSITION_FIELDS.filter(function(f){return prior[f[0]]!==next[f[0]];});
   if(!changed.length){closeSheet();toast('Изменений нет');return;}
   next.updatedAt=new Date().toISOString();
-  m.position=next;
-  var description=changed.map(function(f){return f[1].toLowerCase();}).join(', ');
-  addJournal(id,!matterPositionHasContent(prior)?'Сформирована позиция по делу ('+description+')':
-    (!matterPositionHasContent(next)?'Позиция по делу очищена ('+description+')':'Изменена позиция по делу ('+description+')'),today(),'system',true);
-  save();closeSheet();if($('#page').classList.contains('open')&&sameRecordId($('#page')._mid,id))openMatter(id);
-  render();toast('Позиция сохранена');
+  var description=changed.map(function(f){return f[1].toLowerCase();}).join(', '),parent=nav6138DossierContext();
+  return event6772Commit(function(){m.position=next;addJournal(id,!matterPositionHasContent(prior)?'Сформирована позиция по делу ('+description+')':(!matterPositionHasContent(next)?'Позиция по делу очищена ('+description+')':'Изменена позиция по делу ('+description+')'),today(),'system',true);},function(){closeSheet();renderPreservingCalendarPosition();if(parent)nav6138RestoreDossier(parent);toast('Позиция сохранена');});
 }
 function matterJournalRow(j){
   // Only notes entered by the advocate can be removed. Auto-generated
@@ -8694,11 +8777,24 @@ function dossierFooterAlignToPaper(){
     buttons.dataset.dossierFooterShift=String(shift);
   }
 }
-function dossierFooterAlignSoon(){
-  requestAnimationFrame(function(){requestAnimationFrame(function(){
-    requestAnimationFrame(dossierFooterAlignToPaper);
-  });});
+var AUDIT6775_LAYOUT_EPOCH=0,AUDIT6775_LAYOUT_JOBS={};
+function audit6775CancelLayout(){
+  AUDIT6775_LAYOUT_EPOCH++;
+  Object.keys(AUDIT6775_LAYOUT_JOBS).forEach(function(k){cancelAnimationFrame(AUDIT6775_LAYOUT_JOBS[k]);});
+  AUDIT6775_LAYOUT_JOBS={};
 }
+function audit6775Layout(name,frames,fn){
+  var p=$('#page');if(!p||!p.classList.contains('open')||!p.classList.contains('dossier-page')||!unlocked||document.hidden||AUDIT6775_LAYOUT_JOBS[name]!=null)return;
+  var epoch=AUDIT6775_LAYOUT_EPOCH;
+  function next(){
+    if(epoch!==AUDIT6775_LAYOUT_EPOCH)return;
+    if(!unlocked||document.hidden||!p.classList.contains('open')||!p.classList.contains('dossier-page')){delete AUDIT6775_LAYOUT_JOBS[name];return;}
+    if(--frames>0){AUDIT6775_LAYOUT_JOBS[name]=requestAnimationFrame(next);return;}
+    delete AUDIT6775_LAYOUT_JOBS[name];fn();
+  }
+  AUDIT6775_LAYOUT_JOBS[name]=requestAnimationFrame(next);
+}
+function dossierFooterAlignSoon(){audit6775Layout('footer',3,dossierFooterAlignToPaper);}
 function dossierFooterObservePaper(){
   var page=document.getElementById('page');
   if(!page)return;
@@ -8740,7 +8836,7 @@ function dossierEventsFitToContent(){
   dossierFooterAlignToPaper();
 }
 function dossierEventsFitSoon(){
-  requestAnimationFrame(function(){requestAnimationFrame(dossierEventsFitToContent);});
+  audit6775Layout('events',2,dossierEventsFitToContent);
 }
 window.addEventListener('resize',function(){
   var page=document.getElementById('page');
@@ -8782,7 +8878,7 @@ function dossierTasksFitToContent(){
   dossierFooterAlignToPaper();
 }
 function dossierTasksFitSoon(){
-  requestAnimationFrame(function(){requestAnimationFrame(dossierTasksFitToContent);});
+  audit6775Layout('tasks',2,dossierTasksFitToContent);
 }
 window.addEventListener('resize',function(){
   var page=document.getElementById('page');
@@ -10078,12 +10174,12 @@ async function saveMatter(){
   if(SESSION_KEY!==key||S!==state||!unlocked)return;
   // No UI work while iOS is suspending or presenting the lock screen.
   if(MED===editor)MED.id=savedId;
-  if(document.hidden||VAULT_LOCK_AFTER||SETTINGS60_LOCK_PENDING){MED=null;return;}
+  if(!event6772Visible()){MED=null;return;}
   closeSheet();MED=null;
   // Let the editor's exit animation and keyboard dismissal finish before allocating
   // a new tree of complex folder SVGs. Never keep two full copies of that tree.
   await new Promise(function(resolve){setTimeout(resolve,400);});
-  if(SESSION_KEY!==key||S!==state||!unlocked||document.hidden||VAULT_LOCK_AFTER||SETTINGS60_LOCK_PENDING)return;
+  if(SESSION_KEY!==key||S!==state||!event6772Visible())return;
   var sh=$('#sheet');if(sh&&!sh.classList.contains('open'))sh.textContent='';
   if(S.ui.tab==='matters'&&!parent){
     var screen=$('#sc-matters'),scroll=screen?screen.scrollTop:0;
@@ -11288,9 +11384,7 @@ function tpl656Apply(i,confirmed){var ctx=tpl656State(),page=$('#sheet .tpl656-p
  if(d.mid&&!tpl6103MatterAllowed(matter(d.mid),tpl6103CaseType(ctx,i))){toast('Выберите действующее дело подходящей категории');return;}
  var resolved=tpl663Resolved(t,d);if(!resolved){toast('Выберите основание обращения');return;}var out=tpl661Records(t,d,S.tasks);if(!out.rows.length){tpl661Refresh(page,ctx);toast('Такие записи уже есть в работе');return;}
  if(!confirmed){tpl689Confirm(i,d,resolved,out);return;}
- S.tasks.unshift.apply(S.tasks,out.rows);if(d.mid)out.rows.forEach(function(t){addJournal(d.mid,'Добавлена задача: '+t.title,today(),'task',true);});
- var ret=$('#page'),target=ret&&ret.classList.contains('open')&&ret._mid?{mid:ret._mid,tab:ret._matterTab||'general',scroll:ret.scrollTop}:null;
- save();closeSheet();renderPreservingCalendarPosition();if(target&&matter(target.mid)){openMatter(target.mid,target.tab);$('#page').scrollTop=target.scroll;}toast('Добавлено задач: '+out.rows.length);schedule();
+ var target=nav6138DossierContext();return event6772Commit(function(){S.tasks.unshift.apply(S.tasks,out.rows);if(d.mid)out.rows.forEach(function(t){addJournal(d.mid,'Добавлена задача: '+t.title,today(),'task',true);});},function(){closeSheet();renderPreservingCalendarPosition();if(target)nav6138RestoreDossier(target);toast('Добавлено задач: '+out.rows.length);schedule();});
 }
 /* 6.93 — refined premium template confirmation; shares the existing modal lifecycle and Back handling. */
 function tpl689Confirm(i,d,t,out){
@@ -11841,7 +11935,7 @@ function openBackupReadableReport(returnToSettings){
   REPORT.backupFromSettings=!!returnToSettings;
   // Trigger the iOS/system print sheet without opening a separate Safari tab.
   // If a browser suppresses automatic printing, the report's print button remains available.
-  setTimeout(function(){ try{ doPrint(); }catch(e){} }, 220);
+  var report=REPORT;setTimeout(function(){if(unlocked&&!document.hidden&&REPORT===report&&$('#page').classList.contains('open')&&$('#page')._navType==='report'){try{doPrint();}catch(e){}}},220);
 }
 /* V61: the legacy duplicate sheetBackup() was removed. */
 
@@ -11964,7 +12058,7 @@ async function vaultReplaceState(data){
   await decryptObj(rollback,SESSION_KEY);await decryptObj(payload,SESSION_KEY);
   var committed=await vaultCommit(payload,META,VAULT_REV,rollback);
   NAV_TABS=[];NAV6138_SEARCH=null;NAV6138_QUICK=null;
-  vaultAdoptCommit(committed);S=next;mem=clone(next);PERSIST_ERROR_NOTIFIED=false;
+  vaultAdoptCommit(committed);S=next;audit6773Remember(next);PERSIST_ERROR_NOTIFIED=false;
 }
 async function restoreBackupObject(obj,password){
   vaultBegin();
@@ -11999,9 +12093,8 @@ var REPORT = null;
 function printHTML(title,sub,rows,foot,text){
   var body = '<div class="ph"><h1>'+esc(title)+'</h1><div>'+esc(sub)+'</div></div>'+rows+
     '<div class="ft">'+esc(foot||('Сформировано '+fmtD(today(),true)+(S.settings.name?' · '+S.settings.name:'')))+'</div>';
-  $('#printarea').innerHTML = body;
   var back = $('#page').classList.contains('open') ? $('#page')._mid : '';
-  REPORT = {title:title,text:text||'',back:back,backContext:nav6138DossierContext()};
+  var report = {title:title,back:back,backContext:nav6138DossierContext()};
   openPage('<div class="shhead"><button class="iconbtn" data-act="rep-back">'+ico('left')+'</button>'+
     '<div style="flex:1"></div>'+
     '<button class="iconbtn" data-act="rep-share">'+ico('share')+'</button>'+
@@ -12010,6 +12103,7 @@ function printHTML(title,sub,rows,foot,text){
     '<button class="btn" data-act="rep-print" style="margin-top:16px">Печать / сохранить в PDF</button>'+
     '<button class="btn ghost" data-act="rep-share" style="margin-top:8px">Поделиться текстом</button>'+
     '<div style="height:24px"></div>');
+  $('#printarea').innerHTML=body;REPORT=report;
   $('#page')._navType='report';
 }
 function doPrint(){
@@ -12120,7 +12214,6 @@ function dl(name,text,type,preparedOnly){
 /* запасной путь для iPhone в режиме приложения: показать текст и дать скопировать */
 var TXT = '';
 function showText(name,text){
-  TXT = text;
   openPage('<div class="shhead"><button class="iconbtn" data-act="close">'+ico('left')+'</button>'+
     '<h2 style="flex:1;font-size:17px">'+esc(name)+'</h2>'+
     '<button class="iconbtn" data-act="txt-copy">'+ico('doc')+'</button></div>'+
@@ -12129,21 +12222,28 @@ function showText(name,text){
     'border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--txt)">'+esc(text)+'</textarea>'+
     '<button class="btn" data-act="txt-copy" style="margin-top:12px">Скопировать</button>'+
     '<button class="btn ghost" data-act="txt-share" style="margin-top:8px">Поделиться</button><div style="height:24px"></div>');
-  $('#page')._navType='text';
+  TXT=text;$('#page')._navType='text';
 }
+function audit6776ExportAllowed(session,state){return !!(session&&session===SESSION_KEY&&state===S&&unlocked&&!document.hidden&&!SETTINGS60_LOCK_PENDING&&!VAULT_LOCK_AFTER&&!VAULT_UNSAVED_LOCK&&!document.body.classList.contains('vault6107-covered'));}
 function shareOrCopy(title,text){
-  if(navigator.share){ navigator.share({title:title,text:text}).catch(function(){ copyText(text); }); }
-  else copyText(text);
+  var session=SESSION_KEY,state=S;if(!audit6776ExportAllowed(session,state))return;
+  if(navigator.share){
+    // Cancellation must never silently copy confidential text to the clipboard.
+    try{Promise.resolve(navigator.share({title:title,text:text})).catch(function(e){if(e&&(e.name==='AbortError'||e.name==='NotAllowedError'))return;if(audit6776ExportAllowed(session,state))copyText(text);});}
+    catch(e){if(!(e&&(e.name==='AbortError'||e.name==='NotAllowedError'))&&audit6776ExportAllowed(session,state))copyText(text);}
+  }else copyText(text);
 }
 function copyText(text){
-  if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(text).then(function(){ toast('Скопировано в буфер обмена'); },
-      function(){ legacyCopy(text); });
-  } else legacyCopy(text);
+  var session=SESSION_KEY,state=S;if(!audit6776ExportAllowed(session,state))return;
+  function fallback(){if(audit6776ExportAllowed(session,state))legacyCopy(text);}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    try{Promise.resolve(navigator.clipboard.writeText(text)).then(function(){if(audit6776ExportAllowed(session,state))toast('Скопировано в буфер обмена');},fallback);}
+    catch(e){fallback();}
+  }else fallback();
 }
 function legacyCopy(text){
   var ta = $('#txt-area');
-  if(!ta){ showText('Текст',text); return; }
+  if(!ta||ta.value!==String(text)){ showText('Текст',text); return; }
   ta.focus(); ta.setSelectionRange(0,ta.value.length);
   try{ document.execCommand('copy'); toast('Скопировано'); }catch(e){ toast('Выделите текст и скопируйте вручную'); }
 }
@@ -12211,11 +12311,7 @@ function profileSave(){
   if(!nameField||!phoneField||!emailField)return;
   var email=emailField.value.trim();
   if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast('Проверьте адрес электронной почты');emailField.focus();return;}
-  S.settings.name=nameField.value.trim();
-  S.settings.profileStatus='Адвокат';
-  S.settings.profilePhone=phoneField.value.trim();
-  S.settings.profileEmail=email;
-  save();closeSheet();render();toast('Профиль сохранён');
+  var name=nameField.value.trim(),phone=phoneField.value.trim();return event6772Commit(function(){S.settings.name=name;S.settings.profileStatus='Адвокат';S.settings.profilePhone=phone;S.settings.profileEmail=email;},function(){closeSheet();renderPreservingCalendarPosition();toast('Профиль сохранён');});
 }
 /* v6499: premium PIN configuration screen. Only UI is changed;
    PBKDF2/AES-GCM storage and PIN unlock remain untouched. */
@@ -12350,54 +12446,45 @@ var timers = [];
 function schedule(){
   timers.forEach(clearTimeout); timers = [];
   if(!unlocked||SETTINGS60_LOCK_PENDING||VAULT_UNSAVED_LOCK||!S.settings.notify || !('Notification' in window) || Notification.permission!=='granted') return;
-  var now = new Date();
+  var now = new Date(),notificationKey=SESSION_KEY;
   S.tasks.filter(function(t){ return !t.isDemoScenario1165 && matterTaskVisible(t) && isActiveRecord(t) && t.due===today() && t.time; }).forEach(function(t){
     var at = new Date(today()+'T'+t.time+':00'); var lead = t.kind==='hearing' ? 60 : 10;
     var when = at.getTime() - lead*60010 - now.getTime();
     if(when>0 && when<86400000){
       timers.push(setTimeout(function(){
-        if(!unlocked||SETTINGS60_LOCK_PENDING||VAULT_UNSAVED_LOCK)return;
+        function stillValid(){return unlocked&&SESSION_KEY===notificationKey&&!SETTINGS60_LOCK_PENDING&&!VAULT_UNSAVED_LOCK&&S.settings.notify&&S.tasks.indexOf(t)>=0&&isActiveRecord(t)&&matterTaskVisible(t)&&t.due===today()&&new Date(today()+'T'+t.time+':00').getTime()===at.getTime();}
+        if(!stillValid())return;
         var title = S.settings.hideNotificationDetails?'Ежедневник адвоката':(KIND[t.kind]||{n:'Событие'}).n+' через '+lead+' мин';
         var opts = { body:S.settings.hideNotificationDetails?'Событие в «Ежедневнике адвоката»':t.title+(t.place?' · '+t.place:''), icon:'premium-icon-192.png', badge:'premium-icon-192.png', tag:'adv-'+t.id };
         if(navigator.serviceWorker && navigator.serviceWorker.ready){
           navigator.serviceWorker.ready.then(function(reg){
-            if(!unlocked||SETTINGS60_LOCK_PENDING||VAULT_UNSAVED_LOCK)return;
+            if(!stillValid())return;
             if(reg.showNotification) return reg.showNotification(title, opts);
             try{ new Notification(title, opts); }catch(e){}
-          }).catch(function(){if(!unlocked||SETTINGS60_LOCK_PENDING||VAULT_UNSAVED_LOCK)return;try{ new Notification(title, opts); }catch(e){} });
+          }).catch(function(){if(!stillValid())return;try{ new Notification(title, opts); }catch(e){} });
         } else { try{ new Notification(title, opts); }catch(e){} }
       }, when));
     }
   });
 }
 var NOTIFY_TOGGLE_BUSY=false;
-function toggleNotify(){
-  if(NOTIFY_TOGGLE_BUSY) return;
-  if(S.settings.notify){
-    S.settings.notify=false;
-    save();
-    schedule(); // clears any already scheduled local timers immediately
-    render();
-    if($('#sheet').classList.contains('open')) sheetNotify();
-    toast('Напоминания выключены');
-    return;
-  }
-  if(!('Notification' in window)){ toast('Устройство не поддерживает уведомления'); return; }
+async function toggleNotify(){
+  if(NOTIFY_TOGGLE_BUSY||!navigation6137Allowed())return;
+  if(!S.settings.notify&&!('Notification' in window)){toast('Устройство не поддерживает уведомления');return;}
+  var state=S,key=SESSION_KEY,old=!!S.settings.notify,allowed=false;
   NOTIFY_TOGGLE_BUSY=true;
-  Promise.resolve(Notification.requestPermission()).then(function(p){
-    S.settings.notify=(p==='granted');
-    save();
+  try{
+    if(!old)allowed=(await Notification.requestPermission())==='granted';
+    if(!unlocked||S!==state||SESSION_KEY!==key)return;
+    S.settings.notify=allowed;
+    if(!(await persistNow())){S.settings.notify=old;throw new Error('Не удалось сохранить настройки уведомлений');}
     schedule();
-    render();
-    if($('#sheet').classList.contains('open')) sheetNotify();
-    toast(p==='granted'?'Напоминания включены':'Разрешение не выдано');
-  }).catch(function(){
-    S.settings.notify=false;
-    save();
-    schedule();
-    if($('#sheet').classList.contains('open')) sheetNotify();
-    toast('Не удалось изменить разрешение уведомлений');
-  }).finally(function(){ NOTIFY_TOGGLE_BUSY=false; });
+    if(event6772Visible()){
+      render();if($('#sheet').classList.contains('open'))sheetNotify();
+      toast(old?'Напоминания выключены':allowed?'Напоминания включены':'Разрешение не выдано');
+    }
+  }catch(e){if(event6772Visible())toast(e.message||'Не удалось изменить разрешение уведомлений');}
+  finally{NOTIFY_TOGGLE_BUSY=false;audit6774AfterBusy();}
 }
 
 /* =====================================================================
@@ -12475,7 +12562,7 @@ async function vaultBioUnlock(){
     // A cancelled prompt, PIN input, hidden screen or changed lock must never
     // publish decrypted data even if the system delivers a late assertion.
     if(BIO_REQUEST!==request||document.hidden||unlocked||VAULT_PIN_BUSY||VAULT_UNSAVED_LOCK||SETTINGS60_LOCK_PENDING||VAULT_BUSY||!$('#lock').classList.contains('on'))return false;
-    vaultAdoptCommit(payload);META=meta;SESSION_KEY=key;S=next;mem=clone(next);unlocked=true;putMeta();
+    vaultAdoptCommit(payload);META=meta;SESSION_KEY=key;S=next;audit6773Remember(next);unlocked=true;putMeta();
     vault6110PinReset();vaultBioCancel();hiddenAt=0;vaultUncover();
     try{afterUnlock();}catch(e){console.error('UI refresh after biometric unlock failed',e);refreshFixedChrome();}
     return true;
@@ -12565,7 +12652,7 @@ async function vaultBioCommitMeta(next,immediate){
   if(!(await flushSave()))throw new Error('Не удалось сохранить текущую базу');
   var snapshot=clone(S);if(immediate){snapshot.settings.lockOnReturn=true;snapshot.settings.autoLockMinutes=0;}
   var payload=await encryptObj(snapshot,SESSION_KEY),committed=await vaultCommit(payload,next,VAULT_REV);
-  vaultAdoptCommit(committed);META=next;if(immediate)S=snapshot;mem=snapshot;putMeta();
+  vaultAdoptCommit(committed);META=next;if(immediate)S=snapshot;audit6773Remember(snapshot);putMeta();
 }
 async function vaultBioFinish(){
   var p=BIO_SETUP;if(!vaultBioSetupValid(p)||!p.record){if(unlocked&&!document.hidden){sheetVaultBio();vaultBioStatus('Настройка прервана. Повторите ввод PIN.');}return;}var begun=false;
@@ -12631,7 +12718,7 @@ function pinPress(n){
       pinBuf='';paintDots();
       if(ok)vault6110PinReset();else vault6110PinFailure();
       if(ok&&document.hidden){settings60LockVault('Введите PIN для продолжения');return;}
-      if(ok){vaultUncover();if(hadUnsaved){SETTINGS60_LAST_ACTIVITY=Date.now();schedule();toast('Изменения ещё не сохранены. Создайте резервную копию.');}else afterUnlock();}
+      if(ok){vaultUncover();try{if(hadUnsaved){SETTINGS60_LAST_ACTIVITY=Date.now();schedule();toast('Изменения ещё не сохранены. Создайте резервную копию.');}else afterUnlock();}catch(e){console.error('UI refresh after PIN unlock failed',e&&e.name||'Error');refreshFixedChrome();toast('Данные открыты. Откройте нужный раздел повторно.');}}
       else{$('#lock-dots').classList.add('shake');$('#lock-msg').textContent='Неверный PIN или база недоступна';vib([40,60,40]);setTimeout(function(){$('#lock-dots').classList.remove('shake');},420);}
     }).finally(function(){VAULT_PIN_BUSY=false;$('#lock').removeAttribute('aria-busy');lock6110Refresh();});
   }
@@ -12641,6 +12728,7 @@ function pinPress(n){
    ПЕРВЫЙ ЗАПУСК / ПРИМЕРЫ / ПОЛНАЯ ОЧИСТКА
    ===================================================================== */
 function showIntro(){
+  if(!navigation6137Allowed()||$('#sheet').classList.contains('open')||$('#page').classList.contains('open'))return;
   openSheet('<h2>Ежедневник адвоката 3.1</h2><p class="sh-sub">Локальный рабочий кабинет для дел, заседаний, сроков и задач.</p>'+iphoneInstallHint()+
   '<div class="card pad0">'+
     infoRow('sun','Сегодня','Критичные сроки, ближайшее заседание и план дня')+
@@ -12840,7 +12928,7 @@ var SWIPE_CLICK_BLOCK_UNTIL=0;
    Do not intercept the browser's file picker/download or PIN keypad. */
 function nav6141ActionAllowed(el){
   if(!el||!el.isConnected||el.closest('[inert], [disabled], [aria-disabled="true"]'))return false;
-  if(!unlocked||document.hidden||VAULT_UNSAVED_LOCK||VAULT_LOCK_AFTER||$('#lock').classList.contains('on'))return false;
+  if(!unlocked||document.hidden||AUDIT6774_RESUME_PENDING||VAULT_UNSAVED_LOCK||VAULT_LOCK_AFTER||document.body.classList.contains('vault6107-covered')||$('#lock').classList.contains('on'))return false;
   if(VAULT_BUSY||SETTINGS60_LOCK_PENDING||vaultOtherBusy()){
     var dialog=$('#settings67-dialog');
     return !!(VAULT_BUSY&&!SETTINGS60_LOCK_PENDING&&dialog&&dialog.classList.contains('vault6110-backup-dialog')&&typeof dialog._vaultResolve==='function'&&dialog.contains(el));
@@ -12979,7 +13067,7 @@ document.addEventListener('click', function(ev){
     case 'list-matter-clear': clearPremiumMatterChoice();break;
     case 'list-close': closePremiumListPicker();break;
     case 'journal-open': if(searchOrigin&&v){var jr=S.journal.find(function(x){return sameRecordId(x.id,v);});if(jr)dossierJournalViewRecord(v,jr.mid);}else if(matter(id)){closeSheet();openMatter(id,'journal');}break;
-    case 'reschedule': {var ov=S.tasks.filter(function(t){return matterTaskVisible(t)&&!t.done&&t.kind==='task'&&t.due&&dd(t.due)<0;});if(!ov.length)break;if(confirm('Перенести '+ov.length+' просроченных задач на сегодня?')){ov.forEach(function(t){t.due=today();});save();render();toast('Перенесено задач: '+ov.length);}break;}
+    case 'reschedule': {var ov=S.tasks.filter(function(t){return matterTaskVisible(t)&&!t.done&&t.kind==='task'&&t.due&&dd(t.due)<0;});if(!ov.length)break;if(confirm('Перенести '+ov.length+' просроченных задач на сегодня?')){event6772Commit(function(){ov.forEach(function(t){var prior=clone(t);t.due=today();if(t.mid)addJournal(t.mid,event6772TransferLabel(prior,t),today(),'task',true);});},function(){renderPreservingCalendarPosition();toast('Перенесено задач: '+ov.length);schedule();});}break;}
     case 'f-late': go('tasks');S.ui.taskSeg='open';S.ui.taskChip='late';S.ui.taskType='';save();renderTasks();break;
     case 'f-today': go('tasks');S.ui.taskSeg='open';S.ui.taskChip='today';S.ui.taskType='';save();renderTasks();break;
     case 'f-hear': go('tasks');S.ui.taskSeg='open';S.ui.taskChip='';S.ui.taskType='hearing';save();renderTasks();break;
@@ -13237,34 +13325,33 @@ document.addEventListener('click', function(ev){
       if(!jt){toast('Введите запись');break;}
       var jd=$('#j-date')&&$('#j-date').value||today();
       if(!stageISODateValid(jd)){toast('Укажите корректную дату записи');break;}
-      addJournal(jm,jt,jd,'note',true);
+      var parent=nav6138DossierContext();
+      event6772Commit(function(){addJournal(jm,jt,jd,'note',true);},function(){
       // A newly authored note must be visible after saving, even when the
       // previous filter showed only automatic records or an older period.
       // Reset presentation only; all journal data remain intact.
       if(dossierJournalFilterActive(jm))delete DOSSIER_JOURNAL_FILTERS[String(jm)];
-      var parent=nav6138DossierContext();
-      save();closeSheet();renderPreservingCalendarPosition();
+      closeSheet();renderPreservingCalendarPosition();
       if(parent&&sameRecordId(parent.mid,jm)){if(parent.tab==='journal')dossierJournalRefresh(jm);else nav6138RestoreDossier(parent);}
-      toast('Запись добавлена');break;
+      toast('Запись добавлена');});break;
     }
     case 'journal-del': {
       var toDelete=S.journal.find(function(j){return sameRecordId(j.id,id);});
       if(!toDelete||!dossierJournalIsManual(toDelete)||(matter(toDelete.mid)||{}).archived){
         toast('Автоматическая история и записи архива не удаляются');break;
       }
-      S.journal=S.journal.filter(function(j){return !sameRecordId(j.id,id);});
-      save();
+      event6772Commit(function(){S.journal=S.journal.filter(function(j){return !sameRecordId(j.id,id);});},function(){
       var journalPage=$('#page');
       if(journalPage.classList.contains('open')&&sameRecordId(journalPage._mid,toDelete.mid)){
         if(journalPage._matterTab==='journal')dossierJournalRefresh(toDelete.mid);
         else openMatter(toDelete.mid,journalPage._matterTab);
       }
-      render();toast('Запись удалена');break;
+      renderPreservingCalendarPosition();toast('Запись удалена');});break;
     }
     case 'pt-new': closeSheet();sheetParticipation('');break;
     case 'participation-log': sheetParticipationLog();break;
-    case 'pt-save': {var pm=$('#pt-mid').value,pd=$('#pt-date').value||today();if(!pm){toast('Выберите дело');break;}var dup=S.participation.some(function(e){return e.mid===pm&&e.date===pd;});if(dup){toast('По этому делу день участия на эту дату уже учтён');break;}var rec={id:uid(),mid:pm,date:pd,kind:$('#pt-kind').value||'other',place:$('#pt-place').value.trim(),desc:$('#pt-desc').value.trim(),rate:+$('#pt-rate').value||0,created:new Date().toISOString()};S.participation.unshift(rec);addJournal(pm,'День участия: '+(PART_KINDS[rec.kind]||'участие')+(rec.place?' · '+rec.place:''),pd,'participation',true);save();closeSheet();if($('#page').classList.contains('open'))openMatter(pm);render();toast('Учтён 1 день участия');break;}
-    case 'part-del': {var pe=S.participation.filter(function(e){return e.id===id;})[0];S.participation=S.participation.filter(function(e){return e.id!==id;});save();if($('#page').classList.contains('open'))openMatter($('#page')._mid);else sheetParticipationLog();render();toast('День участия удалён');break;}
+    case 'pt-save': {var pm=$('#pt-mid').value,pd=$('#pt-date').value||today();if(!pm||!matter(pm)||matter(pm).archived){toast('Выберите действующее дело');break;}if(!stageISODateValid(pd)){toast('Укажите корректную дату');break;}var dup=S.participation.some(function(e){return e.mid===pm&&e.date===pd;});if(dup){toast('По этому делу день участия на эту дату уже учтён');break;}var rec={id:uid(),mid:pm,date:pd,kind:$('#pt-kind').value||'other',place:$('#pt-place').value.trim(),desc:$('#pt-desc').value.trim(),rate:+$('#pt-rate').value||0,created:new Date().toISOString()};var context=nav6138DossierContext();event6772Commit(function(){S.participation.unshift(rec);addJournal(pm,'День участия: '+(PART_KINDS[rec.kind]||'участие')+(rec.place?' · '+rec.place:''),pd,'participation',true);},function(){closeSheet();renderPreservingCalendarPosition();if(context)nav6138RestoreDossier(context);toast('Учтён 1 день участия');});break;}
+    case 'part-del': {var pe=S.participation.filter(function(e){return e.id===id;})[0];if(!pe||!matter(pe.mid)||matter(pe.mid).archived){toast('Запись недоступна для изменения');break;}var context=nav6138DossierContext();event6772Commit(function(){S.participation=S.participation.filter(function(e){return e.id!==id;});},function(){if(context)nav6138RestoreDossier(context);else sheetParticipationLog();renderPreservingCalendarPosition();toast('День участия удалён');});break;}
 
     /* calendar */
     case 'cday': {
@@ -13592,19 +13679,26 @@ document.addEventListener('keydown',function(e){
   if(!$('#lock').classList.contains('on')||$('#lock-pad').style.display==='none'||e.ctrlKey||e.metaKey||e.altKey)return;
   if(/^\d$/.test(e.key)||e.key==='Backspace'||e.key==='Delete'){e.preventDefault();if(!e.repeat)pinPress(/^\d$/.test(e.key)?e.key:'del');}
 });
+var AUDIT6776_IMPORT=null;
+function audit6776CancelImport(){var job=AUDIT6776_IMPORT;AUDIT6776_IMPORT=null;if(job&&job.reader&&job.reader.readyState===1){try{job.reader.abort();}catch(e){}}}
+function audit6776ImportCurrent(job){return AUDIT6776_IMPORT===job&&audit6776ExportAllowed(job.session,job.state)&&!VAULT_BUSY&&!vaultOtherBusy();}
 $('#file').onchange=function(e){
-  var f=e.target.files[0];if(!f)return;var r=new FileReader();
+  var f=e.target.files[0];if(!f)return;e.target.value='';
+  if(!audit6776ExportAllowed(SESSION_KEY,S)||VAULT_BUSY||vaultOtherBusy())return;
+  audit6776CancelImport();var r=new FileReader(),job={reader:r,session:SESSION_KEY,state:S};AUDIT6776_IMPORT=job;
   r.onload=async function(){
+    var pass='';
     try{
-      if(!unlocked||VAULT_BUSY||SETTINGS60_LOCK_PENDING||VAULT_UNSAVED_LOCK)throw new Error('Сначала разблокируйте приложение и повторите восстановление');
-      var obj=JSON.parse(r.result),pass='';
-      if(obj&&obj.encrypted){var session=SESSION_KEY;pass=await vault6110Dialog({title:'Пароль копии',desc:'Введите пароль, с которым был сохранён файл.',password:true,ok:'Проверить'});if(pass===null||!unlocked||SESSION_KEY!==session||document.hidden)return;}
+      if(!audit6776ImportCurrent(job))return;
+      var obj=JSON.parse(r.result);job.reader=null;
+      if(obj&&obj.encrypted){pass=await vault6110Dialog({title:'Пароль копии',desc:'Введите пароль, с которым был сохранён файл.',password:true,ok:'Проверить'});if(pass===null||!audit6776ImportCurrent(job))return;}
       await restoreBackupObject(obj,pass);
-    }catch(err){toast(err.message||'Не удалось восстановить базу');}
-    finally{pass='';e.target.value='';}
+    }catch(err){if(AUDIT6776_IMPORT===job&&audit6776ExportAllowed(job.session,job.state))toast(err.message||'Не удалось восстановить базу');}
+    finally{pass='';if(AUDIT6776_IMPORT===job)AUDIT6776_IMPORT=null;}
   };
-  r.onerror=function(){toast('Не удалось прочитать файл копии');e.target.value='';};
-  r.readAsText(f);
+  r.onerror=function(){if(AUDIT6776_IMPORT===job){AUDIT6776_IMPORT=null;if(audit6776ExportAllowed(job.session,job.state))toast('Не удалось прочитать файл копии');}};
+  r.onabort=function(){if(AUDIT6776_IMPORT===job)AUDIT6776_IMPORT=null;};
+  try{r.readAsText(f);}catch(err){if(AUDIT6776_IMPORT===job)AUDIT6776_IMPORT=null;toast('Не удалось прочитать файл копии');}
 };
 document.addEventListener('gesturestart',function(e){e.preventDefault();});
 
@@ -13628,7 +13722,7 @@ function backSwipeSurface(){
   if(pg&&pg.classList.contains('open'))return pg;
   return null;
 }
-function navigation6137Allowed(){return unlocked&&!VAULT_BUSY&&!SETTINGS60_LOCK_PENDING&&!VAULT_UNSAVED_LOCK&&!vaultOtherBusy();}
+function navigation6137Allowed(){return unlocked&&!document.hidden&&!AUDIT6774_RESUME_PENDING&&!VAULT_LOCK_AFTER&&!VAULT_BUSY&&!SETTINGS60_LOCK_PENDING&&!VAULT_UNSAVED_LOCK&&!vaultOtherBusy()&&!document.body.classList.contains('vault6107-covered');}
 function backSwipeReset(){EDGE_SWIPE.on=false;EDGE_SWIPE.moved=false;EDGE_SWIPE.surface=null;EDGE_SWIPE.routeNode=null;}
 function backSwipeTargetAllowed(target,surface,x){
   if(!target||!target.closest||!surface||!surface.contains(target))return false;
@@ -14045,7 +14139,11 @@ function updateDossierStatusMask(){document.body.classList.remove('dossier-statu
    BOOT
    ===================================================================== */
 var APP_STARTED=false,hiddenAt=0;
-function meeting6117ClockSignature(){return today()+'|'+S.tasks.filter(function(t){return matterTaskVisible(t)&&(hearingNeedsResult(t)||meetingOccurred(t));}).map(function(t){return t.id;}).sort().join('|');}
+function meeting6117ClockSignature(){
+  // One lookup table per scan, rather than a full case search for every task.
+  var archived=new Map();S.matters.forEach(function(m){var k=String(m.id==null?'':m.id);if(!archived.has(k))archived.set(k,!!m.archived);});
+  return today()+'|'+S.tasks.filter(function(t){return t&&(!t.mid||!archived.get(String(t.mid)))&&(hearingNeedsResult(t)||meetingOccurred(t));}).map(function(t){return t.id;}).sort().join('|');
+}
 function afterUnlock(){
   if(!unlocked)return;
   SETTINGS60_LAST_ACTIVITY=Date.now();
@@ -14080,10 +14178,10 @@ function afterUnlock(){
   else setTimeout(warmDossierAssets,900);
   if(!APP_STARTED){
     APP_STARTED=true;setInterval(schedule,15*60*1000);
-    var hearingSig=meeting6117ClockSignature();
-    setInterval(function(){if(!unlocked||document.hidden||VAULT_BUSY||SETTINGS60_LOCK_PENDING)return;var sig=meeting6117ClockSignature();if(sig!==hearingSig){
+    AUDIT6773_CLOCK_SIG=meeting6117ClockSignature();
+    setInterval(function(){if(!event6772Visible()||VAULT_BUSY||vaultOtherBusy())return;var sig=meeting6117ClockSignature();if(sig!==AUDIT6773_CLOCK_SIG){
       if($('#sheet').classList.contains('open'))return;
-      hearingSig=sig;var pg=$('#page'),ctx=pg&&pg.classList.contains('open')&&pg._mid?{mid:pg._mid,tab:pg._matterTab,scroll:pg.scrollTop}:null;
+      AUDIT6773_CLOCK_SIG=sig;var pg=$('#page'),ctx=pg&&pg.classList.contains('open')&&pg._mid?{mid:pg._mid,tab:pg._matterTab,scroll:pg.scrollTop}:null;
       renderPreservingCalendarPosition();if(ctx&&matter(ctx.mid)){openMatter(ctx.mid,ctx.tab);$('#page').scrollTop=ctx.scroll;}
     }},1000);
     if(!S.settings.seen||(noData()&&!S.settings.dismissed)){S.settings.seen=true;save();setTimeout(showIntro,500);}
@@ -14114,67 +14212,23 @@ async function boot(){
     refreshFixedChrome();
   }
 }
-boot();
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 
 document.addEventListener('visibilitychange',function(){
-  if(document.hidden){matter6764Capture(false);matter6764CancelTimer();globalSearchForget144();NAV6138_SEARCH=null;if(!unlocked&&!BIO_REQUEST&&!VAULT_PIN_BUSY){BIO_AUTO_TRIED=false;pinBuf='';paintDots();}if($('#settings67-dialog.vault6110-backup-dialog'))settings67DismissDialog(true);COURTS74_RESTORED_AT=0;if(!hiddenAt)hiddenAt=Date.now();courts6117MarkDeparture();if(pinEnabled()&&unlocked&&!VAULT_UNSAVED_LOCK)vaultCover('Защита данных',true);if(unlocked&&!VAULT_BUSY&&!SETTINGS60_LOCK_PENDING)flushSave();return;}
-  if(!unlocked||VAULT_UNSAVED_LOCK){lock6110Refresh();vaultBioAuto();}
-  if(VAULT_UNSAVED_LOCK||SETTINGS60_LOCK_PENDING)return;
-  if(courts6117Resume())return;
-  var awayMs=hiddenAt?Date.now()-hiddenAt:0;
-  var mins=settings60LockValue();
-  if(pinEnabled()&&unlocked&&mins!=='off'&&hiddenAt&&awayMs >= (mins===0?0:mins*60000)){
-    hiddenAt=0;settings60LockVault('Введите PIN после возврата в приложение',true);return;
+  if(document.hidden){
+    AUDIT6774_RESUME_AT=0;
+    matter6764Capture(false);matter6764CancelTimer();globalSearchForget144();NAV6138_SEARCH=null;
+    if(!unlocked&&!BIO_REQUEST&&!VAULT_PIN_BUSY){BIO_AUTO_TRIED=false;pinBuf='';paintDots();}
+    if($('#settings67-dialog.vault6110-backup-dialog'))settings67DismissDialog(true);
+    COURTS74_RESTORED_AT=0;if(!hiddenAt)hiddenAt=Date.now();courts6117MarkDeparture();
+    if(pinEnabled()&&unlocked&&!VAULT_UNSAVED_LOCK)vaultCover('Защита данных',true);
+    audit6774BackgroundSave();return;
   }
-  if(VAULT_BUSY)return;
-  if(unlocked&&!SETTINGS60_LOCK_PENDING){
-    vaultUncover();
-    if(courts74RestoreReturn()||courts74JustRestored()){
-      hiddenAt=0;schedule();settleFixedChrome();return;
-    }
-    /* 5.0.553 — always return to the requested launch page:
-       whenever the PWA returns from the background, start from “Сегодня”.
-       This also covers iOS keeping the PWA process alive instead of cold-starting it. */
-    if(hiddenAt){
-      S.ui.tab='today';
-      S.ui.calView='month'; // iOS PWA resume: no stale Week/Day mode
-      S.ui.calSel=today(); S.ui.calM=S.ui.calSel.slice(0,7);
-      S.ui.q='';
-      S.ui._sq=false;
-      NAV_TABS=[];
-      closeAll();
-      save();
-    }
-    render();
-    schedule();
-    settleFixedChrome();
-  }
-  hiddenAt=0;
+  audit6774Resume();
 });
-/* 5.0.553 iOS/PWA: when Safari restores a standalone window from its saved snapshot,
-   pageshow can occur without a normal cold boot. Force the main page to «Сегодня». */
 window.addEventListener('pageshow',function(event){
-  /* 5.0.926: initial load is already rendered by boot(); only BFCache restores need a refresh. */
-  if(!event.persisted||document.hidden)return;
-  if(!unlocked){lock6110Refresh();vaultBioAuto();return;}
-  if(SETTINGS60_LOCK_PENDING||VAULT_BUSY||VAULT_UNSAVED_LOCK)return;
-  if(courts6117Resume()||courts74JustRestored()){hiddenAt=0;return;}
-  var mins=settings60LockValue();
-  if(pinEnabled()&&mins!=='off'&&hiddenAt&&Date.now()-hiddenAt>=(mins===0?0:mins*60000)){
-    hiddenAt=0;settings60LockVault('Введите PIN после возврата в приложение',true);return;
-  }
-  vaultUncover();
-  if(courts74RestoreReturn()||courts74JustRestored()){hiddenAt=0;schedule();settleFixedChrome();return;}
-  S.ui.tab='today';
-  S.ui.calView='month'; // restored from BFCache: first entry defaults to Month
-  S.ui.calSel=today(); S.ui.calM=S.ui.calSel.slice(0,7);
-  S.ui.q='';
-  S.ui._sq=false;
-  NAV_TABS=[];
-  closeAll();
-  save();
-  render();
-  settleFixedChrome();
+  if(!event.persisted||document.hidden||!hiddenAt)return;
+  audit6774Resume();
 },{passive:true});
 /* 6.147 — the browser's normal navigation loads the published application.
    No release checks, update dialogs, version probes or automatic reloads.
@@ -14209,7 +14263,7 @@ if('serviceWorker' in navigator){
   });
 }
 if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(function(){});}
-window.addEventListener('pagehide',function(){matter6764Capture(false);matter6764CancelTimer();globalSearchForget144();NAV6138_SEARCH=null;COURTS74_RESTORED_AT=0;vaultBioCancel();if(!unlocked&&!VAULT_PIN_BUSY)BIO_AUTO_TRIED=false;vaultBioClearSetup();if($('#settings67-dialog.vault6110-backup-dialog'))settings67DismissDialog(true);if(unlocked){if(!hiddenAt)hiddenAt=Date.now();courts6117MarkDeparture();if(pinEnabled()&&!VAULT_UNSAVED_LOCK)vaultCover('Защита данных',true);if(!VAULT_BUSY&&!SETTINGS60_LOCK_PENDING)flushSave();}});
+window.addEventListener('pagehide',function(){matter6764Capture(false);matter6764CancelTimer();globalSearchForget144();NAV6138_SEARCH=null;COURTS74_RESTORED_AT=0;vaultBioCancel();if(!unlocked&&!VAULT_PIN_BUSY)BIO_AUTO_TRIED=false;vaultBioClearSetup();if($('#settings67-dialog.vault6110-backup-dialog'))settings67DismissDialog(true);if(unlocked){if(!hiddenAt)hiddenAt=Date.now();courts6117MarkDeparture();if(pinEnabled()&&!VAULT_UNSAVED_LOCK)vaultCover('Защита данных',true);audit6774BackgroundSave();}});
 window.addEventListener('offline',function(){vaultRefreshOffline();if(unlocked)toast('Нет подключения к интернету');});
 window.addEventListener('online',function(){if(unlocked)toast('Подключение восстановлено');});
 

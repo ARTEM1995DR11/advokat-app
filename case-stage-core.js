@@ -230,6 +230,6 @@ async function stageCommitTransfer(d){
     var ok=await persistNow();
     if(!ok)throw new Error('Не удалось записать изменения в защищённую базу');
     return {newId:newId,operationId:op,moved:moved.length,paymentId:null};
-  }catch(e){if(before){S=before;mem=clone(S);}throw e;}
-  finally{STAGE_COMMIT_BUSY=false;}
+  }catch(e){if(before){S=before;}throw e;}
+  finally{STAGE_COMMIT_BUSY=false;audit6774AfterBusy();}
 }

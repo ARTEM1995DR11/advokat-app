@@ -611,12 +611,13 @@ async function stageWizardCommit(){
   try{
     var result=await stageCommitTransfer(d);
     STAGE_WIZARD=null;STAGE_HEARING_NAV=null;
+    if(!event6772Visible())return;
     closeAll();S.ui.matterScope='active';S.ui.matterStatus='';
     go('matters');openMatter(result.newId,'general');
     toast('Новая стадия создана · перенесено записей: '+result.moved);
   }catch(e){toast(e&&e.message||'Не удалось сохранить переход');
     if(btn){btn.disabled=false;btn.textContent='Создать новую папку';}
-  }finally{STAGE_WIZARD_COMMIT_BUSY=false;}
+  }finally{STAGE_WIZARD_COMMIT_BUSY=false;audit6774AfterBusy();}
 }
 function stageHistoryButtonHTML(m){
   if(!m||!stageCaseHasLinks(m))return '';
@@ -757,9 +758,10 @@ async function stagePaymentEditSave(id){
   p.modifiedAt=new Date().toISOString();p.revisions=(+p.revisions||0)+1;
   addJournal(p.mid,'Уточнён черновик оплаты по назначению: '+money(p.total)+'. Проверка документов обязательна.',today(),'system',true);
   if(!(await persistNow()))throw new Error('Не удалось сохранить расчёт');
-  closeSheet();stagePaymentSheet(p.mid);toast('Черновик оплаты сохранён');
- }catch(e){if(before){S=before;mem=clone(S);}toast(e.message||'Ошибка сохранения');if(button){button.disabled=false;button.textContent='Сохранить расчёт по назначению';}}
- finally{STAGE_PAYMENT_SAVE_BUSY=false;}
+  before=null;
+  if(event6772Visible()){closeSheet();stagePaymentSheet(p.mid);toast('Черновик оплаты сохранён');}
+ }catch(e){if(before){S=before;}toast(e.message||'Ошибка сохранения');if(button){button.disabled=false;button.textContent='Сохранить расчёт по назначению';}}
+ finally{STAGE_PAYMENT_SAVE_BUSY=false;audit6774AfterBusy();}
 }
 function stageWizardToggleCustom(){
   var select=document.getElementById('st-new-stage');if(!select||!STAGE_WIZARD)return;

@@ -68,7 +68,7 @@ async function meeting6114SaveInvestigation(draft){
    if(!(await persistNow()))throw new Error('Не удалось сохранить встречу. Повторите попытку.');
   }
   before=null;
-  if(!unlocked||activeKey!==SESSION_KEY||ED!==draft)return true;
+  if(!event6772Visible()||activeKey!==SESSION_KEY||ED!==draft)return true;
   var parent=$('#page'),context=parent&&parent.classList.contains('open')&&parent._mid?{mid:parent._mid,tab:parent._matterTab||'events',scroll:parent.scrollTop}:null;
   if(!captured.id&&context&&sameRecordId(context.mid,captured.mid)&&context.tab==='events')DOSSIER_EVENT_FILTER_STATE[String(context.mid)]='all';
   var courtReturn=COURTS146_RETURN&&COURTS146_RETURN.editor===ED&&COURTS146_RETURN.state===S?COURTS146_RETURN:null;
@@ -78,7 +78,7 @@ async function meeting6114SaveInvestigation(draft){
   if(courtReturn)courts146Return(courtReturn);
   else if(searchBack)nav6138ReturnSearch(searchBack);
   toast(changed?'Встреча сохранена':'Изменений нет');schedule();return true;
- }catch(e){if(before&&unlocked&&activeKey===SESSION_KEY){S=before;mem=clone(S);}if(unlocked)toast(e.message||'Не удалось сохранить встречу');return false;}
+ }catch(e){if(before&&unlocked&&activeKey===SESSION_KEY){S=before;}if(unlocked)toast(e.message||'Не удалось сохранить встречу');return false;}
  finally{STAGE_INV_SAVE_BUSY=false;if(button&&button.isConnected)button.disabled=false;if(begun)vaultEnd();}
 }
 // Legacy handler remains callable only through the unified editor.
