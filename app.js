@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.181', APP_BUILD='6782';
+var APP_VERSION='6.183', APP_BUILD='6784';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -3764,7 +3764,7 @@ function performDeleteTaskById(id){
   var t=S.tasks.filter(function(x){return x.id===id;})[0];
   if(!task6758Editable(t)||hearingHasResult(t)||hearingNeedsResult(t)){toast('Запись недоступна для удаления');return;}
   var parent=nav6138DossierContext(),searchBack=nav6138SearchMatches();
-  return event6772Commit(function(){S.tasks=S.tasks.filter(function(x){return x.id!==id;});},function(){closePremiumDeleteConfirm();closeSheet();renderPreservingCalendarPosition();if(parent)nav6138RestoreDossier(parent);if(searchBack)nav6138ReturnSearch(searchBack);toast('Удалено');});
+  return event6772Commit(function(){S.tasks=S.tasks.filter(function(x){return x.id!==id;});if(t.mid)addJournal(t.mid,'Удалено: '+journal6783RecordLabel(t)+' — '+event6772When(t),today(),'task',true);},function(){closePremiumDeleteConfirm();closeSheet();renderPreservingCalendarPosition();if(parent)nav6138RestoreDossier(parent);if(searchBack)nav6138ReturnSearch(searchBack);toast('Удалено');});
 }
 function deleteTaskById(id){ openPremiumDeleteConfirm(id); }
 // 5.0.1185: the case dossier scrolls inside #page, not window. Record the
@@ -7457,7 +7457,10 @@ function saveTask(){
       var taskLabel=dateChanged?event6772TransferLabel(previous,record):'Изменена задача: '+record.title;
       addJournal(record.mid,taskLabel,today(),'task',true);
     }
-  }else if(ED.mid && (isNew || ED.kind==='hearing' || ED.kind==='meeting' || ED.kind==='deadline')){
+  }else if(isNew||journal6783EventChanged(previous,record)){
+    var movedOwner=previous&&!sameRecordId(previous.mid,record.mid);
+    if(movedOwner&&previous.mid&&matter(previous.mid))addJournal(previous.mid,'Изменена привязка: '+journal6783RecordLabel(previous)+' → '+(record.mid&&matter(record.mid)?matter(record.mid).title||'Дело':'Без привязки к делу'),today(),'task',true);
+    if(record.mid){
     var label='';
     if(ED.kind==='hearing') label='Назначено заседание'+(ED.due?' — '+fmtD(ED.due,true):'')+(ED.time?' в '+ED.time:'')+(ED.place?' · '+ED.place:'');
     else if(ED.kind==='meeting') label=(ED.meetingType==='consultation'?'Консультация: ':'Назначена встреча: ')+ED.title+(ED.due?' — '+fmtD(ED.due,true):'')+(ED.time?' в '+ED.time:'')+(ED.place?' · '+ED.place:'');
@@ -7466,7 +7469,9 @@ function saveTask(){
     if(previous&&event6772ChangedDate(previous,record))label=event6772TransferLabel(previous,record);
     else if(previous&&ED.kind==='hearing')label=label.replace('Назначено заседание','Изменено заседание');
     else if(previous&&ED.kind==='deadline')label=label.replace('Поставлен процессуальный срок','Изменён процессуальный срок');
-    addJournal(ED.mid,label,today(),'task',true);
+    if(movedOwner)label+=' · Привязка изменена';
+    addJournal(record.mid,label,today(),'task',true);
+    }
   }
   },function(){
   if(ED!==editor)return;
@@ -7645,7 +7650,7 @@ function matterJournalRow(j){
   // Only notes entered by the advocate can be removed. Auto-generated
   // transitions belong to the historical record of the dossier.
   var canDelete=dossierJournalIsManual(j)&&!(matter(j.mid)||{}).archived;
-  return '<div class="matter-jline"><i></i><div class="matter-jcopy"><b>'+fmtD(j.date||today(),true)+'</b><p>'+esc(j.text)+'</p></div>'+(canDelete?'<button class="matter-jdel" data-act="journal-del" data-id="'+esc(j.id)+'">'+ico('trash','s')+'</button>':'')+'</div>';
+  return '<div class="matter-jline"><i></i><div class="matter-jcopy"><b>'+esc(dossierJournalDateParts(j).date)+'</b><p>'+esc(j.text)+'</p></div>'+(canDelete?'<button class="matter-jdel" data-act="journal-del" data-id="'+esc(j.id)+'">'+ico('trash','s')+'</button>':'')+'</div>';
 }
 
 
@@ -8308,14 +8313,11 @@ function dossierRecentConfirmed(j){
     (type==='task'&&/^Выполнено\s*:/iu.test(String(j.text||'')));
 }
 function dossierRecentActionsLive(entries){
-  var records=(Array.isArray(entries)?entries:[]).slice().sort(function(a,b){
-    return String(b.date||'').localeCompare(String(a.date||'')) ||
-           String(b.created||'').localeCompare(String(a.created||''));
-  }).slice(0,3);
+  var records=(Array.isArray(entries)?entries:[]).slice().sort(journal6783Compare).slice(0,3);
   var body=records.length?'<ol class="dossier-stage8-recent-list is-count-'+records.length+'">'+records.map(function(j){
-    var date=String(j.date||'').trim(),clock=dossierRecentClock(j);
-    var readableDate=/^\d{4}-\d{2}-\d{2}$/.test(date)?fmtD(date,true):'Дата не указана';
-    var weekday=clock&&/^\d{4}-\d{2}-\d{2}$/.test(date)?DOW[parseD(date).getDay()]+', '+clock:'';
+    var date=journal6783Date(j),clock=dossierJournalDateParts(j).time;
+    var readableDate=dossierJournalDateParts(j).date;
+    var weekday=clock&&date?DOW[parseD(date).getDay()]+', '+clock:'';
     var full=String(j.text||'').trim()||'Запись в журнале';
     var brief=dossierRecentSummary(j),done=dossierRecentConfirmed(j);
     return '<li class="dossier-stage8-recent-item'+(done?' is-closure':'')+'" aria-label="'+esc(readableDate+(clock?', '+clock:'')+'. '+brief)+'">'+
@@ -9316,9 +9318,9 @@ function dossierJournalVisibleEntries(id){
   return dossierJournalChronology(id).filter(function(j){
     if(f.kind==='manual'&&!dossierJournalIsManual(j))return false;
     if(f.kind==='auto'&&dossierJournalIsManual(j))return false;
-    var date=String(j.date||'');
-    if(f.from&&(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date<f.from))return false;
-    if(f.to&&(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date>f.to))return false;
+    var date=journal6783Date(j);
+    if(f.from&&(!date||date<f.from))return false;
+    if(f.to&&(!date||date>f.to))return false;
     return true;
   });
 }
@@ -9366,14 +9368,14 @@ function dossierJournalViewRecord(id,mid){
 
 // 5.0.1189 — Journal timeline stage 3: dates and markers only. Never
 // invent dates/times, never mutate or duplicate persisted journal entries.
-function dossierJournalChronology(id){
-  return journalOf(id).slice().sort(function(a,b){
-    var dateA=String((a&&a.date)||''), dateB=String((b&&b.date)||'');
-    var primary=dateB.localeCompare(dateA);
-    if(primary)return primary;
-    return String((b&&b.created)||'').localeCompare(String((a&&a.created)||''));
-  });
+function journal6783Date(j){var d=String((j&&j.date)||'');return stageISODateValid(d)?d:'';}
+function journal6783Compare(a,b){
+  var primary=journal6783Date(b).localeCompare(journal6783Date(a));if(primary)return primary;
+  var ca=Date.parse((a&&a.created)||''),cb=Date.parse((b&&b.created)||'');
+  if(Number.isFinite(ca)&&Number.isFinite(cb))return cb-ca;
+  if(Number.isFinite(cb))return 1;if(Number.isFinite(ca))return -1;return 0;
 }
+function dossierJournalChronology(id){return journalOf(id).slice().sort(journal6783Compare);}
 function dossierJournalDateParts(j){
   var raw=String((j&&j.date)||'');
   // Only well-formed calendar dates can be shown as record dates.
@@ -9503,7 +9505,7 @@ function dossierLayoutPreview(m,id,tab,p){
   var statusClass='dossier-overlay-status '+(m&&(m.archived||m.stage==='Завершено')?'is-complete':'is-active');
   var dossierTasks=tasksOf(id).slice().sort(sortT);
   var dossierEvents=dossierTasks.filter(function(t){return ['hearing','meeting','deadline','investigation'].indexOf(t.kind)>=0;});
-  var dossierLogs=journalOf(id).slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'')||(b.created||'').localeCompare(a.created||'');});
+  var dossierLogs=dossierJournalChronology(id);
   var dossierOpenCount=dossierTasksSummaryStats(id).open; // Same source as the «В работе» metric, including overdue tasks.
   var dossierAdditionalTaskRows=tab==='tasks'?Math.max(0,dossierAttentionEntries(id).length-3):0;
   var dossierAdditionalOtherRows=tab==='tasks'?Math.max(0,dossierOtherActiveTasks(id).length-2):0;
@@ -9953,7 +9955,7 @@ function dossierJournalList(js,limit){
   if(!js.length)return '<p class="dossier-empty-note">Записей по делу пока нет.</p>';
   var rows=(typeof limit==='number')?js.slice(0,limit):js;
   return '<div class="dossier-timeline">'+rows.map(function(j){
-    return '<div class="dossier-timeline-item"><span class="dossier-time-dot"></span><div class="dossier-time-date">'+dossierDate(j.date||today())+'</div>'+ 
+    return '<div class="dossier-timeline-item"><span class="dossier-time-dot"></span><div class="dossier-time-date">'+esc(dossierJournalDateParts(j).date)+'</div>'+ 
       '<p>'+esc(j.text||'Запись')+'</p><span class="dossier-time-ico">'+ico('doc','s')+'</span></div>';
   }).join('')+'</div>';
 }
@@ -9987,7 +9989,7 @@ function openMatter6781(id,tab){
   var work=ts.filter(function(t){return !t.kind||t.kind==='task';});
   var active=work.filter(function(t){return !t.done;});
   var completed=work.filter(function(t){return !!t.done;});
-  var js=journalOf(id).slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'') || (b.created||'').localeCompare(a.created||'');});
+  var js=dossierJournalChronology(id);
   var dossierType=matterFolderVisualType(m)||'admin';
   var data='';
   var menu='<button class="dossier-ellipsis" data-act="m-moremenu" data-id="'+esc(id)+'" aria-label="Действия">•••</button>';
@@ -10252,6 +10254,16 @@ async function saveMatter(){
 
 }
 
+// 6783: shared journal semantics; no mutation or retrospective deduplication.
+function journal6783RecordLabel(t){
+  var kind=(t&&t.kind)||'task';
+  var name=kind==='hearing'?'Судебное заседание':kind==='deadline'?'Процессуальный срок':kind==='investigation'?'Следственное действие':kind==='meeting'?meeting6114Label(t):'Задача';
+  var title=String((t&&t.title)||'').trim();return name+(title&&title!==name?': '+title:'');
+}
+function journal6783EventChanged(a,b){
+  if(!a)return true;
+  return ['kind','mid','title','due','time','place','note','pri','hearingClient','hearingNumber','hearingJudge','hearingTopic','sourceDate','sourceTime','rule','ruleArticle','ruleCode','deadlineCode','deadlineRuleId'].some(function(k){return String(a[k]||'')!==String(b[k]||'');});
+}
 function addJournal(mid,text,date,type,silent){
   if(!mid||!text)return; S.journal.unshift({id:uid(),mid:mid,date:date||today(),text:text,type:type||'note',created:new Date().toISOString()}); if(!silent)save();
 }
@@ -11693,7 +11705,7 @@ function globalSearchData(q){
     var entry=globalSearchEntry6142([cat&&cat[1],t.title,t.note,t.place,t.rule,t.ruleArticle,t.ruleCode,t.deadlineCode,kind&&kind.n,meeting6117Search(t),t.hearingClient,t.hearingNumber,t.hearingJudge,t.hearingTopic,t.hearingResultText,t.hearingResultStatus],null,[t.ruleArticle,t.rule]);
     return matches(entry,parent(t.mid));
   }).sort(sortT);
-  var js=S.journal.filter(function(j){return !!j&&inDate(j.date)&&(!category||category==='j')&&matches(globalSearchEntry6142(['Журнал',j.text],null),parent(j.mid));});
+  var js=S.journal.filter(function(j){return !!j&&inDate(j.date)&&(!category||category==='j')&&matches(globalSearchEntry6142(['Журнал',j.text],null),parent(j.mid));}).sort(journal6783Compare);
   return {m:ms,t:ts,j:js,date:date};
 }
 function searchPremiumMicIcon(){
@@ -11748,7 +11760,7 @@ function renderSearchPremiumTask(t){
     '</span><span class="search-premium-result-tail">'+ico('chev','s')+'</span></button>';
 }
 function renderSearchPremiumJournal(j){
-  var m=matter(j.mid), meta=[fmtD(j.date,true)];
+  var m=matter(j.mid), meta=[dossierJournalDateParts(j).date];
   if(m&&m.title) meta.push(m.title);
   return '<button class="search-premium-result" data-act="journal-open" data-id="'+esc(j.mid||'')+'" data-v="'+esc(j.id)+'">'+
     '<span class="search-premium-result-ico tone-sand">'+advEmbossIcon('doc')+'</span>'+
@@ -12231,7 +12243,7 @@ function printMatterClient(id){
   printHTML(m.title||'Дело','Сводка для доверителя',info);
 }
 function printMatter(id){
-  var m=matter(id),st=matterStats(m),ts=tasksOf(id).sort(sortT),parts=participationOf(id).slice().sort(function(a,b){return a.date<b.date?1:-1;}),js=journalOf(id).slice().sort(function(a,b){return a.date<b.date?1:-1;});
+  var m=matter(id),st=matterStats(m),ts=tasksOf(id).sort(sortT),parts=participationOf(id).slice().sort(function(a,b){return a.date<b.date?1:-1;}),js=dossierJournalChronology(id);
   var pctx=matterPlaceContext(m.type||'other',m.stage||'',m.court||'');
   var info='<table>'+[
     ['Тип',matterType(m).n],['Основание ведения',matterBasisLabel(m.basis)],['Доверитель',m.client],['Номер дела / материала',m.number],[pctx.label,m.court],[pctx.mode==='judicial'?'Судья':'',pctx.mode==='judicial'?m.judge:''],[pctx.mode==='investigation'?matterInvestigatorLabel(m.stage):'',pctx.mode==='investigation'?m.investigator:''],[matterArticleLabel((m&&m.type)||'other'),m.article],['Статус',matterRoleDisplayLabel(m.type||'other',m.stage||'',m.role)],['Мера пресечения',m.stage==='Материал проверки'?'':m.restraint],['Оппонент',m.opponent],['Стадия',m.stage]
@@ -12239,7 +12251,7 @@ function printMatter(id){
   '<tr><td style="color:#555">Дни участия</td><td><b>'+st.days+(st.sum?' · '+money(st.sum):'')+'</b></td></tr></table>';
   var rows='<h2>Сведения по делу</h2>'+info+'<h2>Задачи ('+st.open+' в работе, '+st.done+' выполнено)</h2><table>'+ts.map(function(t){return '<tr><td class="cb">'+(t.done?'☑':'☐')+'</td><td>'+esc(t.title)+(t.note?'<br><small>'+esc(t.note)+'</small>':'')+'</td><td style="text-align:right;white-space:nowrap">'+(t.due?fmtShort(t.due):'—')+'</td></tr>';}).join('')+'</table>';
   if(parts.length)rows+='<h2>Дни участия</h2><table>'+parts.map(function(e){var rate=+e.rate||+m.dayRate||+S.settings.dayRate||0;return '<tr><td style="white-space:nowrap">'+fmtD(e.date)+'</td><td>'+esc(PART_KINDS[e.kind]||'Участие')+(e.place?'<br><small>'+esc(e.place)+'</small>':'')+(e.desc?'<br><small>'+esc(e.desc)+'</small>':'')+'</td><td style="text-align:right">'+(rate?money(rate):'—')+'</td></tr>';}).join('')+'</table>';
-  if(js.length)rows+='<h2>Журнал дела</h2><table>'+js.map(function(j){return '<tr><td style="white-space:nowrap">'+fmtD(j.date)+'</td><td>'+esc(j.text)+'</td></tr>';}).join('')+'</table>';
+  if(js.length)rows+='<h2>Журнал дела</h2><table>'+js.map(function(j){return '<tr><td style="white-space:nowrap">'+esc(dossierJournalDateParts(j).date)+'</td><td>'+esc(j.text)+'</td></tr>';}).join('')+'</table>';
   printHTML(m.title,'Отчёт по делу · '+fmtD(today(),true),rows);
 }
 function exportText(){
@@ -13329,7 +13341,7 @@ document.addEventListener('click', function(ev){
       if(!jid||!matter(jid))break;
       var from=String(($('#journal-filter-from')&&$('#journal-filter-from').value)||'');
       var to=String(($('#journal-filter-to')&&$('#journal-filter-to').value)||'');
-      if((from&&!/^\d{4}-\d{2}-\d{2}$/.test(from))||(to&&!/^\d{4}-\d{2}-\d{2}$/.test(to))||(from&&to&&from>to)){
+      if((from&&!stageISODateValid(from))||(to&&!stageISODateValid(to))||(from&&to&&from>to)){
         toast('Проверьте период: начало не должно быть позже окончания');break;
       }
       var kind=$('#journal-filter-kind')&&$('#journal-filter-kind').value;
@@ -13408,7 +13420,7 @@ document.addEventListener('click', function(ev){
     case 'pt-new': closeSheet();sheetParticipation('');break;
     case 'participation-log': sheetParticipationLog();break;
     case 'pt-save': {var pm=$('#pt-mid').value,pd=$('#pt-date').value||today();if(!pm||!matter(pm)||matter(pm).archived){toast('Выберите действующее дело');break;}if(!stageISODateValid(pd)){toast('Укажите корректную дату');break;}var dup=S.participation.some(function(e){return e.mid===pm&&e.date===pd;});if(dup){toast('По этому делу день участия на эту дату уже учтён');break;}var rec={id:uid(),mid:pm,date:pd,kind:$('#pt-kind').value||'other',place:$('#pt-place').value.trim(),desc:$('#pt-desc').value.trim(),rate:+$('#pt-rate').value||0,created:new Date().toISOString()};var context=nav6138DossierContext();event6772Commit(function(){S.participation.unshift(rec);addJournal(pm,'День участия: '+(PART_KINDS[rec.kind]||'участие')+(rec.place?' · '+rec.place:''),pd,'participation',true);},function(){closeSheet();renderPreservingCalendarPosition();if(context)nav6138RestoreDossier(context);toast('Учтён 1 день участия');});break;}
-    case 'part-del': {var pe=S.participation.filter(function(e){return e.id===id;})[0];if(!pe||!matter(pe.mid)||matter(pe.mid).archived){toast('Запись недоступна для изменения');break;}var context=nav6138DossierContext();event6772Commit(function(){S.participation=S.participation.filter(function(e){return e.id!==id;});},function(){if(context)nav6138RestoreDossier(context);else sheetParticipationLog();renderPreservingCalendarPosition();toast('День участия удалён');});break;}
+    case 'part-del': {var pe=S.participation.filter(function(e){return e.id===id;})[0];if(!pe||!matter(pe.mid)||matter(pe.mid).archived){toast('Запись недоступна для изменения');break;}var context=nav6138DossierContext();event6772Commit(function(){S.participation=S.participation.filter(function(e){return e.id!==id;});addJournal(pe.mid,'Удалён день участия: '+(PART_KINDS[pe.kind]||'участие')+' · '+dossierJournalDateParts(pe).date+(pe.place?' · '+pe.place:''),today(),'participation',true);},function(){if(context)nav6138RestoreDossier(context);else sheetParticipationLog();renderPreservingCalendarPosition();toast('День участия удалён');});break;}
 
     /* calendar */
     case 'cday': {
