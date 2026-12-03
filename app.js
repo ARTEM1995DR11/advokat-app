@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.179', APP_BUILD='6780';
+var APP_VERSION='6.181', APP_BUILD='6782';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -555,7 +555,12 @@ function brandLine(){ return '<div class="brandline">'+ico('scale','s')+'<span>�
 function iso(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function today(){ return iso(new Date()); }
 function parseD(s){ return new Date(s+'T00:00:00'); }
-function dd(s){ return Math.round((parseD(s) - parseD(today()))/864e5); }
+function dd(s){
+  var c=PERF6781;
+  if(!c||c.state!==S||typeof s!=='string')return Math.round((parseD(s)-parseD(today()))/864e5);
+  if(!c.dates.has(s))c.dates.set(s,Math.round((parseD(s)-c.day)/864e5));
+  return c.dates.get(s);
+}
 function addD(s,n){ var d = parseD(s); d.setDate(d.getDate()+n); return iso(d); }
 function addM(s,n){ var d = parseD(s), day = d.getDate(); d.setMonth(d.getMonth()+n);
   if(d.getDate() < day) d.setDate(0); return iso(d); }
@@ -2428,12 +2433,34 @@ function matterType(m){ return MATTER_TYPES[m&&m.type]||MATTER_TYPES.other; }
 function matterBasisMeta(v){ return MATTER_BASIS[v]||null; }
 function matterBasisLabel(v){ var x=matterBasisMeta(v); return x?x.n:''; }
 function sameRecordId(a,b){ return String(a==null?'':a)===String(b==null?'':b); }
-function participationOf(id){ return S.participation.filter(function(p){ return sameRecordId(p.mid,id); }); }
-function journalOf(id){ return S.journal.filter(function(j){ return sameRecordId(j.mid,id); }); }
-
-
-function matter(id){ return S.matters.find(function(m){ return sameRecordId(m.id,id); }); }
-function tasksOf(id){ return S.tasks.filter(function(t){ return sameRecordId(t.mid,id); }); }
+// 6781: ephemeral per-render indexes; retain original order and first-match semantics.
+var PERF6781=null;
+function perf6781Key(v){return String(v==null?'':v);}
+function perf6781Scope(fn,args){
+  if(PERF6781)return fn.apply(null,args);
+  PERF6781={state:S,dates:new Map(),day:parseD(today()).getTime()};
+  try{return fn.apply(null,args);}finally{PERF6781=null;}
+}
+function perf6781Rows(name,id){
+  var c=PERF6781,arr=S[name];
+  if(!c||c.state!==S)return arr.filter(function(r){return sameRecordId(r.mid,id);});
+  var index=c[name];
+  if(!index||index.source!==arr||index.length!==arr.length){
+    var map=new Map();arr.forEach(function(r){var k=perf6781Key(r.mid),group=map.get(k);if(!group){group=[];map.set(k,group);}group.push(r);});
+    index=c[name]={source:arr,length:arr.length,map:map};
+  }
+  return (index.map.get(perf6781Key(id))||[]).slice();
+}
+function participationOf(id){return perf6781Rows('participation',id);}
+function journalOf(id){return perf6781Rows('journal',id);}
+function matter(id){
+  var c=PERF6781,arr=S.matters;
+  if(!c||c.state!==S)return arr.find(function(m){return sameRecordId(m.id,id);});
+  var index=c.matters;
+  if(!index||index.source!==arr||index.length!==arr.length){var map=new Map();arr.forEach(function(m){var k=perf6781Key(m.id);if(!map.has(k))map.set(k,m);});index=c.matters={source:arr,length:arr.length,map:map};}
+  return index.map.get(perf6781Key(id));
+}
+function tasksOf(id){return perf6781Rows('tasks',id);}
 function activeM(){ return S.matters.filter(function(m){ return !m.archived; }); }
 // Archived work stays in the encrypted case history, not in live work queues.
 function matterTaskVisible(t){ var m=t&&t.mid?matter(t.mid):null; return !(m&&m.archived); }
@@ -3412,7 +3439,8 @@ function today6754Agenda(){
 function today6754Empty(hasUpcoming){
   return '<section class="today6754-empty" aria-label="Свободный день"><div class="today6756-empty-emblem" aria-hidden="true"><i></i><span class="today6754-empty-art">'+advEmbossIcon('calendar')+'</span><i></i></div><div class="today6754-empty-copy"><h2>Свободный день</h2><p>Нет событий на сегодня и записей,<wbr> требующих внимания.</p>'+(hasUpcoming?'<small>Ближайшие события — ниже.</small>':'')+'</div><button type="button" class="today6754-add" data-act="quick-add">'+ico('plus','s')+'<span>Добавить запись</span></button></section>';
 }
-function renderToday(){
+function renderToday(){return perf6781Scope(renderToday6781,arguments);}
+function renderToday6781(){
   var d=new Date(), agenda=today6754Agenda();
   var pendingHearingResults=agenda.pendingHearingResults,overdueDeadlines=agenda.overdueDeadlines,overdueTasks=agenda.overdueTasks,hearingsToday=agenda.hearingsToday,meetingsToday=agenda.meetingsToday,tasksToday=agenda.tasksToday,deadlinesToday=agenda.deadlinesToday,next7=agenda.next7;
   var quote=todayQuoteOfDay();
@@ -4101,21 +4129,23 @@ function matterMatchesCurrentFilters(m,q){
   return true;
 }
 function matterSortList(list){
-  var sortMode=S.ui.matterSort||'priority';
+  var sortMode=S.ui.matterSort||'priority',stats=new Map(),labels=new Map();
+  function statsOf(m){if(!stats.has(m))stats.set(m,matterStats(m));return stats.get(m);}
+  function labelOf(m,value){if(!labels.has(m))labels.set(m,matterAutoClientLabel(value));return labels.get(m);}
   list.sort(function(a,b){
     if(!!a.archived!==!!b.archived) return a.archived?1:-1;
     if(matter6760Pinned(a)!==matter6760Pinned(b)) return matter6760Pinned(a)?-1:1;
     if(sortMode==='client'){
-      var ac=matterAutoClientLabel(a.client||a.title||''),bc=matterAutoClientLabel(b.client||b.title||'');
+      var ac=labelOf(a,a.client||a.title||''),bc=labelOf(b,b.client||b.title||'');
       var cmp=ac.localeCompare(bc,'ru',{sensitivity:'base'}); if(cmp)return cmp;
       return (a.title||'').localeCompare(b.title||'','ru',{sensitivity:'base'});
     }
     if(sortMode==='stage'){
       var so=matterStageOrder(a.stage)-matterStageOrder(b.stage); if(so)return so;
       var sc=(a.stage||'').localeCompare(b.stage||'','ru',{sensitivity:'base'}); if(sc)return sc;
-      return matterAutoClientLabel(a.client||'').localeCompare(matterAutoClientLabel(b.client||''),'ru',{sensitivity:'base'});
+      return labelOf(a,a.client||'').localeCompare(labelOf(b,b.client||''),'ru',{sensitivity:'base'});
     }
-    var A=matterStats(a),B=matterStats(b);
+    var A=statsOf(a),B=statsOf(b);
     if(!!A.pendingResult!==!!B.pendingResult) return A.pendingResult?-1:1;
     if(!!A.late!==!!B.late) return A.late?-1:1;
     var an=A.next?A.next.due:'9999',bn=B.next?B.next.due:'9999';
@@ -4124,7 +4154,8 @@ function matterSortList(list){
   });
   return list;
 }
-function matterCurrentList(q){
+function matterCurrentList(q){return perf6781Scope(matterCurrentList6781,arguments);}
+function matterCurrentList6781(q){
   q=String(q==null?S.ui.matterQ:q).trim().toLowerCase().replace(/ё/g,'е');
   return matterSortList(S.matters.filter(function(m){return matterMatchesCurrentFilters(m,q);}));
 }
@@ -4167,7 +4198,8 @@ function matterFilterSheetStages(){
   arr.sort(function(a,b){var d=matterStageOrder(a)-matterStageOrder(b);return d||a.localeCompare(b,'ru',{sensitivity:'base'});});
   return arr;
 }
-function sheetMatterFilters(){
+function sheetMatterFilters(){return perf6781Scope(sheetMatterFilters6781,arguments);}
+function sheetMatterFilters6781(){
   var view=matterFilterViewValue();
   var categoryMatters=S.matters.filter(matterFilterCategoryMatch);
   var activeCount=categoryMatters.filter(function(m){return !m.archived;}).length;
@@ -4261,8 +4293,8 @@ function taskProjectMatch(t,chip){
   if(chip==='done') return !!t.done || meetingOccurred(t);
   return true;
 }
-function taskProjectCounts(){
-  var all=taskProjectBase().filter(function(t){return taskTypeMatch(t,S.ui.taskType);});
+function taskProjectCounts(base){
+  var all=(base||taskProjectBase()).filter(function(t){return taskTypeMatch(t,S.ui.taskType);});
   var active=all.filter(function(t){return !t.done && !meetingOccurred(t);});
   return {
     all:all.length,
@@ -4283,12 +4315,13 @@ function revealActiveTaskChip(){
   var target=active.offsetLeft-(strip.clientWidth-active.offsetWidth)/2;
   strip.scrollLeft=Math.max(0,target);
 }
-function renderTasks(){
+function renderTasks(){return perf6781Scope(renderTasks6781,arguments);}
+function renderTasks6781(){
   var focusSearch=!!$('#q')&&document.activeElement===$('#q');
   var u=S.ui;
   if(['','late','today','week','later','nodue','done'].indexOf(u.taskChip)<0) u.taskChip='';
   if(['','task','hearing','meeting','deadline'].indexOf(u.taskType||'')<0) u.taskType='';
-  var c=taskProjectCounts(), tt=taskTypeMeta();
+  var base=taskProjectBase(),c=taskProjectCounts(base), tt=taskTypeMeta();
   var html='<div class="tasks-project">'+
     mainBrandHeader()+
     '<div class="today-head tasks-title-head"><div><h1>Задачи</h1><p>'+c.work+' '+plural(c.work,'запись','записи','записей')+' в работе</p></div>'+
@@ -4307,12 +4340,12 @@ function renderTasks(){
       '<button class="task-type-trigger'+(u.taskType?' on':'')+'" data-act="task-type-sheet" title="Фильтр по типу">'+ico('list','s')+'<span>'+esc(tt.short)+'</span></button>'+
     '</div><div id="tasklist"></div></div>';
   $('#sc-tasks').innerHTML=html;
-  renderTaskList();
+  renderTaskList(base);
   requestAnimationFrame(revealActiveTaskChip);
   if(u._sq&&focusSearch){var el=$('#q');if(el){el.focus({preventScroll:true});el.setSelectionRange(el.value.length,el.value.length);}}
 }
-function taskFilter(){
-  return taskProjectBase().filter(function(t){return taskTypeMatch(t,S.ui.taskType) && taskProjectMatch(t,S.ui.taskChip);});
+function taskFilter(base){
+  return (base||taskProjectBase()).filter(function(t){return taskTypeMatch(t,S.ui.taskType) && taskProjectMatch(t,S.ui.taskChip);});
 }
 function taskProjectGroups(list){
   var out=[
@@ -4468,9 +4501,10 @@ function taskProjectRow(t){
       wideDue+
     '</div></div>';
 }
-function renderTaskList(){
+function renderTaskList(){return perf6781Scope(renderTaskList6781,arguments);}
+function renderTaskList6781(base){
   var box=$('#tasklist');if(!box)return;
-  var list=taskFilter();
+  var list=taskFilter(base);
   if(!list.length){
     var filtered=!!(S.ui.q||S.ui.taskChip||S.ui.taskType);
     box.innerHTML=empty('list',S.ui.q?'Ничего не найдено':(filtered?'Нет записей по фильтру':'Задач пока нет'),S.ui.q?'Измените поисковый запрос или фильтр.':(filtered?'Измените выбранный период или тип записи.':'Новые задачи появятся здесь после добавления.'),filtered?[{act:'reset-task-filters',t:'Сбросить фильтры',ghost:true}]:[{act:'new-task',t:'Добавить задачу'}]);
@@ -4481,7 +4515,7 @@ function renderTaskList(){
     return '<section class="pt-group '+g.tone+' '+(open?'':'collapsed')+'">'+
       '<button class="pt-group-head" data-act="task-group" data-v="'+g.key+'">'+
         '<h2>'+g.title+'</h2><div class="pt-group-meta"><span>'+g.items.length+'</span><i class="pt-group-arrow">'+ico('chev','s')+'</i></div></button>'+
-      '<div class="pt-card" '+(open?'':'hidden')+'>'+g.items.map(taskProjectRow).join('')+'</div></section>';
+      '<div class="pt-card" '+(open?'':'hidden')+'>'+(open?g.items.map(taskProjectRow).join(''):'')+'</div></section>';
   }).join('');
 }
 
@@ -5023,7 +5057,8 @@ function calWeekSelectedHeading(iso){
 /* =====================================================================
    SCREEN: КАЛЕНДАРЬ
    ===================================================================== */
-function renderCal(){
+function renderCal(){return perf6781Scope(renderCal6781,arguments);}
+function renderCal6781(){
   var u=S.ui, cal=window.AdvokatCalendar;
   u.calSel=cal.safeDate(u.calSel,today());
   u.calView=cal.normalizeMode(u.calView);
@@ -6583,7 +6618,8 @@ function row(i,t,s,act){
    RENDER
    ===================================================================== */
 var TAB_TRANSITION='';
-function render(){
+function render(){return perf6781Scope(render6781,arguments);}
+function render6781(){
   if(!['today','tasks','matters','cal','more'].includes(S.ui.tab))S.ui.tab='today';
   AUDIT6773_ROOT_DIRTY=false;AUDIT6773_CLOCK_SIG=meeting6117ClockSignature();
   ['today','tasks','matters','cal','more'].forEach(function(k){if(k!==S.ui.tab){var inactive=$('#sc-'+k);if(inactive&&inactive.firstChild)inactive.textContent='';}});
@@ -7409,7 +7445,19 @@ function saveTask(){
   } else {
     record.id=uid();record.created=new Date().toISOString();record.done=false;S.tasks.unshift(record);
   }
-  if(ED.mid && (isNew || ED.kind==='hearing' || ED.kind==='meeting' || ED.kind==='deadline')){
+  if(previous&&task6758Ordinary(previous)&&task6758Ordinary(record)){
+    var movedCase=!sameRecordId(previous.mid,record.mid);
+    var dateChanged=event6772ChangedDate(previous,record);
+    var contentChanged=['title','pri','note','attentionCategory','attentionStatus'].some(function(k){return String(previous[k]||'')!==String(record[k]||'');});
+    if(movedCase){
+      var oldCase=previous.mid?matter(previous.mid):null,newCase=record.mid?matter(record.mid):null;
+      if(oldCase)addJournal(oldCase.id,'Задача перенесена: '+previous.title+' → '+(newCase?(newCase.title||'Дело'):'Без привязки к делу'),today(),'task',true);
+      if(newCase)addJournal(newCase.id,'Задача перенесена из '+(oldCase?(oldCase.title||'другого дела'):'общего списка')+': '+record.title+(dateChanged?' — '+event6772When(previous)+' → '+event6772When(record):''),today(),'task',true);
+    }else if(record.mid&&(dateChanged||contentChanged)){
+      var taskLabel=dateChanged?event6772TransferLabel(previous,record):'Изменена задача: '+record.title;
+      addJournal(record.mid,taskLabel,today(),'task',true);
+    }
+  }else if(ED.mid && (isNew || ED.kind==='hearing' || ED.kind==='meeting' || ED.kind==='deadline')){
     var label='';
     if(ED.kind==='hearing') label='Назначено заседание'+(ED.due?' — '+fmtD(ED.due,true):'')+(ED.time?' в '+ED.time:'')+(ED.place?' · '+ED.place:'');
     else if(ED.kind==='meeting') label=(ED.meetingType==='consultation'?'Консультация: ':'Назначена встреча: ')+ED.title+(ED.due?' — '+fmtD(ED.due,true):'')+(ED.time?' в '+ED.time:'')+(ED.place?' · '+ED.place:'');
@@ -8971,7 +9019,7 @@ function dossierAttentionActiveTasks(id){
     var al=a.due?dd(a.due):99999,bl=b.due?dd(b.due):99999;
     return ar-br || al-bl || (a.title||'').localeCompare(b.title||'','ru');
   });
-  return entries;
+  return task6758SortPins(entries);
 }
 function dossierOtherActiveTasks(id){
   var entries=dossierOpenWorkTasks(id).filter(function(t){return !dossierNeedsAttention(t);});
@@ -8979,7 +9027,7 @@ function dossierOtherActiveTasks(id){
     var al=a.due?dd(a.due):99999,bl=b.due?dd(b.due):99999;
     return al-bl || (a.title||'').localeCompare(b.title||'','ru');
   });
-  return entries;
+  return task6758SortPins(entries);
 }
 // 5.0.1161 — Stage 5: case-specific, operational task rows.
 // The real task ID is applied only to actual records; placeholders remain inert.
@@ -9921,7 +9969,8 @@ function dossierTaskRows(arr,m){
   if(!arr.length)return '<p class="dossier-empty-note">В этом разделе задач нет.</p>';
   return '<div class="dossier-working-list">'+arr.map(function(t){return matterPremiumTaskRow(t,m);}).join('')+'</div>';
 }
-function openMatter(id,tab){
+function openMatter(id,tab){return perf6781Scope(openMatter6781,arguments);}
+function openMatter6781(id,tab){
   var m=matter(id);if(!m){closeAll();return;}
   warmDossierAssets();
   var p=$('#page');
@@ -11638,10 +11687,11 @@ function globalSearchData(q){
     parents.set(String(m.id),globalSearchEntry6142([m.title,m.client,m.phone,m.number,m.court,m.judge,m.investigator,m.article,m.role,m.stage,m.opponent,mt&&mt.n,mb&&mb.n],m.phone,[m.article]));return !date.active&&matches(entry,null);
   });
   var ts=S.tasks.filter(function(t){
-    if(!t)return false;
+    if(!t||!inDate(t.due)||(category&&globalSearchCategory143(t)!==category))return false;
+    if(!hasText)return true;
     var kind=KIND[t.kind],cat=GSEARCH_CATEGORIES143.find(function(c){return c[0]===globalSearchCategory143(t);});
     var entry=globalSearchEntry6142([cat&&cat[1],t.title,t.note,t.place,t.rule,t.ruleArticle,t.ruleCode,t.deadlineCode,kind&&kind.n,meeting6117Search(t),t.hearingClient,t.hearingNumber,t.hearingJudge,t.hearingTopic,t.hearingResultText,t.hearingResultStatus],null,[t.ruleArticle,t.rule]);
-    return inDate(t.due)&&(!category||globalSearchCategory143(t)===category)&&matches(entry,parent(t.mid));
+    return matches(entry,parent(t.mid));
   }).sort(sortT);
   var js=S.journal.filter(function(j){return !!j&&inDate(j.date)&&(!category||category==='j')&&matches(globalSearchEntry6142(['Журнал',j.text],null),parent(j.mid));});
   return {m:ms,t:ts,j:js,date:date};
@@ -11810,7 +11860,8 @@ function sheetGlobalSearch(snapshot){
   renderGlobalSearch();
   if(snapshot){var results=$('#gresults');nav6138RestoreScroll(results,snapshot.scroll,function(){return unlocked&&$('#gresults')===results&&$('#sheet').classList.contains('open')&&$('#sheet').classList.contains('global-search-premium-v166-sheet');});}
 }
-function renderGlobalSearch(){
+function renderGlobalSearch(){return perf6781Scope(renderGlobalSearch6781,arguments);}
+function renderGlobalSearch6781(){
   var box=$('#gresults'); if(!box)return;
   var shell=document.querySelector('.gs153');
   var helper=$('#ghelper');
@@ -13145,6 +13196,7 @@ document.addEventListener('click', function(ev){
       if(a==='dossier-done-reopen'){
         var doneScroll=completedPage.scrollTop;
         var reopenMatterId=completedPage._mid;
+        delete TASK_TOGGLE_GUARD[doneTask.id];
         toggleTaskDone(id);
         dossierRestoreTaskScroll(doneScroll,reopenMatterId);
       }else editTask(doneTask);
@@ -15017,7 +15069,8 @@ function matterSearchText(m){
     mt&&mt.n,mt&&mt.short,mb&&mb.n,mb&&mb.short,prof.label,prof.value
   ].filter(Boolean).join(' ').toLowerCase().replace(/ё/g,'е');
 }
-function refreshMatterSearchResultsOnly(){
+function refreshMatterSearchResultsOnly(){return perf6781Scope(refreshMatterSearchResultsOnly6781,arguments);}
+function refreshMatterSearchResultsOnly6781(){
   var host=document.querySelector('#sc-matters .matters-approved-list.case-folder-host');
   if(!host){renderMatters();return;}
   var scope=S.ui.matterScope||'active';
@@ -15077,7 +15130,8 @@ function renderMatterCategories(){
     '</div></div>';
   document.getElementById('sc-matters').innerHTML=html;
 }
-function renderMatters(){
+function renderMatters(){return perf6781Scope(renderMatters6781,arguments);}
+function renderMatters6781(){
   MATTER6761_LIST_DIRTY=null;
   if(S.ui&&S.ui.matterType==='other'){S.ui.matterType='';save();}
   if(!S.ui.matterCategory){renderMatterCategories();return;}
