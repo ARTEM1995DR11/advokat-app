@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.189', APP_BUILD='6790';
+var APP_VERSION='6.190', APP_BUILD='6791';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -11562,11 +11562,21 @@ function dc186Between(from,to,include){
   for(var i=0;i<total;i++){if(!isNonWorkingDate(d))work++;d=addD(d,1);}
   return {from:from,to:to,include:include,days:total,work:work,nonwork:total-work,calendarExact:dc186CalendarVerified(from,to)};
 }
-function dc186ModeButtons(){return [['law','scroll','По закону'],['free','clock','Свой срок'],['range','calendar','Период']].map(function(x,i){return '<button type="button" class="dc186-mode'+(i===0?' selected':'')+'" data-act="dc186-mode" data-v="'+x[0]+'" aria-pressed="'+(i===0?'true':'false')+'">'+advEmbossIcon(x[1])+'<span>'+x[2]+'</span></button>';}).join('');}
+/* 6.190: calculator-only header and mode controls; geometry from the approved mockup. */
+function dc190Laurel(side){
+  var leaves=[[15,35,-54],[11,28,-43],[10,20,-28],[12,12,-10],[17,5,20],[19,31,37],[16,23,48],[17,15,54]];
+  return '<svg class="dc190-laurel '+side+'" viewBox="0 0 29 44" aria-hidden="true" focusable="false"><path class="dc190-stem" d="M26 42C8 36 4 17 20 2"/>'+leaves.map(function(a){return '<path class="dc190-leaf" transform="translate('+a[0]+' '+a[1]+') rotate('+a[2]+')" d="M0 4Q-4 0 0 -7Q4 -2 0 4Z"/>';}).join('')+'</svg>';
+}
+function dc190Emblem(){return '<span class="dc188-emblem" aria-hidden="true">'+dc190Laurel('left')+'<img src="scale-gold.webp?v='+APP_BUILD+'" alt="">'+dc190Laurel('right')+'</span>';}
+function dc190ModeIcon(kind){
+  var paths={book:'<path d="M12 5C9.4 3.2 5.7 2.8 2.6 4.1v15.3c3.4-1.1 6.6-.6 9.4 1.4 2.8-2 6-2.5 9.4-1.4V4.1C18.3 2.8 14.6 3.2 12 5ZM12 5v15.8"/><path class="dc190-icon-detail" d="M5.2 6.7c1.6-.4 3.2-.2 4.5.4M5.2 9.7c1.6-.4 3.2-.2 4.5.4M14.4 7.1c1.5-.6 3-.8 4.5-.4M14.4 10.1c1.5-.6 3-.8 4.5-.4"/>',calculator:'<rect x="3.5" y="2.5" width="17" height="19" rx="2"/><rect x="6.4" y="5.1" width="11.2" height="4.2" rx=".6"/><path class="dc190-icon-keys" d="M7 12.5h1m3.5 0h1m3.5 0h1M7 15.7h1m3.5 0h1m3.5 0h1M7 18.9h1m3.5 0h1m3.5 0h1"/>',calendar:'<rect x="2.5" y="4.5" width="19" height="17" rx="2"/><path d="M7 2v5m10-5v5M3 9.2h18"/><path class="dc190-icon-keys" d="M6.5 12.8h1m4 0h1m4 0h1m-11 4.3h1m4 0h1m4 0h1"/>'};
+  return '<svg class="dc190-mode-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+paths[kind]+'</svg>';
+}
+function dc186ModeButtons(){return [['law','book','По закону'],['free','calculator','Свой срок'],['range','calendar','Период']].map(function(x,i){return '<button type="button" class="dc186-mode'+(i===0?' selected':'')+'" data-act="dc186-mode" data-v="'+x[0]+'" aria-pressed="'+(i===0?'true':'false')+'">'+dc190ModeIcon(x[1])+'<span>'+x[2]+'</span></button>';}).join('');}
 function dc186DateField(id,label){return '<div class="fld"><label for="'+id+'">'+label+'</label><div class="dc186-date-row">'+premiumDateControl(id,'','Выберите дату',false)+'<button type="button" class="dc186-today" data-act="dc186-today" data-v="'+id+'">Сегодня</button></div></div>';}
 function openDeadlineCalculator185(){
   openPage('<div class="dc185-page dc186-page" data-mode="law" data-dir="1" data-include="0">'+
-    '<header class="dc185-head"><button type="button" class="report6785-back" data-act="rep-back" aria-label="Назад">'+ico('left')+'</button><div class="dc185-head-copy"><span class="dc188-emblem"><img src="pin6109-emblem.webp?v='+APP_BUILD+'" alt=""></span><h2>Калькулятор сроков</h2><div class="dc188-ornament" aria-hidden="true"><i></i><b>◆</b><i></i></div></div></header>'+
+    '<header class="dc185-head"><button type="button" class="report6785-back" data-act="rep-back" aria-label="Назад">'+ico('left')+'</button><div class="dc185-head-copy">'+dc190Emblem()+'<h2>Калькулятор сроков</h2><div class="dc188-ornament" aria-hidden="true"><i></i><b>◆</b><i></i></div></div></header>'+
     '<div class="dc186-modes" role="group" aria-label="Вид расчёта">'+dc186ModeButtons()+'</div>'+
     '<div class="dc185-scroll"><p class="dc185-intro" id="dc186-intro">Расчёт по норме закона без создания задачи.</p>'+
     '<section class="dc185-card"><div class="dc185-section">'+advEmbossIcon('doc')+'<b>Исходные данные</b><i></i></div>'+
