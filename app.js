@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.178', APP_BUILD='6779';
+var APP_VERSION='6.179', APP_BUILD='6780';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -4227,9 +4227,12 @@ function sheetMatterFilters(){
     '<section class="filter-premium-section"><div class="filter-premium-label">ОСНОВАНИЕ ВЕДЕНИЯ</div><div class="matter-filter-premium-card">'+basis+'</div></section>'+ 
     '<section class="filter-premium-section"><div class="filter-premium-label">СТАДИЯ ПРОИЗВОДСТВА</div><div class="matter-filter-premium-card">'+stages+'</div></section>'+ 
     '<section class="filter-premium-section"><div class="filter-premium-label">СОРТИРОВКА</div><div class="matter-filter-premium-card">'+sort+'</div></section>'+ 
-    '<button type="button" class="matter-filter-reset-btn" data-act="matter-filter-reset"><span>Сбросить фильтры и сортировку</span></button>'
+    '<button type="button" class="matter-filter-reset-btn" data-act="matter-filter-reset"'+(matterFilterIsActive()?'':' hidden')+'>'+advEmbossIcon('refresh')+'<span class="matter-reset-label6780">Сбросить фильтры и сортировку</span></button>'
   );
   $('#sheet').classList.add('filter-premium-sheet','matter-filter-premium');
+  // Retain the established scroll body even without a reset action.
+  var resetFoot=$('#sheet > .shfoot');
+  if(resetFoot)resetFoot.hidden=!matterFilterIsActive();
   document.body.classList.add('matter-filter-open');
 }
 
