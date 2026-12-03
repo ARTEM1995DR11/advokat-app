@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.177', APP_BUILD='6778';
+var APP_VERSION='6.178', APP_BUILD='6779';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -2742,6 +2742,7 @@ function sheetMatterFinish(id){
 var FINISH_FOUNDATION_OBSERVER=null;
 function mountMatterFinishFoundation(panel){
   if(!panel)return;
+  if(panel._finishFoundationResize){window.removeEventListener('resize',panel._finishFoundationResize);panel._finishFoundationResize=null;}
   if(FINISH_FOUNDATION_OBSERVER){FINISH_FOUNDATION_OBSERVER.disconnect();FINISH_FOUNDATION_OBSERVER=null;}
   var prev=panel.querySelector(':scope > .matter-finish-foundation');if(prev)prev.remove();
   var ns='http://www.w3.org/2000/svg';
@@ -2762,7 +2763,7 @@ function mountMatterFinishFoundation(panel){
     '<rect class="mf6244-grip" width="37" height="4.5" rx="2.25" fill="url(#mf6244Grip)"/>';
   panel.insertBefore(svg,panel.firstChild);
   function redraw(){
-    if(!panel.isConnected||!(panel.classList.contains('matter-finish-paper-stage1')||panel.classList.contains('matter-archive-paper-stage1')||panel.classList.contains('matter-export-paper-stage1')))return;
+    if(!panel.isConnected||!svg.isConnected||!panel.classList.contains('open')||!(panel.classList.contains('matter-finish-paper-stage1')||panel.classList.contains('matter-archive-paper-stage1')||panel.classList.contains('matter-export-paper-stage1')))return;
     var w=Math.round(panel.clientWidth),h=Math.round(panel.clientHeight);
     if(w<245||h<160)return;
     var cx=w/2, shoulderL=cx-75,shoulderR=cx+75,crownL=cx-51,crownR=cx+51;
@@ -2780,7 +2781,7 @@ function mountMatterFinishFoundation(panel){
   if(typeof ResizeObserver!=='undefined'){
     FINISH_FOUNDATION_OBSERVER=new ResizeObserver(redraw);
     FINISH_FOUNDATION_OBSERVER.observe(panel);
-  }else window.addEventListener('resize',redraw,{passive:true});
+  }else{panel._finishFoundationResize=redraw;window.addEventListener('resize',redraw,{passive:true});}
   requestAnimationFrame(redraw);
 }
 
@@ -2986,24 +2987,17 @@ function openSheet(html){
   if(typeof stageWizardHearingReleasePaint==='function')stageWizardHearingReleasePaint();
   if(JOURNAL_FOUNDATION_OBSERVER){JOURNAL_FOUNDATION_OBSERVER.disconnect();JOURNAL_FOUNDATION_OBSERVER=null;}
   if(FINISH_OUTCOME_OPEN)closeMatterFinishOutcomePicker();
+  if(s._finishFoundationResize){window.removeEventListener('resize',s._finishFoundationResize);s._finishFoundationResize=null;}
   if(FINISH_FOUNDATION_OBSERVER){FINISH_FOUNDATION_OBSERVER.disconnect();FINISH_FOUNDATION_OBSERVER=null;}
   if(MATTER_EVENT_PAPER_OBSERVER){MATTER_EVENT_PAPER_OBSERVER.disconnect();MATTER_EVENT_PAPER_OBSERVER=null;}
   if(s._matterEventPaperScroll){
     s.removeEventListener('scroll',s._matterEventPaperScroll);
     s._matterEventPaperScroll=null;
   }
-  // Release the approved raised-folder SVG listener when changing sheet.
-  if(s._maOutlineResizeHandler){window.removeEventListener('resize',s._maOutlineResizeHandler);s._maOutlineResizeHandler=null;}
-  if(s._maOutlineScrollHandler){
-    s.removeEventListener('scroll',s._maOutlineScrollHandler);
-    s._maOutlineScrollHandler=null;
-  }
-  if(MATTER_ACTIONS_OUTLINE_OBSERVER){
-    MATTER_ACTIONS_OUTLINE_OBSERVER.disconnect();
-    MATTER_ACTIONS_OUTLINE_OBSERVER=null;
-  }
+  // Release only the outgoing panel's decorative listeners.
+  matter6761ReleaseOutline(s);
   document.body.classList.remove('stage-hearings-backdrop-open','journal-sheet-open','matter-archive-backdrop-open','matter-export-backdrop-open');
-  s.classList.remove('full','quick-sheet','task-editor-sheet','hearing-premium-sheet','entry-premium-sheet','journal-premium-sheet','journal-record-view-sheet','journal-paper-v1259','editor-create-mode','editor-edit-mode','qe190-sheet','qe192-hearing-sheet','editor-inline-foot','hearing-result-sheet','filter-premium-sheet','task-filter-premium','matter-filter-premium','matter-editor-sheet','task-actions-premium','matter-actions-premium','matter-event-choice-sheet','matter-event-stage1-open','matter-export-choice-sheet','matter-export-paper-stage1','matter-position-sheet','matter-finish-sheet','matter-archive-sheet','matter-archive-paper-stage1','matter-finish-paper-stage1','sheet-premium-form','sheet-premium-search','notify-premium-sheet','reminders-approved-v107-sheet','reminders-approved-v108-sheet','reminders-approved-v114-sheet','reminders-approved-v116-sheet','reminders-approved-v117-sheet','global-search-premium-v166-sheet','case-stage-sheet','stage-finish-choice-sheet','stage-wizard-first-sheet','stage-wizard-second-sheet','stage-hearings-sheet','hearing-result-v355','profile-premium-v51','settings-premium-v57','pin-premium-v59','vault6108-pin-off','settings60-child-sheet','courts73-sheet','courts76-home-sheet','courts139-mine-sheet','courts146-detail-sheet','tpl656-sheet','tpl665-home-sheet','backup97-sheet');
+  s.classList.remove('full','quick-sheet','task-editor-sheet','hearing-premium-sheet','entry-premium-sheet','journal-premium-sheet','journal-record-view-sheet','journal-filter-sheet','journal-paper-v1259','editor-create-mode','editor-edit-mode','qe190-sheet','qe192-hearing-sheet','editor-inline-foot','hearing-result-sheet','filter-premium-sheet','task-filter-premium','matter-filter-premium','matter-editor-sheet','task-actions-premium','matter-actions-premium','matter-event-choice-sheet','matter-event-stage1-open','matter-export-choice-sheet','matter-export-paper-stage1','matter-position-sheet','matter-finish-sheet','matter-archive-sheet','matter-archive-paper-stage1','matter-finish-paper-stage1','sheet-premium-form','sheet-premium-search','notify-premium-sheet','reminders-approved-v107-sheet','reminders-approved-v108-sheet','reminders-approved-v114-sheet','reminders-approved-v116-sheet','reminders-approved-v117-sheet','global-search-premium-v166-sheet','case-stage-sheet','stage-finish-choice-sheet','stage-wizard-first-sheet','stage-wizard-second-sheet','stage-wizard-third-sheet','stage-wizard-payment-sheet','stage-wizard-confirm-sheet','stage-hearings-sheet','hearing-result-v355','profile-premium-v51','settings-premium-v57','pin-premium-v59','vault6108-pin-off','settings60-child-sheet','courts73-sheet','courts76-home-sheet','courts139-mine-sheet','courts146-detail-sheet','tpl656-sheet','tpl665-home-sheet','backup97-sheet');
   s.innerHTML = '<div class="grab"></div>'+html;
   var kids = Array.prototype.slice.call(s.children).filter(function(n){ return !n.classList.contains('grab'); });
   var foot = kids.filter(function(n){ return n.tagName === 'BUTTON'; });
@@ -3016,7 +3010,8 @@ function openSheet(html){
     s.classList.add('withfoot');
   } else s.classList.remove('withfoot');
   document.body.classList.remove('matter-actions-open','matter-event-backdrop-open','matter-event-dossier-backdrop-open','matter-finish-backdrop-open','matter-export-backdrop-open'); s.classList.add('open'); $('#scrim').classList.add('open'); s.scrollTop = 0;
-  setTimeout(function(){upgradePremiumSelects(s);advUpgradeIconSurfaces(s);},0);
+  var openedNode=s.querySelector(':scope > .grab');
+  setTimeout(function(){if(s.classList.contains('open')&&s.querySelector(':scope > .grab')===openedNode){upgradePremiumSelects(s);advUpgradeIconSurfaces(s);}},0);
 }
 function openPage(html){ var p = $('#page');audit6773ReleasePage();p.textContent='';p.innerHTML = html; p._mid = null; p._navType = 'page';
   p.classList.remove('dossier-page');p.classList.add('open'); $('#scrim').classList.add('open'); p.scrollTop = 0; requestAnimationFrame(function(){advUpgradeIconSurfaces(p);}); }
@@ -6819,6 +6814,7 @@ function audit6773ReleasePage(){
 function audit6773ReleaseSheet(){
   var sh=$('#sheet');if(!sh)return;
   if(typeof stageWizardHearingReleasePaint==='function')stageWizardHearingReleasePaint();
+  if(sh._finishFoundationResize){window.removeEventListener('resize',sh._finishFoundationResize);sh._finishFoundationResize=null;}
   if(FINISH_FOUNDATION_OBSERVER){FINISH_FOUNDATION_OBSERVER.disconnect();FINISH_FOUNDATION_OBSERVER=null;}
   if(MATTER_EVENT_PAPER_OBSERVER){MATTER_EVENT_PAPER_OBSERVER.disconnect();MATTER_EVENT_PAPER_OBSERVER=null;}
   if(sh._matterEventPaperScroll){sh.removeEventListener('scroll',sh._matterEventPaperScroll);sh._matterEventPaperScroll=null;}
@@ -7701,16 +7697,15 @@ function sheetMatterMore(id){
 /* v6224/6225 — continuous outer SVG plus matching inner leaf.
    Coordinates are calculated at the displayed size to avoid stretching rounded
    corners on different phone heights. Pure decoration: pointer-events none. */
-var MATTER_ACTIONS_OUTLINE_OBSERVER=null;
-function matter6761ReleaseOutline(){
-  var sh=$('#sheet');
-  if(MATTER_ACTIONS_OUTLINE_OBSERVER){MATTER_ACTIONS_OUTLINE_OBSERVER.disconnect();MATTER_ACTIONS_OUTLINE_OBSERVER=null;}
-  if(sh&&sh._maOutlineScrollHandler){sh.removeEventListener('scroll',sh._maOutlineScrollHandler);sh._maOutlineScrollHandler=null;}
-  if(sh&&sh._maOutlineResizeHandler){window.removeEventListener('resize',sh._maOutlineResizeHandler);sh._maOutlineResizeHandler=null;}
+function matter6761ReleaseOutline(panel){
+  var sh=panel||$('#sheet');if(!sh)return;
+  if(sh._maOutlineObserver){sh._maOutlineObserver.disconnect();sh._maOutlineObserver=null;}
+  if(sh._maOutlineScrollHandler){sh.removeEventListener('scroll',sh._maOutlineScrollHandler);sh._maOutlineScrollHandler=null;}
+  if(sh._maOutlineResizeHandler){window.removeEventListener('resize',sh._maOutlineResizeHandler);sh._maOutlineResizeHandler=null;}
 }
 function mountMatterActionsOutline(panel){
   if(!panel)return;
-  if(MATTER_ACTIONS_OUTLINE_OBSERVER){MATTER_ACTIONS_OUTLINE_OBSERVER.disconnect();MATTER_ACTIONS_OUTLINE_OBSERVER=null;}
+  matter6761ReleaseOutline(panel);
   var prior=panel.querySelector(':scope > .matter-actions-outline');
   if(prior)prior.remove();
   var ns='http://www.w3.org/2000/svg';
@@ -7729,6 +7724,11 @@ function mountMatterActionsOutline(panel){
    '<path class="ma6224-foil" fill="url(#ma6225Leaf)" stroke="#d4ac74" stroke-opacity=".82" stroke-width="1.05" stroke-linejoin="round"/>'+
    '<path class="ma6225-light" fill="url(#ma6225SoftLight)" stroke="none"/>'+
    '<rect class="ma6224-grip" width="36" height="5" rx="2.5" fill="url(#ma6224Grip)" stroke="#ddc29f" stroke-width=".5"/>';
+  // Two live folders must not share SVG paint-server IDs. Main sheet IDs
+  // remain unchanged because the approved CSS refers to them.
+  if(panel.id==='stage-hearings-overlay'){
+    svg.innerHTML=svg.innerHTML.replace(/ma622[45][A-Za-z]+/g,function(id){return id+'HearingOverlay';});
+  }
   panel.insertBefore(svg,panel.firstChild);
   // A scroll container shifts absolute children with its content. Counter-translate
   // only the decorative vector so both vertical edges and bottom rim remain
@@ -7779,8 +7779,8 @@ function mountMatterActionsOutline(panel){
   }
   outline();
   if(typeof ResizeObserver!=='undefined'){
-    MATTER_ACTIONS_OUTLINE_OBSERVER=new ResizeObserver(outline);
-    MATTER_ACTIONS_OUTLINE_OBSERVER.observe(panel);
+    panel._maOutlineObserver=new ResizeObserver(outline);
+    panel._maOutlineObserver.observe(panel);
   } else {
     panel._maOutlineResizeHandler=outline;window.addEventListener('resize',outline,{passive:true});
   }
@@ -7869,7 +7869,7 @@ function mountMatterEventPaperStage1(panel){
   panel._matterEventPaperScroll=function(){svg.style.transform='translateY('+panel.scrollTop+'px)';};
   panel.addEventListener('scroll',panel._matterEventPaperScroll,{passive:true});
   function update(){
-    if(!panel.isConnected||!panel.classList.contains('matter-event-stage1-open'))return;
+    if(!panel.isConnected||!svg.isConnected||!panel.classList.contains('open')||!panel.classList.contains('matter-event-stage1-open'))return;
     var w=Math.round(panel.clientWidth),h=Math.round(panel.clientHeight);
     if(w<240||h<150)return;
     var cx=w/2,shoulderL=cx-78,shoulderR=cx+78,crownL=cx-54,crownR=cx+54;
@@ -10283,7 +10283,7 @@ function mountJournalPaperFoundation(panel){
     '<rect class="journal-paper-grip" width="37" height="4.5" rx="2.25" fill="url(#jp1259Grip)"/>';
   panel.insertBefore(svg,panel.firstChild);
   function redraw(){
-    if(!panel.isConnected||!panel.classList.contains('journal-paper-v1259'))return;
+    if(!panel.isConnected||!svg.isConnected||!panel.classList.contains('open')||!panel.classList.contains('journal-paper-v1259'))return;
     var w=Math.round(panel.clientWidth),h=Math.round(panel.clientHeight);
     if(w<245||h<160)return;
     var cx=w/2,shoulderL=cx-75,shoulderR=cx+75,crownL=cx-51,crownR=cx+51,bottom=h-2;

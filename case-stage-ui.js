@@ -194,7 +194,7 @@ function stageWizardHearingReleasePaint(){
 function stageWizardHearingOverlayRemove(){
   var overlay=document.getElementById('stage-hearings-overlay');
   if(overlay){
-    if(overlay._maOutlineScrollHandler)overlay.removeEventListener('scroll',overlay._maOutlineScrollHandler);
+    if(typeof matter6761ReleaseOutline==='function')matter6761ReleaseOutline(overlay);
     overlay.remove();
   }
   var veil=document.getElementById('stage-hearings-veil');if(veil)veil.remove();
@@ -506,11 +506,8 @@ function stageWizardFirstFolderPaint(panel){
   var grip=svg.querySelector('.ma6224-grip');
   if(grip)svg.insertBefore(rim,grip);else svg.appendChild(rim);
   function repaint(){
-    if(!panel.isConnected||!panel.classList.contains('stage-wizard-first-sheet')){
-      if(panel._stageFirstPaintObserver){panel._stageFirstPaintObserver.disconnect();panel._stageFirstPaintObserver=null;}
-      if(panel._stageFirstResizeFallback){window.removeEventListener('resize',panel._stageFirstResizeFallback);panel._stageFirstResizeFallback=null;}
-      return;
-    }
+    if(!svg.isConnected||panel.querySelector(':scope > .matter-actions-outline')!==svg)return;
+    if(!panel.isConnected||!panel.classList.contains('open')||!panel.classList.contains('stage-wizard-first-sheet'))return;
     var paper=panel.querySelector('.stage-wizard-first-paper');
     if(!paper)return;
     var rect=panel.getBoundingClientRect(),pr=paper.getBoundingClientRect();
