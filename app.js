@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.176', APP_BUILD='6777';
+var APP_VERSION='6.177', APP_BUILD='6778';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -2983,6 +2983,7 @@ function openSheet(html){
   vaultBioClearSetup();
   if(typeof stageWizardHearingOverlayRemove==='function')stageWizardHearingOverlayRemove();
   var s = $('#sheet');clearTimeout(s._auditReleaseTimer);s._auditReleaseTimer=null;
+  if(typeof stageWizardHearingReleasePaint==='function')stageWizardHearingReleasePaint();
   if(JOURNAL_FOUNDATION_OBSERVER){JOURNAL_FOUNDATION_OBSERVER.disconnect();JOURNAL_FOUNDATION_OBSERVER=null;}
   if(FINISH_OUTCOME_OPEN)closeMatterFinishOutcomePicker();
   if(FINISH_FOUNDATION_OBSERVER){FINISH_FOUNDATION_OBSERVER.disconnect();FINISH_FOUNDATION_OBSERVER=null;}
@@ -6817,6 +6818,7 @@ function audit6773ReleasePage(){
 }
 function audit6773ReleaseSheet(){
   var sh=$('#sheet');if(!sh)return;
+  if(typeof stageWizardHearingReleasePaint==='function')stageWizardHearingReleasePaint();
   if(FINISH_FOUNDATION_OBSERVER){FINISH_FOUNDATION_OBSERVER.disconnect();FINISH_FOUNDATION_OBSERVER=null;}
   if(MATTER_EVENT_PAPER_OBSERVER){MATTER_EVENT_PAPER_OBSERVER.disconnect();MATTER_EVENT_PAPER_OBSERVER=null;}
   if(sh._matterEventPaperScroll){sh.removeEventListener('scroll',sh._matterEventPaperScroll);sh._matterEventPaperScroll=null;}
@@ -7735,7 +7737,7 @@ function mountMatterActionsOutline(panel){
   panel._maOutlineScrollHandler=function(){svg.style.transform='translateY('+panel.scrollTop+'px)';};
   panel.addEventListener('scroll',panel._maOutlineScrollHandler,{passive:true});
   function outline(){
-    if(!panel.isConnected||!svg.isConnected||!panel.classList.contains('open')||!panel.classList.contains('matter-actions-premium'))return;
+    if(!panel.isConnected||!svg.isConnected||!panel.classList.contains('open')||!['matter-actions-premium','stage-finish-choice-sheet','stage-wizard-first-sheet','stage-hearings-sheet'].some(function(c){return panel.classList.contains(c);}))return;
     var w=Math.round(panel.clientWidth),h=Math.round(panel.clientHeight);
     if(w<200||h<160)return;
     var cx=w/2, lf=2, rt=w-2;
