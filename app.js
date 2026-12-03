@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.183', APP_BUILD='6784';
+var APP_VERSION='6.184', APP_BUILD='6785';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -9360,9 +9360,10 @@ function dossierJournalViewRecord(id,mid){
   var j=(S.journal||[]).find(function(item){return sameRecordId(item.id,id);});
   if(!j||!sameRecordId(j.mid,mid)){toast('Запись не найдена');return;}
   var d=dossierJournalDateParts(j);
-  openSheet('<div class="journal-premium-head"><span class="journal-premium-head-icon">'+dossierJournalIconSvg(dossierJournalVisual(j).icon)+'</span><div class="journal-premium-head-copy"><h2>Запись журнала</h2><p>'+esc(d.date)+(d.time?' · '+esc(d.time):'')+'</p></div></div>'+
+  openSheet('<div class="journal-premium-head journal-record6785-head"><span class="journal-premium-head-icon" aria-hidden="true">'+dossierJournalIconSvg(dossierJournalVisual(j).icon)+'</span><div class="journal-premium-head-copy"><div class="journal-record6785-kicker">ЖУРНАЛ ДЕЛА</div><h2>Запись журнала</h2><p>'+esc(d.date)+(d.time?' · '+esc(d.time):'')+'</p></div></div>'+
+    '<div class="journal-record6785-rule" aria-hidden="true"><i></i><b></b><i></i></div>'+
     '<div class="journal-record-view-text">'+esc(j.text||'Запись без текста')+'</div>'+
-    '<p class="journal-record-view-type">'+(dossierJournalIsManual(j)?'Запись адвоката':'Автоматическая запись')+' · Просмотр без изменения данных</p>');
+    '<div class="journal-record-view-type"><span class="journal-record6785-kind">'+(dossierJournalIsManual(j)?'Запись адвоката':'Автоматическая запись')+'</span><span class="journal-record6785-readonly">'+ico('lock','s')+'<span>Только просмотр</span></span></div>');
   $('#sheet').classList.add('sheet-premium-form','journal-record-view-sheet');
 }
 
@@ -12163,14 +12164,11 @@ function printHTML(title,sub,rows,foot,text){
     '<div class="ft">'+esc(foot||('Сформировано '+fmtD(today(),true)+(S.settings.name?' · '+S.settings.name:'')))+'</div>';
   var back = $('#page').classList.contains('open') ? $('#page')._mid : '';
   var report = {title:title,back:back,backContext:nav6138DossierContext()};
-  openPage('<div class="shhead"><button class="iconbtn" data-act="rep-back">'+ico('left')+'</button>'+
-    '<div style="flex:1"></div>'+
-    '<button class="iconbtn" data-act="rep-share">'+ico('share')+'</button>'+
-    '<button class="iconbtn" data-act="rep-print">'+ico('doc')+'</button></div>'+
-    '<div class="report">'+body+'</div>'+
-    '<button class="btn" data-act="rep-print" style="margin-top:16px">Печать / сохранить в PDF</button>'+
-    '<button class="btn ghost" data-act="rep-share" style="margin-top:8px">Поделиться текстом</button>'+
-    '<div style="height:24px"></div>');
+  openPage('<div class="report6785-shell">'+
+    '<header class="report6785-head"><button type="button" class="report6785-back" data-act="rep-back" aria-label="Назад">'+ico('left')+'</button><div class="report6785-head-copy"><div class="report6785-kicker">ЭКСПОРТ / ПЕЧАТЬ</div><h2>Просмотр отчёта</h2></div></header>'+
+    '<div class="report6785-scroll" tabindex="0" aria-label="Содержимое отчёта"><div class="report">'+body+'</div></div>'+
+    '<footer class="report6785-actions"><button type="button" class="report6785-print" data-act="rep-print">'+advEmbossIcon('doc')+'<span>Печать / сохранить в PDF</span></button>'+
+    '<button type="button" class="report6785-share" data-act="rep-share">'+advEmbossIcon('share')+'<span>Поделиться текстом</span></button></footer></div>');
   $('#printarea').innerHTML=body;REPORT=report;
   $('#page')._navType='report';
 }

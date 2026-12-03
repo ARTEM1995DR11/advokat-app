@@ -50106,3 +50106,88 @@ html body:not(.light) #sheet.matter-filter-premium.withfoot .matter-filter-reset
 html body #sheet.matter-filter-premium.withfoot > .shfoot{
   margin-bottom:0!important;padding-bottom:max(8px,env(safe-area-inset-bottom))!important;
 }
+
+/* 6785 — read-only journal viewer and report preview only. Existing document
+   content, print area, navigation, mutation handlers and editor styles stay intact. */
+@media screen {
+html body #sheet.journal-record-view-sheet:not(.journal-premium-sheet).open{
+  padding:7px 15px max(16px,calc(var(--bot) + 10px))!important;
+  height:auto!important;min-height:0!important;
+  max-height:calc(100dvh - max(24px,calc(var(--top) + 12px)))!important;
+  overflow-y:auto!important;overflow-x:hidden!important;
+  border:1px solid #d5bc8c!important;border-bottom:0!important;
+  border-radius:27px 27px 0 0!important;
+  box-shadow:0 -8px 36px rgba(80,53,22,.15)!important;
+}
+html body.light #sheet.journal-record-view-sheet:not(.journal-premium-sheet).open{
+  background:linear-gradient(150deg,rgba(255,253,247,.76),rgba(252,246,233,.88)),url('quick-sheet-marble-approved.webp') center top/cover no-repeat,#faf4e9!important;
+}
+#sheet.journal-record-view-sheet:not(.journal-premium-sheet)>.grab{background:#cbb78f!important;margin:3px auto 13px!important;}
+#sheet.journal-record-view-sheet:not(.journal-premium-sheet) .journal-record6785-head{gap:12px!important;margin:0 0 12px!important;}
+#sheet.journal-record-view-sheet:not(.journal-premium-sheet) .journal-record6785-kicker,
+.report6785-kicker{font:700 10px/1.3 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;letter-spacing:.14em;color:#95713a;margin:0 0 4px;}
+#sheet.journal-record-view-sheet:not(.journal-premium-sheet) .journal-record6785-head h2{
+  font:700 clamp(21px,6.2vw,27px)/1.08 Georgia,'Times New Roman',serif!important;
+  color:#142d4b!important;letter-spacing:-.035em!important;margin:0!important;overflow-wrap:anywhere;
+}
+#sheet.journal-record-view-sheet:not(.journal-premium-sheet) .journal-record6785-head p{font-size:12px!important;font-weight:500!important;color:#627187!important;}
+#sheet.journal-record-view-sheet:not(.journal-premium-sheet) .journal-record6785-rule{display:grid;grid-template-columns:1fr 7px 1fr;align-items:center;gap:8px;margin:2px 0 12px;}
+.journal-record6785-rule i{height:1px;background:linear-gradient(90deg,transparent,#be9757);}
+.journal-record6785-rule i:last-child{background:linear-gradient(90deg,#be9757,transparent);}
+.journal-record6785-rule b{width:7px;height:7px;transform:rotate(45deg);background:#bb9147;}
+html body #sheet.journal-record-view-sheet:not(.journal-premium-sheet) .journal-record-view-text{
+  padding:15px 13px!important;min-height:0!important;margin:0!important;border:1px solid #d4bc91!important;border-radius:16px!important;
+  background:linear-gradient(145deg,#fffdf8,#f9f2e4)!important;box-shadow:inset 0 1px 0 white,0 3px 9px rgba(101,75,30,.055)!important;
+  font:400 16px/1.52 Georgia,'Times New Roman',serif!important;color:#173451!important;
+  white-space:pre-wrap;overflow-wrap:anywhere;
+}
+html body #sheet.journal-record-view-sheet:not(.journal-premium-sheet) .journal-record-view-type{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px 12px;
+  margin:12px 1px 0!important;padding:0!important;color:#796342!important;
+  font:500 11.5px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif!important;
+}
+.journal-record6785-kind{font-weight:650;}
+.journal-record6785-readonly{display:inline-flex;align-items:center;gap:5px;color:#687587;}
+.journal-record6785-readonly .ico{width:13px;height:13px;color:#a27e45;flex:none;}
+/* The report has its own safe-area frame. Only the paper scrolls, so document
+   text cannot pass under the translucent iOS status bar or action controls. */
+html body #page.open:has(>.report6785-shell){
+  top:0!important;bottom:0!important;left:0!important;right:0!important;
+  height:auto!important;max-height:none!important;min-height:0!important;
+  padding:calc(var(--top) + 9px) 0 max(9px,var(--bot))!important;
+  overflow:hidden!important;border-radius:0!important;
+}
+html body.light #page.open:has(>.report6785-shell){
+  background:linear-gradient(165deg,rgba(255,253,247,.52),rgba(249,242,228,.76)),url('quick-sheet-marble-approved.webp') center top/cover no-repeat,#f8f1e4!important;
+}
+.report6785-shell{height:100%;min-height:0;display:flex;flex-direction:column;gap:0;overflow:hidden;}
+.report6785-head{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:3px 15px 12px;}
+.report6785-back{width:43px;height:43px;flex:0 0 43px;border-radius:15px;display:grid;place-items:center;
+  background:linear-gradient(150deg,#fffdf8,#f5e9d4);border:1px solid #d0b686;color:#a77b32;box-shadow:0 2px 7px rgba(103,77,32,.08),inset 0 1px 0 white;}
+.report6785-back .ico{width:20px;height:20px;}
+.report6785-head-copy{min-width:0;}
+#page .report6785-head h2{margin:0!important;color:#142d4b!important;font:700 clamp(22px,6vw,27px)/1.08 Georgia,'Times New Roman',serif!important;letter-spacing:-.035em!important;overflow-wrap:anywhere;}
+.report6785-scroll{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px 12px 12px;}
+.report6785-scroll::-webkit-scrollbar{display:none;}
+#page .report6785-scroll .report{margin:0;background:#fff;color:#111;box-shadow:0 3px 12px rgba(86,61,23,.07);border:1px solid #ded0b7;border-radius:15px;padding:16px 13px;overflow-wrap:anywhere;}
+/* Keep the paper legible at 320px without touching #printarea or its tables. */
+#page .report6785-scroll .report td{overflow-wrap:anywhere;}
+#page .report6785-scroll .report td:not(.cb):first-child{padding-right:8px;}
+.report6785-actions{flex:0 0 auto;display:grid;gap:7px;padding:9px 14px 0;border-top:1px solid rgba(164,125,62,.24);}
+#page .report6785-actions button{width:100%;min-height:45px;padding:9px 11px;display:flex;align-items:center;justify-content:center;gap:9px;box-sizing:border-box;border-radius:15px;line-height:1.2;font-size:14px;font-weight:650;text-align:center;color:#18314d;}
+#page .report6785-print{background:linear-gradient(155deg,#ffe4a0,#e5b34c 65%,#c99332)!important;border:1px solid #b98636;box-shadow:inset 0 1px 0 #fff2c6,0 3px 0 #aa772d,0 5px 9px rgba(103,73,28,.12);}
+#page .report6785-share{background:linear-gradient(155deg,#fffdf8,#f5e9d4)!important;border:1px solid #c9ab73;box-shadow:inset 0 1px 0 white,0 2px 5px rgba(103,73,28,.06);}
+#page .report6785-actions .adv-emboss-art{--emboss-size:22px!important;width:22px!important;height:22px!important;flex:0 0 22px!important;}
+#page .report6785-actions button:active,.report6785-back:active{transform:translateY(1px);}
+#page .report6785-actions button:focus-visible,.report6785-back:focus-visible,.report6785-scroll:focus-visible{outline:2px solid #a87b32;outline-offset:-2px;}
+body:not(.light) #sheet.journal-record-view-sheet:not(.journal-premium-sheet).open{background:linear-gradient(150deg,#172b3c,#0d1b29)!important;border-color:#967744!important;}
+body:not(.light) #sheet.journal-record-view-sheet:not(.journal-premium-sheet) .journal-record6785-head h2,body:not(.light) #page .report6785-head h2{color:#f3e8d2!important;}
+body:not(.light) #sheet.journal-record-view-sheet:not(.journal-premium-sheet) .journal-record6785-head p,body:not(.light) .journal-record6785-readonly{color:#a7bacb!important;}
+html body:not(.light) #sheet.journal-record-view-sheet:not(.journal-premium-sheet) .journal-record-view-text{background:#213548!important;border-color:#80683f!important;color:#f5e9d4!important;box-shadow:0 2px 7px rgba(0,0,0,.2)!important;}
+html body:not(.light) #sheet.journal-record-view-sheet:not(.journal-premium-sheet) .journal-record-view-type{color:#ddc697!important;}
+body:not(.light) .report6785-kicker,body:not(.light) .journal-record6785-kicker{color:#d8b979;}
+html body:not(.light) #page.open:has(>.report6785-shell){background:linear-gradient(150deg,#172b3c,#0d1b29)!important;}
+body:not(.light) #page .report6785-share,body:not(.light) .report6785-back{background:linear-gradient(150deg,#26394a,#142635)!important;border-color:#947344;color:#f0d9a8;box-shadow:none;}
+@media(max-width:355px){.report6785-head{padding-left:12px;padding-right:12px;gap:9px;}.report6785-actions{padding-left:10px;padding-right:10px;}#page .report6785-scroll .report{padding:13px 10px;}.report6785-scroll{padding-left:9px;padding-right:9px;}}
+@media(max-height:475px){.report6785-head{padding-bottom:6px;}.report6785-actions{gap:5px;padding-top:5px;}#page .report6785-actions button{min-height:40px;padding:6px 9px;}}
+}
