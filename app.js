@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.195', APP_BUILD='6796';
+var APP_VERSION='6.198', APP_BUILD='6799';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -11516,12 +11516,7 @@ function dc187DateRelation(end,reference){
 function dc188Weekday(date){return ['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'][parseD(date).getDay()]||'';}
 /* 6.192: result card only. Decorative SVG is local, with no external assets. */
 function dc192Calendar(){
-  return '<svg class="dc192-calendar" viewBox="0 0 90 90" aria-hidden="true" focusable="false">'+
-    '<defs><linearGradient id="dc192-metal" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fff1b1"/><stop offset=".28" stop-color="#d29a35"/><stop offset=".54" stop-color="#fff2bd"/><stop offset=".78" stop-color="#b87b22"/><stop offset="1" stop-color="#815017"/></linearGradient><linearGradient id="dc192-paper" x2=".8" y2="1"><stop stop-color="#fffdf2"/><stop offset="1" stop-color="#efdbad"/></linearGradient><linearGradient id="dc192-band" x2="0" y2="1"><stop stop-color="#fce5a4"/><stop offset=".5" stop-color="#d6a245"/><stop offset="1" stop-color="#ad7627"/></linearGradient></defs>'+
-    '<ellipse cx="44" cy="79" rx="33" ry="5" fill="#76501c" opacity=".15"/><path d="M26 18 12 70q-1 6 6 7l45 2 12-55z" fill="url(#dc192-metal)" stroke="#9b6925" stroke-width="1.7"/><path d="M28 22 17 70q0 3 4 3l34 2 13-50z" fill="#a16a23" opacity=".45"/>'+
-    '<path d="M25 21q0-5 6-5l40-3q6 0 7 6l7 49q1 7-6 8l-43 4q-7 0-8-7z" fill="url(#dc192-metal)" stroke="#8f5a1c" stroke-width="1.4"/><path d="M29 22q0-3 4-3l36-3q5 0 5 5l7 46q1 5-4 5l-41 4q-4 0-4-4z" fill="url(#dc192-paper)" stroke="#fff0c1" stroke-width="1.3"/>'+
-    '<path d="M29 22q0-3 4-3l36-3q5 0 5 5l2 15-45 4z" fill="url(#dc192-band)" stroke="#ad782c" stroke-width=".8"/><path d="M36 25C27 7 43 2 45 14m16 9C51 4 68 0 70 13" fill="none" stroke="#80511d" stroke-width="6" stroke-linecap="round"/><path d="M36 24C28 8 42 3 45 14m16 8C52 5 67 1 70 13" fill="none" stroke="url(#dc192-metal)" stroke-width="4" stroke-linecap="round"/>'+
-    '<path d="m43 52 10 9 15-18" fill="none" stroke="#8d5b19" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="m43 51 10 9 15-18" fill="none" stroke="url(#dc192-metal)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  return '<img class="dc197-calendar-art" src="dc197-result-calendar.png?v='+APP_BUILD+'" alt="" aria-hidden="true" decoding="async" width="80" height="80">';
 }
 function dc192Info(){return '<svg class="dc192-info" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M12 10v7m-2 0h4"/><circle cx="12" cy="7" r=".8" fill="currentColor"/></svg>';}
 function dc188Hero(label,when,sub,relation){
@@ -11588,7 +11583,7 @@ function dc195TabIcon(kind){return '<img class="dc195-tab-art" src="dc195-'+kind
 function dc186ModeButtons(){return [['law','book','По закону'],['free','calculator','Свой срок'],['range','calendar','Период']].map(function(x,i){return '<button type="button" class="dc186-mode'+(i===0?' selected':'')+'" data-act="dc186-mode" data-v="'+x[0]+'" aria-pressed="'+(i===0?'true':'false')+'">'+dc195TabIcon(x[1])+'<span>'+x[2]+'</span></button>';}).join('');}
 /* 6.191: coherent gold pictograms for the independent calculator form. */
 function dc191FormIcon(kind){
-  if(kind==='book'||kind==='calendar')return dc190ModeIcon(kind).replace('dc190-mode-icon','dc191-form-icon');
+  if(['book','calendar','doc','gavel'].includes(kind))return '<img class="dc196-form-art" src="dc196-'+kind+'.png?v='+APP_BUILD+'" alt="" aria-hidden="true" decoding="async" width="24" height="24">';
   var paths={doc:'<path d="M5 2.5h9l5 5V21H5zM14 2.5v5h5"/><path class="dc190-icon-detail" d="M8 11h8m-8 3.5h8M8 18h5"/>',gavel:'<g transform="rotate(-42 12 11)"><rect x="5.1" y="4.2" width="13.8" height="5.7" rx="1"/><path d="M8 4.2V9.9m8-5.7v5.7M11 10h2v11h-2z"/></g><path d="M3 19.5h7v2H3z"/>',clock:'<circle cx="12" cy="12" r="9.3"/><path d="M12 6.5v5.8l4 2.3"/>'};
   return '<svg class="dc191-form-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+paths[kind]+'</svg>';
 }
