@@ -51015,3 +51015,69 @@ body:not(.light) #page .ag6234.ag-home .ag-home-divider span{background:#263a4d;
  #page .ag6234.ag-home .ag-home-divider{margin:10px 0;}
  #page .ag6234.ag-home .ag-home-divider span{padding:5px 9px;}
 }
+
+/* 6.239 / third device audit: localized finish; keep 6.238 outer geometry. */
+#page .ag6234.ag-home .ag-home-head{
+ background:radial-gradient(ellipse at 38% 0%,#03243d 0%,#001d36 54%,#001524 100%);
+ border-bottom-color:#dda128;
+ box-shadow:inset 0 -1px 0 #fff0ab,0 1px 0 #ffe6a1,0 2.5px 0 #ab701b,0 4px 2px #ad792b46,0 6px 6px #85531e32;
+}
+#page .ag6234.ag-home .ag-home-head h2{
+ transform:translateY(-2px) scaleY(1.06);transform-origin:center;
+ letter-spacing:-.022em!important;text-shadow:0 1px 1px #000b;
+}
+#page .ag6234.ag-home .ag-home-card{
+ border-color:#c99532;
+ background:linear-gradient(150deg,#fdf7f0 0%,#fcf5e9 52%,#fff0d6 100%);
+ box-shadow:inset 0 1px 0 #fffef7,inset 0 -1px 0 #e6b450,0 1px 0 #fce3a2,0 2.5px 0 #b47b25,0 5px 6px #93601f39,0 9px 13px #94612216;
+}
+#page .ag6234.ag-home .ag-home-info{gap:clamp(9px,3.55vw,15px);margin-right:-3px;}
+#page .ag6234.ag-home .ag-home-copy{padding-left:clamp(9px,3.3vw,14px);border-color:#bb863a;}
+#page .ag6234.ag-home .ag-home-copy h3{
+ font:700 clamp(19px,6.35vw,27px)/1.08 Georgia,'Times New Roman',serif!important;
+ letter-spacing:-.025em!important;margin:0 0 8px!important;
+ transform:scaleY(.94);transform-origin:left center;
+}
+#page .ag6234.ag-home .ag-home-copy p{
+ font:400 clamp(12px,3.29vw,14.4px)/1.40 Arial,-apple-system,BlinkMacSystemFont,sans-serif;
+ letter-spacing:.035px;color:#0a2b50;
+}
+#page .ag6234.ag-home .ag-home-card:nth-child(2) .ag-home-copy p{font-size:clamp(12px,3.42vw,14.6px);}
+#page .ag6234.ag-home .ag-home-divider{margin:4px 0 8px;}
+#page .ag6234.ag-home .ag-home-divider:before,#page .ag6234.ag-home .ag-home-divider:after{
+ height:1px;background:linear-gradient(90deg,transparent 0%,#d1a153 25%,#bd842a 66%,#98600e 100%);
+ box-shadow:0 1px 0 #fff8;
+}
+#page .ag6234.ag-home .ag-home-divider svg{stroke:#ad761b;stroke-width:2.2;filter:drop-shadow(0 .6px 0 #ffe5a0);}
+#page .ag6234.ag-home .ag-home-start{
+ background:linear-gradient(174deg,#104467 0%,#073654 14%,#032543 52%,#001524 100%);
+ border-color:#e4b142;
+ box-shadow:inset 0 1px 0 #ffe5a17a,inset 0 -1px 0 #ffda7c55,0 1px 0 #ffe9a4,0 2.5px 0 #b77c22,0 5px 7px #80521e48;
+ letter-spacing:.005em;text-shadow:0 1px 1px #0006;
+}
+body:not(.light) #page .ag6234.ag-home .ag-home-card{background:linear-gradient(145deg,#263a4d,#192a39);border-color:#a88446;box-shadow:inset 0 1px 0 #ffffff12,0 3px 7px #0005;}
+body:not(.light) #page .ag6234.ag-home .ag-home-copy p{color:#c0ccda;}
+@media(min-width:356px) and (min-height:741px){
+ #page .ag6234.ag-home .ag-home-card{padding-bottom:clamp(20px,5.8vw,25px);}
+ #page .ag6234.ag-home .ag-home-info{margin-top:2px;}
+}
+@media(max-width:355px),(max-height:740px){
+ #page .ag6234.ag-home .ag-home-copy h3{font-size:clamp(19px,5.9vw,23px)!important;margin-bottom:6px!important;}
+ #page .ag6234.ag-home .ag-home-copy p,#page .ag6234.ag-home .ag-home-card:nth-child(2) .ag-home-copy p{font-size:clamp(12px,3.24vw,14.2px);line-height:1.32;}
+ #page .ag6234.ag-home .ag-home-info{gap:9px;margin-right:0;}
+ #page .ag6234.ag-home .ag-home-copy{padding-left:9px;}
+ #page .ag6234.ag-home .ag-home-divider{margin:10px 0;}
+}
+
+/* 6.239 finishing pass — preserve outer geometry, correct vertical rhythm. */
+body.light #page .ag6234.ag-home .ag-home-card{
+ border-color:transparent;
+ background:linear-gradient(150deg,#fdf7f0 0%,#fcf5e9 52%,#fff0d6 100%) padding-box,
+ linear-gradient(160deg,#c99429 0%,#ffe4a0 22%,#bb7c1c 53%,#eac571 74%,#b77c21 100%) border-box;
+ box-shadow:inset 0 1px 0 #fffef7,inset 0 -1px 0 #e6b450,0 1px 0 #fce3a2,0 2.5px 0 #b47b25,0 5px 6px #93601f39,0 9px 13px #94612216;
+}
+#page .ag6234.ag-home .ag-home-start .ag-home-start-label{font:inherit;letter-spacing:.01em;transform:translateY(-.5px) scaleY(.96);}
+@media(min-width:356px) and (min-height:741px){
+ #page .ag6234.ag-home .ag-home-card{padding-bottom:clamp(26px,8.35vw,36px);}
+ #page .ag6234.ag-home .ag-home-divider{margin:8px 0 4px;}
+}
