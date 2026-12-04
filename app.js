@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.203', APP_BUILD='6804';
+var APP_VERSION='6.205', APP_BUILD='6806';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -1452,7 +1452,7 @@ var LEGAL_DEADLINE_RULES = [
   {id:'gpk-child-return-private',code:'GPK',name:'Частная жалоба — возвращение ребёнка / права доступа',shortName:'Возвращение ребёнка: частная',article:'ст. 244.18 ГПК РФ',unit:'workdays',n:10,dateLabel:'Дата вынесения определения',note:'10 рабочих дней со дня вынесения определения суда первой инстанции по заявлению о возвращении ребёнка или об осуществлении прав доступа.'},
   {id:'gpk-indexation',code:'GPK',name:'Заявление об индексации присуждённых денежных сумм',shortName:'Индексация присуждённых сумм',article:'ст. 208 ГПК РФ',unit:'years',n:1,dateLabel:'Дата исполнения должником судебного акта',note:'Не более 1 года со дня исполнения должником судебного акта. При уважительных причинах срок может быть восстановлен.'},
   {id:'gpk-cass',code:'GPK',name:'Кассационная жалоба — кассационный суд общей юрисдикции',shortName:'Кассация — КСОЮ',article:'ст. 376.1 ГПК РФ',unit:'months',n:3,dateLabel:'Дата вступления акта в силу / мотивированного апелляционного определения',note:'3 месяца. Если акт обжаловался в апелляции — со дня изготовления мотивированного апелляционного определения. Для актов мировых судей после 10.05.2026 действует отдельный маршрут в президиум суда субъекта РФ.'},
-  {id:'gpk-magistrate-cass',code:'GPK',name:'Кассация актов мирового судьи — президиум суда субъекта РФ',shortName:'Мировой судья: кассация',article:'ст. 375.1, 375.2 ГПК РФ',unit:'months',n:3,dateLabel:'Дата вступления акта в силу / мотивированного апелляционного определения',note:'3 месяца. С 10.05.2026 кассационные жалобы на судебные приказы, решения и определения мирового судьи, а также связанные с ними апелляционные акты районного суда подаются в президиум суда субъекта РФ.'},
+  {id:'gpk-magistrate-cass',code:'GPK',name:'Кассация актов мирового судьи — президиум суда субъекта РФ',shortName:'Мировой судья: кассация',article:'ст. 375.1, 375.2 ГПК РФ',unit:'months',n:3,dateLabel:'Дата вступления акта в силу / мотивированного апелляционного определения',note:'3 месяца со вступления акта в силу; если он обжалован в апелляции — со дня изготовления мотивированного апелляционного определения. С 10.05.2026 — президиум суда субъекта РФ.'},
   {id:'gpk-cass-return',code:'GPK',name:'Жалоба на определение о возвращении кассационной жалобы',shortName:'Возврат кассации',article:'ст. 379.2 ГПК РФ',unit:'months',n:1,dateLabel:'Дата вынесения определения о возвращении',note:'1 месяц со дня вынесения определения о возвращении кассационной жалобы без рассмотрения по существу.'},
   {id:'gpk-vs-cass',code:'GPK',name:'Кассационная жалоба в судебную коллегию Верховного Суда РФ',shortName:'Кассация в ВС РФ',article:'ст. 390.3 ГПК РФ',unit:'months',n:3,dateLabel:'Дата вынесения определения кассационным судом / президиумом',note:'3 месяца со дня вынесения определения кассационным судом общей юрисдикции либо иного обжалуемого кассационного акта.'},
   {id:'gpk-supervision',code:'GPK',name:'Надзорная жалоба',shortName:'Надзорная жалоба',article:'ч. 2 ст. 391.2 ГПК РФ',unit:'months',n:3,dateLabel:'Дата вступления судебного постановления в законную силу',note:'3 месяца со дня вступления обжалуемого судебного постановления в законную силу.'},
@@ -1597,15 +1597,29 @@ function legalDeadlineTerm(r){
   if(r.unit==='workdays') return r.n+' '+plural(r.n,'рабочий день','рабочих дня','рабочих дней');
   return r.n+' '+plural(r.n,'календарный день','календарных дня','календарных дней');
 }
-var EXTRA_NONWORK_2026={'2026-01-09':1,'2026-03-09':1,'2026-05-11':1,'2026-12-31':1};
-function isFederalHoliday(s){
-  var d=parseD(s),m=d.getMonth()+1,day=d.getDate(),y=d.getFullYear();
-  if(m===1&&day>=1&&day<=8)return true;
-  if((m===2&&day===23)||(m===3&&day===8)||(m===5&&(day===1||day===9))||(m===6&&day===12)||(m===11&&day===4))return true;
-  if(y===2026&&EXTRA_NONWORK_2026[s])return true;
-  return false;
+// Annual federal five-day production calendars. Keep historical years; add a row after official publication.
+// Dates include compensatory days under article 112 TK RF, not just government transfers.
+var LEGAL_PRODUCTION_CALENDARS={
+  2025:{source:'Постановление Правительства РФ от 04.10.2024 № 1335',off:['05-02','05-08','06-13','11-03','12-31'],work:['11-01']},
+  2026:{source:'Постановление Правительства РФ от 24.09.2025 № 1466',off:['01-09','03-09','05-11','12-31'],work:[]},
+  2027:{source:'Постановление Правительства РФ от 17.09.2026 № 1187',off:['02-22','05-03','05-10','06-14','11-05','12-31'],work:['02-20']}
+};
+var LEGAL_CALENDAR_REVIEWED='04.12.2026';
+function legalCalendarYears(){return Object.keys(LEGAL_PRODUCTION_CALENDARS).map(Number).sort(function(a,b){return a-b;});}
+function legalCalendarMissing(from,to){
+  var years=[],first=parseD(from).getFullYear(),last=parseD(to).getFullYear();
+  for(var y=Math.min(first,last);y<=Math.max(first,last);y++)if(!LEGAL_PRODUCTION_CALENDARS[y])years.push(y);
+  return years;
 }
-function isNonWorkingDate(s){ var d=parseD(s),w=d.getDay(); return w===0||w===6||isFederalHoliday(s); }
+function isFederalHoliday(s){
+  var d=parseD(s),m=d.getMonth()+1,day=d.getDate();
+  return (m===1&&day>=1&&day<=8)||(m===2&&day===23)||(m===3&&day===8)||(m===5&&(day===1||day===9))||(m===6&&day===12)||(m===11&&day===4);
+}
+function isNonWorkingDate(s){
+  var d=parseD(s),w=d.getDay(),cal=LEGAL_PRODUCTION_CALENDARS[d.getFullYear()],md=s.slice(5);
+  if(cal&&cal.work.indexOf(md)>=0)return false;
+  return w===0||w===6||isFederalHoliday(s)||!!(cal&&cal.off.indexOf(md)>=0);
+}
 function nextWorkingDate(s){ var x=s,guard=0; while(isNonWorkingDate(x)&&guard++<20)x=addD(x,1); return x; }
 function addWorkingDaysLegal(from,n){ var x=from,c=0,guard=0; while(c<n&&guard++<4000){x=addD(x,1);if(!isNonWorkingDate(x))c++;} return x; }
 function pad2(n){return String(n).padStart(2,'0');}
@@ -1630,9 +1644,9 @@ function calculateLegalDeadline(rule,from,fromTime){
   } else raw=addD(from,rule.n);
   end=raw;
   if(rule.unit!=='workdays'&&rule.unit!=='hours'&&!rule.noShift&&isNonWorkingDate(end)){end=nextWorkingDate(end);shifted=end!==raw;}
-  var yr=parseD(from).getFullYear(),ey=parseD(end).getFullYear();
   var calendarSensitive=(rule.unit==='workdays'||(!rule.noShift&&rule.unit!=='hours'));
-  return {from:from,fromTime:fromTime||'',start:start,raw:raw,end:end,endTime:endTime,shifted:shifted,calendarExact:!calendarSensitive||(yr===2026&&ey===2026),reverse:rule.unit==='before_caldays'};
+  var missingYears=calendarSensitive?legalCalendarMissing(rule.unit==='workdays'?start:raw,end):[];
+  return {from:from,fromTime:fromTime||'',start:start,raw:raw,end:end,endTime:endTime,shifted:shifted,calendarExact:missingYears.length===0,missingYears:missingYears,reverse:rule.unit==='before_caldays'};
 }
 function deadlineRuleFromTask(t){
   if(t&&t.deadlineRuleId&&legalDeadlineRule(t.deadlineRuleId))return legalDeadlineRule(t.deadlineRuleId);
@@ -1654,9 +1668,9 @@ function deadlineCalcResultHTML(rule,res){
   var note=res.shifted?'<div class="deadline-calc-shift">Последний день пришёлся на нерабочий день — срок перенесён с '+fmtD(res.raw,true)+' на следующий рабочий день.</div>':'';
   var special=rule.noShift&&rule.unit!=='hours'?'<div class="deadline-calc-special">Специальное правило: крайняя дата определяется непосредственно специальной нормой и не сдвигается как обычный срок.</div>':'';
   var delivery=rule.mustReachCourt?'<div class="deadline-calc-special">Важно: для этого специального срока недостаточно сдать документ на почту в последний день — документ должен поступить в суд в пределах срока.</div>':'';
-  var warn=!res.calendarExact?'<div class="deadline-calc-warn">Для дат вне 2026 года федеральные праздники учитываются, но переносы выходных Правительством требуют актуального производственного календаря соответствующего года.</div>':'';
+  var warn=!res.calendarExact?'<div class="deadline-calc-warn">Предварительный расчёт. Производственный календарь за '+esc(res.missingYears.join(', '))+' г. не внесён. Переносы выходных и рабочие субботы могут изменить дату. Проверьте срок по официальному календарю.</div>':'';
   var dow=res.endTime?'':('<em>'+cap(DOW[parseD(res.end).getDay()])+'</em>');
-  return '<div class="deadline-calc-result"><small>'+(res.reverse?'Крайняя дата подачи':'Крайний срок подачи')+'</small><b>'+when+'</b>'+dow+'<div class="deadline-calc-law"><strong>'+esc(rule.article)+'</strong><span>'+esc(legalDeadlineTerm(rule))+'</span></div><p>'+esc(rule.note)+'</p>'+special+delivery+note+warn+'</div>';
+  return '<div class="deadline-calc-result"><small>'+(!res.calendarExact?'Предварительная дата':res.reverse?'Крайняя дата подачи':'Крайний срок подачи')+'</small><b>'+when+'</b>'+dow+'<div class="deadline-calc-law"><strong>'+esc(rule.article)+'</strong><span>'+esc(legalDeadlineTerm(rule))+'</span></div><p>'+esc(rule.note)+'</p>'+special+delivery+note+warn+'</div>';
 }
 function applyDeadlineRuleFromDom(){
   if(!ED||ED.kind!=='deadline')return null;
@@ -7298,7 +7312,7 @@ function drawEditor(preserveScroll){
     '<div class="deadline-source-grid"><div class="fld deadline-source-field"><label id="e-source-label">'+esc(deadlineRule?deadlineRule.dateLabel:'Исходная дата')+'</label>'+premiumDateControl('e-source',t.sourceDate||today(),'Выберите исходную дату')+'</div>'+
     '<div id="e-source-time-wrap" class="fld deadline-source-time"'+(deadlineRule&&deadlineRule.requiresTime?'':' hidden')+'><label id="e-source-time-label">'+esc(deadlineRule&&deadlineRule.timeLabel?deadlineRule.timeLabel:'Точное время')+'</label>'+premiumTimeControl('e-source-time',t.sourceTime||'','default','Укажите время')+'<small class="fieldhint deadline-time-hint">Требуется только для специального срока, который исчисляется ровно в часах от момента получения.</small></div></div>'+
     '<div id="e-deadline-result">'+deadlineCalcResultHTML(deadlineRule,deadlineRes)+'</div>'+
-    '<div class="deadline-calc-footnote">Расчёт учитывает режим конкретной нормы: рабочие и календарные дни, перенос окончания срока, обратные сроки, точный 24-часовой период и производственный календарь 2026. Для специальных норм всегда сверяйте событие, с которого начинается срок.</div>'+
+    '<div class="deadline-calc-footnote">Расчёт учитывает режим конкретной нормы: рабочие и календарные дни, перенос окончания срока, обратные сроки, точный 24-часовой период и производственный календарь '+legalCalendarYears().join(', ')+'. Для специальных норм всегда сверяйте событие, с которого начинается срок.</div>'+
     '</div>' : '')+
   '<div class="fld task-editor-note-field"><label>'+(hearing?'Примечание (необязательно)':(inv?'Примечание / документ':meeting?'Комментарий':'Примечание'))+'</label>'+
     '<div class="qe194-note-shell"><span class="qe194-note-icon">'+ico('qe-document','s')+'</span><textarea id="e-note" class="task-note-editor" rows="5" placeholder="'+(hearing?'Например: зал 3, взять оригиналы документов':(inv?'Протокол, отметка, описание':meeting?'Например: обсудить позицию, взять документы':'Нормы права, документы, что взять с собой…'))+'">'+esc(t.note||'')+'</textarea></div></div>'+
@@ -11570,9 +11584,9 @@ function openDeadlineCalculator185(){
     '<div class="fld"><label id="dc185-date-label">Исходная дата</label><div class="dc186-date-row">'+dc191DateControl('dc185-date')+'</div><p class="dc186-help" id="dc187-source-notice" hidden>Для новой нормы требуется дата другого события. Укажите её заново.</p></div>'+
     '<div class="fld" id="dc185-time-wrap" hidden><label id="dc185-time-label">Точное время</label>'+premiumTimeControl('dc185-time','','default','Укажите время')+'</div><p class="dc186-help" id="dc202-date-help">При необходимости укажите дату — срок рассчитается автоматически.</p></section>'+
     '<section class="dc185-card dc185-output" id="dc202-output" aria-label="Результат расчёта" hidden><div id="dc185-result" aria-live="polite"></div></section>'+
-    '<div class="dc199-note-row">'+dc192Info()+'<p class="dc185-note" id="dc186-note">Справочная информация. Проверьте актуальность и применимость нормы, при расчёте — производственный календарь. Данные не сохраняются.</p></div>'+
+    '<div class="dc199-note-row">'+dc192Info()+'<p class="dc185-note" id="dc186-note">Справочная информация. Проверьте применимость нормы. Данные не сохраняются.<span class="dc205-review">Правовая база: '+esc(LEGAL_DEADLINE_REVIEWED)+' · частичная сверка '+esc(LEGAL_CALENDAR_REVIEWED)+'.<br>Календарь: '+legalCalendarYears().join(', ')+' (пятидневка РФ).</span></p></div>'+
     '<footer class="dc185-actions"><button type="button" class="dc185-copy" data-act="dc185-copy" disabled>'+dc199ActionIcon('copy')+'<span>Копировать</span></button><button type="button" class="dc185-reset" data-act="dc185-reset">'+dc199ActionIcon('reset')+'<span>Сбросить</span></button></footer></div></div>');
-  var p=deadlineCalculator185Page();if(p){upgradePremiumSelects(p);dc188FieldIcons(p);deadlineCalculator185Change('');}
+  var p=deadlineCalculator185Page();if(p){upgradePremiumSelects(p);dc188FieldIcons(p);deadlineCalculator185Change('');var sc=p.querySelector('.dc185-scroll');sc.addEventListener('scroll',function(){sc.classList.toggle('dc205-scrolled',sc.scrollTop>1);},{passive:true});}
 }
 function dc188FieldIcons(p){
   var marks={'dc185-code':'book','dc185-rule':'gavel','dc185-date':'calendar','dc185-time':'clock'};
@@ -11596,24 +11610,10 @@ function dc202DateResult(rule,res){
   // Keep existing computed warnings and actual transfer explanation verbatim.
   var raw=deadlineCalcResultHTML(rule,res);
   var notes=(raw.match(/<div class="deadline-calc-(?:shift|warn)">[^<]*<\/div>/g)||[]).join('');
-  return '<div class="deadline-calc-result">'+dc188Hero(res.reverse?'Крайняя дата подачи':'Окончание срока',when,dow,rel)+dc192DecorateNotes(notes)+'</div>';
+  return '<div class="deadline-calc-result">'+dc188Hero(!res.calendarExact?'Предварительная дата':res.reverse?'Крайняя дата подачи':'Окончание срока',when,dow,rel)+dc192DecorateNotes(notes)+'</div>';
 }
 function dc202ClearTime(p){var t=p.querySelector('#dc185-time'),b=p.querySelector('[data-time-for="dc185-time"]');t.value='';b.classList.add('empty');b.querySelector('b').textContent='Укажите время';}
 function dc186SetDate(id,value){var p=deadlineCalculator185Page();if(!p||id!=='dc185-date')return;var inp=p.querySelector('#'+id),b=p.querySelector('[data-date-for="'+id+'"]');inp.value=value;b.classList.toggle('empty',!value);b.querySelector('b').textContent=value?fmtD(value,true):'Выберите дату';}
-// 6.203: keep serif words, use lining numerals only in this calculator.
-// Text nodes are split without changing text, values, or shared select/date handlers.
-function dc203AlignNumbers(p){
-  var selector='.dc202-ref-head b,.dc188-meta strong,.dc202-source strong,.dc202-rule-notes p,.dc188-hero-copy b,.dc187-relation strong,.dc187-relation>span,.dc192-explanation>span,.premium-select-field-copy b,.premium-date-field-copy b,.premium-time-field b,.fld label';
-  p.querySelectorAll(selector).forEach(function(el){
-    var walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),nodes=[],n;
-    while((n=walker.nextNode()))if(/\d/.test(n.nodeValue)&&!n.parentElement.closest('.dc203-num'))nodes.push(n);
-    nodes.forEach(function(node){
-      var parts=node.nodeValue.split(/(\d+(?:[.:]\d+)*)/g),frag=document.createDocumentFragment();
-      parts.forEach(function(part,i){if(!part)return;if(i%2){var span=document.createElement('span');span.className='dc203-num';span.textContent=part;frag.appendChild(span);}else frag.appendChild(document.createTextNode(part));});
-      node.parentNode.replaceChild(frag,node);
-    });
-  });
-}
 function deadlineCalculator185Change(id){
   var p=deadlineCalculator185Page();if(!p)return;
   var notice=p.querySelector('#dc187-source-notice');
@@ -11631,7 +11631,8 @@ function deadlineCalculator185Change(id){
   if(rule)p.dataset.lastLawRule=rule.id;
   else{delete p.dataset.lastLawRule;dc186SetDate('dc185-date','');dc202ClearTime(p);notice.hidden=true;}
   if(p.querySelector('#dc185-date').value)notice.hidden=true;
-  p.querySelector('#dc185-date-label').textContent=rule?rule.dateLabel:'Исходная дата';
+  p.querySelector('#dc185-date-label').textContent='Укажите дату события';
+  p.querySelector('[data-date-for="dc185-date"]').setAttribute('aria-label',rule?rule.dateLabel:'Исходная дата');
   p.querySelector('#dc185-time-wrap').hidden=!(rule&&rule.requiresTime);
   p.querySelector('#dc185-time-label').textContent=rule&&rule.timeLabel||'Точное время';
   p.querySelector('#dc202-date-card').hidden=!rule;
@@ -11641,13 +11642,13 @@ function deadlineCalculator185Change(id){
   p.querySelector('#dc202-date-help').hidden=!!data.res;
   p.querySelector('#dc202-date-help').textContent=rule&&rule.requiresTime?'Укажите дату и точное время для расчёта.':'При необходимости укажите дату — срок рассчитается автоматически.';
   p.querySelector('[data-act="dc185-copy"]').disabled=!rule;
-  dc203AlignNumbers(p);
 }
 function dc186Reset(){var p=deadlineCalculator185Page();if(!p)return;p.querySelector('#dc185-code').value='all';syncPremiumSelectButton('dc185-code');deadlineCalculator185Change('dc185-code');p.querySelector('.dc185-scroll').scrollTop=0;}
 function copyDeadlineCalculator185(){
   var p=deadlineCalculator185Page();if(!p)return;var d=deadlineCalculator185Read();if(!d.rule)return;
   var rule=d.rule,lines=[rule.name,rule.article,'Срок по закону: '+legalDeadlineTerm(rule),'Исходное событие: '+rule.dateLabel+(rule.requiresTime?' · '+(rule.timeLabel||'Точное время'):'' )].concat(dc202RuleNotes(rule));
-  if(d.res){var r=d.res;lines.push(rule.dateLabel+': '+fmtD(r.from,true)+(r.fromTime?' · '+r.fromTime:''));lines.push(p.querySelector('#dc185-result').innerText);}
+  if(d.res){var r=d.res;lines.push('Исходная дата: '+fmtD(r.from,true)+(r.fromTime?' · '+r.fromTime:''));lines.push((r.calendarExact?'Окончание срока: ':'Предварительная дата: ')+fmtD(r.end,true)+(r.endTime?' · '+r.endTime:''));if(r.shifted)lines.push('Перенос с '+fmtD(r.raw,true)+' на следующий рабочий день.');if(!r.calendarExact)lines.push('Предварительный расчёт: календарь за '+r.missingYears.join(', ')+' г. не внесён. Переносы выходных могут изменить дату.');}
+  lines.push('Правовая база: '+LEGAL_DEADLINE_REVIEWED+'; частичная сверка: '+LEGAL_CALENDAR_REVIEWED+'. Календарь: '+legalCalendarYears().join(', ')+'.');
   lines.push('Справочная информация; проверьте актуальность и применимость нормы'+(d.res?' и календарь.':'.'));
   copyText(lines.join('\n'));
 }

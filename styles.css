@@ -50692,3 +50692,12 @@ html body #page .dc202-page span.dc203-num{
 #page .dc202-page .dc202-rule-notes>div{border-left:1px solid var(--dc-line);padding-left:8px;min-width:0;}
 #page .dc202-page .dc202-rule-notes p{margin:0 0 5px;font-size:13px;line-height:1.38;}
 #page .dc202-page .dc202-rule-notes p:last-child{margin-bottom:0;}
+
+/* 6.205 — calculator: consistent lining figures across whole text runs; scroll fade only when scrolled. */
+#page .dc202-page .dc185-scroll{padding-top:5px;scroll-padding-top:16px;}
+#page .dc202-page .dc185-scroll.dc205-scrolled{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14px);mask-image:linear-gradient(to bottom,transparent 0,#000 14px);}
+html body #page .dc202-page :is(.dc202-ref-head b,.dc188-meta strong,.dc188-hero-copy b,.premium-date-field-copy b,.premium-time-field b,.premium-select-field-copy b,.dc187-relation strong,.dc187-relation>span,.dc192-explanation>span,.dc202-rule-notes p){font-family:var(--adv-counter-font,system-ui),sans-serif!important;font-variant-numeric:lining-nums tabular-nums!important;font-feature-settings:"lnum" 1,"tnum" 1!important;letter-spacing:normal!important;}
+#page .dc202-page .dc185-output .dc188-hero-copy b{font-size:clamp(20px,5.5vw,26px);line-height:1.2;overflow-wrap:normal;word-break:normal;}
+#page .dc202-page .dc202-rule-notes p{font-size:12px;line-height:1.42;}
+#page .dc202-page .dc205-review{display:block;font-size:10px;line-height:1.45;margin-top:5px;}
+#page .dc202-page .dc192-explanation.deadline-calc-warn{border-color:var(--dc-gold);}
