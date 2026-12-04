@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.228', APP_BUILD='6829';
+var APP_VERSION='6.233', APP_BUILD='6834';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -198,10 +198,12 @@ function vaultOtherBusy(){
 }
 function vaultBegin(){
   if(VAULT_BUSY||SETTINGS60_LOCK_PENDING||!unlocked||!SESSION_KEY||vaultOtherBusy())throw new Error('Дождитесь завершения текущей операции');
+  matter6764Capture(false);matter6764CancelTimer();
   VAULT_BUSY=true;
 }
 function vaultEnd(){
   VAULT_BUSY=false;
+  if(unlocked&&!document.hidden&&!SETTINGS60_LOCK_PENDING&&!vaultOtherBusy()&&JSON.stringify(S.matterDraft6764||null)!==JSON.stringify(mem&&mem.matterDraft6764||null))matter6764Queue(450);
   if(VAULT_LOCK_AFTER&&pinEnabled()){VAULT_LOCK_AFTER=false;AUDIT6774_RESUME_PENDING=false;settings60LockVault('Введите PIN для продолжения');}
   else if(AUDIT6774_RESUME_PENDING&&!document.hidden){audit6774AfterBusy();}
   else if(unlocked&&!document.hidden&&!SETTINGS60_LOCK_PENDING&&!VAULT_UNSAVED_LOCK){VAULT_LOCK_AFTER=false;if(document.body.classList.contains('vault6107-covered')||$('#lock').classList.contains('on'))vaultUncover();}
@@ -309,7 +311,7 @@ function cleanupOldCompletedTasks(days){
     if(!t || !t.done || !t.doneAt) return true;
     /* Заседания с зафиксированным результатом — часть истории дела и календаря. */
     if(t.kind==='hearing' && t.hearingResultStatus) return true;
-    if(meeting6114IsMeeting(t))return true; // meetings are part of case history
+    if(meeting6114IsMeeting(t)||t.kind==='deadline')return true; // meetings and deadlines are part of case history
     // Завершённое досье — архив: история выполнения задач хранится без автоудаления.
     if(t.mid){var archivedMatter=matter(t.mid);if(archivedMatter&&archivedMatter.archived)return true;}
     var ts=new Date(t.doneAt).getTime();
@@ -384,7 +386,7 @@ async function clearSecureStorage(){
     if(!(await flushSave()))throw new Error('Текущие данные не сохранены');
     var next=vaultNewMeta('device'),key=await deriveKey(next.deviceSecret,next.salt),snapshot=clone(DEF);
     var committed=await vaultCommit(await encryptObj(snapshot,key),next,VAULT_REV,null);
-    vaultAdoptCommit(committed);META=next;SESSION_KEY=key;S=snapshot;audit6773Remember(S);putMeta();
+    vaultAdoptCommit(committed);META=next;SESSION_KEY=key;S=snapshot;matter6764ResetEditor();audit6773Remember(S);putMeta();
     try{localStorage.removeItem(KEY);}catch(e){}
   }finally{vaultEnd();}
 }
@@ -430,6 +432,7 @@ function audit6774Resume(){
     hiddenAt=0;VAULT_LOCK_AFTER=false;settings60LockVault('Введите PIN после возврата в приложение',true);return;
   }
   vaultUncover();SETTINGS60_LAST_ACTIVITY=Date.now();
+  if(JSON.stringify(S.matterDraft6764||null)!==JSON.stringify(mem&&mem.matterDraft6764||null)){MATTER6230_RETRIES=0;matter6764Queue(450);}
   if(courts74RestoreReturn()||courts74JustRestored()){hiddenAt=0;schedule();settleFixedChrome();return;}
   if(hiddenAt){
     hiddenAt=0;S.ui.tab='today';S.ui.calView='month';S.ui.calSel=today();S.ui.calM=S.ui.calSel.slice(0,7);S.ui.q='';S.ui._sq=false;NAV_TABS=[];
@@ -438,6 +441,7 @@ function audit6774Resume(){
   try{render();schedule();settleFixedChrome();}catch(e){console.error('UI resume failed',e&&e.name||'Error');if(unlocked&&!document.hidden)toast('Не удалось обновить экран. Откройте раздел повторно.');}
 }
 function vaultCover(message,wait){
+  reminder229Cancel();
   audit6776CancelImport();
   TASK6758_UNDO=null;var undoToast=$('#toast');if(undoToast&&undoToast.classList.contains('task-undo6758')){clearTimeout(undoToast._t);undoToast.classList.remove('on');undoToast.textContent='';}
   if(typeof vaultBioClearSetup==='function')vaultBioClearSetup();
@@ -456,6 +460,7 @@ function vaultUncover(){
   $('#lock').classList.remove('on');$('#lock-pad').style.display='';$('#lock-dots').style.display='';lock6110Refresh();
 }
 function vaultForgetScreens(){
+  REM229_SENT.clear();REM229_PENDING.clear();
   matter6764CancelTimer();
   // Clear rendered client data and ordinary editor/report drafts, not just the visible screen.
   ['#sc-today','#sc-tasks','#sc-matters','#sc-cal','#sc-more','#sheet','#page','#printarea','#premium-list-modal','#premium-date-modal','#premium-time-modal','#toast','#pill-n'].forEach(function(sel){var el=$(sel);if(el)el.textContent='';});
@@ -573,6 +578,15 @@ function fmtShort(s){ var d = parseD(s); return d.getDate()+' '+MON[d.getMonth()
 
 /* ------------------------- premium date picker ------------------------- */
 var DATE_PICKER=null;
+function picker231FieldCurrent(field,id){
+  if(!field||!field.isConnected||document.getElementById(id)!==field)return false;
+  var surface=field.closest('#sheet,#page');return !surface||surface.classList.contains('open');
+}
+function picker231CloseFor(surface){
+  if(DATE_PICKER&&DATE_PICKER.field&&surface.contains(DATE_PICKER.field))closePremiumDatePicker();
+  if(TIME_PICKER&&TIME_PICKER.field&&surface.contains(TIME_PICKER.field))closePremiumTimePicker();
+  if(LIST_PICKER&&LIST_PICKER.field&&surface.contains(LIST_PICKER.field))closePremiumListPicker();
+}
 function premiumDateControl(id,value,emptyLabel,compact){
   var v=value||'', label=v?(compact?fmtD(v,false):fmtD(v,true)):(emptyLabel||'Выберите дату');
   return '<input type="hidden" id="'+esc(id)+'" value="'+esc(v)+'">'+
@@ -590,7 +604,7 @@ function datePickerShiftMonth(ym,delta){
 }
 function openPremiumDatePicker(target,value,mode,taskId){
   var selected=value||((target&&$('#'+target))?$('#'+target).value:'')||'';
-  DATE_PICKER={target:target||'',selected:selected,month:(selected||today()).slice(0,7),mode:mode||'field',taskId:taskId||''};
+  DATE_PICKER={target:target||'',selected:selected,month:(selected||today()).slice(0,7),mode:mode||'field',taskId:taskId||'',field:target?$('#'+target):null};
   document.body.classList.toggle('matter-finish-date-picker-open',target==='matter-close-date');
   document.body.classList.toggle('stage-first-date-picker-open',target==='st-close-date'||target==='st-new-date');
   renderPremiumDatePicker();
@@ -632,6 +646,7 @@ function renderPremiumDatePicker(){
 }
 function applyPremiumDatePicker(){
   if(!DATE_PICKER)return; var dp=DATE_PICKER;
+  if(dp.mode!=='task'&&!picker231FieldCurrent(dp.field,dp.target)){closePremiumDatePicker();return;}
   if((dp.target==='matter-close-date'||dp.target==='st-close-date')&&(!dp.selected||dp.selected>today())){toast('Выберите дату не позднее сегодняшней');return;}
   if(dp.target==='st-new-date'&&(!dp.selected||(typeof STAGE_WIZARD!=='undefined'&&STAGE_WIZARD&&dp.selected<STAGE_WIZARD.closeDate))){toast('Дата новой стадии не может быть раньше завершения предыдущей');return;}
   if(dp.mode==='task'){
@@ -682,7 +697,7 @@ function premiumTimeControl(id,value,mode,emptyLabel){
 function openPremiumTimePicker(target,value,mode){
   var r=timePickerRange(mode||'default'),raw=value||((target&&$('#'+target))?$('#'+target).value:'')||'',n=timeToMinutes(raw);
   if(!isFinite(n)||n<r.min||n>r.max){ if(mode==='hearing')n=540; else {var d=new Date();n=d.getHours()*60+d.getMinutes();} }
-  TIME_PICKER={target:target||'',mode:mode||'default',hour:Math.floor(n/60),minute:n%60,min:r.min,max:r.max,title:r.title,rangeLabel:r.range};
+  TIME_PICKER={target:target||'',mode:mode||'default',hour:Math.floor(n/60),minute:n%60,min:r.min,max:r.max,title:r.title,rangeLabel:r.range,field:target?$('#'+target):null};
   normalizePremiumTimeSelection(); renderPremiumTimePicker();
   var modal=$('#premium-time-modal'),scr=$('#time-scrim'); if(modal)modal.classList.add('open'); if(scr)scr.classList.add('open');
   document.body.classList.add('premium-time-open'); vib(5);
@@ -699,28 +714,35 @@ function renderPremiumTimePicker(){
     '<div class="premium-time-wheels"><div class="premium-time-center"></div><div class="premium-time-wheel" data-wheel="hour">'+hours+'</div><b class="premium-time-colon">:</b><div class="premium-time-wheel" data-wheel="minute">'+minutes+'</div></div>'+ 
     '<div class="premium-time-selected"><small>Выбрано</small><b>'+minutesToTime(TIME_PICKER.hour*60+TIME_PICKER.minute)+'</b></div>'+ 
     '<div class="premium-time-actions"><button type="button" class="premium-time-secondary" data-act="time-clear">Сбросить</button><button type="button" class="premium-time-primary" data-act="time-apply">Готово '+ico('check','s')+'</button></div>';
-  setTimeout(bindPremiumTimeWheels,0);
+  var owner=TIME_PICKER,first=modal.firstElementChild;setTimeout(function(){if(TIME_PICKER===owner&&modal.firstElementChild===first)bindPremiumTimeWheels();},0);
 }
 function bindPremiumTimeWheels(){
-  if(!TIME_PICKER)return; var itemH=52;
+  if(!TIME_PICKER)return;var owner=TIME_PICKER,itemH=52;
   ['hour','minute'].forEach(function(type){
-    var wheel=document.querySelector('#premium-time-modal .premium-time-wheel[data-wheel="'+type+'"]');if(!wheel)return;
-    var items=Array.prototype.slice.call(wheel.querySelectorAll('.premium-time-item')),val=type==='hour'?TIME_PICKER.hour:TIME_PICKER.minute,idx=items.findIndex(function(b){return +b.dataset.v===val;});if(idx<0)idx=0;
-    wheel.scrollTop=idx*itemH;
-    wheel.addEventListener('scroll',function(){clearTimeout(wheel._tw);wheel._tw=setTimeout(function(){
-      if(!TIME_PICKER)return;var i=Math.max(0,Math.min(items.length-1,Math.round(wheel.scrollTop/itemH))),btn=items[i];if(!btn)return;var n=+btn.dataset.v;
-      if(type==='hour'){
-        TIME_PICKER.hour=n;normalizePremiumTimeSelection();
-        if(!premiumTimeMinuteAllowed(TIME_PICKER.hour,TIME_PICKER.minute))TIME_PICKER.minute=(TIME_PICKER.hour*60>=TIME_PICKER.max)?TIME_PICKER.max%60:Math.max(0,TIME_PICKER.min-TIME_PICKER.hour*60);
-        updatePremiumTimeWheelVisuals();
-        var mw=document.querySelector('#premium-time-modal .premium-time-wheel[data-wheel="minute"]');if(mw){var mi=Array.prototype.slice.call(mw.querySelectorAll('.premium-time-item')).findIndex(function(x){return +x.dataset.v===TIME_PICKER.minute;});if(mi>=0)mw.scrollTo({top:mi*itemH,behavior:'smooth'});}
-      }else{
-        if(!premiumTimeMinuteAllowed(TIME_PICKER.hour,n)){var valid=(TIME_PICKER.hour*60>=TIME_PICKER.max)?TIME_PICKER.max%60:Math.max(0,TIME_PICKER.min-TIME_PICKER.hour*60);TIME_PICKER.minute=valid;var vi=items.findIndex(function(x){return +x.dataset.v===valid;});if(vi>=0)wheel.scrollTo({top:vi*itemH,behavior:'smooth'});}else TIME_PICKER.minute=n;
-        updatePremiumTimeWheelVisuals();
-      }
-      vib(3);
-    },85);},{passive:true});
+    var wheel=document.querySelector('#premium-time-modal .premium-time-wheel[data-wheel="'+type+'"]');if(!wheel||wheel._twOwner===owner)return;
+    wheel._twOwner=owner;
+    var items=Array.prototype.slice.call(wheel.querySelectorAll('.premium-time-item')),val=type==='hour'?owner.hour:owner.minute,idx=items.findIndex(function(b){return +b.dataset.v===val;});if(idx<0)idx=0;
+    wheel.scrollTop=idx*itemH;wheel._twPosition=wheel.scrollTop;
+    wheel._twRead=function(){
+      clearTimeout(wheel._tw);wheel._tw=null;
+      if(TIME_PICKER!==owner||!wheel.isConnected)return;
+      if(wheel.scrollTop===wheel._twPosition)return;
+      wheel._twPosition=wheel.scrollTop;
+      var i=Math.max(0,Math.min(items.length-1,Math.round(wheel.scrollTop/itemH))),btn=items[i];if(!btn)return;
+      if(type==='hour')owner.hour=+btn.dataset.v;else owner.minute=+btn.dataset.v;
+      normalizePremiumTimeSelection();updatePremiumTimeWheelVisuals();vib(3);
+      // Align the minute wheel only if the selected hour makes that minute invalid.
+      var mw=document.querySelector('#premium-time-modal .premium-time-wheel[data-wheel="minute"]');
+      if(mw&&owner.minute!==Math.round(mw.scrollTop/itemH)&&!premiumTimeMinuteAllowed(owner.hour,Math.round(mw.scrollTop/itemH))){mw.scrollTop=owner.minute*itemH;mw._twPosition=mw.scrollTop;}
+    };
+    wheel.addEventListener('scroll',function(){if(TIME_PICKER!==owner||!wheel.isConnected||wheel.scrollTop===wheel._twPosition)return;clearTimeout(wheel._tw);wheel._tw=setTimeout(wheel._twRead,85);},{passive:true});
   });
+}
+function time231Flush(){document.querySelectorAll('#premium-time-modal .premium-time-wheel').forEach(function(w){if(w._twOwner===TIME_PICKER&&w._twRead)w._twRead();});}
+function time231SelectMinute(n){
+  if(!TIME_PICKER||!premiumTimeMinuteAllowed(TIME_PICKER.hour,n))return;
+  var w=$('#premium-time-modal .premium-time-wheel[data-wheel="minute"]');if(w){clearTimeout(w._tw);w._tw=null;w.scrollTop=n*52;w._twPosition=w.scrollTop;}
+  TIME_PICKER.minute=n;updatePremiumTimeWheelVisuals();vib(4);
 }
 function updatePremiumTimeWheelVisuals(){
   if(!TIME_PICKER)return;var modal=$('#premium-time-modal');if(!modal)return;
@@ -729,13 +751,13 @@ function updatePremiumTimeWheelVisuals(){
   var sel=modal.querySelector('.premium-time-selected b');if(sel)sel.textContent=minutesToTime(TIME_PICKER.hour*60+TIME_PICKER.minute);
 }
 function applyPremiumTimePicker(){
-  if(!TIME_PICKER)return;var tp=TIME_PICKER,v=minutesToTime(tp.hour*60+tp.minute),inp=tp.target?$('#'+tp.target):null;
+  if(!TIME_PICKER)return;var tp=TIME_PICKER;if(!picker231FieldCurrent(tp.field,tp.target)){closePremiumTimePicker();return;}time231Flush();var v=minutesToTime(tp.hour*60+tp.minute),inp=tp.target?$('#'+tp.target):null;
   if(tp.mode==='hearing'&&!isHearingTime(v)){toast('Заседания можно назначать с 08:00 до 18:00');return;}
   if(inp)inp.value=v;var btn=tp.target?document.querySelector('[data-time-for="'+tp.target+'"]'):null;if(btn){btn.classList.remove('empty');var b=btn.querySelector('b');if(b)b.textContent=v;}
   if(tp.target==='hr-next-time'&&HR)HR.nextTime=v;closePremiumTimePicker();if(inp)inp.dispatchEvent(new Event('change',{bubbles:true}));
 }
 function clearPremiumTimePicker(){
-  if(!TIME_PICKER)return;var tp=TIME_PICKER,inp=tp.target?$('#'+tp.target):null;if(inp)inp.value='';var btn=tp.target?document.querySelector('[data-time-for="'+tp.target+'"]'):null;if(btn){btn.classList.add('empty');var b=btn.querySelector('b');if(b)b.textContent='Выберите время';}if(tp.target==='hr-next-time'&&HR)HR.nextTime='';closePremiumTimePicker();if(inp)inp.dispatchEvent(new Event('change',{bubbles:true}));
+  if(!TIME_PICKER)return;var tp=TIME_PICKER;if(!picker231FieldCurrent(tp.field,tp.target)){closePremiumTimePicker();return;}var inp=tp.field;if(inp)inp.value='';var btn=tp.target?document.querySelector('[data-time-for="'+tp.target+'"]'):null;if(btn){btn.classList.add('empty');var b=btn.querySelector('b');if(b)b.textContent='Выберите время';}if(tp.target==='hr-next-time'&&HR)HR.nextTime='';closePremiumTimePicker();if(inp)inp.dispatchEvent(new Event('change',{bubbles:true}));
 }
 
 
@@ -965,7 +987,7 @@ function openPremiumListPicker(target,inputId){
   }
   var selectedValue=premiumListSelectedValue(sel,inputId||'');
   var selectedBasis=isMatterPicker?premiumMatterPickerBasis(selectedValue):null;
-  LIST_PICKER={target:target,inputId:inputId||'',selected:selectedValue,query:'',items:items,meta:meta};
+  LIST_PICKER={target:target,inputId:inputId||'',selected:selectedValue,query:'',items:items,meta:meta,field:sel};
   if(isMatterPicker){
     // Первый экран выбора дела — только группы оснований без раскрытого списка.
     // Дальше адвокат осознанно выбирает «по соглашению» или «по назначению»,
@@ -1138,7 +1160,12 @@ function renderStageOutcomePicker(modal){
     '<div class="stage-outcome-items" role="listbox" aria-label="Варианты фактического результата">'+rows+'</div>'+ 
     '<div class="stage-outcome-footer"><i></i><span><img src="scale-gold.webp" alt="" aria-hidden="true"></span><i></i></div>';
 }
-function renderPremiumListPicker(){
+function article231Matches(item,q){
+  var m=String(q).match(/^(?:ст(?:атья|атьи)?\.?\s*)?(\d+(?:\.\d+)?)(?:\s*(?:\/|ч(?:асть|асти)?\.?\s*|\s+)\s*(\d+))?(?:\s*ук(?:\s*рф)?)?$/i);
+  if(m&&/^\d+(?:\.\d+)?\/\d+$/.test(item.value)){var parts=item.value.split('/');return parts[0]===m[1]&&(!m[2]||parts[1]===m[2]);}
+  return (item.label+' '+(item.extra||'')).toLowerCase().replace(/ё/g,'е').includes(q);
+}
+function renderPremiumListPicker(searchOnly){
   if(!LIST_PICKER)return;var modal=$('#premium-list-modal');if(!modal)return;
   if(LIST_PICKER.target==='st-close-result'){renderStageOutcomePicker(modal);return;}
   modal.classList.remove('stage-outcome-picker','stage-choice-folder','stage-choice-picker');
@@ -1148,6 +1175,7 @@ function renderPremiumListPicker(){
   var rows=LIST_PICKER.items.filter(function(it){
     if(!q)return true;
     if(LIST_PICKER.target==='dc185-rule'||LIST_PICKER.target==='e-deadline-rule')return dc187RuleMatches(legalDeadlineRule(it.value),q);
+    if(/^(?:(?:dc185|e-deadline)-catalog-article|(?:dc207|e211)-(?:article|extra[1-3]))$/.test(LIST_PICKER.target))return article231Matches(it,q);
     var basis=it.basisMeta?((it.basisMeta.label||'')+' '+(it.basisMeta.short||'')):'';
     return ((it.label||'')+' '+(it.extra||'')+' '+basis).toLowerCase().replace(/ё/g,'е').indexOf(q)>=0;
   });
@@ -1174,6 +1202,7 @@ function renderPremiumListPicker(){
   // спокойной командой и не смешивается с реальными делами и их категориями.
   var canClear=isMatterPicker&&['e-mid','tpl661-mid'].includes(LIST_PICKER.target)&&!!String(LIST_PICKER.selected||'').trim();
   var clearMatter=canClear?'<button type="button" class="premium-matter-clear" data-act="list-matter-clear">'+ico('xmark','s')+'<span>Снять привязку к делу</span></button>':'';
+  if(searchOnly&&!isExport&&modal.querySelector('.premium-list-body')&&modal.querySelector('#premium-list-search')){var body=modal.querySelector('.premium-list-body');body.innerHTML=list;body.scrollTop=0;var clear=modal.querySelector('.premium-list-search-clear');if(clear)clear.classList.toggle('is-visible',hasQuery);advUpgradeIconSurfaces(body);return;}
   var headIconHtml=isCourtPicker?'<span class="premium-list-head-icon premium-court-head-scales"><img src="scale-gold.webp?v=5966" alt="Весы правосудия"></span>':'<span class="premium-list-head-icon">'+ico(LIST_PICKER.meta.icon||'list')+'</span>';
   modal.innerHTML='<div class="premium-list-grab"></div>'+ 
     '<div class="premium-list-head">'+headIconHtml+'<div><h3>'+esc(LIST_PICKER.meta.title)+'</h3><p>'+esc(LIST_PICKER.meta.sub)+'</p></div><button type="button" class="premium-list-close" data-act="list-close" aria-label="Закрыть">'+ico('xmark','s')+'</button></div>'+ 
@@ -1260,8 +1289,9 @@ function applyPremiumListChoice(value){
     var exportId=lp.matterId;closePremiumListPicker();vib(5);
     if(value==='private')printMatter(exportId);else printMatterClient(exportId);return;
   }
-  var sel=$('#'+lp.target);if(!sel)return;
+  var sel=$('#'+lp.target);if(!picker231FieldCurrent(lp.field,lp.target)||sel.disabled){closePremiumListPicker();return;}
   var item=lp.items.filter(function(x){return String(x.value)===String(value);})[0];if(!item||item.disabled)return;
+  if(!Array.from(sel.options).some(function(o){return o.value===item.value&&!o.disabled;})){closePremiumListPicker();toast('Список изменился. Выберите значение заново.');return;}
   if(lp.target==='tpl661-mid'&&!tpl6103MatterAllowed(matter(item.value),sel.getAttribute('data-template-case-type')||'')){toast('Выберите действующее дело подходящей категории');return;}
   LIST_PICKER.selected=item.value;
   sel.value=item.value;
@@ -1288,7 +1318,7 @@ function applyPremiumListChoice(value){
 }
 function clearPremiumMatterChoice(){
   if(!LIST_PICKER||!['e-mid','tpl661-mid'].includes(LIST_PICKER.target))return;
-  var lp=LIST_PICKER,sel=$('#'+lp.target);if(!sel)return;
+  var lp=LIST_PICKER,sel=$('#'+lp.target);if(!picker231FieldCurrent(lp.field,lp.target)||sel.disabled){closePremiumListPicker();return;}
   sel.value='';
   if(lp.inputId){var inp=$('#'+lp.inputId);if(inp){inp.value='';inp.dispatchEvent(new Event('input',{bubbles:true}));}}
   syncPremiumSelectButton(sel.id);
@@ -2706,7 +2736,7 @@ async function persistMatterLifecycle(change,onSuccess){
     if(before){S=before;}
     toast(e&&e.message||'Не удалось сохранить изменения дела');
     return false;
-  }finally{MATTER_LIFECYCLE_BUSY=false;audit6774AfterBusy();}
+  }finally{MATTER_LIFECYCLE_BUSY=false;audit6774AfterBusy();schedule();}
 }
 async function archiveMatter(id){
   var m=matter(id);if(!m||m.archived)return false;
@@ -3179,7 +3209,7 @@ function openSheet(html){
   if($('#gq')&&!html.includes('id="gq"'))globalSearchForget144();
   vaultBioClearSetup();
   if(typeof stageWizardHearingOverlayRemove==='function')stageWizardHearingOverlayRemove();
-  var s = $('#sheet');clearTimeout(s._auditReleaseTimer);s._auditReleaseTimer=null;
+  var s = $('#sheet');picker231CloseFor(s);clearTimeout(s._auditReleaseTimer);s._auditReleaseTimer=null;
   if(typeof stageWizardHearingReleasePaint==='function')stageWizardHearingReleasePaint();
   if(JOURNAL_FOUNDATION_OBSERVER){JOURNAL_FOUNDATION_OBSERVER.disconnect();JOURNAL_FOUNDATION_OBSERVER=null;}
   if(FINISH_OUTCOME_OPEN)closeMatterFinishOutcomePicker();
@@ -3209,7 +3239,7 @@ function openSheet(html){
   var openedNode=s.querySelector(':scope > .grab');
   setTimeout(function(){if(s.classList.contains('open')&&s.querySelector(':scope > .grab')===openedNode){upgradePremiumSelects(s);advUpgradeIconSurfaces(s);}},0);
 }
-function openPage(html){ var p = $('#page');audit6773ReleasePage();p.textContent='';p.innerHTML = html; p._mid = null; p._navType = 'page';
+function openPage(html){ var p = $('#page');picker231CloseFor(p);audit6773ReleasePage();p.textContent='';p.innerHTML = html; p._mid = null; p._navType = 'page';
   p.classList.remove('dossier-page');p.classList.add('open'); $('#scrim').classList.add('open'); p.scrollTop = 0; requestAnimationFrame(function(){advUpgradeIconSurfaces(p);}); }
 function closeAll(){
   matter6764Capture(true);
@@ -3228,7 +3258,7 @@ function closeAll(){
   matterActionReturnReset();
   document.body.classList.remove('stage-hearings-backdrop-open','dossier-status-masked','matter-actions-open','matter-event-backdrop-open','matter-event-dossier-backdrop-open','matter-finish-backdrop-open','matter-archive-backdrop-open','matter-export-backdrop-open'); if(LIST_PICKER)closePremiumListPicker(); if(TIME_PICKER)closePremiumTimePicker(); if(DATE_PICKER)closePremiumDatePicker(); document.body.classList.remove('journal-sheet-open','premium-matter-picker-open','task-filter-open','matter-filter-open'); $('#sheet').classList.remove('open'); $('#page').classList.remove('open');
   $('#page')._mid=null; $('#page')._navType=''; $('#scrim').classList.remove('open'); audit6773ReleaseSheet();audit6773ReleasePage();$('#page').textContent=''; if(event6772Visible()){if(!AUDIT6773_ROOT_DIRTY)matter6761RefreshOnReturn();audit6773RenderRootIfNeeded();} }
-function closeSheet(){ matter6764Capture(true);matter6761ReleaseOutline(); globalSearchForget144();if(NAV6138_SEARCH&&NAV6138_SEARCH.kind!=='matter')NAV6138_SEARCH=null;NAV6138_QUICK=null;vaultBioClearSetup();settings67DismissDialog(); SETTINGS57_CHILD_ACTIVE=false; if(typeof stageWizardHearingOverlayRemove==='function')stageWizardHearingOverlayRemove(); if(JOURNAL_FOUNDATION_OBSERVER){JOURNAL_FOUNDATION_OBSERVER.disconnect();JOURNAL_FOUNDATION_OBSERVER=null;} if(FINISH_OUTCOME_OPEN)closeMatterFinishOutcomePicker();matterActionReturnReset(); document.body.classList.remove('stage-hearings-backdrop-open','journal-sheet-open','task-filter-open','matter-filter-open','premium-matter-picker-open','matter-actions-open','matter-event-backdrop-open','matter-event-dossier-backdrop-open','matter-finish-backdrop-open','matter-archive-backdrop-open','matter-export-backdrop-open'); var sh=$('#sheet');
+function closeSheet(){ matter6764Capture(true);matter6761ReleaseOutline(); globalSearchForget144();if(NAV6138_SEARCH&&NAV6138_SEARCH.kind!=='matter')NAV6138_SEARCH=null;NAV6138_QUICK=null;vaultBioClearSetup();settings67DismissDialog(); SETTINGS57_CHILD_ACTIVE=false; if(typeof stageWizardHearingOverlayRemove==='function')stageWizardHearingOverlayRemove(); if(JOURNAL_FOUNDATION_OBSERVER){JOURNAL_FOUNDATION_OBSERVER.disconnect();JOURNAL_FOUNDATION_OBSERVER=null;} if(FINISH_OUTCOME_OPEN)closeMatterFinishOutcomePicker();matterActionReturnReset(); document.body.classList.remove('stage-hearings-backdrop-open','journal-sheet-open','task-filter-open','matter-filter-open','premium-matter-picker-open','matter-actions-open','matter-event-backdrop-open','matter-event-dossier-backdrop-open','matter-finish-backdrop-open','matter-archive-backdrop-open','matter-export-backdrop-open'); var sh=$('#sheet');picker231CloseFor(sh);
   sh.style.removeProperty('transform');
   sh.style.removeProperty('opacity');
   sh.classList.remove('open');audit6773ReleaseSheet();
@@ -3741,7 +3771,7 @@ async function event6772Commit(change,onSuccess){
         AUDIT6773_CLOCK_SIG=meeting6117ClockSignature();
         try{onSuccess();}catch(e){console.error('Post-save event refresh failed',e&&e.name||'Error');toast('Изменения сохранены. Откройте раздел повторно.');}
       }
-    }finally{if(begun)vaultEnd();}
+    }finally{if(begun){vaultEnd();schedule();}}
   }
   return committed;
 }
@@ -3927,7 +3957,7 @@ async function performDeleteMatterById(id){
   }catch(e){
     if(before){S=before;}
     toast(e&&e.message||'Не удалось удалить дело');
-  }finally{MATTER_DELETE_BUSY=false;audit6774AfterBusy();}
+  }finally{MATTER_DELETE_BUSY=false;audit6774AfterBusy();schedule();}
 }
 function performDeleteTaskById(id){
   var t=S.tasks.filter(function(x){return x.id===id;})[0];
@@ -3969,7 +3999,7 @@ function task6758Undo(){
   delete TASK_TOGGLE_GUARD[t.id];toggleTaskDone(t.id);
 }
 function task6758Restore(id){
-  var t=task6758Find(id);if(!task6758Ordinary(t)||!t.done||!task6758Editable(t))return;
+  var t=task6758Find(id);if(!(task6758Ordinary(t)||(t&&t.kind==='deadline'))||!t.done||!task6758Editable(t))return;
   delete TASK_TOGGLE_GUARD[t.id];return toggleTaskDone(t.id,true);
 }
 function toggleTaskDone(id,closeOnSuccess){
@@ -3981,7 +4011,7 @@ function toggleTaskDone(id,closeOnSuccess){
   id=existingTask.id;
   if(existingTask.mid){
     var owner=matter(existingTask.mid);
-    if(owner&&owner.archived){toast('Сначала верните дело в работу');return;}
+    if(!owner||owner.archived){toast('Сначала верните дело в работу');return;}
   }
   var now=Date.now();
   Object.keys(TASK_TOGGLE_GUARD).forEach(function(k){if(now-TASK_TOGGLE_GUARD[k]>=450)delete TASK_TOGGLE_GUARD[k];});
@@ -3997,7 +4027,7 @@ function toggleTaskDone(id,closeOnSuccess){
     return;
   }
   var parent=nav6138DossierContext();
-  return event6772Commit(function(){t.done=!t.done;t.doneAt=t.done?new Date().toISOString():null;if(t.mid)addJournal(t.mid,(t.done?'Выполнено: ':'Возвращено в работу: ')+t.title,today(),'task',true);},function(){if(closeOnSuccess)closeSheet();vib(t.done?[10,40,14]:8);renderPreservingCalendarPosition();if(parent)nav6138RestoreDossier(parent);toast((t.done?'Выполнено':'Возвращено в работу')+' · '+String(t.title||'').slice(0,32));if(t.done&&!parent)task6758OfferUndo(t);schedule();}).then(function(ok){if(!ok&&TASK_TOGGLE_GUARD[id]===now)delete TASK_TOGGLE_GUARD[id];return ok;});
+  return event6772Commit(function(){t.done=!t.done;t.doneAt=t.done?new Date().toISOString():null;if(t.mid)addJournal(t.mid,(t.kind==='deadline'?(t.done?'Срок выполнен: ':'Срок возвращён в работу: '):(t.done?'Выполнено: ':'Возвращено в работу: '))+t.title,today(),'task',true);},function(){if(closeOnSuccess)closeSheet();vib(t.done?[10,40,14]:8);renderPreservingCalendarPosition();if(parent)nav6138RestoreDossier(parent);toast((t.done?'Выполнено':'Возвращено в работу')+' · '+String(t.title||'').slice(0,32));if(t.done&&!parent)task6758OfferUndo(t);schedule();}).then(function(ok){if(!ok&&TASK_TOGGLE_GUARD[id]===now)delete TASK_TOGGLE_GUARD[id];return ok;});
 }
 
 var HR=null;
@@ -4140,7 +4170,9 @@ function sheetTaskActions(id){
   var rows=editRow+'<button type="button" class="task-action-premium-row date" data-act="date-open-task" data-id="'+t.id+'" data-date-value="'+esc(cur)+'">'+
       '<span class="task-action-premium-icon">'+advEmbossIcon('calendar')+'</span><span class="task-action-premium-copy"><b>'+(t.kind==='deadline'?'Пересчитать срок':'Изменить дату')+'</b><small>'+(t.kind==='deadline'?'Изменить исходную дату или правило расчёта':(t.due?('Сейчас: '+fmtD(t.due,true)):'Дата не установлена'))+'</small></span><span class="task-action-premium-tail">'+ico('chev','s')+'</span></button>'+ 
       '<button class="task-action-premium-row delete" data-act="task-action-delete" data-id="'+t.id+'"><span class="task-action-premium-icon">'+ico('trash')+'</span><span class="task-action-premium-copy"><b>Удалить</b><small>'+deleteText+'</small></span><span class="task-action-premium-tail">'+ico('chev','s')+'</span></button>';
-  if(task6758Ordinary(t)){
+  if(t.kind==='deadline'&&t.done){
+    rows='<button type="button" class="task-action-premium-row" data-act="task-restore6758" data-id="'+esc(t.id)+'"><span class="task-action-premium-icon">'+advEmbossIcon('refresh')+'</span><span class="task-action-premium-copy"><b>Вернуть в работу</b><small>Исходная и контрольная даты сохранятся</small></span><span class="task-action-premium-tail">'+ico('chev','s')+'</span></button>';
+  }else if(task6758Ordinary(t)){
     function action(act,value,icon,title,sub,extra){return '<button type="button" class="task-action-premium-row '+(extra||'')+'" data-act="'+act+'" data-id="'+esc(t.id)+'" data-v="'+value+'"><span class="task-action-premium-icon">'+icon+'</span><span class="task-action-premium-copy"><b>'+title+'</b><small>'+sub+'</small></span><span class="task-action-premium-tail">'+ico('chev','s')+'</span></button>';}
     if(t.done){
       rows=action('task-restore6758','',advEmbossIcon('refresh'),'Вернуть в работу','Дата, приоритет и пункты задачи сохранятся')+action('task-action-delete','',ico('trash'),'Удалить',deleteText,'delete');
@@ -8870,7 +8902,7 @@ function dossierEventsTimelineItem(t,m,past){
   var accessibility=upcoming?[title].concat(upcoming.details).join('. '):[title,meta.top,meta.bottom].filter(Boolean).join('. ');
   // Completed history remains static. Only hearings requiring a result
   // become actionable; the same stored event is opened, not a new task.
-  var actionablePast=!!(past && ((t.kind==='hearing' && hearingNeedsResult(t))||(t.kind==='deadline'&&!t.done&&m&&!m.archived)||meeting6114IsMeeting(t)));
+  var actionablePast=!!(past && ((t.kind==='hearing' && hearingNeedsResult(t))||(t.kind==='deadline'&&m&&!m.archived)||meeting6114IsMeeting(t)));
   var staticPast=!!(past && !actionablePast);
   var rowOpen=staticPast
     ? '<div class="dossier-events-row dossier-events-row-static" role="group" aria-label="'+esc(accessibility)+'">'
@@ -10214,7 +10246,9 @@ function matterEditorSectionHead(icon,title,num){
   '</div>';
 }
 // 6.4: one encrypted new-case draft, separate from actual dossiers.
-var MATTER6764_TIMER=null,MATTER6764_WRITING=null;
+var MATTER6764_TIMER=null,MATTER6764_WRITING=null,MATTER6230_RETRIES=0;
+function matter6764ResetEditor(){matter6764CancelTimer();MATTER6230_RETRIES=0;MED=null;ED=null;}
+function matter6764Queue(ms){matter6764CancelTimer();MATTER6764_TIMER=setTimeout(matter6764Write,ms);}
 function matter6764Blank(){return {id:null,title:'',type:'civil',basis:'agreement',client:'',phone:'',number:'',court:'',judge:'',investigator:'',article:'',role:'',restraint:'',opponent:'',stage:'Первая инстанция',executionIssue:'',executionInstitution:'',dayRate:'',notes:'',archived:false};}
 function matter6764CleanDraft(value){
   if(!value||typeof value!=='object'||Array.isArray(value)||value.id)return null;
@@ -10246,31 +10280,32 @@ function matter6764Snapshot(){
   return matter6764HasContent(d)?d:null;
 }
 function matter6764Write(){
-  matter6764CancelTimer();if(!unlocked||VAULT_BUSY||SETTINGS60_LOCK_PENDING)return;
-  // At most one draft autosave is in flight; capture keeps the newest values in S.
+  matter6764CancelTimer();if(!unlocked||VAULT_BUSY||SETTINGS60_LOCK_PENDING||vaultOtherBusy()||document.hidden)return;
   if(MATTER6764_WRITING&&MATTER6764_WRITING.key===SESSION_KEY)return MATTER6764_WRITING.promise;
-  var state=S,key=SESSION_KEY,signature=JSON.stringify(S.matterDraft6764),job={key:key,promise:null};
+  var state=S,key=SESSION_KEY,signature=JSON.stringify(S.matterDraft6764||null),job={key:key,promise:null},success=false;
   MATTER6764_WRITING=job;
-  job.promise=save().then(function(ok){
-    // Autosave must not insert or change a banner while a fresh form is being filled.
-    // persistNow reports actual write failures separately.
-    return ok;
-  }).finally(function(){
+  job.promise=save().then(function(ok){success=!!ok;return ok;}).finally(function(){
     if(MATTER6764_WRITING===job)MATTER6764_WRITING=null;
-    if(S===state&&SESSION_KEY===key&&unlocked&&!VAULT_BUSY&&!SETTINGS60_LOCK_PENDING&&!document.hidden&&JSON.stringify(S.matterDraft6764)!==signature&&MATTER6764_TIMER===null)MATTER6764_TIMER=setTimeout(matter6764Write,450);
+    if(S!==state||SESSION_KEY!==key||!unlocked)return;
+    if(success)MATTER6230_RETRIES=0;
+    if(VAULT_BUSY||SETTINGS60_LOCK_PENDING||vaultOtherBusy()||document.hidden)return;
+    var current=JSON.stringify(S.matterDraft6764||null),saved=JSON.stringify(mem&&mem.matterDraft6764||null);
+    if(current===saved)return;
+    if(current!==signature){MATTER6230_RETRIES=0;matter6764Queue(450);}
+    else if(!success&&MATTER6230_RETRIES<3){MATTER6230_RETRIES++;matter6764Queue(2000*MATTER6230_RETRIES);}
   });return job.promise;
 }
 function matter6764Capture(immediate){
   if(!matter6764Active()||VAULT_BUSY||SETTINGS60_LOCK_PENDING)return;
-  var next=matter6764Snapshot();
+  var next=matter6764Snapshot(),first=!!next&&!S.matterDraft6764;
   if(JSON.stringify(next)!==JSON.stringify(S.matterDraft6764||null)){
-    S.matterDraft6764=next;
-    // Keep the layout stable during input; a restored-draft banner is only
-    // created on reopening an existing draft, not on the first keystroke.
+    S.matterDraft6764=next;MATTER6230_RETRIES=0;
     if(!next)matter6764Status('');
-    matter6764CancelTimer();MATTER6764_TIMER=setTimeout(matter6764Write,450);
+    // First meaningful input starts the encrypted write immediately. Later edits coalesce.
+    matter6764Queue(450);
+    if(first&&!document.hidden&&!vaultOtherBusy())return matter6764Write();
   }
-  if(immediate&&(MATTER6764_TIMER!==null||JSON.stringify(S.matterDraft6764||null)!==JSON.stringify(mem&&mem.matterDraft6764||null)))matter6764Write();
+  if(immediate&&(MATTER6764_TIMER!==null||JSON.stringify(S.matterDraft6764||null)!==JSON.stringify(mem&&mem.matterDraft6764||null)))return matter6764Write();
 }
 function matter6764Norm(v){return String(v||'').toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ').trim();}
 function matter6764Number(v){return matter6764Norm(v).replace(/^(?:дело|материал)\s*/,'').replace(/[№\s]/g,'').replace(/[‐‑‒–—−]/g,'-');}
@@ -12722,7 +12757,7 @@ async function vaultReplaceState(data){
   await decryptObj(rollback,SESSION_KEY);await decryptObj(payload,SESSION_KEY);
   var committed=await vaultCommit(payload,META,VAULT_REV,rollback);
   NAV_TABS=[];NAV6138_SEARCH=null;NAV6138_QUICK=null;
-  vaultAdoptCommit(committed);S=next;audit6773Remember(next);PERSIST_ERROR_NOTIFIED=false;
+  vaultAdoptCommit(committed);S=next;matter6764ResetEditor();audit6773Remember(next);PERSIST_ERROR_NOTIFIED=false;
 }
 async function restoreBackupObject(obj,password){
   vaultBegin();
@@ -13059,7 +13094,7 @@ function notifyStatusMeta(){
   var st=('Notification' in window)?Notification.permission:'unsupported';
   if(st==='unsupported') return {title:'Локальные уведомления', text:'Уведомления недоступны в этом режиме. На iPhone добавьте приложение на экран «Домой».', chip:'Недоступны', tone:'muted'};
   if(st==='denied') return {title:'Локальные уведомления', text:'Уведомления запрещены в настройках iPhone. Разрешите их для приложения.', chip:'Запрещены', tone:'warn'};
-  if(S.settings.notify && st==='granted') return {title:'Локальные уведомления', text:'Напоминания включены. На iPhone они срабатывают, пока веб-приложение активно; iOS может приостанавливать его в фоне.', chip:'Включены', tone:'ok'};
+  if(S.settings.notify && st==='granted') return {title:'Локальные уведомления', text:'Напоминания включены. При открытии приложения ещё актуальное напоминание может быть показано позже. На iPhone фоновые уведомления не гарантируются.', chip:'Включены', tone:'ok'};
   return {title:'Локальные уведомления', text:'Напоминания сейчас выключены. После включения приложение запросит разрешение iPhone на уведомления.', chip:'Выключены', tone:'off'};
 }
 function sheetNotify(){
@@ -13071,7 +13106,7 @@ function sheetNotify(){
   if(meta.tone==='off') stateText='Напоминания сейчас выключены. После включения приложение запросит разрешение iPhone.';
   openSheet('<section class="rem116">'+
     '<header class="rem116-head">'+
-      '<div class="rem116-head-copy"><h2>Напоминания</h2><p><span>Локальное напоминание за 10 минут</span><span>до задачи и за час до заседания.</span></p></div>'+
+      '<div class="rem116-head-copy"><h2>Напоминания</h2><p><span>За 10 минут до задачи или срока с временем,</span><span>за час до заседания. Срок без времени — с 09:00 в день срока.</span></p></div>'+
       '<img class="rem116-head-motif" src="reminder-head-motif-exact.png?v=5966" alt="">'+
     '</header>'+
     '<article class="rem116-card rem116-card-local">'+
@@ -13104,28 +13139,65 @@ function sheetReports(){
    НАПОМИНАНИЯ
    ===================================================================== */
 var timers = [];
+// 6.229: foreground-only reminder windows; no private notification log in storage.
+var REM229_SENT=new Map(), REM229_PENDING=new Map();
+function reminder229Cancel(){timers.forEach(clearTimeout);timers=[];}
+function reminder229Allowed(){return event6772Visible()&&!!SESSION_KEY&&!!S.settings.notify&&('Notification' in window)&&Notification.permission==='granted';}
+function reminder229Plan(t){
+  if(!t||!t.id||t.isDemoScenario1165||!task6758Editable(t)||!isActiveRecord(t)||!dc186ValidDate(t.due))return null;
+  var tm=String(t.time||''),timed=/^([01]\d|2[0-3]):[0-5]\d$/.test(tm),allDay=t.kind==='deadline'&&!tm;
+  if(!timed&&!allDay)return null;
+  var at=new Date(t.due+'T'+(allDay?'09:00':tm)+':00').getTime();
+  if(!Number.isFinite(at))return null;
+  var lead=t.kind==='hearing'?60:10;
+  var start=allDay?at:at-lead*60000;
+  var end=allDay?new Date(addD(t.due,1)+'T00:00:00').getTime():at;
+  return {key:JSON.stringify([String(t.id),t.kind||'task',t.due,tm]),at:at,start:start,end:end,allDay:allDay,lead:lead};
+}
+function reminder229Payload(t,p,now){
+  var hidden=!!S.settings.hideNotificationDetails;
+  var label=deadline228Preliminary(t)?'Предварительная контрольная дата':(KIND[t.kind]||{n:'Событие'}).n;
+  var mins=Math.max(1,Math.ceil((p.at-now)/60000));
+  return {title:hidden?'Ежедневник адвоката':(p.allDay?label+' сегодня':label+' через '+mins+' мин'),opts:{body:hidden?'Событие в «Ежедневнике адвоката»':String(t.title||label)+(t.place?' · '+t.place:'')+(deadline228Preliminary(t)?' · Требуется проверка даты':''),icon:'premium-icon-192.png',badge:'premium-icon-192.png',tag:'adv-'+t.id}};
+}
+function reminder229Dispatch(t,p){
+  var session=SESSION_KEY,state=S,token={};
+  if(!reminder229Allowed()||VAULT_BUSY||vaultOtherBusy()||REM229_SENT.has(p.key)||REM229_PENDING.has(p.key))return;
+  function valid(){
+    if(!reminder229Allowed()||VAULT_BUSY||vaultOtherBusy()||SESSION_KEY!==session||S!==state||!S.tasks.includes(t)||REM229_PENDING.get(p.key)!==token)return false;
+    var fresh=reminder229Plan(t),now=Date.now();return !!(fresh&&fresh.key===p.key&&now>=fresh.start&&now<fresh.end);
+  }
+  REM229_PENDING.set(p.key,token);
+  // Revalidate immediately before the OS call: edits, archive, lock and expiry
+  // may occur while the browser resolves the registration asynchronously.
+  (async function(){
+    try{
+      var reg=null;
+      try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)reg=await navigator.serviceWorker.getRegistration();}catch(e){}
+      if(!valid())return;
+      var payload=reminder229Payload(t,p,Date.now());
+      if(reg&&reg.active&&reg.showNotification){
+        try{await reg.showNotification(payload.title,payload.opts);if(REM229_PENDING.get(p.key)===token&&SESSION_KEY===session&&S===state)REM229_SENT.set(p.key,p.end);return;}catch(e){if(!valid())return;}
+      }
+      if(!valid())return;
+      payload=reminder229Payload(t,p,Date.now());
+      try{new Notification(payload.title,payload.opts);REM229_SENT.set(p.key,p.end);}catch(e){}
+    }finally{if(REM229_PENDING.get(p.key)===token)REM229_PENDING.delete(p.key);}
+  })();
+}
 function schedule(){
-  timers.forEach(clearTimeout); timers = [];
-  if(!unlocked||SETTINGS60_LOCK_PENDING||VAULT_UNSAVED_LOCK||!S.settings.notify || !('Notification' in window) || Notification.permission!=='granted') return;
-  var now = new Date(),notificationKey=SESSION_KEY;
-  S.tasks.filter(function(t){ return !t.isDemoScenario1165 && matterTaskVisible(t) && isActiveRecord(t) && t.due===today() && t.time; }).forEach(function(t){
-    var at = new Date(today()+'T'+t.time+':00'); var lead = t.kind==='hearing' ? 60 : 10;
-    var when = at.getTime() - lead*60010 - now.getTime();
-    if(when>0 && when<86400000){
-      timers.push(setTimeout(function(){
-        function stillValid(){return unlocked&&SESSION_KEY===notificationKey&&!SETTINGS60_LOCK_PENDING&&!VAULT_UNSAVED_LOCK&&S.settings.notify&&S.tasks.indexOf(t)>=0&&isActiveRecord(t)&&matterTaskVisible(t)&&t.due===today()&&new Date(today()+'T'+t.time+':00').getTime()===at.getTime();}
-        if(!stillValid())return;
-        var title = S.settings.hideNotificationDetails?'Ежедневник адвоката':(KIND[t.kind]||{n:'Событие'}).n+' через '+lead+' мин';
-        var opts = { body:S.settings.hideNotificationDetails?'Событие в «Ежедневнике адвоката»':t.title+(t.place?' · '+t.place:''), icon:'premium-icon-192.png', badge:'premium-icon-192.png', tag:'adv-'+t.id };
-        if(navigator.serviceWorker && navigator.serviceWorker.ready){
-          navigator.serviceWorker.ready.then(function(reg){
-            if(!stillValid())return;
-            if(reg.showNotification) return reg.showNotification(title, opts);
-            try{ new Notification(title, opts); }catch(e){}
-          }).catch(function(){if(!stillValid())return;try{ new Notification(title, opts); }catch(e){} });
-        } else { try{ new Notification(title, opts); }catch(e){} }
-      }, when));
-    }
+  reminder229Cancel();
+  if(!reminder229Allowed())return;
+  var now=Date.now(),session=SESSION_KEY,state=S;
+  REM229_SENT.forEach(function(end,key){if(end<=now)REM229_SENT.delete(key);});
+  S.tasks.forEach(function(t){
+    var p=reminder229Plan(t);if(!p||p.end<=now||p.start>now+86400000||REM229_SENT.has(p.key)||REM229_PENDING.has(p.key))return;
+    timers.push(setTimeout(function(){
+      if(!reminder229Allowed()||SESSION_KEY!==session||S!==state||!S.tasks.includes(t))return;
+      var fresh=reminder229Plan(t),n=Date.now();if(!fresh||fresh.key!==p.key||n<fresh.start||n>=fresh.end)return;
+      if(VAULT_BUSY||vaultOtherBusy()){timers.push(setTimeout(schedule,1000));return;}
+      reminder229Dispatch(t,fresh);
+    },Math.max(0,p.start-now)));
   });
 }
 var NOTIFY_TOGGLE_BUSY=false;
@@ -13135,17 +13207,17 @@ async function toggleNotify(){
   var state=S,key=SESSION_KEY,old=!!S.settings.notify,allowed=false;
   NOTIFY_TOGGLE_BUSY=true;
   try{
-    if(!old)allowed=(await Notification.requestPermission())==='granted';
+    if(!old||('Notification' in window&&Notification.permission!=='granted'))allowed=('Notification' in window)&&(await Notification.requestPermission())==='granted';
     if(!unlocked||S!==state||SESSION_KEY!==key)return;
     S.settings.notify=allowed;
     if(!(await persistNow())){S.settings.notify=old;throw new Error('Не удалось сохранить настройки уведомлений');}
     schedule();
     if(event6772Visible()){
       render();if($('#sheet').classList.contains('open'))sheetNotify();
-      toast(old?'Напоминания выключены':allowed?'Напоминания включены':'Разрешение не выдано');
+      toast(allowed?'Напоминания включены':old&&('Notification' in window)&&Notification.permission==='granted'?'Напоминания выключены':'Разрешение не выдано');
     }
   }catch(e){if(event6772Visible())toast(e.message||'Не удалось изменить разрешение уведомлений');}
-  finally{NOTIFY_TOGGLE_BUSY=false;audit6774AfterBusy();}
+  finally{NOTIFY_TOGGLE_BUSY=false;audit6774AfterBusy();schedule();}
 }
 
 /* =====================================================================
@@ -13704,8 +13776,8 @@ document.addEventListener('click', function(ev){
     case 'finish-outcome-pick': pickMatterFinishOutcome(v||'');break;
     case 'finish-outcome-close': closeMatterFinishOutcomePicker();break;
     case 'time-open': {var tt=el.dataset.target||'',ti=tt?$('#'+tt):null;openPremiumTimePicker(tt,ti?ti.value:'',el.dataset.timeMode||'default');break;}
-    case 'time-hour': if(TIME_PICKER){TIME_PICKER.hour=+v;normalizePremiumTimeSelection();renderPremiumTimePicker();vib(4);}break;
-    case 'time-minute': if(TIME_PICKER&&premiumTimeMinuteAllowed(TIME_PICKER.hour,+v)){TIME_PICKER.minute=+v;updatePremiumTimeWheelVisuals();vib(4);}break;
+    case 'time-hour': if(TIME_PICKER){time231Flush();TIME_PICKER.hour=+v;normalizePremiumTimeSelection();renderPremiumTimePicker();vib(4);}break;
+    case 'time-minute': time231SelectMinute(+v);break;
     case 'time-apply': applyPremiumTimePicker();break;
     case 'time-clear': clearPremiumTimePicker();break;
     case 'time-close': closePremiumTimePicker();break;
@@ -13725,7 +13797,7 @@ document.addEventListener('click', function(ev){
         renderPremiumListPicker();vib(4);
       }
       break;
-    case 'list-search-clear': if(LIST_PICKER){LIST_PICKER.query='';renderPremiumListPicker();var ls=$('#premium-list-search');if(ls)ls.focus({preventScroll:true});}break;
+    case 'list-search-clear': if(LIST_PICKER){LIST_PICKER.query='';var ls=$('#premium-list-search');if(ls)ls.value='';renderPremiumListPicker(true);if(ls)ls.focus({preventScroll:true});}break;
     case 'list-matter-clear': clearPremiumMatterChoice();break;
     case 'list-close': closePremiumListPicker();break;
     case 'journal-open': if(searchOrigin&&v){var jr=S.journal.find(function(x){return sameRecordId(x.id,v);});if(jr)dossierJournalViewRecord(v,jr.mid);}else if(matter(id)){closeSheet();openMatter(id,'journal');}break;
@@ -13828,7 +13900,7 @@ document.addEventListener('click', function(ev){
     case 'hearing-result-pick': pullHearingResult();if(HR){HR.status=v;drawHearingResultSheet();}break;
     case 'hearing-result-save': saveHearingResult();break;
     case 'dossier-hearing-result-view': sheetHearingResultSummary(id); break;
-    case 'task': {var tk=S.tasks.filter(function(x){return x.id===id;})[0];if(tk){if(tk.kind==='investigation')stageInvestigationSheet(tk.mid,tk.id);else if(hearingNeedsResult(tk))sheetHearingResult(tk.id);else if(hearingHasResult(tk)){if(searchOrigin||S.ui.tab==='cal'&&el.closest('#sc-cal'))sheetHearingResultSummary(tk.id);else completedHearingFeedback(tk);}else editTask(tk);}break;}
+    case 'task': {var tk=S.tasks.filter(function(x){return x.id===id;})[0];if(tk){if(tk.kind==='deadline'&&tk.done)sheetTaskActions(tk.id);else if(tk.kind==='investigation')stageInvestigationSheet(tk.mid,tk.id);else if(hearingNeedsResult(tk))sheetHearingResult(tk.id);else if(hearingHasResult(tk)){if(searchOrigin||S.ui.tab==='cal'&&el.closest('#sc-cal'))sheetHearingResultSummary(tk.id);else completedHearingFeedback(tk);}else editTask(tk);}break;}
     case 'task-action-edit': {var tae=S.tasks.filter(function(x){return x.id===id;})[0];if(tae){closeSheet();editTask(tae);}break;}
     case 'task-action-delete': deleteTaskById(id); break;
     case 'premium-delete-cancel': closePremiumDeleteConfirm(); break;
@@ -14270,7 +14342,7 @@ document.addEventListener('focusin',function(e){
 document.addEventListener('input',function(e){
   if(e.target&&e.target.id==='p-name'){var preview=$('#p-name-preview');if(preview)preview.textContent=e.target.value.trim()||'Адвокат';}
   if(e.__advokatInputHandled)return; e.__advokatInputHandled=true;
-  if(e.target.id==='premium-list-search'&&LIST_PICKER){LIST_PICKER.query=e.target.value;renderPremiumListPicker();var q=$('#premium-list-search');if(q){q.focus({preventScroll:true});try{q.setSelectionRange(q.value.length,q.value.length);}catch(_){}}return;}
+  if(e.target.id==='premium-list-search'&&LIST_PICKER){LIST_PICKER.query=e.target.value;renderPremiumListPicker(true);return;}
   if(e.target.id==='j-text'){var jc=e.target.closest('.journal-note-shell');var jb=jc&&jc.querySelector('.journal-note-clear');if(jb)jb.classList.toggle('is-visible',!!e.target.value.trim());}
   if(e.target.id==='e-title'){
     if(ED&&!ED.id&&(ED.kind==='task'||ED.kind==='meeting')&&!NEW_TITLE_USER_EDITED){
@@ -14880,6 +14952,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 document.addEventListener('visibilitychange',function(){
   if(document.hidden){
+    reminder229Cancel();
     AUDIT6774_RESUME_AT=0;
     matter6764Capture(false);matter6764CancelTimer();globalSearchForget144();NAV6138_SEARCH=null;
     if(!unlocked&&!BIO_REQUEST&&!VAULT_PIN_BUSY){BIO_AUTO_TRIED=false;pinBuf='';paintDots();}
@@ -14927,7 +15000,7 @@ if('serviceWorker' in navigator){
   });
 }
 if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(function(){});}
-window.addEventListener('pagehide',function(){matter6764Capture(false);matter6764CancelTimer();globalSearchForget144();NAV6138_SEARCH=null;COURTS74_RESTORED_AT=0;vaultBioCancel();if(!unlocked&&!VAULT_PIN_BUSY)BIO_AUTO_TRIED=false;vaultBioClearSetup();if($('#settings67-dialog.vault6110-backup-dialog'))settings67DismissDialog(true);if(unlocked){if(!hiddenAt)hiddenAt=Date.now();courts6117MarkDeparture();if(pinEnabled()&&!VAULT_UNSAVED_LOCK)vaultCover('Защита данных',true);audit6774BackgroundSave();}});
+window.addEventListener('pagehide',function(){reminder229Cancel();matter6764Capture(false);matter6764CancelTimer();globalSearchForget144();NAV6138_SEARCH=null;COURTS74_RESTORED_AT=0;vaultBioCancel();if(!unlocked&&!VAULT_PIN_BUSY)BIO_AUTO_TRIED=false;vaultBioClearSetup();if($('#settings67-dialog.vault6110-backup-dialog'))settings67DismissDialog(true);if(unlocked){if(!hiddenAt)hiddenAt=Date.now();courts6117MarkDeparture();if(pinEnabled()&&!VAULT_UNSAVED_LOCK)vaultCover('Защита данных',true);audit6774BackgroundSave();}});
 window.addEventListener('offline',function(){vaultRefreshOffline();if(unlocked)toast('Нет подключения к интернету');});
 window.addEventListener('online',function(){if(unlocked)toast('Подключение восстановлено');});
 
