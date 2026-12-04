@@ -50495,3 +50495,9 @@ body.light #page .dc186-page .dc190-mode-icon{stroke:#91601f;fill:#d7ac5433;filt
 body.light #page .dc186-page .dc186-mode.selected .dc190-mode-icon{stroke:#70430e;fill:#f4d28450;}
 body:not(.light) #page .dc186-page .dc193-back-icon{stroke:#efcf94;filter:none;}
 @media(max-width:355px){#page .dc186-page .dc188-emblem{height:37px;}#page .dc186-page .dc188-emblem img{height:37px;width:42px;}#page .dc186-page .dc190-laurel{height:32px;width:20px;}#page .dc186-page .dc186-modes{gap:5px;}#page .dc186-page .dc186-mode{gap:3px;padding:5px 2px;font-size:12px;}#page .dc186-page .dc190-mode-icon{width:20px;height:20px;flex-basis:20px;}}
+
+
+/* 6.194 — replace only the calculator emblem with the approved artwork.
+   Same header height; no change to the back button, heading, tabs or fields. */
+#page .dc186-page .dc188-emblem img.dc194-emblem-art{width:88px;height:40px;object-fit:contain;filter:none;display:block;}
+@media(max-width:355px){#page .dc186-page .dc188-emblem img.dc194-emblem-art{width:81px;height:37px;}}

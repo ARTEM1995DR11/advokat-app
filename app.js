@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.193', APP_BUILD='6794';
+var APP_VERSION='6.194', APP_BUILD='6795';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -11576,11 +11576,8 @@ function dc186Between(from,to,include){
   return {from:from,to:to,include:include,days:total,work:work,nonwork:total-work,calendarExact:dc186CalendarVerified(from,to)};
 }
 /* 6.190: calculator-only header and mode controls; geometry from the approved mockup. */
-function dc190Laurel(side){
-  var id='dc193-laurel-'+side,leaves=[[19,34,-53],[13,28,-42],[10,21,-29],[10,14,-14],[14,7,9],[18,30,39],[15,22,47],[15,14,54]];
-  return '<svg class="dc190-laurel '+side+'" viewBox="0 0 29 44" aria-hidden="true" focusable="false"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2=".8"><stop stop-color="#f9d98e"/><stop offset=".40" stop-color="#bd8732"/><stop offset=".68" stop-color="#e4b85e"/><stop offset="1" stop-color="#8d5b22"/></linearGradient></defs><path class="dc190-stem" d="M26 41C9 35 5 17 17 3"/>'+leaves.map(function(a){return '<g transform="translate('+a[0]+' '+a[1]+') rotate('+a[2]+')"><path class="dc190-leaf" style="fill:url(#'+id+')" d="M0 4Q-4 0 0 -7Q4 -2 0 4Z"/><path class="dc193-leaf-glint" d="M0 2Q-1.2 -1 0 -5"/></g>';}).join('')+'</svg>';
-}
-function dc190Emblem(){return '<span class="dc188-emblem" aria-hidden="true">'+dc190Laurel('left')+'<img src="scale-gold.webp?v='+APP_BUILD+'" alt="">'+dc190Laurel('right')+'</span>';}
+/* 6.194: single transparent emblem extracted from the approved mockup. */
+function dc190Emblem(){return '<span class="dc188-emblem" aria-hidden="true"><img class="dc194-emblem-art" src="dc194-emblem-exact.png?v='+APP_BUILD+'" alt="" decoding="async" width="160" height="72"></span>';}
 function dc193BackIcon(){return '<svg class="dc193-back-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15.5 4.8-7.2 7.2 7.2 7.2"/></svg>';}
 function dc190ModeIcon(kind){
   var paths={book:'<path d="M12 5C9.4 3.2 5.7 2.8 2.6 4.1v15.3c3.4-1.1 6.6-.6 9.4 1.4 2.8-2 6-2.5 9.4-1.4V4.1C18.3 2.8 14.6 3.2 12 5ZM12 5v15.8"/><path class="dc190-icon-detail" d="M5.2 6.7c1.6-.4 3.2-.2 4.5.4M5.2 9.7c1.6-.4 3.2-.2 4.5.4M14.4 7.1c1.5-.6 3-.8 4.5-.4M14.4 10.1c1.5-.6 3-.8 4.5-.4"/>',calculator:'<rect x="3.5" y="2.5" width="17" height="19" rx="2"/><rect x="6.4" y="5.1" width="11.2" height="4.2" rx=".6"/><path class="dc190-icon-keys" d="M7 12.5h1m3.5 0h1m3.5 0h1M7 15.7h1m3.5 0h1m3.5 0h1M7 18.9h1m3.5 0h1m3.5 0h1"/>',calendar:'<rect x="2.5" y="4.5" width="19" height="17" rx="2"/><path d="M7 2v5m10-5v5M3 9.2h18"/><path class="dc190-icon-keys" d="M6.5 12.8h1m4 0h1m4 0h1m-11 4.3h1m4 0h1m4 0h1"/>'};
