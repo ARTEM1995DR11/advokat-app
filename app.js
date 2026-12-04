@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.202', APP_BUILD='6803';
+var APP_VERSION='6.203', APP_BUILD='6804';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -11556,7 +11556,7 @@ function dc202Reference(rule){
     '<div class="dc202-ref-head"><span class="dc202-ref-icon">'+dc191FormIcon('book')+'</span><div><small>Срок по закону</small><b>'+esc(legalDeadlineTerm(rule))+'</b></div></div>'+
     '<div class="dc188-meta"><div><span>Правовое основание</span><strong>'+esc(rule.article)+'</strong></div></div>'+
     '<div class="dc202-source"><span>Исходное событие</span><strong>'+esc(rule.dateLabel)+(rule.requiresTime?' · '+esc(rule.timeLabel||'Точное время'):'')+'</strong></div>'+
-    '<div class="dc202-rule-notes">'+dc202RuleNotes(rule).map(function(note){return '<p>'+esc(note)+'</p>';}).join('')+'</div></div>';
+    '<div class="dc202-rule-notes">'+dc192Info()+'<div>'+dc202RuleNotes(rule).map(function(note){return '<p>'+esc(note)+'</p>';}).join('')+'</div></div></div>';
 }
 function openDeadlineCalculator185(){
   openPage('<div class="dc185-page dc186-page dc202-page">'+
@@ -11600,6 +11600,20 @@ function dc202DateResult(rule,res){
 }
 function dc202ClearTime(p){var t=p.querySelector('#dc185-time'),b=p.querySelector('[data-time-for="dc185-time"]');t.value='';b.classList.add('empty');b.querySelector('b').textContent='Укажите время';}
 function dc186SetDate(id,value){var p=deadlineCalculator185Page();if(!p||id!=='dc185-date')return;var inp=p.querySelector('#'+id),b=p.querySelector('[data-date-for="'+id+'"]');inp.value=value;b.classList.toggle('empty',!value);b.querySelector('b').textContent=value?fmtD(value,true):'Выберите дату';}
+// 6.203: keep serif words, use lining numerals only in this calculator.
+// Text nodes are split without changing text, values, or shared select/date handlers.
+function dc203AlignNumbers(p){
+  var selector='.dc202-ref-head b,.dc188-meta strong,.dc202-source strong,.dc202-rule-notes p,.dc188-hero-copy b,.dc187-relation strong,.dc187-relation>span,.dc192-explanation>span,.premium-select-field-copy b,.premium-date-field-copy b,.premium-time-field b,.fld label';
+  p.querySelectorAll(selector).forEach(function(el){
+    var walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),nodes=[],n;
+    while((n=walker.nextNode()))if(/\d/.test(n.nodeValue)&&!n.parentElement.closest('.dc203-num'))nodes.push(n);
+    nodes.forEach(function(node){
+      var parts=node.nodeValue.split(/(\d+(?:[.:]\d+)*)/g),frag=document.createDocumentFragment();
+      parts.forEach(function(part,i){if(!part)return;if(i%2){var span=document.createElement('span');span.className='dc203-num';span.textContent=part;frag.appendChild(span);}else frag.appendChild(document.createTextNode(part));});
+      node.parentNode.replaceChild(frag,node);
+    });
+  });
+}
 function deadlineCalculator185Change(id){
   var p=deadlineCalculator185Page();if(!p)return;
   var notice=p.querySelector('#dc187-source-notice');
@@ -11627,6 +11641,7 @@ function deadlineCalculator185Change(id){
   p.querySelector('#dc202-date-help').hidden=!!data.res;
   p.querySelector('#dc202-date-help').textContent=rule&&rule.requiresTime?'Укажите дату и точное время для расчёта.':'При необходимости укажите дату — срок рассчитается автоматически.';
   p.querySelector('[data-act="dc185-copy"]').disabled=!rule;
+  dc203AlignNumbers(p);
 }
 function dc186Reset(){var p=deadlineCalculator185Page();if(!p)return;p.querySelector('#dc185-code').value='all';syncPremiumSelectButton('dc185-code');deadlineCalculator185Change('dc185-code');p.querySelector('.dc185-scroll').scrollTop=0;}
 function copyDeadlineCalculator185(){

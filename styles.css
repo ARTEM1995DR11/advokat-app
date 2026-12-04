@@ -50671,3 +50671,24 @@ body:not(.light) #page .dc186-page .dc186-segments button.selected{
 #page .dc202-page .dc202-rule-notes p{font:400 13px/1.4 Georgia,serif;color:var(--dc-ink);margin:8px 0 0;overflow-wrap:anywhere;}
 #page .dc202-page .dc202-date-card .dc186-help{font-size:11px;line-height:1.4;}
 #page .dc202-page #dc202-output .dc192-explanation{margin-top:10px;}
+
+/* 6.203 — lining digits in standalone legal reference only; retain Georgia for words.
+   Use the same system numeral family as other application counters (6.131).
+   No offsets, no fixed line height, no changes to shared deadline editor. */
+html body #page .dc202-page span.dc203-num{
+  display:inline!important;font-family:var(--adv-counter-font,system-ui),sans-serif!important;
+  font-variant-numeric:lining-nums tabular-nums!important;
+  font-feature-settings:"lnum" 1,"tnum" 1,"onum" 0!important;
+  font-size:inherit!important;font-weight:inherit!important;line-height:inherit!important;
+  font-style:inherit!important;letter-spacing:normal!important;color:inherit!important;
+  vertical-align:baseline!important;white-space:nowrap!important;
+}
+#page .dc202-page .dc202-ref-head b{font-size:clamp(19px,5.2vw,22px);line-height:1.2;}
+#page .dc202-page .dc202-ref-head small{margin-bottom:3px;}
+#page .dc202-page .dc202-reference .dc188-meta{margin-top:6px;}
+#page .dc202-page .dc202-source{padding:6px 1px;gap:2px;}
+#page .dc202-page .dc202-rule-notes{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;margin-top:8px;}
+#page .dc202-page .dc202-rule-notes>.dc192-info{display:block;width:19px;height:19px;color:var(--dc-gold);fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;margin-top:1px;}
+#page .dc202-page .dc202-rule-notes>div{border-left:1px solid var(--dc-line);padding-left:8px;min-width:0;}
+#page .dc202-page .dc202-rule-notes p{margin:0 0 5px;font-size:13px;line-height:1.38;}
+#page .dc202-page .dc202-rule-notes p:last-child{margin-bottom:0;}
