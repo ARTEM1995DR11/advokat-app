@@ -50790,3 +50790,7 @@ body:not(.light) #premium-date-modal .dc214-year-nav button{background:#203348;c
 
 /* 6.218 — optional criminal-law catalogue helper */
 .dc218-helper[hidden]{display:none!important}.dc218-helper{margin:8px 0;padding:10px 12px;border:1px solid #c9b48c;border-radius:12px;background:rgba(255,251,240,.62);min-width:0}.dc218-helper summary{font-weight:700;color:#866225;font-size:14px;cursor:pointer;line-height:1.35}.dc218-helper .fld{margin:10px 0 0}.dc218-helper .fieldhint{display:block;font-size:12px;line-height:1.4;margin:8px 0 0;color:#58677b}.dc218-helper .premium-select-field-copy{min-width:0;white-space:normal}.dc218-helper .premium-select-field-copy b{white-space:normal;overflow-wrap:anywhere}
+
+/* 6.221: clear first counted day, shared result card. */
+#page .dc202-page .dc221-start,#sheet .dc221-start{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:8px;padding:8px 0 2px;border-top:1px solid #d6bd89;color:#4e5e70;font-size:13px;line-height:1.35}
+#page .dc202-page .dc221-start strong,#sheet .dc221-start strong{color:#19344e;font-variant-numeric:tabular-nums;font-weight:650;text-align:right}
