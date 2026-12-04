@@ -51081,3 +51081,36 @@ body.light #page .ag6234.ag-home .ag-home-card{
  #page .ag6234.ag-home .ag-home-card{padding-bottom:clamp(26px,8.35vw,36px);}
  #page .ag6234.ag-home .ag-home-divider{margin:8px 0 4px;}
 }
+
+/* 6.240 / audit 4 — local surface finish only, preserve outer grid and controls. */
+#page .ag6234.ag-home .ag-home-head{
+ border-bottom-color:#d58e19;
+ box-shadow:inset 0 -1.5px 0 #ffdf85,0 1px 0 #aa701d,0 3px 4px #95601f55,0 6px 9px #8b591e26;
+}
+body.light #page .ag6234.ag-home .ag-home-card{
+ border-color:transparent;
+ background:radial-gradient(ellipse at 48% 27%,#fffdf77a,transparent 71%) padding-box,
+ linear-gradient(180deg,#fcf4ec 0%,#fcf5ea 37%,#fff2dc 76%,#fdf0d8 100%) padding-box,
+ linear-gradient(155deg,#b87919 0%,#f9d782 12%,#f8e4a6 26%,#c68b29 53%,#e0ad4a 81%,#9f6116 100%) border-box;
+ box-shadow:inset 0 0 0 .65px #d8a34c90,inset 0 1px 0 #fff7db,0 1.2px 1px #b57d2fb0,0 5px 7px #9c642e50,0 10px 13px #8a551d1f;
+}
+#page .ag6234.ag-home .ag-home-copy{position:relative;border-left-color:transparent;}
+#page .ag6234.ag-home .ag-home-copy:before{
+ content:'';position:absolute;left:-1px;top:0;bottom:-4px;width:1px;
+ background:linear-gradient(180deg,#c59a53,#b98435 65%,#c6a575);pointer-events:none;
+}
+#page .ag6234.ag-home .ag-home-divider:before,#page .ag6234.ag-home .ag-home-divider:after{
+ background:linear-gradient(90deg,transparent 0%,#d6ae66 15%,#bd8122 48%,#ac6b10 90%,#9f6419 100%);
+ box-shadow:0 .5px 0 #fff7de;
+}
+#page .ag6234.ag-home .ag-home-start{
+ border-color:transparent;
+ background:linear-gradient(180deg,#07395c 0%,#073351 12%,#052b49 34%,#02223e 58%,#001827 91%,#001524 100%) padding-box,
+ linear-gradient(180deg,#f9df84,#d79d32 24%,#d69d34 70%,#ffe6a0 90%,#b77a20 100%) border-box;
+ box-shadow:inset 0 .8px 0 #e8c76c99,inset 0 -1px 0 #ffdb7780,0 1px 1px #9e661dba,0 4px 6px #89581965,0 8px 10px #8f5c2424;
+}
+@media(min-width:356px) and (min-height:741px){
+ #page .ag6234.ag-home .ag-home-card:nth-child(2) .ag-home-copy p{letter-spacing:.36px;line-height:1.40;}
+ #page .ag6234.ag-home .ag-home-divider{transform:translateY(4px);}
+ #page .ag6234.ag-home .ag-home-card:nth-child(2) .ag-home-divider{transform:translateY(6px);}
+}
