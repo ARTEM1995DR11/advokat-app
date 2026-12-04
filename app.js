@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.191', APP_BUILD='6792';
+var APP_VERSION='6.192', APP_BUILD='6793';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -11514,18 +11514,31 @@ function dc187DateRelation(end,reference){
 }
 // 6.188: presentation only; use the existing result and its legal caveats.
 function dc188Weekday(date){return ['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'][parseD(date).getDay()]||'';}
-function dc188Hero(label,when,sub){
-  return '<div class="dc188-hero"><div class="dc188-hero-icon"><img src="more-icon-deadline-v6490.webp?v='+APP_BUILD+'" alt=""></div><div class="dc188-hero-copy"><small>'+esc(label)+'</small><b>'+esc(when)+'</b>'+(sub?'<em>'+esc(sub)+'</em>':'')+'</div></div>';
+/* 6.192: result card only. Decorative SVG is local, with no external assets. */
+function dc192Calendar(){
+  return '<svg class="dc192-calendar" viewBox="0 0 90 90" aria-hidden="true" focusable="false">'+
+    '<defs><linearGradient id="dc192-metal" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fff1b1"/><stop offset=".28" stop-color="#d29a35"/><stop offset=".54" stop-color="#fff2bd"/><stop offset=".78" stop-color="#b87b22"/><stop offset="1" stop-color="#815017"/></linearGradient><linearGradient id="dc192-paper" x2=".8" y2="1"><stop stop-color="#fffdf2"/><stop offset="1" stop-color="#efdbad"/></linearGradient><linearGradient id="dc192-band" x2="0" y2="1"><stop stop-color="#fce5a4"/><stop offset=".5" stop-color="#d6a245"/><stop offset="1" stop-color="#ad7627"/></linearGradient></defs>'+
+    '<ellipse cx="44" cy="79" rx="33" ry="5" fill="#76501c" opacity=".15"/><path d="M26 18 12 70q-1 6 6 7l45 2 12-55z" fill="url(#dc192-metal)" stroke="#9b6925" stroke-width="1.7"/><path d="M28 22 17 70q0 3 4 3l34 2 13-50z" fill="#a16a23" opacity=".45"/>'+
+    '<path d="M25 21q0-5 6-5l40-3q6 0 7 6l7 49q1 7-6 8l-43 4q-7 0-8-7z" fill="url(#dc192-metal)" stroke="#8f5a1c" stroke-width="1.4"/><path d="M29 22q0-3 4-3l36-3q5 0 5 5l7 46q1 5-4 5l-41 4q-4 0-4-4z" fill="url(#dc192-paper)" stroke="#fff0c1" stroke-width="1.3"/>'+
+    '<path d="M29 22q0-3 4-3l36-3q5 0 5 5l2 15-45 4z" fill="url(#dc192-band)" stroke="#ad782c" stroke-width=".8"/><path d="M36 25C27 7 43 2 45 14m16 9C51 4 68 0 70 13" fill="none" stroke="#80511d" stroke-width="6" stroke-linecap="round"/><path d="M36 24C28 8 42 3 45 14m16 8C52 5 67 1 70 13" fill="none" stroke="url(#dc192-metal)" stroke-width="4" stroke-linecap="round"/>'+
+    '<path d="m43 52 10 9 15-18" fill="none" stroke="#8d5b19" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="m43 51 10 9 15-18" fill="none" stroke="url(#dc192-metal)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 }
+function dc192Info(){return '<svg class="dc192-info" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M12 10v7m-2 0h4"/><circle cx="12" cy="7" r=".8" fill="currentColor"/></svg>';}
+function dc188Hero(label,when,sub,relation){
+  return '<div class="dc188-hero"><div class="dc188-hero-icon">'+dc192Calendar()+'</div><div class="dc188-hero-copy"><small>'+esc(label)+'</small><b>'+esc(when)+'</b>'+(sub?'<em>'+esc(sub)+'</em>':'')+(relation||'')+'</div></div>';
+}
+function dc192DecorateNotes(html){
+  return html.replace(/<div class="deadline-calc-(shift|special|warn)">/g,function(_,kind){return '<div class="deadline-calc-'+kind+' dc192-explanation">'+dc192Info()+'<span>';}).replace(/(<div class="deadline-calc-(?:shift|special|warn) dc192-explanation">[\s\S]*?<span>[^<]*)(<\/div>)/g,'$1</span>$2');
+}
+function dc192Empty(message,error){return '<div class="deadline-calc-empty dc192-empty'+(error?' dc186-invalid':'')+'"><div class="dc188-hero"><div class="dc188-hero-icon">'+dc192Calendar()+'</div><div class="dc188-hero-copy"><small>Результат расчёта</small><span class="dc192-empty-message">'+message+'</span></div></div></div>';}
 function dc187LawResult(rule,res){
-  if(!rule||!res)return deadlineCalcResultHTML(rule,res);
+  if(!rule||!res){var empty=deadlineCalcResultHTML(rule,res);return dc192Empty(empty.slice(empty.indexOf('>')+1,empty.lastIndexOf('</div>')),false);}
   var html=deadlineCalcResultHTML(rule,res),when=fmtD(res.end,true)+(res.endTime?' · '+res.endTime:''),dow=res.endTime?'':dc188Weekday(res.end);
   var heading=res.reverse?'Крайняя дата подачи':'Окончание срока';
   var relation=res.endTime?null:dc187DateRelation(res.end,today());
   var relationBlock=relation?'<div class="dc187-relation"><strong>'+esc(relation.text)+'</strong><span>На '+esc(fmtD(relation.reference,true))+(res.calendarExact?'':' · предварительный расчёт')+'</span></div>':'';
   var meta='<div class="dc188-meta"><div><span>Срок по закону</span><strong>'+esc(legalDeadlineTerm(rule))+'</strong></div><div><span>Правовое основание</span><strong>'+esc(rule.article)+'</strong></div></div>';
-  // Retain every existing note, special rule, delivery condition, shift and calendar warning.
-  return html.replace(/<small>.*?<\/div>(?=<p>)/s,dc188Hero(heading,when,dow)+relationBlock+meta);
+  return dc192DecorateNotes(html.replace(/<small>.*?<\/div>(?=<p>)/s,dc188Hero(heading,when,dow,relationBlock)+meta));
 }
 /* 7.1.2–4: three independent scratch modes; no access to the case database. */
 function dc186ValidDate(s){return /^\d{4}-\d{2}-\d{2}$/.test(s)&&Number(s.slice(0,4))>=1000&&isFinite(parseD(s).getTime())&&iso(parseD(s))===s;}
@@ -11597,7 +11610,7 @@ function openDeadlineCalculator185(){
     '<div class="fld" id="dc186-shift-wrap"><label for="dc186-shift">Если результат выпал на нерабочий день</label><select id="dc186-shift"><option value="none">Не переносить</option><option value="next">На следующий рабочий день</option><option value="prev">На предыдущий рабочий день</option></select></div></div>'+
     '<div class="dc186-panel" data-panel="range" hidden>'+dc186DateField('dc186-range-from','Начальная дата')+dc186DateField('dc186-range-to','Конечная дата')+
     '<div class="fld"><label>Учёт начальной даты</label><div class="dc186-segments" role="group" aria-label="Учёт начальной даты"><button type="button" class="selected" data-act="dc186-include" data-v="0" aria-pressed="true">Не включать</button><button type="button" data-act="dc186-include" data-v="1" aria-pressed="false">Включать</button></div><p class="dc186-help">Конечная дата включается в подсчёт.</p></div></div></section>'+
-    '<section class="dc185-card dc185-output" aria-label="Результат расчёта"><div id="dc185-result" aria-live="polite">'+deadlineCalcResultHTML(null,null)+'</div></section>'+
+    '<section class="dc185-card dc185-output" aria-label="Результат расчёта"><div id="dc185-result" aria-live="polite">'+dc187LawResult(null,null)+'</div></section>'+
     '<p class="dc185-note" id="dc186-note">Расчёт справочный. Проверьте применимость нормы и производственный календарь. Данные не сохраняются в ежедневнике.</p>'+
     '<footer class="dc185-actions"><button type="button" class="dc185-copy" data-act="dc185-copy" disabled>'+ico('clipboard','s')+'<span>Копировать</span></button><button type="button" class="dc185-reset" data-act="dc185-reset">'+advEmbossIcon('refresh')+'<span>Сбросить</span></button></footer></div></div>');
   var p=deadlineCalculator185Page();if(p){upgradePremiumSelects(p);dc188FieldIcons(p);deadlineCalculator185Change('');}
@@ -11617,7 +11630,7 @@ function deadlineCalculator185Read(){
 }
 
 function dc186Result(data,mode){
-  if(data.empty||data.error)return '<div class="deadline-calc-empty'+(data.error?' dc186-invalid':'')+'">'+esc(data.error||data.empty)+'</div>';
+  if(data.empty||data.error)return dc192Empty(esc(data.error||data.empty),!!data.error);
   var warn='<div class="deadline-calc-warn">Переносы выходных за пределами 2026 года не проверены. Расчёт рабочих дней предварительный.</div>';
   if(mode==='free'){
     var when=fmtD(data.end,true),shift=data.raw!==data.end?'<div class="deadline-calc-shift">Дата перенесена с '+fmtD(data.raw,true)+' на '+(data.shift==='next'?'следующий':'предыдущий')+' рабочий день.</div>':'';
@@ -11651,7 +11664,7 @@ function deadlineCalculator185Change(id){
     p.querySelector('#dc185-time-label').textContent=rule&&rule.timeLabel||'Точное время';
   }
   p.querySelector('#dc186-shift-wrap').hidden=dc186Value(p,'dc186-unit')==='workdays';
-  p.querySelector('#dc185-result').innerHTML=mode==='law'?dc187LawResult(rule,data.res):dc186Result(data,mode);
+  p.querySelector('#dc185-result').innerHTML=mode==='law'?dc187LawResult(rule,data.res):dc192DecorateNotes(dc186Result(data,mode));
   p.querySelector('[data-act="dc185-copy"]').disabled=mode==='law'?!data.res:!!(data.empty||data.error);
   p.querySelector('#dc186-note').textContent=mode==='law'?'Расчёт справочный. Проверьте применимость нормы и производственный календарь. Данные не сохраняются.':'Арифметический расчёт, не определяет юридический срок. Данные не сохраняются.';
 }

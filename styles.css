@@ -50435,3 +50435,36 @@ body:not(.light) #page .dc186-page .dc186-date-row{border:0!important;box-shadow
 body:not(.light) #page .dc186-page .dc191-form-icon{stroke:#dfc184;fill:none;filter:none;}
 body:not(.light) #page .dc186-page .premium-select-field-arrow .ico{color:#dfc184;}
 @media(max-width:355px){#page .dc186-page .dc185-card:not(.dc185-output){padding:10px;}#page .dc186-page :is(.premium-select-field,.premium-date-field,.premium-time-field){gap:7px!important;padding-left:8px!important;}#page .dc186-page .dc191-form-icon,#page .dc186-page .dc188-field-icon{width:22px;height:22px;flex-basis:22px;}#page .dc186-page .dc191-date-end{width:22px;flex-basis:22px;}}
+
+
+/* 6.192 — approved mockup: one gold-framed result, no change to the input form. */
+#page .dc186-page .dc185-output{margin:4px 0 10px;overflow:visible;}
+body.light #page .dc186-page .dc185-output :is(.deadline-calc-result,.dc192-empty){background:linear-gradient(130deg,#fff1ce 0%,#fffaf0 40%,#f8ead0 100%)!important;border:1px solid #bc892f!important;box-shadow:inset 0 0 0 2px #fff9e8,inset 0 0 0 3px #d5b275,0 2px 0 #c0a376,0 5px 10px #79551f24!important;color:var(--dc-ink)!important;}
+#page .dc186-page .dc185-output :is(.deadline-calc-result,.dc192-empty){padding:14px 12px!important;border-radius:17px!important;}
+#page .dc186-page .dc188-hero{gap:10px;align-items:center;}
+#page .dc186-page .dc188-hero-icon{flex:0 0 clamp(58px,19vw,84px);width:clamp(58px,19vw,84px);min-height:84px;align-self:stretch;border-right:1px solid var(--dc-line);padding:0 8px 0 0;}
+#page .dc186-page .dc192-calendar{display:block;width:100%;height:auto;max-height:88px;overflow:visible;filter:drop-shadow(0 2px 1px #81571c28);}
+#page .dc186-page .dc188-hero-copy small{font-size:clamp(11px,3.2vw,15px);letter-spacing:.015em;line-height:1.2;}
+#page .dc186-page .dc188-hero-copy b{font-size:clamp(23px,6.6vw,32px);line-height:1.12;letter-spacing:-.035em;overflow-wrap:normal;word-break:normal;}
+#page .dc186-page .dc188-hero-copy em{font-size:clamp(13px,3.7vw,16px);font-style:normal;line-height:1.25;}
+#page .dc186-page .dc188-hero-copy .dc187-relation{margin:0;padding:0;gap:2px;}
+#page .dc186-page .dc188-hero-copy .dc187-relation strong{font:400 13px/1.3 Georgia,'Times New Roman',serif;color:var(--dc-muted);}
+#page .dc186-page .dc188-hero-copy .dc187-relation span{font-size:10px;line-height:1.3;}
+#page .dc186-page .dc188-meta{margin-top:12px;}
+#page .dc186-page .dc188-meta>div{padding:9px 2px;gap:12px;font-size:clamp(13px,3.8vw,16px);}
+#page .dc186-page .dc188-meta>div strong{font-size:inherit;max-width:62%;}
+#page .dc186-page .deadline-calc-result>p{font:400 13px/1.45 Georgia,'Times New Roman',serif;}
+#page .dc186-page .dc192-explanation{display:flex;align-items:flex-start;gap:10px;}
+#page .dc186-page .dc192-explanation .dc192-info{width:24px;height:24px;flex:0 0 24px;color:var(--dc-gold);fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;}
+#page .dc186-page .dc192-explanation>span{min-width:0;flex:1;padding-left:9px;border-left:1px solid var(--dc-line);overflow-wrap:anywhere;}
+body.light #page .dc186-page .deadline-calc-shift.dc192-explanation{background:none!important;color:var(--dc-ink)!important;font-size:14px;}
+#page .dc186-page .dc192-empty{border:1px solid var(--dc-line);border-radius:17px;background:var(--dc-card);}
+#page .dc186-page .dc192-empty .dc188-hero-icon{min-height:60px;flex-basis:54px;width:54px;}
+#page .dc186-page .dc192-empty .dc192-calendar{opacity:.82;}
+#page .dc186-page .dc192-empty-message{font:400 14px/1.4 Georgia,'Times New Roman',serif;color:var(--dc-muted);}
+#page .dc186-page .dc192-empty-message b{font:700 14px/1.35 Georgia,'Times New Roman',serif;color:var(--dc-ink);}
+body.light #page .dc186-page .dc192-empty.dc186-invalid{border-color:#ad7264!important;}
+body:not(.light) #page .dc186-page .dc192-empty{background:var(--dc-card)!important;border-color:var(--dc-line)!important;box-shadow:0 2px 5px #0005!important;}
+@media(max-width:355px){#page .dc186-page .dc185-output :is(.deadline-calc-result,.dc192-empty){padding:12px 10px!important;}#page .dc186-page .dc188-hero{gap:8px;}#page .dc186-page .dc188-hero-icon{padding-right:5px;}#page .dc186-page .dc188-meta>div{gap:6px;}}
+/* The old corner glow extends beyond the card; gradient now supplies the glow. */
+#page .dc186-page .dc185-output .deadline-calc-result::after{display:none;}
