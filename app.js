@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.198', APP_BUILD='6799';
+var APP_VERSION='6.199', APP_BUILD='6800';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -11589,6 +11589,11 @@ function dc191FormIcon(kind){
 }
 function dc191DateControl(id){return premiumDateControl(id,'','Выберите дату',false);}
 function dc186DateField(id,label){return '<div class="fld"><label for="'+id+'">'+label+'</label><div class="dc186-date-row">'+dc191DateControl(id)+'</div></div>';}
+// 6.199: calculator-only decorative action glyphs; no action handler changes.
+function dc199ActionIcon(kind){
+  var paths=kind==='copy'?'<path d="M8 5H5.5A2.5 2.5 0 0 0 3 7.5v12A2.5 2.5 0 0 0 5.5 22H15a2.5 2.5 0 0 0 2.5-2.5V18"/><path d="M10 2h6.5L21 6.5V16a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2ZM16 2v5h5"/>':'<path d="M20.2 8.3A8.8 8.8 0 1 0 20 16.2M20.5 3.4v5.4h-5.4"/>';
+  return '<svg class="dc199-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+paths+'</svg>';
+}
 function openDeadlineCalculator185(){
   openPage('<div class="dc185-page dc186-page" data-mode="law" data-dir="1" data-include="0">'+
     '<header class="dc185-head"><button type="button" class="report6785-back" data-act="rep-back" aria-label="Назад">'+dc193BackIcon()+'</button><div class="dc185-head-copy">'+dc190Emblem()+'<h2>Калькулятор сроков</h2><div class="dc188-ornament" aria-hidden="true"><i></i><b>◆</b><i></i></div></div></header>'+
@@ -11606,8 +11611,8 @@ function openDeadlineCalculator185(){
     '<div class="dc186-panel" data-panel="range" hidden>'+dc186DateField('dc186-range-from','Начальная дата')+dc186DateField('dc186-range-to','Конечная дата')+
     '<div class="fld"><label>Учёт начальной даты</label><div class="dc186-segments" role="group" aria-label="Учёт начальной даты"><button type="button" class="selected" data-act="dc186-include" data-v="0" aria-pressed="true">Не включать</button><button type="button" data-act="dc186-include" data-v="1" aria-pressed="false">Включать</button></div><p class="dc186-help">Конечная дата включается в подсчёт.</p></div></div></section>'+
     '<section class="dc185-card dc185-output" aria-label="Результат расчёта"><div id="dc185-result" aria-live="polite">'+dc187LawResult(null,null)+'</div></section>'+
-    '<p class="dc185-note" id="dc186-note">Расчёт справочный. Проверьте применимость нормы и производственный календарь. Данные не сохраняются в ежедневнике.</p>'+
-    '<footer class="dc185-actions"><button type="button" class="dc185-copy" data-act="dc185-copy" disabled>'+ico('clipboard','s')+'<span>Копировать</span></button><button type="button" class="dc185-reset" data-act="dc185-reset">'+advEmbossIcon('refresh')+'<span>Сбросить</span></button></footer></div></div>');
+    '<div class="dc199-note-row">'+dc192Info()+'<p class="dc185-note" id="dc186-note">Расчёт справочный. Проверьте применимость нормы и производственный календарь. Данные не сохраняются в ежедневнике.</p></div>'+
+    '<footer class="dc185-actions"><button type="button" class="dc185-copy" data-act="dc185-copy" disabled>'+dc199ActionIcon('copy')+'<span>Копировать</span></button><button type="button" class="dc185-reset" data-act="dc185-reset">'+dc199ActionIcon('reset')+'<span>Сбросить</span></button></footer></div></div>');
   var p=deadlineCalculator185Page();if(p){upgradePremiumSelects(p);dc188FieldIcons(p);deadlineCalculator185Change('');}
 }
 function dc188FieldIcons(p){
