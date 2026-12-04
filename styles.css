@@ -50501,3 +50501,12 @@ body:not(.light) #page .dc186-page .dc193-back-icon{stroke:#efcf94;filter:none;}
    Same header height; no change to the back button, heading, tabs or fields. */
 #page .dc186-page .dc188-emblem img.dc194-emblem-art{width:88px;height:40px;object-fit:contain;filter:none;display:block;}
 @media(max-width:355px){#page .dc186-page .dc188-emblem img.dc194-emblem-art{width:81px;height:37px;}}
+
+
+/* 6.195 — compact mode buttons; artwork from approved mockup. No input/header/result changes. */
+#page .dc186-page .dc186-mode{gap:6px;padding:5px 4px;min-height:44px;border-radius:12px;}
+#page .dc186-page .dc195-tab-art{width:24px;height:24px;flex:0 0 24px;display:block;object-fit:contain;filter:drop-shadow(0 .6px 0 #fff0c888);}
+body.light #page .dc186-page .dc186-mode:not(.selected){background:linear-gradient(166deg,#fffdfa 0%,#fcf7ef 42%,#f2e6d3 100%);border-color:#d1b78e;box-shadow:inset 0 0 0 1px #fffef9,inset 0 -2px 3px #a87a3d24,0 2px 0 #cbb28c,0 4px 6px #79552a29;}
+body.light #page .dc186-page .dc186-mode.selected{background:linear-gradient(166deg,#ffdf94 0%,#ecc36a 43%,#c99739 100%)!important;border-color:#a9762b;box-shadow:inset 0 0 0 1px #fff5cb,inset 0 -2px 3px #94612240,0 2px 0 #956323,0 4px 7px #79501f33;}
+body:not(.light) #page .dc186-page .dc186-mode:not(.selected) .dc195-tab-art{filter:brightness(1.38) saturate(.83) drop-shadow(0 1px 1px #0006);}
+@media(max-width:355px){#page .dc186-page .dc186-mode{gap:3px;padding:5px 2px;}#page .dc186-page .dc195-tab-art{width:20px;height:20px;flex-basis:20px;}}

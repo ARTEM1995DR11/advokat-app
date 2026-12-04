@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.194', APP_BUILD='6795';
+var APP_VERSION='6.195', APP_BUILD='6796';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -11583,7 +11583,9 @@ function dc190ModeIcon(kind){
   var paths={book:'<path d="M12 5C9.4 3.2 5.7 2.8 2.6 4.1v15.3c3.4-1.1 6.6-.6 9.4 1.4 2.8-2 6-2.5 9.4-1.4V4.1C18.3 2.8 14.6 3.2 12 5ZM12 5v15.8"/><path class="dc190-icon-detail" d="M5.2 6.7c1.6-.4 3.2-.2 4.5.4M5.2 9.7c1.6-.4 3.2-.2 4.5.4M14.4 7.1c1.5-.6 3-.8 4.5-.4M14.4 10.1c1.5-.6 3-.8 4.5-.4"/>',calculator:'<rect x="3.5" y="2.5" width="17" height="19" rx="2"/><rect x="6.4" y="5.1" width="11.2" height="4.2" rx=".6"/><path class="dc190-icon-keys" d="M7 12.5h1m3.5 0h1m3.5 0h1M7 15.7h1m3.5 0h1m3.5 0h1M7 18.9h1m3.5 0h1m3.5 0h1"/>',calendar:'<rect x="2.5" y="4.5" width="19" height="17" rx="2"/><path d="M7 2v5m10-5v5M3 9.2h18"/><path class="dc190-icon-keys" d="M6.5 12.8h1m4 0h1m4 0h1m-11 4.3h1m4 0h1m4 0h1"/>'};
   return '<svg class="dc190-mode-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+paths[kind]+'</svg>';
 }
-function dc186ModeButtons(){return [['law','book','По закону'],['free','calculator','Свой срок'],['range','calendar','Период']].map(function(x,i){return '<button type="button" class="dc186-mode'+(i===0?' selected':'')+'" data-act="dc186-mode" data-v="'+x[0]+'" aria-pressed="'+(i===0?'true':'false')+'">'+dc190ModeIcon(x[1])+'<span>'+x[2]+'</span></button>';}).join('');}
+/* 6.195: actual mockup icons, only for the three standalone mode buttons. */
+function dc195TabIcon(kind){return '<img class="dc195-tab-art" src="dc195-'+kind+'.png?v='+APP_BUILD+'" alt="" aria-hidden="true" decoding="async" width="24" height="24">';}
+function dc186ModeButtons(){return [['law','book','По закону'],['free','calculator','Свой срок'],['range','calendar','Период']].map(function(x,i){return '<button type="button" class="dc186-mode'+(i===0?' selected':'')+'" data-act="dc186-mode" data-v="'+x[0]+'" aria-pressed="'+(i===0?'true':'false')+'">'+dc195TabIcon(x[1])+'<span>'+x[2]+'</span></button>';}).join('');}
 /* 6.191: coherent gold pictograms for the independent calculator form. */
 function dc191FormIcon(kind){
   if(kind==='book'||kind==='calendar')return dc190ModeIcon(kind).replace('dc190-mode-icon','dc191-form-icon');
