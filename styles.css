@@ -50617,3 +50617,41 @@ body.light #page .dc186-page .dc185-head .report6785-back{
   box-shadow:inset 0 0 0 1px #fffdfa,inset 0 -1px 2px #bf965632,0 2px 0 #c9aa7b,0 3px 6px #76521f28;
 }
 body:not(.light) #page .dc186-page .dc188-ornament i{box-shadow:none;}
+
+/* 6.201 — finish the input panel and its secondary switches consistently across all three modes.
+   Preserve the established page scale, primary tabs and calculation logic. */
+#page .dc186-page .dc186-segments{padding:2px;gap:3px;border-radius:12px;}
+#page .dc186-page .dc186-segments button{
+  min-height:44px;font:700 13px/1.2 Georgia,'Times New Roman',serif;
+  border-radius:9px;padding:5px 4px;color:var(--dc-ink);
+}
+body.light #page .dc186-page .dc185-card:not(.dc185-output){
+  background:linear-gradient(155deg,#fffdfa 0%,#fcf7ee 48%,#f5ebda 100%);
+  border-color:#d1ae77;
+  box-shadow:inset 0 0 0 1px #fffdf7,inset 0 -2px 3px #c6a67529,0 2px 0 #c9a87580,0 4px 8px #79552a2b;
+}
+body.light #page .dc186-page .dc185-section i{
+  background:linear-gradient(90deg,#b48336,#caa461 72%,#d9bd8a);
+}
+body.light #page .dc186-page .dc185-card:not(.dc185-output) :is(.premium-select-field,.premium-date-field,.premium-time-field),
+body.light #page .dc186-page #dc186-number{
+  background:linear-gradient(170deg,#fffdfa 0%,#fbf5e9 54%,#f3e7d4 100%)!important;
+  border-color:#cdb08a!important;
+  box-shadow:inset 0 0 0 1px #fffdf6,inset 0 -1px 2px #bb92532a,0 1.5px 0 #c5a57570,0 3px 5px #76522b23!important;
+}
+body.light #page .dc186-page #dc186-number:focus-visible{
+  outline:2px solid #a87326;outline-offset:1px;
+}
+body.light #page .dc186-page .dc186-segments{
+  border-color:#d1b17c;background:linear-gradient(170deg,#fffdf8,#f7eddd);
+  box-shadow:inset 0 1px 2px #9f773318;
+}
+body.light #page .dc186-page .dc186-segments button.selected{
+  color:#543710;border-color:#bd8e3f;
+  background:linear-gradient(180deg,#fff1c8 0%,#f6d994 45%,#e5bd68 100%);
+  box-shadow:inset 0 0 0 1px #fff7dc,0 1px 0 #b58b45,0 2px 4px #79501f26;
+}
+body:not(.light) #page .dc186-page .dc186-segments button.selected{
+  color:#f4dfa9;border-color:#a0834a;background:linear-gradient(160deg,#54482e,#3d3426);
+  box-shadow:inset 0 1px 0 #ac8c5333;
+}
