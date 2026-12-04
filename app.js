@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.208', APP_BUILD='6809';
+var APP_VERSION='6.210', APP_BUILD='6811';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -740,8 +740,8 @@ function clearPremiumTimePicker(){
 /* ------------------------- premium list picker ------------------------- */
 var LIST_PICKER=null;
 function listPickerMeta(target){
-  if(target==='dc185-code')return {title:'Кодекс / закон',sub:'Выберите один кодекс или поиск по всей базе',search:'Поиск…',icon:'doc'};
-  if(target==='dc185-rule'){var cs=$('#dc185-code'),code=cs?cs.value:'all';return {title:'Процессуальный срок',sub:code==='all'?'Все кодексы и законы · '+legalDeadlineCount()+' правил':legalDeadlineCode(code).name+' · '+legalDeadlineCount(code)+' правил',search:'Например: 389.4, апелляция…',icon:'clock'};}
+  if(target==='dc185-code')return {title:'Кодекс / закон',sub:'Выберите кодекс или закон',search:'Поиск…',icon:'doc'};
+  if(target==='dc185-rule'){var cs=$('#dc185-code'),code=cs?cs.value:'';return {title:'Процессуальный срок',sub:code?legalDeadlineCode(code).name+' · '+dc210CountLabel(code):'Сначала выберите кодекс или закон',search:'Например: 389.4, апелляция…',icon:'clock'};}
   if(target==='dc185-code')target='e-deadline-code';else if(target==='dc185-rule')target='e-deadline-rule';
   if(target==='m-role'){
     var rt=(MED&&MED.type)||'other',rs=(MED&&MED.stage)||'';
@@ -752,6 +752,9 @@ function listPickerMeta(target){
     var pc=matterPlaceContext((MED&&MED.type)||'other',(MED&&MED.stage)||'',(MED&&MED.court)||'');
     return {title:pc.title,sub:pc.sub,search:pc.search,icon:pc.icon};
   }
+  if(/^dc207-(article|extra[1-3])$/.test(target))return {title:'Статья и часть УК РФ',sub:'Выберите состав преступления',search:'Номер статьи или название…',icon:'gavel'};
+  if(/^dc207-(category|extraCat[1-3])$/.test(target))return {title:'Категория преступления',sub:'Уточните по приговору, если необходимо',search:'',icon:'scale'};
+  if(/^dc207-(special|extraSp[1-3])$/.test(target))return {title:'Специальное основание',sub:'Уточните применимое основание',search:'',icon:'doc'};
   var map={
     'gsearch-category143':{title:'Категория поиска',sub:'Выберите тип записей',search:'',icon:'search'},
     'tpl661-mid':{title:'Выбор дела',sub:'Выберите дело или оставьте задачи без привязки',search:'Поиск по делам…',icon:'folder'},
@@ -780,7 +783,7 @@ function listPickerMeta(target){
   return map[target]||{title:'Выбор',sub:'Выберите значение из списка',search:'Поиск…',icon:'list'};
 }
 function premiumListItemExtra(target,value,label){
-  if(target==='dc185-code'&&value==='all')return legalDeadlineCount()+' правил во всех разделах';
+  if(target==='dc185-code')return value?dc210CountLabel(value):'';
   if(target==='dc185-code')target='e-deadline-code';else if(target==='dc185-rule')target='e-deadline-rule';
   if((target==='tpl661-mid'||target==='e-mid'||target==='j-mid-select'||target==='pt-mid')&&value){
     var m=matter(value); if(m){
@@ -844,6 +847,10 @@ function meeting6116PickerMeta(target,value){
   var item=map[value]||['other','#9A8A70','brief'];
   return {type:'meeting-'+item[0],color:item[1],icon:item[2]};
 }
+function dc210LawTone(code,icon){
+  var colors={GPK:'#4E86C6',APK:'#5F8FCD',KAS:'#49A88D',UPK:'#D96464',KOAP:'#C29130',FSSP:'#9B78C8',GK:'#377D88',SK:'#BB7591',TK:'#C38C49',UK:'#A44747',UIK:'#8270A0',ZPP:'#648D55',ADV:'#B49A50',CIT:'#6A9490',NK:'#687BAC',MIG:'#869756'};
+  return {type:colors[code]?code.toLowerCase():'other',color:colors[code]||'#7A8FA6',icon:icon};
+}
 function premiumListMatterMeta(target,value){
   if(target==='dc185-code')target='e-deadline-code';else if(target==='dc185-rule')target='e-deadline-rule';
   if(target==='gsearch-category143'){var icons={all:'search',m:'folder',task:'check',hearing:'gavel',meeting:'calendar',consultation:'user',investigation:'document-check',deadline:'clock',j:'doc'};return {type:'search-'+value,color:'#B78A2F',icon:icons[value]||'list'};}
@@ -869,23 +876,8 @@ function premiumListMatterMeta(target,value){
     var entry=stages[value]||['stage','#AA8A51','flag'];
     return {type:'next-'+entry[0],color:entry[1],icon:entry[2]};
   }
-  if(target==='e-deadline-code'){
-    var codeMap={
-      'GPK':{type:'gpk',color:'#4E86C6',icon:'doc'},
-      'APK':{type:'apk',color:'#5F8FCD',icon:'doc'},
-      'KAS':{type:'kas',color:'#49A88D',icon:'doc'},
-      'UPK':{type:'upk',color:'#D96464',icon:'doc'},
-      'KOAP':{type:'koap',color:'#C29130',icon:'doc'},
-      'FSSP':{type:'fssp',color:'#9B78C8',icon:'doc'}
-    };
-    return codeMap[value]||{type:'other',color:'#7A8FA6',icon:'doc'};
-  }
-  if(target==='e-deadline-rule'&&value){
-    var rr=legalDeadlineRule(value); if(rr){
-      var ruleMap={GPK:['gpk','#4E86C6'],APK:['apk','#5F8FCD'],KAS:['kas','#49A88D'],UPK:['upk','#D96464'],KOAP:['koap','#C29130'],FSSP:['fssp','#9B78C8']};
-      var rm=ruleMap[rr.code]||['other','#7A8FA6']; return {type:rm[0],color:rm[1],icon:'clock'};
-    }
-  }
+  if(target==='e-deadline-code')return dc210LawTone(value,'doc');
+  if(target==='e-deadline-rule'&&value){var rr=legalDeadlineRule(value);if(rr)return dc210LawTone(rr.code,'clock');}
   if(target==='m-type'&&value){
     var mtChoice=MATTER_TYPES[value]||MATTER_TYPES.other;
     return {type:'type-'+value,color:mtChoice.c||MATTER_TYPES.other.c,icon:matterCardIconName({type:value})||'folder'};
@@ -960,7 +952,7 @@ function openPremiumListPicker(target,inputId){
   });
   // Пустые служебные варианты («выбрать судью», «выбрать меру», «выбрать вопрос» и т.п.)
   // остаются только техническим состоянием поля и не показываются отдельной строкой premium-списка.
-  if(matterEditorPickerWithoutEmptyRow(target)||target==='dc185-rule')items=items.filter(function(it){return !!String(it.value||'').trim();});
+  if(matterEditorPickerWithoutEmptyRow(target)||target==='dc185-rule'||target==='dc185-code'||/^dc207-(article|category|special|extraCat[1-3]|extraSp[1-3])$/.test(target))items=items.filter(function(it){return !!String(it.value||'').trim();});
   if(target==='tpl661-mid'){
     var templateType=sel.getAttribute('data-template-case-type')||'';
     items=items.filter(function(it){return tpl6103MatterAllowed(matter(it.value),templateType);});
@@ -1195,6 +1187,7 @@ function syncPremiumSelectButton(id){
     if(jm)label=matterFolderStage6Name(jm)||matterAutoClientLabel(jm.client)||jm.title||'Дело';
   }
   if(inMatterEditor&&!sel.value)label=id==='m-role'?'Выберите статус':'';
+  if(id==='dc185-rule'){btn.disabled=sel.disabled;btn.setAttribute('aria-disabled',String(sel.disabled));}
   var b=btn.querySelector('b');if(b)b.textContent=label||(inMatterEditor?'':'— выбрать —');btn.classList.toggle('empty',!sel.value);
   var tone=(id==='m-type'||id==='m-basis'||id==='m-stage'||id==='m-role'||id==='m-execution-issue')?premiumListMatterMeta(id,sel.value):null;
   btn.classList.toggle('matter-choice-tone',!!tone);
@@ -11574,8 +11567,9 @@ function applyTpl(i,mid){if(!TPL[i])return;sheetTemplates(mid);tpl656Go('preview
 /* 7.1: standalone scratch calculation. State lives only in this page's DOM;
    no ED, task id, S mutation, journal, reminder, or storage operation. */
 function deadlineCalculator185Page(){return $('#page.open > .dc185-page');}
-function dc187CodeOptions(){return '<option value="all" selected>Все кодексы и законы · '+legalDeadlineCount(null,true)+'</option>'+legalDeadlineCodeOptions('',true);}
-function deadlineCalculator185Options(code){return '<option value="" disabled selected>Выберите срок</option>'+(code==='all'?LEGAL_DEADLINE_RULES.map(function(r){return '<option value="'+esc(r.id)+'">'+esc(legalDeadlineCode(r.code).name+' · '+(r.shortName||r.name))+'</option>';}).join(''):legalDeadlineRuleOptions(code,'',true));}
+function dc210CountLabel(code){var n=legalDeadlineCount(code,true);return n+' '+plural(n,'правовая позиция','правовые позиции','правовых позиций');}
+function dc187CodeOptions(){return '<option value="" disabled selected>Выберите кодекс или закон</option>'+LEGAL_DEADLINE_CODES.map(function(c){return '<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>';}).join('');}
+function deadlineCalculator185Options(code){return '<option value="" disabled selected>'+(code?'Выберите срок':'Сначала выберите кодекс или закон')+'</option>'+(code?legalDeadlineRuleOptions(code,'',true):'');}
 // Search only the scratch calculator's rules, not case data or legal engine.
 function dc187RuleMatches(rule,query){
   if(!rule)return false;
@@ -11642,7 +11636,7 @@ function openDeadlineCalculator185(){
     '<div class="dc185-scroll">'+
     '<section class="dc185-card"><div class="dc185-section">'+dc191FormIcon('doc')+'<b>Исходные данные</b><i></i></div>'+
     '<div class="dc186-panel"><div class="fld"><label for="dc185-code">Кодекс / закон</label><select id="dc185-code">'+dc187CodeOptions()+'</select></div>'+
-    '<div class="fld"><label for="dc185-rule">Что необходимо сделать?</label><select id="dc185-rule">'+deadlineCalculator185Options('all')+'</select></div></div></section>'+
+    '<div class="fld"><label for="dc185-rule">Что необходимо сделать?</label><select id="dc185-rule" disabled>'+deadlineCalculator185Options('')+'</select></div></div></section>'+
     '<section class="dc185-card dc185-output" aria-label="Срок по закону"><div id="dc202-reference" aria-live="polite">'+dc202Reference(null)+'</div></section>'+
     '<section class="dc185-card" id="dc207-udo" hidden></section>'+
     '<section class="dc185-card dc202-date-card" id="dc202-date-card" hidden><div class="dc185-section">'+dc191FormIcon('calendar')+'<b>Расчёт даты</b><i></i></div>'+
@@ -11660,7 +11654,7 @@ function dc188FieldIcons(p){
 function deadlineCalculator185Read(){
   var p=deadlineCalculator185Page();if(!p)return null;
   var code=p.querySelector('#dc185-code').value,id=p.querySelector('#dc185-rule').value,date=p.querySelector('#dc185-date').value,time=p.querySelector('#dc185-time').value;
-  var rule=legalDeadlineRule(id);if(rule&&code!=='all'&&rule.code!==code)rule=null;
+  var rule=legalDeadlineRule(id);if(rule&&rule.code!==code)rule=null;
   // Refuse malformed dates rather than letting Date normalise them silently.
   var valid=dc186ValidDate(date);
   var validTime=/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time);
@@ -11677,7 +11671,7 @@ function dc202DateResult(rule,res){
   var notes=(raw.match(/<div class="deadline-calc-(?:shift|warn)">[^<]*<\/div>/g)||[]).join('');
   return '<div class="deadline-calc-result">'+dc188Hero(!res.calendarExact?'Предварительная дата':res.reverse?'Крайняя дата подачи':(rule.resultTitle||'Окончание срока'),when,dow,rel)+dc192DecorateNotes(notes)+'</div>';
 }
-function dc206RefreshDateRelation(){var p=deadlineCalculator185Page();if(!p||document.hidden)return;var d=deadlineCalculator185Read();if(d&&d.res)p.querySelector('#dc185-result').innerHTML=dc202DateResult(d.rule,d.res);}
+function dc206RefreshDateRelation(){var p=deadlineCalculator185Page();if(!p||document.hidden)return;var d=deadlineCalculator185Read();if(d&&d.res)p.querySelector('#dc185-result').innerHTML=dc202DateResult(d.rule,d.res);else if(d&&d.rule&&['uk-udo','uk-replace'].includes(d.rule.id)&&p.querySelector('#dc207-article'))dc207Update(p,'');}
 function dc202ClearTime(p){var t=p.querySelector('#dc185-time'),b=p.querySelector('[data-time-for="dc185-time"]');t.value='';b.classList.add('empty');b.querySelector('b').textContent='Укажите время';}
 function dc186SetDate(id,value){var p=deadlineCalculator185Page();if(!p||id!=='dc185-date')return;var inp=p.querySelector('#'+id),b=p.querySelector('[data-date-for="'+id+'"]');inp.value=value;b.classList.toggle('empty',!value);b.querySelector('b').textContent=value?fmtD(value,true):'Выберите дату';}
 var DC207_ARTICLES={
@@ -11690,6 +11684,14 @@ var DC207_ARTICLES={
  '112/2':['Вред здоровью средней тяжести',5], '119/1':['Угроза убийством',2], '119/2':['Угроза убийством',5],
  '161/1':['Грабёж',4], '161/2':['Грабёж',7], '162/4':['Разбой',15],
  '264/1':['Нарушение ПДД',2,null,true], '264/2':['Нарушение ПДД',7,null,true], '264/4':['Нарушение ПДД',12,null,true],
+ '111/3':['Тяжкий вред здоровью',12], '111/4':['Тяжкий вред здоровью',15], '112/1':['Вред здоровью средней тяжести',3],
+ '161/3':['Грабёж',12], '162/1':['Разбой',8], '162/2':['Разбой',10], '162/3':['Разбой',12],
+ '163/1':['Вымогательство',4], '163/2':['Вымогательство',7], '163/3':['Вымогательство',15],
+ '166/1':['Угон',5], '166/2':['Угон',7], '166/3':['Угон',10], '166/4':['Угон',12],
+ '264/3':['Нарушение ПДД',5,null,true], '264/5':['Нарушение ПДД',7,null,true], '264/6':['Нарушение ПДД',15,null,true],
+ '126/1':['Похищение человека',5], '126/2':['Похищение человека',12], '126/3':['Похищение человека',15],
+ '139/1':['Неприкосновенность жилища',0], '139/2':['Неприкосновенность жилища',2], '139/3':['Неприкосновенность жилища',3],
+ '167/1':['Повреждение имущества',2], '167/2':['Повреждение имущества',5],
  '264.1/1':['Управление в состоянии опьянения',2], '264.1/2':['Управление в состоянии опьянения',3]
 };
 var DC207_CATS={'1':'Небольшой тяжести','2':'Средней тяжести','3':'Тяжкое','4':'Особо тяжкое'};
@@ -11708,53 +11710,78 @@ function dc208Rules(v){
  if(v.cancelled&&dc208Greater(u,'2/3')!==u){u='2/3';ub='п. «в» ч. 3 ст. 79 УК РФ';}
  return [{key:'udo',title:'Условно-досрочное освобождение',fraction:u,basis:ub,min:true},{key:'forced',title:'Замена на принудительные работы',fraction:p,basis:pb,min:false},{key:'other',title:'Замена на иной более мягкий вид',fraction:o,basis:ob,min:false}].map(function(r){var f=v['override-'+r.key];if(DC208_FRACTIONS[f]){r.fraction=f;r.basis=r.key==='udo'?'Ст. 79 УК РФ · доля по применимой редакции / совокупности':'Ст. 80 УК РФ · доля по применимой редакции / совокупности';r.override=true;}return r;});
 }
+/* 6.209: calculate the statutory time gates separately for each procedure. */
+function dc209Duration(m,d){var years=Math.floor(m/12),months=m%12,parts=[];if(years)parts.push(years+' '+(years%100>=11&&years%100<=14?'лет':years%10===1?'год':years%10>=2&&years%10<=4?'года':'лет'));if(months)parts.push(months+' '+(months===1?'месяц':months>=2&&months<=4?'месяца':'месяцев'));if(d)parts.push(d+' '+(d%100>=11&&d%100<=14?'дней':d%10===1?'день':d%10>=2&&d%10<=4?'дня':'дней'));return parts.join(' ')||'0 дней';}
+function dc209Special(a){return a&&a[2]?'drug':'none';}
+function dc209Additional(v){var out=[];for(var i=1;i<=3;i++){var id=v['extra'+i];if(!id)continue;var cat=v['extraCat'+i],sp=v['extraSp'+i];if(!DC207_CATS[cat]||!sp||id==='manual'&&!String(v['extraText'+i]||'').trim())return null;out.push({article:id,other:v['extraText'+i]||'',category:cat,special:sp,cancelled:v.cancelled,quarter:false});}return out;}
+function dc209Credit(v,extra){
+ if(v.creditMode!=='auto'){var manual=dc207Number(v.credit,0,13000);return manual===null?{error:'Проверьте число зачтённых дней.'}:{days:manual,description:'По судебному акту: '+manual+' дн.'};}
+ var n=dc207Number(v.custody,0,13000),h=dc207Number(v.home,0,13000),restricted=dc207Number(v.restricted,0,13000);
+ if(n===null||h===null||restricted===null||restricted>n||!['strict','general','settlement'].includes(v.regime)||!['yes','no'].includes(v.exception))return {error:'Укажите режим, исключения и число дней; дни 1:1 не могут превышать срок СИЗО.'};
+ var ids=[v.article].concat(extra.map(function(x){return x.article;}));var mandatory=ids.some(function(id){return /^228\/[23]$|^228\.1\//.test(id);});
+ var ratio=mandatory||v.exception==='yes'||v.regime==='strict'?1:v.regime==='general'?1.5:2;
+ var raw=(n-restricted)*ratio+restricted+h/2;if(raw>13000)return {error:'Слишком большой зачёт для этой формы.'};
+ return {days:Math.floor(raw),description:'СИЗО: '+(n-restricted)+' дн. × '+String(ratio).replace('.',',')+(restricted?' + '+restricted+' дн. × 1':'')+'; домашний арест: '+h+' дн. × 0,5; зачёт '+Math.floor(raw)+' дн.'+(raw%1?' (дробная часть не учтена; сверить округление с судом)':''),ratio:ratio,mandatory:mandatory};
+}
+function dc209Gates(v){var gates={};for(var pair of [['udo','refusalUdo'],['forced','refusal80'],['other','refusal80']]){var dt=v[pair[1]];if(dt){if(!dc186ValidDate(dt)||dt>today())return null;gates[pair[0]]=addM(dt,6);}if(v.returnDate){if(!dc186ValidDate(v.returnDate)||v.returnDate>today())return null;var next=addM(v.returnDate,12);if(!gates[pair[0]]||next>gates[pair[0]])gates[pair[0]]=next;}}return gates;}
 function dc208Calculate(v){
- var y=dc207Number(v.years,0,35),m=dc207Number(v.months,0,11),d=dc207Number(v.days,0,29),credit=dc207Number(v.credit,0,13000),rules=dc208Rules(v);
- if(!dc186ValidDate(v.start)||y===null||m===null||d===null||credit===null||!rules||!v.article||!v.special||!(y||m||d)||!v.confirm)return null;
- if(v.article==='manual'&&!v.other.trim())return {error:'Укажите статью, часть или совокупность.'};
- if(v.quarter&&(v.category!=='1'||v.special!=='none'))return {error:'Специальная четверть применяется к преступлению небольшой тяжести при указанных законом условиях.'};
+ var y=dc207Number(v.years,0,35),m=dc207Number(v.months,0,11),d=dc207Number(v.days,0,29),rules=dc208Rules(v);
+ if(!dc186ValidDate(v.start)||y===null||m===null||d===null||!rules||!v.article||!v.special||!(y||m||d)||!v.confirm)return null;
+ if(v.article==='manual'&&!v.other.trim())return {error:'Укажите статью и часть.'};
+ var extra=dc209Additional(v);if(!extra)return {error:'Заполните категорию и специальные основания каждого дополнительного состава.'};
+ if(DC207_ARTICLES[v.article]&&DC207_ARTICLES[v.article][1]===0&&!extra.length)return {error:'Санкция выбранного состава не предусматривает лишения свободы. Проверьте совокупность или выберите другой состав.'};
+ if(v.quarter&&(v.category!=='1'||v.special!=='none'||extra.length))return {error:'Специальная четверть требует отдельной проверки при совокупности или специальных основаниях.'};
+ var base=Object.assign({},v);['udo','forced','other'].forEach(function(k){delete base['override-'+k];});rules=dc208Rules(base);
+ extra.forEach(function(e){dc208Rules(e).forEach(function(r,i){if(dc208Greater(rules[i].fraction,r.fraction)!==rules[i].fraction){rules[i].fraction=r.fraction;rules[i].basis=r.basis+' · совокупность';}});});
+ rules.forEach(function(r){var f=v['override-'+r.key];if(DC208_FRACTIONS[f]){r.fraction=f;r.basis=(r.key==='udo'?'Ст. 79':'Ст. 80')+' УК РФ · доля по применимой редакции';r.override=true;}});
+ var cr=dc209Credit(v,extra);if(cr.error)return cr;var credit=cr.days,gates=dc209Gates(v);if(!gates)return {error:'Дата предыдущего отказа или отмены не может быть будущей.'};
  var total=(y*12+m)*30+d;if(total>35*360)return {error:'Срок превышает предел этой расчётной формы (35 лет).'};var full=addD(addD(addM(v.start,y*12+m),d),-credit);
- if(full<=v.start)return {error:'Зачёт равен или превышает остаток срока на исходную дату. Проверьте исходные данные.'};
+ if(full<=v.start)return {error:'Зачёт равен или превышает срок на исходную дату. Проверьте исходные данные.'};
  var rows=rules.map(function(r){var f=DC208_FRACTIONS[r.fraction],n=Math.ceil(total*f[0]/f[1]),months=Math.floor(n/30),days=n%30;
   var minApplied=r.min&&n<180;if(minApplied){months=6;days=0;}
-  var end=addD(addD(addM(v.start,months),days),-credit);
-  return Object.assign(r,{months:months,days:days,end:end>=full||end<v.start?'':end,already:end<v.start,unavailable:end>=full,minApplied:minApplied,approx:days!==0||credit!==0});});
- return {rows:rows,full:full,category:DC207_CATS[v.category]};
+  var threshold=addD(addD(addM(v.start,months),days),-credit),gate=gates[r.key]||'',end=gate&&gate>threshold?gate:threshold,blocked=r.key==='forced'&&!!v.forbidden;
+  return Object.assign(r,{months:months,days:days,threshold:threshold>=v.start?threshold:'',gate:gate,end:blocked||end>=full||end<v.start?'':end,already:end<v.start,unavailable:end>=full,blocked:blocked,minApplied:minApplied,approx:days!==0||credit!==0});});
+ return {rows:rows,full:full,category:DC207_CATS[v.category],credit:cr,extra:extra};
 }
 function dc208Select(id,label,options){return '<div class="fld"><label for="dc207-'+id+'">'+esc(label)+'</label><select id="dc207-'+id+'">'+options.map(function(a){return '<option value="'+esc(a[0])+'">'+esc(a[1])+'</option>';}).join('')+'</select></div>';}
 function dc207Markup(){
- var articles=[['','Выберите статью и часть']].concat(Object.keys(DC207_ARTICLES).map(function(k){return [k,'ст. '+k.split('/')[0]+' ч. '+k.split('/')[1]+' · '+DC207_ARTICLES[k][0]];}),[['manual','Другая статья / совокупность']]);
+ var articles=[['','Выберите статью и часть']].concat(Object.keys(DC207_ARTICLES).sort(function(a,b){return a.localeCompare(b,'ru',{numeric:true});}).map(function(k){return [k,'ст. '+k.split('/')[0]+' ч. '+k.split('/')[1]+' · '+DC207_ARTICLES[k][0]];}),[['manual','Другая статья (вручную)']]);
  var cats=[['','Укажите категорию']].concat(Object.keys(DC207_CATS).map(function(k){return [k,DC207_CATS[k]];}));
  var special=[['','Укажите специальное основание'],['none','Общие правила'],['drug','Тяжкое / особо тяжкое наркотическое'],['listed','Ст. 205–205.5, 281–281.3, 361 УК РФ'],['210','Ст. 210 УК РФ'],['minorSex','Половая неприкосновенность несовершеннолетних'],['under14','Половая неприкосновенность лица младше 14 лет']];
  var opts=[['','Автоматически']].concat(Object.keys(DC208_FRACTIONS).map(function(k){return [k,k+' · по судебным актам / редакции закона'];}));
  return '<div class="dc185-section">'+dc191FormIcon('gavel')+'<b>УДО и замена наказания</b><i></i></div><p class="dc207-help">Один расчёт — три даты. Для взрослых, отбывающих лишение свободы на определённый срок. При совокупности проверьте каждый состав, окончательный срок и наиболее строгую долю отдельно для каждой процедуры.</p>'+dc208Select('article','Статья и часть УК РФ',articles)+
- '<div class="fld" id="dc207-other-wrap" hidden><label for="dc207-other">Статья, часть / совокупность</label><input id="dc207-other" type="text" maxlength="150" placeholder="Например, ст. 111 ч. 2"></div>'+dc208Select('category','Категория по приговору',cats)+dc208Select('special','Специальные основания',special)+'<p class="dc207-help" id="dc207-category-info"></p>'+
+ '<div class="fld" id="dc207-other-wrap" hidden><label for="dc207-other">Статья, часть / совокупность</label><input id="dc207-other" type="text" maxlength="150" placeholder="Например, ст. 111 ч. 2"></div>'+dc208Select('category','Категория преступления',cats)+dc208Select('special','Специальные основания',special)+'<p class="dc207-help" id="dc207-category-info"></p>'+ '<details><summary>Совокупность преступлений / приговоров</summary><p class="dc207-help">До трёх дополнительных составов. Введите окончательный срок по совокупности. Для каждого вида освобождения выбирается максимальная доля отдельно. При большем числе составов используйте проверенные вручную доли.</p>'+[1,2,3].map(function(i){return dc208Select('extra'+i,'Дополнительный состав '+i,articles)+'<div class="fld" id="dc207-extraWrap'+i+'" hidden><label>Статья и часть (если вручную)</label><input id="dc207-extraText'+i+'" type="text" maxlength="100">'+dc208Select('extraCat'+i,'Категория преступления',cats)+dc208Select('extraSp'+i,'Специальное основание',special)+'</div>';}).join('')+'</details>'+
  '<label class="dc207-confirm"><input id="dc207-cancelled" type="checkbox"><span>Ранее УДО отменено по ч. 7 ст. 79 УК РФ</span></label><label class="dc207-confirm"><input id="dc207-quarter" type="checkbox"><span>Специальная 1/4: беременность или ребёнок до 4 лет в доме ребёнка ИУ; преступление небольшой тяжести</span></label>'+
  '<details><summary>Прежняя редакция закона / совокупность: уточнить доли</summary><p class="dc207-help">Например, 1/2 для принудительных работ за особо тяжкое преступление при применимости прежней редакции. Проверьте ст. 10 УК РФ и все составы.</p>'+dc208Select('override-udo','Доля для УДО',opts)+dc208Select('override-forced','Доля для принудительных работ',opts)+dc208Select('override-other','Доля для иной замены',opts)+'</details>'+
  '<div class="fld"><label for="dc207-start">Дата начала срока (по приговору / справке ИУ)</label><input id="dc207-start" type="date" min="1900-01-01" max="2099-12-31"></div><div class="fld"><label>Окончательное наказание</label><div class="dc207-duration">'+[['years','Лет',35],['months','Месяцев',11],['days','Дней',29]].map(function(z){return '<div><label for="dc207-'+z[0]+'">'+z[1]+'</label><input id="dc207-'+z[0]+'" type="number" inputmode="numeric" min="0" max="'+z[2]+'" step="1" value="0"></div>';}).join('')+'</div></div>'+
- '<div class="fld"><label for="dc207-credit">Дополнительно зачтено дней</label><input id="dc207-credit" type="number" inputmode="numeric" min="0" max="13000" step="1" value="0"><p class="dc207-help">Только зачёт по судебному акту, ещё не включённый в дату начала срока. Не складывайте повторно уже учтённые периоды.</p></div><label class="dc207-confirm"><input id="dc207-confirm" type="checkbox"><span>Подтверждаю исходные данные, применимую редакцию закона и доли. Нет иных обстоятельств, требующих отдельного расчёта.</span></label><p class="dc207-help">Дробные месяцы условно по 30 дней с округлением вверх. Не для пожизненного срока, несовершеннолетних или расчёта после замены наказания. Проверить ст. 53.1 УК РФ (допустимость принудительных работ), ст. 72, 79, 80 УК РФ, ст. 175 УИК РФ.</p>';
+ dc208Select('creditMode','Как учесть зачёт',[['manual','Готовое количество дней по судебному акту'],['auto','Рассчитать по ст. 72 УК РФ']])+'<div class="fld" id="dc207-manualCredit"><label for="dc207-credit">Дополнительно зачтено дней</label><input id="dc207-credit" type="number" inputmode="numeric" min="0" max="13000" step="1" value="0"><p class="dc207-help">Только дни, не учтённые в дате начала срока.</p></div><div class="fld" id="dc207-autoCredit" hidden>'+dc208Select('regime','Вид учреждения по приговору',[['','Выберите'],['strict','Тюрьма / строгий / особый режим'],['general','Общий режим'],['settlement','Колония-поселение']])+dc208Select('exception','Исключение ч. 3.2 ст. 72 УК РФ',[['','Проверьте по приговору'],['no','Нет'],['yes','Да — зачёт 1:1']])+'<p class="dc207-help">Для ч. 2–3 ст. 228 и ст. 228.1 из каталога коэффициент 1:1 применяется автоматически. Иные исключения ч. 3.2 (включая особо опасный рецидив, ст. 205–205.5, ч. 3–4 ст. 206, ст. 208, 209, ч. 4 ст. 211, ст. 229, 275, 276, 361 и специальные случаи ст. 277–279, 360) отметьте вручную.</p>'+[['custody','Дни содержания под стражей до начала срока'],['restricted','Из них дни, подлежащие зачёту 1:1 (ч. 3.3)'],['home','Дни домашнего ареста']].map(function(a){return '<div class="fld"><label for="dc207-'+a[0]+'">'+a[1]+'</label><input id="dc207-'+a[0]+'" type="number" min="0" max="13000" step="1" inputmode="numeric" value="0"></div>';}).join('')+'<p class="dc207-help" id="dc207-creditInfo"></p><p class="dc207-help">Введите непересекающиеся периоды, не вошедшие в дату начала срока. При таком зачёте исходная дата — начало течения срока по приговору (обычно вступление в силу), а не дата задержания. Не подходит для сложных зачётов по прежним редакциям или изменения режима; используйте готовый зачёт по судебному акту.</p></div><details><summary>Предыдущие решения суда и ограничения</summary><p class="dc207-help">Только отказ по существу, не возврат преждевременного ходатайства. Отказ в УДО не блокирует ст. 80; отказ по ст. 80 здесь консервативно учитывается для обоих вариантов замены.</p>'+[['refusalUdo','Последний отказ в УДО'],['refusal80','Последний отказ по ст. 80'],['returnDate','Отмена УДО / замена более мягкого наказания лишением свободы (ч. 12 ст. 175 УИК РФ)']].map(function(a){return '<div class="fld"><label for="dc207-'+a[0]+'">'+a[1]+'</label><input id="dc207-'+a[0]+'" type="date"></div>';}).join('')+'<label class="dc207-confirm"><input id="dc207-forbidden" type="checkbox"><span>Принудительные работы недопустимы по ч. 7 ст. 53.1 УК РФ (например, инвалидность I–II группы, беременность и другие основания)</span></label></details>'+
+ '<label class="dc207-confirm"><input id="dc207-confirm" type="checkbox"><span>Подтверждаю исходные данные, применимую редакцию закона и доли. Нет иных обстоятельств, требующих отдельного расчёта.</span></label><p class="dc207-help">Дробные месяцы условно по 30 дней с округлением вверх. Не для пожизненного срока, несовершеннолетних или расчёта после замены наказания. Проверить ст. 53.1 УК РФ (допустимость принудительных работ), ст. 72, 79, 80 УК РФ, ст. 175 УИК РФ.</p>';
 }
-function dc207Values(p){var v={};['article','other','category','special','cancelled','quarter','override-udo','override-forced','override-other','start','years','months','days','credit','confirm'].forEach(function(k){var el=p.querySelector('#dc207-'+k);v[k]=el?(el.type==='checkbox'?el.checked:el.value):'';});return v;}
+function dc207Values(p){var v={};['article','other','category','special','cancelled','quarter','override-udo','override-forced','override-other','start','years','months','days','credit','creditMode','regime','exception','custody','restricted','home','refusalUdo','refusal80','returnDate','forbidden','extra1','extra2','extra3','extraCat1','extraCat2','extraCat3','extraSp1','extraSp2','extraSp3','extraText1','extraText2','extraText3','confirm'].forEach(function(k){var el=p.querySelector('#dc207-'+k);v[k]=el?(el.type==='checkbox'?el.checked:el.value):'';});return v;}
 function dc207Update(p,field){
  var v=dc207Values(p),a=DC207_ARTICLES[v.article];
  if(field==='article'){p.querySelector('#dc207-other-wrap').hidden=v.article!=='manual';p.querySelector('#dc207-other').value='';p.querySelector('#dc207-cancelled').checked=false;p.querySelector('#dc207-quarter').checked=false;p.querySelector('#dc207-category').value=a?dc207Category(a[1],a[3]):'';p.querySelector('#dc207-special').value=a?(a[2]?'drug':'none'):'';['udo','forced','other'].forEach(function(k){p.querySelector('#dc207-override-'+k).value='';});}
+ for(var i=1;i<=3;i++){var x=v['extra'+i],e=DC207_ARTICLES[x];p.querySelector('#dc207-extraWrap'+i).hidden=!x;if(field==='extra'+i){p.querySelector('#dc207-extraCat'+i).value=e?dc207Category(e[1],e[3]):'';p.querySelector('#dc207-extraSp'+i).value=e?dc209Special(e):'';p.querySelector('#dc207-extraText'+i).value='';}}
+ p.querySelector('#dc207-manualCredit').hidden=v.creditMode==='auto';p.querySelector('#dc207-autoCredit').hidden=v.creditMode!=='auto';
+ p.querySelectorAll('#dc207-udo select').forEach(function(sel){syncPremiumSelectButton(sel.id);});
+ var fresh=dc207Values(p),ex=dc209Additional(fresh),cr=ex?dc209Credit(fresh,ex):{error:'Заполните дополнительные составы'};p.querySelector('#dc207-creditInfo').textContent=cr.error||cr.description;
  if(field&&field!=='confirm')p.querySelector('#dc207-confirm').checked=false;
  v=dc207Values(p);var r=dc208Calculate(v),out=p.querySelector('#dc202-output'),body=p.querySelector('#dc185-result');
- p.querySelector('#dc207-category-info').textContent=a?'По санкции до '+a[1]+' лет лишения свободы. Сверьте категорию с приговором и редакцией закона.':'Для неизвестного состава укажите категорию и специальное основание вручную.';
+ p.querySelector('#dc207-category-info').textContent=a?((v.category===dc207Category(a[1],a[3])?'Категория определена автоматически по ст. 15 УК РФ. ':'Категория изменена вручную. ')+(a[1]?'Максимальная санкция срочного лишения свободы — '+a[1]+' '+plural(a[1],'год','года','лет')+'. ':'Санкция не предусматривает лишения свободы. ')+'Сверьте с приговором и применимой редакцией закона.'):v.article==='manual'?'Для состава вне каталога укажите категорию и специальное основание вручную.':'Выберите статью и часть — категория подставится автоматически.';
  out.hidden=false;var first=p.dataset.lastLawRule==='uk-replace'?['forced','other','udo']:['udo','forced','other'];
- body.innerHTML=!r?dc192Empty('Заполните данные и подтвердите расчёт.',false):r.error?dc192Empty(esc(r.error),true):first.map(function(k){var x=r.rows.find(function(t){return t.key===k;});var when=x.end?fmtD(x.end,true):x.already?'Доля уже отбыта':'Нет остатка срока';return '<div class="deadline-calc-result dc208-result">'+dc188Hero(x.title,when,x.end?dc188Weekday(x.end):'','')+'<div class="dc188-meta"><div><span>Доля срока</span><strong>'+esc(x.fraction)+'</strong></div><div><span>Необходимо отбыть</span><strong>'+esc(x.months+' мес. '+x.days+' дн.')+'</strong></div><div><span>Основание</span><strong>'+esc(x.basis)+'</strong></div></div>'+(x.already?'<p class="dc207-help">Точная дата до начала указанного срока требует разбивки зачтённых периодов.</p>':'')+(x.minApplied?'<p class="dc207-help">Минимум 6 месяцев лишения свободы.</p>':'')+'</div>';}).join('')+'<p class="dc207-help">Даты ориентировочные, без переноса выходных. Дробный месяц условно равен 30 дням. Сверьте со справкой ИУ, условиями повторного обращения и ограничениями на вид наказания (в т. ч. ст. 53.1 УК РФ).</p>';
+ body.innerHTML=!r?dc192Empty('Заполните данные и подтвердите расчёт.',false):r.error?dc192Empty(esc(r.error),true):first.map(function(k){var x=r.rows.find(function(t){return t.key===k;});var when=x.blocked?'Недопустимо по ст. 53.1 УК РФ':x.end?fmtD(x.end,true):x.already?'Доля уже отбыта':'Нет остатка срока';return '<div class="deadline-calc-result dc208-result">'+dc188Hero(x.title,when,x.end?dc188Weekday(x.end):'','')+'<div class="dc188-meta"><div><span>Доля срока</span><strong>'+esc(x.fraction)+'</strong></div><div><span>Необходимо отбыть</span><strong>'+esc(dc209Duration(x.months,x.days))+'</strong></div><div><span>Основание</span><strong>'+esc(x.basis)+'</strong></div></div>'+(x.end?'<p class="dc207-help">'+(x.end<=today()?'Расчётная дата наступила.':'До расчётной даты: '+Math.round((Date.parse(x.end)-Date.parse(today()))/86400000)+' кал. дн.')+'</p>':'')+(x.gate?'<p class="dc207-help">Ограничение повторного обращения: '+esc(fmtD(x.gate,true))+' (ст. 175 УИК РФ).'+(x.threshold?' Дата достижения доли: '+esc(fmtD(x.threshold,true))+'.':'')+'</p>':'')+(x.already?'<p class="dc207-help">Точная дата до начала указанного срока требует разбивки зачтённых периодов.</p>':'')+(x.minApplied?'<p class="dc207-help">Минимум 6 месяцев лишения свободы.</p>':'')+'</div>';}).join('')+'<p class="dc207-help">'+esc(r.credit.description)+'<br>Ориентировочное окончание наказания: '+esc(fmtD(r.full,true))+(r.full<=today()?' · расчётный срок уже закончился; проверьте исходные данные.':'')+'</p><p class="dc207-help">Даты ориентировочные, без переноса выходных. Дробный месяц условно равен 30 дням; статус не означает, что право на освобождение подтверждено. Сверьте со справкой ИУ, условиями повторного обращения и ограничениями на вид наказания (в т. ч. ст. 53.1 УК РФ).</p>';
  p.querySelector('[data-act="dc185-copy"]').disabled=!r||!!r.error;
 }
-function dc207Activate(p,active){var section=p.querySelector('#dc207-udo');section.hidden=!active;if(!active){section.innerHTML='';return;}if(!section.firstChild){section.innerHTML=dc207Markup();section.addEventListener('change',dc207Event);section.addEventListener('input',dc207Input);}dc207Update(p,'');}
+function dc207Activate(p,active){var section=p.querySelector('#dc207-udo');section.hidden=!active;if(!active){section.innerHTML='';return;}if(!section.firstChild){section.innerHTML=dc207Markup();upgradePremiumSelects(section);if(!section.dataset.dc210Bound){section.addEventListener('change',dc207Event);section.addEventListener('input',dc207Input);section.dataset.dc210Bound='1';}}dc207Update(p,'');}
 function dc207Event(e){if(e.target.id.indexOf('dc207-')!==0)return;var p=deadlineCalculator185Page();if(p)dc207Update(p,e.target.id.slice(6));}
 function dc207Input(e){if(e.target.tagName==='INPUT'&&e.target.type!=='checkbox')dc207Event(e);}
-function dc207Copy(p){var v=dc207Values(p),r=dc208Calculate(v);if(!r||r.error)return;copyText(['УДО и замена наказания — предварительный расчёт','Состав: '+(v.article==='manual'?v.other:v.article),'Категория: '+r.category,'Начало срока: '+fmtD(v.start,true),'Назначено: '+v.years+' лет '+v.months+' мес. '+v.days+' дн.','Зачёт: '+v.credit+' дн.'].concat(r.rows.map(function(x){return x.title+': '+x.fraction+' · '+x.basis+' · '+x.months+' мес. '+x.days+' дн. · '+(x.end?fmtD(x.end,true):x.already?'доля уже отбыта, точная дата не определена':'нет остатка срока');}),['Дробный месяц условно 30 дней; сверить с ИУ. Дата не гарантирует удовлетворение ходатайства.']).join('\n'));}
+function dc207Copy(p){var v=dc207Values(p),r=dc208Calculate(v);if(!r||r.error)return;copyText(['УДО и замена наказания — предварительный расчёт','Состав: '+(v.article==='manual'?v.other:v.article),'Категория: '+r.category,'Начало срока: '+fmtD(v.start,true),'Назначено: '+v.years+' лет '+v.months+' мес. '+v.days+' дн.','Зачёт: '+r.credit.description,'Дополнительные составы: '+r.extra.map(function(e){return (e.article==='manual'?e.other:e.article)+' · '+DC207_CATS[e.category];}).join('; '),'Ориентировочное окончание срока: '+fmtD(r.full,true)].concat(r.rows.map(function(x){return x.title+': '+x.fraction+' · '+x.basis+' · '+dc209Duration(x.months,x.days)+' · '+(x.blocked?'недопустимо по ст. 53.1 УК РФ':x.end?fmtD(x.end,true):x.already?'доля уже отбыта, точная дата не определена':'нет остатка срока')+(x.gate?' · ограничение повторного обращения: '+fmtD(x.gate,true):'');}),['Дробный месяц условно 30 дней; сверить с ИУ. Дата не гарантирует удовлетворение ходатайства.']).join('\n'));}
 
 function deadlineCalculator185Change(id){
   var p=deadlineCalculator185Page();if(!p)return;
   var notice=p.querySelector('#dc187-source-notice');
   if(id==='dc185-code'){
-    var select=p.querySelector('#dc185-rule');select.innerHTML=deadlineCalculator185Options(p.querySelector('#dc185-code').value);select.value='';syncPremiumSelectButton('dc185-rule');
+    var select=p.querySelector('#dc185-rule'),code=p.querySelector('#dc185-code').value;select.disabled=!code;select.innerHTML=deadlineCalculator185Options(code);select.value='';syncPremiumSelectButton('dc185-rule');
     dc186SetDate('dc185-date','');dc202ClearTime(p);notice.hidden=true;delete p.dataset.lastLawRule;
   }
   var data=deadlineCalculator185Read(),rule=data.rule,previous=legalDeadlineRule(p.dataset.lastLawRule);
@@ -11781,7 +11808,7 @@ function deadlineCalculator185Change(id){
   p.querySelector('[data-act="dc185-copy"]').disabled=!rule;
   dc207Activate(p,!!rule&&['uk-udo','uk-replace'].includes(rule.id));
 }
-function dc186Reset(){var p=deadlineCalculator185Page();if(!p)return;p.querySelector('#dc185-code').value='all';syncPremiumSelectButton('dc185-code');deadlineCalculator185Change('dc185-code');p.querySelector('.dc185-scroll').scrollTop=0;}
+function dc186Reset(){var p=deadlineCalculator185Page();if(!p)return;p.querySelector('#dc185-code').value='';syncPremiumSelectButton('dc185-code');deadlineCalculator185Change('dc185-code');p.querySelector('.dc185-scroll').scrollTop=0;}
 function copyDeadlineCalculator185(){
   var p=deadlineCalculator185Page();if(!p)return;var d=deadlineCalculator185Read();if(!d.rule)return;
   if(['uk-udo','uk-replace'].includes(d.rule.id)){dc207Copy(p);return;}

@@ -50718,3 +50718,10 @@ html body #page .dc202-page :is(.dc202-ref-head b,.dc188-meta strong,.dc188-hero
 #page .dc202-page #dc207-udo details{border:1px solid #c7b08a;border-radius:12px;padding:10px;margin:12px 0;background:#fffaf1;}
 #page .dc202-page #dc207-udo summary{font:600 14px/1.4 system-ui,sans-serif;color:#79541d;cursor:pointer;}
 #page .dc202-page #dc207-udo .dc207-confirm{margin:10px 0;}
+
+/* 6.210 — полные названия законов, без обрезания и дублирования счётчиков. */
+#premium-list-modal[data-list-target="dc185-code"] .premium-list-row-copy b,
+#premium-list-modal[data-list-target="dc185-code"] .premium-list-row-copy small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:break-word!important;max-height:none!important;-webkit-line-clamp:unset!important;display:block!important;line-height:1.28!important}
+#premium-list-modal[data-list-target="dc185-code"] .premium-list-row{height:auto!important;min-height:64px!important;align-items:center!important}
+#page .dc202-page [data-premium-select-for="dc185-code"] .premium-select-field-copy b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:break-word!important;line-height:1.25!important}
+#page .dc202-page [data-premium-select-for="dc185-rule"]:disabled{opacity:.55!important;cursor:default!important;pointer-events:none!important}
