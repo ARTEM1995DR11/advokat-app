@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.233', APP_BUILD='6834';
+var APP_VERSION='6.236', APP_BUILD='6837';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -5520,7 +5520,7 @@ function renderMore(){
     '</button>'+
     '<div class="more50-section-heading" aria-label="Основные инструменты"><i></i><b>ОСНОВНЫЕ ИНСТРУМЕНТЫ</b><i></i></div>'+
     '<div class="more50-grid">'+
-      moreApprovedTool('agreement','Калькулятор соглашений','В разработке','more-icon-agreement-v6490.webp','')+
+      moreApprovedTool('agreement','Калькулятор соглашений','Ручной и умный расчёт','more-icon-agreement-v6490.webp','more50-agreement')+
       moreApprovedTool('deadlines','Калькулятор сроков','Расчёт сроков','more-icon-deadline-v6490.webp','deadline')+
       moreApprovedTool('templates','Шаблоны','Готовые задачи и планы работы','more-icon-templates-v6490.webp','templates')+
       moreApprovedTool('reminders','Напоминания','Сроки и уведомления','more-icon-reminders-v6490.webp','notify-sheet')+
@@ -6997,6 +6997,7 @@ function appBack(){
   if(nav6138QuickBack()){vib(5);return true;}
   if(sheet.classList.contains('open')){ closeSheet(); vib(5); return true; }
   if(page.classList.contains('open')){
+    if(agBack()){vib(5);return true;}
     if(page._navType==='report' && REPORT && REPORT.backToBackup){
       // Reports produced by encrypted backups return to the backup settings,
       // never to an unrelated tab or a blank Safari browsing context.
@@ -13718,7 +13719,8 @@ document.addEventListener('click', function(ev){
     case 'close': appBack(); break;
     case 'quick-add': sheetQuickAdd(); break;
     case 'global-search': sheetGlobalSearch(); break;
-    case 'more50-agreement': toast('Калькулятор соглашений — следующий этап разработки'); break;
+    case 'more50-agreement': agOpen(); break;
+    case 'ag-mode': case 'ag-pick': case 'ag-next': case 'ag-back': case 'ag-example': case 'ag-analyse': case 'ag-answer': case 'ag-copy': case 'ag-edit': agAction(a.slice(3),v); break;
     case 'more50-courts': courts73Open('home'); break;
     case 'courts73-route': courts644Navigate(v); break;
     case 'courts148-contacts': courts148OpenContacts(v); break;
@@ -15847,3 +15849,123 @@ function renderMatters6781(){
     setTimeout(function(){try{mq.focus({preventScroll:true});mq.setSelectionRange(mq.value.length,mq.value.length);}catch(_){mq.focus();}},0);
   }
 }
+
+/* 6.234 / 7.2.1: local agreement wizard, initial functional slice. No persistence or network. */
+var AG_TYPES={criminal:'Уголовное дело',civil:'Гражданское дело',arbitr:'Арбитражное дело',admin:'Административное дело (КАС)',koap:'Дело по КоАП РФ',other:'Иное поручение'};
+var AG_STAGES={check:'Доследственная проверка',inv:'Дознание / предварительное следствие',court:'Суд первой инстанции',appeal:'Апелляция',cass:'Кассация',super:'Надзор',execution:'Исполнение уголовного наказания',pre:'Внесудебная помощь',organ:'Рассмотрение органом / должностным лицом',service:'Отдельная юридическая услуга'};
+var AG_ROLES={def:'Защитник',victim:'Представитель потерпевшего',witness:'Адвокат свидетеля',person:'Физическое лицо',company:'Юридическое лицо',ip:'ИП'};
+var AG_SERVICES={consult:['Устная консультация',2500,5000,'2.1'],claim:['Претензия / деловое письмо',6000,6000,'2.4'],suit:['Исковое / административное исковое заявление',10000,15000,'2.7 / 5.4'],visit:['Посещение СИЗО / места отбытия наказания',15000,15000,'4.6'],enforce:['Предъявление исполнительного листа',3000,3000,'10.1'],enforceDay:['Участие в исполнительных действиях',10000,10000,'10.2']};
+function agRoot(){return $('#page.open > .ag6234');}
+function agFresh(mode){return {mode:mode||'',step:1,type:'',stage:'',role:'',article:'',cat:'',count:'',vol:'',people:'',crimes:'',away:'',urgent:'',expenses:'',fee:'',court:'',complex:'',scope:'',service:'',text:'',hypothesis:'',answers:{},confirmed:false,verified:false};}
+function agStages(s){return !s.type?[]:s.type==='criminal'?['check','inv','court','appeal','cass','super','execution']:s.type==='other'?['service']:s.type==='koap'?['organ','court','appeal','cass','super']:['pre','court','appeal','cass','super'];}
+function agRoles(s){return !s.type||!s.stage?[]:s.type==='criminal'?s.stage==='inv'?['def','victim','witness']:s.stage==='court'?['def','victim']:s.stage==='check'||s.stage==='execution'?['def']:['def','victim']:['person','ip','company'];}
+function agNum(v){return /^\d+$/.test(String(v))&&Number(v)<=1000000000?Number(v):null;}
+function agMoney(n){return Number(n).toLocaleString('ru-RU')+' ₽';}
+function agCompute(s){
+ var r={base:null,extra:0,mult:1,rows:[],notes:[],complete:false,fee:null,total:null,ref:'',unit:'',rate:0,included:0}, c=Number(s.cat)-1, q=agNum(s.count),e=agNum(s.expenses),f=agNum(s.fee),criminal=s.type==='criminal',role=s.role;
+ if(!s.type||!s.stage||!role||!agStages(s).includes(s.stage)||!agRoles(s).includes(role))return r;
+ function tariff(base,rate,included,unit,ref){r.base=base;r.rate=rate;r.included=included;r.unit=unit;r.ref=ref;}
+ if(criminal&&role==='witness'&&s.stage==='inv')tariff(0,15000,0,'допросов','4.7');
+ else if(criminal&&s.stage==='execution')tariff(50000,10000,5,'дней участия','4.9');
+ else if(criminal&&['check','inv','court'].includes(s.stage)){
+  if(c<0||c>3||!Number.isInteger(c)){r.notes.push('Укажите категорию преступления.');return r;}
+  if(s.stage==='check')tariff([20000,30000,40000,50000][c],[10000,10000,15000,20000][c],2,'месяцев','4.5');
+  else if(s.stage==='inv'&&role==='victim')tariff([40000,60000,80000,120000][c],0,0,'','4.3');
+  else if(s.stage==='inv')tariff([40000,60000,100000,130000][c],[20000,20000,40000,45000][c],2,'месяцев','4.1');
+  else if(role==='victim')tariff([40000,60000,80000,120000][c],[10000,10000,10000,20000][c],c>=2?7:5,'дней участия','4.4');
+  else tariff([50000,60000,90000,130000][c],[10000,10000,15000,20000][c],5,'дней участия','4.2');
+ }else if(s.type==='other'&&s.stage==='service'&&AG_SERVICES[s.service]){
+  var x=AG_SERVICES[s.service];if(s.service==='suit'&&role==='ip'){r.notes.push('Для ИП уточните характер спора и применимый раздел рекомендаций.');return r;}tariff(role==='person'?x[1]:x[2],0,0,'',s.service==='suit'?(role==='company'?'5.4':'2.7'):x[3]);if(s.service==='visit'||s.service==='enforceDay'){r.rate=r.base;r.base=0;r.unit='дней участия';}
+ }else if(['civil','admin','arbitr','koap'].includes(s.type)&&s.stage==='court'){
+  if(s.type==='arbitr'||role==='company')tariff(90000,15000,3,'дней участия','5.1');
+  else if(s.court==='world')tariff(40000,10000,5,'дней участия','3.1');
+  else if(s.court==='district')tariff(70000,10000,5,'дней участия','3.2');
+  else if(s.court==='region')tariff(70000,15000,3,'дней участия','3.3');
+  else {r.notes.push('Укажите суд первой инстанции.');return r;}
+  if(s.scope==='simple'){
+   if(s.type==='arbitr'||r.ref==='3.1'||r.ref==='3.2')r.base*=0.5;
+   else {r.notes.push('Упрощённое производство для выбранного тарифа требует индивидуального расчёта.');return r;}
+   if(q!==null&&q>r.included){r.notes.push('Дополнительные дни при упрощённом производстве требуют уточнения.');return r;}
+  }else if(s.scope!=='normal'){r.notes.push('Укажите порядок рассмотрения.');return r;}
+ }else if(s.type==='koap'&&s.stage==='organ')tariff(0,role==='company'?15000:10000,0,'дней участия',role==='company'?'5.10':'3.16');
+ else {r.notes.push('Для этого поручения тарифный сценарий ещё не реализован. Сумма не подставляется.');return r;}
+ var missing=[];
+ if(r.unit){if(q===null||q<1)missing.push('продолжительность / количество');else r.extra=Math.max(0,q-r.included)*r.rate;}
+ r.rows.push(['Базовое вознаграждение',r.base]);if(r.extra)r.rows.push(['Доплата за '+(q-r.included)+' '+r.unit,r.extra]);
+ var sum=r.base+r.extra;
+ if(['4.1','4.2'].includes(r.ref)){
+  var v=agNum(s.vol),p=agNum(s.people),n=agNum(s.crimes);
+  if(v===null||p===null||n===null||p<1||n<1)missing.push('объём дела, число лиц и преступлений');
+  if(v!==null&&v>10){r.mult=2;}
+  else if(v!==null&&v>5)r.mult=1.5;
+  if((p!==null&&p>=3)||(n!==null&&n>=3)){if(s.complex==='yes')r.mult=2;else if(s.complex!=='no')missing.push('применимость надбавки +100% по п. '+r.ref);}
+  if(r.mult>1){r.notes.push('Надбавка применяется к выбранному периоду при условии, что основание существовало с его начала; иначе требуется раздельный расчёт.');if(s.confirmed!==true)missing.push('подтверждение периода надбавки');}
+ }else if(/^3\.[123]$|^5\.1$/.test(r.ref)){
+  if(!s.complex)missing.push('сложность');if(s.complex==='yes')r.mult=1.5;
+ }
+ if(r.mult>1){r.rows.push(['Надбавка за сложность',sum*(r.mult-1)]);sum*=r.mult;}
+ var travelApplicable=criminal||r.ref==='4.6'||/^3\.[123]$|^5\.1$/.test(r.ref);
+ if(travelApplicable){if(!s.away)missing.push('территориальность');if(s.away==='yes'){r.rows.push(['За пределами населённого пункта',sum]);sum*=2;}}
+ if(s.mode==='smart'&&!s.verified)missing.push('подтверждение адвокатом исходных данных');
+ if(!s.urgent)missing.push('срочность / нерабочее время');if(s.urgent==='yes'){if(s.confirmed!==true)missing.push('подтверждение срочности всего поручения');r.rows.push(['Срочное / нерабочее время',sum]);sum*=2;}
+ if(s.expenses!==''&&e===null)missing.push('корректная сумма расходов');if(s.fee!==''&&f===null)missing.push('корректная сумма вознаграждения');
+ r.recommended=sum;r.fee=s.fee===''?sum:f;r.expenses=e;r.total=r.fee===null||e===null?null:r.fee+e;r.complete=!missing.length&&r.total!==null;
+ if(e===null)missing.push('расходы (0, если нет)');if(missing.length)r.notes.push('Уточните: '+Array.from(new Set(missing)).join(', ')+'.');
+ if(s.fee!==''&&f!==null&&f<sum)r.notes.push('Снижение по согласованию с доверителем (п. 13.2).');
+ return r;
+}
+function agDetect(text){var t=String(text).toLowerCase().replace(/ё/g,'е');var a=t.match(/(?:ст(?:атья|\.)?\s*)(\d{2,3}(?:\.\d+)?)(?:\s*ук\s*рф)?\s*(?:ч(?:асть|\.)?\s*)(\d)/);var b=t.match(/ч(?:асть|\.)?\s*(\d)\s*ст(?:атья|\.)?\s*(\d{2,3}(?:\.\d+)?)/);var id=a?a[1]+'/'+a[2]:b?b[2]+'/'+b[1]:'';var hits=[];if(/кра[жл]|укра|своров|стащи|тайн\w* хищ/.test(t))hits.push('theft');if(/мошеннич|обманул/.test(t))hits.push('fraud');if(/алименты|алимент|развод|раздел имуществ|долг|расписк/.test(t))hits.push('civil');if(/запрет.*въезд|реестр контролируем|ркл/.test(t))hits.push('admin');if(/удо|замен[ауы].*наказан|выйти.*колони/.test(t))hits.push('execution');return {id:DC207_ARTICLES[id]?id:'',kind:hits.length===1?hits[0]:'',stage:/следовател|дознавател|следств/.test(t)?'inv':/апелляц/.test(t)?'appeal':/кассац/.test(t)?'cass':/суд/.test(t)?'court':''};}
+function agQuestionCandidate(s){var a=s.answers;if(s.hypothesis!=='theft'||s.type!=='criminal')return '';if(a.secret!=='yes'||a.agreement==='unknown'||!a.agreement||a.other!=='no'||a.criminal!=='yes')return '';return a.agreement==='yes'?'158/2':a.agreement==='no'?'158/1':'';}
+function agIcon(k){return k==='smart'?'<svg viewBox="0 0 24 24" class="ag-icon" aria-hidden="true"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/></svg>':dc191FormIcon(k);}
+function agBtn(act,v,t,cl,disabled){return '<button type="button" class="'+(cl||'ag-secondary')+'" data-act="ag-'+act+'"'+(cl==='ag-back'?' aria-label="Назад"':'')+' data-v="'+esc(v||'')+'"'+(disabled?' disabled':'')+'>'+t+'</button>';}
+function agCard(title,body,icon){return '<section class="ag-card"><div class="ag-card-title">'+agIcon(icon||'doc')+'<b>'+esc(title)+'</b></div>'+body+'</section>';}
+function agSelect(s,k,label,opts){return '<label class="ag-field"><span>'+esc(label)+'</span><select data-ag-field="'+k+'" aria-label="'+esc(label)+'"><option value="">Не указано</option>'+opts.map(function(x){return '<option value="'+esc(x[0])+'"'+(s[k]===x[0]?' selected':'')+'>'+esc(x[1])+'</option>';}).join('')+'</select></label>';}
+function agField(s,k,label,ph){return '<label class="ag-field"><span>'+esc(label)+'</span><input data-ag-field="'+k+'" type="number" inputmode="numeric" min="0" max="1000000000" step="1" placeholder="'+esc(ph||'Не указано')+'" value="'+esc(s[k]||'')+'"></label>';}
+function agChoices(s,k,keys,map){return '<div class="ag-choices" role="group" aria-label="'+esc(k==='type'?'Тип дела':k==='stage'?'Стадия':'Роль')+'">'+keys.map(function(v){return '<button type="button" class="ag-choice'+(s[k]===v?' selected':'')+'" aria-pressed="'+(s[k]===v)+'" data-act="ag-pick" data-v="'+k+'|'+v+'"><i></i><span>'+esc(map[v])+'</span></button>';}).join('')+'</div>';}
+function agOptions(obj,keys){return (keys||Object.keys(obj)).map(function(k){return [k,obj[k]];});}
+function agYes(){return [['no','Нет'],['yes','Да']];}
+function agQuestion(s,k,label){return '<div class="ag-question"><b>'+esc(label)+'</b><div class="ag-answers">'+[['yes','Да'],['no','Нет'],['unknown','Не знаю']].map(function(x){return agBtn('answer',k+'|'+x[0],x[1],'ag-answer'+(s.answers[k]===x[0]?' selected':''));}).join('')+'</div></div>';}
+function agPreview(s){var r=agCompute(s);var text=r.base===null?'Нужно уточнить параметры':r.base===0&&r.rate?agMoney(r.rate)+' / день или действие':agMoney(r.base);if(s.type==='criminal'&&s.stage==='inv'&&s.role==='def'&&!s.cat)text='40 000–130 000 ₽';return agCard('Предварительный ориентир','<div class="ag-preview">'+esc(text)+'</div><p class="ag-muted">'+(r.base===null?'Базовый тариф зависит от стадии и условий поручения.':'Базовый тариф · п. '+esc(r.ref)+' · без дополнительных условий')+'</p>','calendar');}
+function agParameters(s){var r=agCompute(s),h='',isCr=s.type==='criminal',needsCat=isCr&&['check','inv','court'].includes(s.stage)&&s.role!=='witness';
+ if(needsCat){h+=agSelect(s,'article','Статья / квалификация',[['manual','Указать категорию вручную']].concat(Object.keys(DC207_ARTICLES).map(function(k){return [k,dc218ArticleLabel(k)];})))+agSelect(s,'cat','Категория тяжести',agOptions(DC207_CATS));}
+ if(s.type==='other')h+=agSelect(s,'service','Вид услуги',Object.keys(AG_SERVICES).map(function(k){return [k,AG_SERVICES[k][0]];}));
+ if(!isCr&&s.type!=='other'&&s.stage==='court'){if(s.type!=='arbitr'&&s.role!=='company')h+=agSelect(s,'court','Суд',[['world','Мировой судья'],['district','Районный суд'],['region','Областной / вышестоящий суд (первая инстанция)']]);h+=agSelect(s,'scope','Порядок рассмотрения',[['normal','Общий'],['simple','Упрощённый']]);}
+ if(r.unit)h+=agField(s,'count','Количество '+r.unit,r.included?'Например, '+r.included:'Количество')+'<p class="ag-muted">'+(r.included?'В базу включено: '+r.included+'. ': '')+'Доплата: '+agMoney(r.rate)+'</p>';
+ if(['4.1','4.2'].includes(r.ref)){h+=agField(s,'vol','Количество томов')+agField(s,'people','Количество привлекаемых лиц')+agField(s,'crimes','Количество преступлений');h+='<div class="ag-complex-extra"'+(Number(s.people)>=3||Number(s.crimes)>=3?'':' hidden')+'>'+agSelect(s,'complex','Надбавка +100% применима (проверка адвокатом)',agYes())+'</div>';}
+ else if(/^3\.[123]$|^5\.1$/.test(r.ref))h+=agSelect(s,'complex','Сложное дело (п. '+r.ref+' и критерии 3.17 / 5.12)',agYes());
+ if(isCr||r.ref==='4.6'||/^3\.[123]$|^5\.1$/.test(r.ref))h+=agSelect(s,'away','За пределами населённого пункта адвокатского образования',agYes());
+ h+=agSelect(s,'urgent','Срочное поручение / нерабочее время (весь объём)',agYes());
+ h+='<label class="ag-check ag-confirm-extra"'+(r.mult>1||s.urgent==='yes'?'':' hidden')+'><input type="checkbox" data-ag-field="confirmed"'+(s.confirmed?' checked':'')+'>Подтверждаю применимость коэффициентов ко всему выбранному объёму</label>';
+ if(s.mode==='smart')h+='<label class="ag-check"><input type="checkbox" data-ag-field="verified"'+(s.verified?' checked':'')+'>Подтверждаю исходные данные и квалификацию</label>';
+ h+=agField(s,'expenses','Дополнительные расходы, ₽','0, если нет')+agField(s,'fee','Своя стоимость, ₽','По рекомендациям');return h;
+}
+function agResult(s){var r=agCompute(s),h='';if(r.base===null||r.recommended===undefined)return agCard('Итоговый расчёт','<p class="ag-muted">'+esc(r.notes.join(' ')||'Заполните исходные данные.')+'</p>','calendar');
+ h+='<div class="ag-result-hero"><small>'+(!r.complete?'Предварительный ориентир':'Предварительная стоимость')+'</small><strong>'+esc(agMoney(r.complete?r.total:r.recommended===undefined?r.base:r.recommended))+'</strong></div>';
+ h+=r.rows.map(function(x){return '<div class="ag-result-row"><span>'+esc(x[0])+'</span><b>'+agMoney(x[1])+'</b></div>';}).join('');
+ if(r.recommended!==undefined)h+='<div class="ag-result-row"><span>По рекомендациям</span><b>'+agMoney(r.recommended)+'</b></div>';
+ if(r.fee!==null&&r.fee!==undefined&&r.fee!==r.recommended)h+='<div class="ag-result-row"><span>Предлагаемое вознаграждение</span><b>'+agMoney(r.fee)+'</b></div>';
+ h+='<div class="ag-result-row"><span>Расходы</span><b>'+(r.expenses==null?'Не указаны':agMoney(r.expenses))+'</b></div><p class="ag-muted">П. '+esc(r.ref)+' рекомендаций АП Ивановской области от 28.11.2025.</p>'+r.notes.map(function(n){return '<p class="ag-warning">'+esc(n)+'</p>';}).join('');if(r.complete)h+='<p class="ag-muted">Окончательная стоимость определяется соглашением.</p>';var summary=[['Тип дела',AG_TYPES[s.type]],['Стадия',AG_STAGES[s.stage]],['Роль / доверитель',AG_ROLES[s.role]],['Квалификация',DC207_ARTICLES[s.article]?dc218ArticleLabel(s.article):''],['Категория',DC207_CATS[s.cat]],['Продолжительность',r.unit&&s.count?s.count+' '+r.unit:'']].filter(function(x){return x[1];}).map(function(x){return '<div class="ag-summary-row"><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></div>';}).join('');return agCard('Итоговый расчёт',h,'calendar')+agCard('Резюме дела',summary+agBtn('edit','','Изменить параметры','ag-edit'),'doc');}
+/* 6.235: approved calculator entrance. No changes to the calculation wizard. */
+function agHomeIcon(mode){
+ var id='ag-gold-'+mode,g='url(#'+id+')',edge='url(#'+id+'-edge)',deep='url(#'+id+'-deep)',defs='<defs><linearGradient id="'+id+'" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#fff5ba"/><stop offset=".24" stop-color="#ffdc7b"/><stop offset=".52" stop-color="#e8ab32"/><stop offset=".78" stop-color="#f9ce65"/><stop offset="1" stop-color="#b97913"/></linearGradient><linearGradient id="'+id+'-edge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff6c1"/><stop offset=".5" stop-color="#d49722"/><stop offset="1" stop-color="#8d5107"/></linearGradient><linearGradient id="'+id+'-deep" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff3a6"/><stop offset="1" stop-color="#b97912"/></linearGradient></defs>';
+ if(mode==='manual')return '<svg viewBox="0 0 64 64" aria-hidden="true">'+defs+'<rect x="12" y="7" width="42" height="54" rx="8" fill="#8e530e"/><rect x="10" y="3" width="43" height="55" rx="7" fill="'+g+'" stroke="'+edge+'" stroke-width="1.7"/><rect x="13" y="6" width="37" height="49" rx="5" fill="none" stroke="#fff0ad" stroke-opacity=".6"/><rect x="17" y="10" width="29" height="12" rx="3" fill="#092b45" stroke="#8d5917" stroke-width="1"/><path d="M20 12h23" stroke="#7492a7" stroke-opacity=".45" stroke-linecap="round"/>'+[0,1,2].map(function(y){return [0,1,2].map(function(x){return '<rect x="'+(17+10*x)+'" y="'+(28+9*y)+'" width="8" height="7" rx="2" fill="#102a3e" stroke="#86510f" stroke-width=".65"/><path d="M'+(19+10*x)+' '+(29+9*y)+'h4" stroke="#fff0b0" stroke-opacity=".35" stroke-linecap="round"/>';}).join('');}).join('')+'</svg>';
+ function star(x,y,z){return '<g transform="translate('+x+' '+y+') scale('+z+')"><path d="M0 -25Q5 -7 25 0Q5 7 0 25Q-5 7 -25 0Q-5 -7 0 -25Z" fill="'+g+'" stroke="'+edge+'" stroke-width=".8"/><path d="M0 -25L0 0L25 0Q5 -7 0 -25Z" fill="#fff0a0" opacity=".8"/><path d="M0 25L0 0L-25 0Q-5 7 0 25Z" fill="'+deep+'" opacity=".85"/><path d="M0 -25L0 0L-25 0Q-5 -7 0 -25Z" fill="#fff9cc" opacity=".3"/></g>';}
+ return '<svg viewBox="0 0 64 64" aria-hidden="true">'+defs+star(24,34,.86)+star(49,12,.43)+star(50,50,.34)+'</svg>';
+}
+function agHomeMode(mode,title,desc){return '<section class="ag-home-card"><div class="ag-home-info"><div class="ag-home-icon">'+agHomeIcon(mode)+'</div><div class="ag-home-copy"><h3>'+esc(title)+'</h3><p>'+esc(desc)+'</p></div></div><div class="ag-home-divider"><span><svg viewBox="0 0 48 18" aria-hidden="true"><path d="M9 9H39"/><circle cx="9" cy="9" r="5"/><circle cx="24" cy="9" r="5"/><circle cx="39" cy="9" r="5"/></svg>Три шага</span></div>'+agBtn('mode',mode,'Начать расчёт <svg class="ag-home-arrow" viewBox="0 0 32 24" aria-hidden="true"><path d="M3 12h25M19 3l9 9-9 9"/></svg>','ag-home-start')+'</section>';}
+function agRender(root,keep){var s=root._ag,old=root.querySelector('.ag-scroll'),top=keep&&old?old.scrollTop:0,h='',footer='',title=s.mode==='smart'?'Умный расчёт':'Калькулятор соглашений';
+ if(!s.mode){h='<div class="ag-home-modes">'+agHomeMode('manual','Ручной расчёт','Самостоятельный расчёт стоимости юридической помощи по заданным параметрам.')+agHomeMode('smart','Умный расчёт','Анализ описания ситуации, автоматическое определение параметров и расчёт стоимости.')+'</div>';}
+ else if(s.mode==='manual'&&s.step===1){h=agCard('Вопрос 1. Тип дела','<h3>Какой тип дела у клиента?</h3>'+agChoices(s,'type',Object.keys(AG_TYPES),AG_TYPES)+'<p class="ag-muted">От выбора типа дела зависит перечень стадий и параметров расчёта.</p>')+agPreview(s);footer=agBtn('next','','Далее →','ag-primary',!s.type);}
+ else if(s.mode==='manual'&&s.step===2){h=agCard('Вопрос 2. Стадия и участие','<h3>На какой стадии и в какой роли участвует адвокат?</h3><h4>Стадия</h4>'+agChoices(s,'stage',agStages(s),AG_STAGES)+(s.stage?'<h4>Роль / вид доверителя</h4>'+agChoices(s,'role',agRoles(s),AG_ROLES):'')+'<p class="ag-muted">Тип дела: '+esc(AG_TYPES[s.type]||'')+'</p>','gavel')+agPreview(s);footer=agBtn('back','','← Назад')+agBtn('next','','Далее →','ag-primary',!s.stage||!s.role);}
+ else if(s.mode==='smart'&&s.step===1){h=agCard('Опишите ситуацию своими словами','<textarea class="ag-text" data-ag-field="text" maxlength="1000" autocomplete="off" spellcheck="false" placeholder="Например: украл вместе с другом, вызвали к следователю, статью не знаю.">'+esc(s.text)+'</textarea><p class="ag-muted">Локальный анализ. Не вводите ФИО и иные данные доверителя. Можно использовать системную диктовку клавиатуры, если она доступна офлайн.</p>','smart')+agCard('Примеры описания',['Украл вместе с другом телефон. Вызвали к следователю. Статью не знаю.','Не платит алименты, хочу взыскать','Обвинили в мошенничестве, идёт следствие'].map(function(t){return agBtn('example',t,esc(t)+' <span>›</span>','ag-example');}).join(''),'book');footer=agBtn('analyse','','Начать расчёт →','ag-primary',!s.text.trim());}
+ else if(s.mode==='smart'&&s.step===2){var cand=agQuestionCandidate(s);h=agCard('Описание со слов клиента','<p class="ag-quote">'+esc(s.text)+'</p>','doc')+agCard('Результат анализа', '<p class="ag-muted">'+(s.hypothesis==='theft'?'Возможная ст. 158 УК РФ. Уточните признаки.':s.hypothesis==='fraud'?'Возможное мошенничество. Квалификацию укажите вручную.':'Проверьте предложенные параметры. Неизвестные сведения не определяются автоматически.')+'</p>'+agSelect(s,'type','Тип дела',agOptions(AG_TYPES))+agSelect(s,'stage','Стадия',agOptions(AG_STAGES,agStages(s)))+agSelect(s,'role','Роль / вид доверителя',agOptions(AG_ROLES,agRoles(s)))+(s.hypothesis==='theft'&&s.type==='criminal'?agQuestion(s,'secret','Хищение было тайным?')+agQuestion(s,'agreement','Договорились о хищении заранее?')+agQuestion(s,'other','Есть другие квалифицирующие признаки (размер, проникновение, счёт, организованная группа и др.)?')+agQuestion(s,'criminal','Адвокат проверил наличие состава преступления с учётом стоимости и других обстоятельств?')+'<p class="ag-warning">'+(cand?'Предположение: '+esc(dc218ArticleLabel(cand))+' — подтвердите на следующем шаге.':'Часть статьи не установлена. Выберите вручную на следующем шаге.')+'</p>':'')+'<p class="ag-muted">Проверьте данные перед расчётом. Анализ не является установленной квалификацией.</p>','smart');footer=agBtn('back','','← Назад')+agBtn('next','','Продолжить →','ag-primary',!s.type||!s.stage||!s.role);}
+ else{h=agCard('Параметры расчёта','<p class="ag-muted">'+esc((AG_TYPES[s.type]||'')+' · '+(AG_STAGES[s.stage]||'')+' · '+(AG_ROLES[s.role]||''))+'</p>'+agParameters(s),'gavel')+'<div class="ag-live-result" aria-live="polite">'+agResult(s)+'</div>';footer=agBtn('back','','← Назад')+agBtn('copy','','Скопировать расчёт','ag-primary',!agCompute(s).complete);}
+ var steps=s.mode?'<div class="ag-progress" aria-label="Шаг '+s.step+' из 3">'+[1,2,3].map(function(i){return (i>1?'<i class="'+(i<=s.step?'done':'')+'"></i>':'')+'<span class="'+(i<s.step?'done':i===s.step?'current':'')+'" '+(i===s.step?'aria-current="step"':'')+'>'+(i<s.step?'✓':i)+'</span>';}).join('')+'</div><p class="ag-step">Шаг '+s.step+' из 3</p>':'';
+ root.classList.toggle('ag-home',!s.mode);
+ if(!s.mode){root.innerHTML='<header class="ag-home-head">'+agBtn('back','',dc193BackIcon(),'ag-back')+'<img src="dc194-emblem-exact.png?v='+APP_BUILD+'" alt=""><h2>Калькулятор соглашений</h2><div class="ag-home-rule" aria-hidden="true"><i></i><b></b><i></i></div></header><div class="ag-scroll ag-home-scroll">'+h+'</div>';return;}
+ root.innerHTML='<header class="ag-head">'+agBtn('back','',dc193BackIcon(),'ag-back')+'<img src="dc194-emblem-exact.png?v='+APP_BUILD+'" alt=""><div class="ag-brand">Ежедневник адвоката</div><div class="ag-rule">◆</div><h2>'+esc(title)+'</h2>'+steps+'</header><div class="ag-scroll">'+h+'</div>'+(footer?'<footer class="ag-footer">'+footer+'</footer>':'');root.querySelector('.ag-scroll').scrollTop=top;
+}
+function agSet(root,k,v){var s=root._ag;if(k==='type'&&s.type!==v){s.stage=s.role=s.article=s.cat=s.count=s.court=s.scope=s.complex=s.service=s.vol=s.people=s.crimes='';s.confirmed=false;s.fee='';}if(k==='stage'&&s.stage!==v){s.role=s.count=s.complex=s.scope=s.fee='';s.confirmed=false;}if(k==='role'&&s.role!==v){s.count=s.complex=s.fee='';s.confirmed=false;}if(k==='article'){s.cat=DC207_ARTICLES[v]?dc207Category(DC207_ARTICLES[v][1],DC207_ARTICLES[v][3]):'';}if(k==='cat'&&s.article&&DC207_ARTICLES[s.article]&&v!==dc207Category(DC207_ARTICLES[s.article][1],DC207_ARTICLES[s.article][3]))s.article='manual';if(['vol','people','crimes','complex','urgent','away','count'].includes(k))s.confirmed=false;if(['type','stage','role','article','cat'].includes(k))s.verified=false;if(['people','crimes'].includes(k)&&s[k]!==v)s.complex='';s[k]=v;}
+function agOpen(){openPage('<div class="ag6234"></div>');var root=agRoot();root._ag=agFresh('');root.addEventListener('input',function(e){if(!navigation6137Allowed())return;if(e.target.dataset.agField==='text'){root._ag.text=e.target.value;var b=root.querySelector('[data-act="ag-analyse"]');if(b)b.disabled=!root._ag.text.trim();}else if(e.target.type==='number'&&e.target.dataset.agField&&navigation6137Allowed()){agSet(root,e.target.dataset.agField,e.target.value);var c=root.querySelector('[data-ag-field=confirmed]');if(c)c.checked=root._ag.confirmed;var extra=root.querySelector('.ag-complex-extra');if(extra){extra.hidden=!(Number(root._ag.people)>=3||Number(root._ag.crimes)>=3);var cs=extra.querySelector('select');if(cs)cs.value=root._ag.complex;}var confirm=root.querySelector('.ag-confirm-extra');if(confirm)confirm.hidden=!(agCompute(root._ag).mult>1||root._ag.urgent==='yes');var out=root.querySelector('.ag-live-result');if(out)out.innerHTML=agResult(root._ag);var copy=root.querySelector('[data-act=ag-copy]');if(copy)copy.disabled=!agCompute(root._ag).complete;}});root.addEventListener('change',function(e){var k=e.target.dataset.agField;if(!k||k==='text'||e.target.type==='number'||!navigation6137Allowed())return;agSet(root,k,e.target.type==='checkbox'?e.target.checked:e.target.value);agRender(root,true);});agRender(root);}
+function agBack(){var root=agRoot();if(!root)return false;var s=root._ag;if(!s.mode)return false;if(s.step>1)s.step--;else root._ag=agFresh('');agRender(root);return true;}
+function agAction(a,v){var root=agRoot();if(!root||!navigation6137Allowed())return;var s=root._ag,parts=v?v.split('|'):[];if(a==='back'){appBack();return;}if(a==='edit'){root.querySelector('.ag-scroll').scrollTop=0;return;}if(a==='mode'){root._ag=agFresh(v);}else if(a==='pick'){agSet(root,parts[0],parts[1]);}else if(a==='example'){s.text=v;}else if(a==='analyse'){if(!s.text.trim())return;var t=s.text;root._ag=s=agFresh('smart');s.text=t;var d=agDetect(s.text);s.hypothesis=d.kind;s.type=d.id||['theft','fraud','execution'].includes(d.kind)?'criminal':d.kind==='civil'?'civil':d.kind==='admin'?'admin':'';s.stage=d.kind==='execution'?'execution':agStages(s).includes(d.stage)?d.stage:'';s.role='';s.article=d.id;s.cat=d.id?dc207Category(DC207_ARTICLES[d.id][1],DC207_ARTICLES[d.id][3]):'';s.answers={};s.step=2;}else if(a==='answer'){s.answers[parts[0]]=parts[1];s.article=s.cat='';s.verified=false;}else if(a==='next'){if(s.step===1&&s.type)s.step=2;else if(s.step===2&&s.type&&s.stage&&s.role){if(s.mode==='smart'){var c=agQuestionCandidate(s);if(c){s.article=c;s.cat=dc207Category(DC207_ARTICLES[c][1],DC207_ARTICLES[c][3]);}}s.step=3;}}else if(a==='copy'){var r=agCompute(s);if(!r.complete)return;copyText(['Предварительный расчёт юридической помощи',AG_TYPES[s.type],AG_STAGES[s.stage],AG_ROLES[s.role],DC207_ARTICLES[s.article]?dc218ArticleLabel(s.article):'',r.unit?s.count+' '+r.unit:'','Вознаграждение: '+agMoney(r.fee),'Расходы: '+agMoney(r.expenses),'Итого: '+agMoney(r.total),'П. '+r.ref+' рекомендаций АП Ивановской области от 28.11.2025. Окончательная стоимость определяется соглашением.'].filter(Boolean).join('\n'));return;}agRender(root,a==='pick'||a==='answer');}
