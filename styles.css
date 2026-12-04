@@ -50655,3 +50655,19 @@ body:not(.light) #page .dc186-page .dc186-segments button.selected{
   color:#f4dfa9;border-color:#a0834a;background:linear-gradient(160deg,#54482e,#3d3426);
   box-shadow:inset 0 1px 0 #ac8c5333;
 }
+
+/* 6.202 — dedicated legal reference and optional deadline calculation. */
+#page .dc202-page .dc185-scroll{padding-top:2px;}
+#page .dc202-page [hidden]{display:none!important;}
+#page .dc202-page .dc202-ref-head{display:flex;gap:10px;align-items:center;min-width:0;}
+#page .dc202-page .dc202-ref-head>div{min-width:0;flex:1;}
+#page .dc202-page .dc202-ref-icon{width:48px;min-height:48px;display:grid;place-items:center;border-right:1px solid var(--dc-line);padding-right:9px;flex:none;}
+#page .dc202-page .dc202-ref-icon .dc196-form-art{width:32px;height:32px;}
+#page .dc202-page .dc202-ref-head small{display:block;color:var(--dc-gold);font:700 12px/1.25 Georgia,serif;text-transform:uppercase;margin-bottom:4px;}
+#page .dc202-page .dc202-ref-head b{display:block;color:var(--dc-ink);font:700 clamp(19px,5.6vw,24px)/1.18 Georgia,serif;overflow-wrap:anywhere;}
+#page .dc202-page .dc202-reference .dc188-meta{margin-top:8px;}
+#page .dc202-page .dc202-source{display:flex;flex-direction:column;gap:3px;border-bottom:1px solid var(--dc-line);padding:7px 1px;color:var(--dc-ink);font:400 13px/1.35 Georgia,serif;overflow-wrap:anywhere;}
+#page .dc202-page .dc202-source span{color:var(--dc-muted);font-size:12px;}
+#page .dc202-page .dc202-rule-notes p{font:400 13px/1.4 Georgia,serif;color:var(--dc-ink);margin:8px 0 0;overflow-wrap:anywhere;}
+#page .dc202-page .dc202-date-card .dc186-help{font-size:11px;line-height:1.4;}
+#page .dc202-page #dc202-output .dc192-explanation{margin-top:10px;}
