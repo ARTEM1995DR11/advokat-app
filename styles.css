@@ -50787,3 +50787,6 @@ html body #page .dc202-page :is(.dc202-ref-head b,.dc188-meta strong,.dc188-hero
 #premium-date-modal .dc214-year-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 7px;font:600 13px/1.25 system-ui,sans-serif;color:var(--gold2,#967033);}
 #premium-date-modal .dc214-year-nav button{min-height:36px;padding:4px 13px;border:1px solid #c7b08a;border-radius:10px;background:#fff8eb;color:#79541d;font:600 12px/1.2 system-ui,sans-serif;}
 body:not(.light) #premium-date-modal .dc214-year-nav button{background:#203348;color:#dfc184;}
+
+/* 6.218 — optional criminal-law catalogue helper */
+.dc218-helper[hidden]{display:none!important}.dc218-helper{margin:8px 0;padding:10px 12px;border:1px solid #c9b48c;border-radius:12px;background:rgba(255,251,240,.62);min-width:0}.dc218-helper summary{font-weight:700;color:#866225;font-size:14px;cursor:pointer;line-height:1.35}.dc218-helper .fld{margin:10px 0 0}.dc218-helper .fieldhint{display:block;font-size:12px;line-height:1.4;margin:8px 0 0;color:#58677b}.dc218-helper .premium-select-field-copy{min-width:0;white-space:normal}.dc218-helper .premium-select-field-copy b{white-space:normal;overflow-wrap:anywhere}
