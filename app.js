@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.190', APP_BUILD='6791';
+var APP_VERSION='6.191', APP_BUILD='6792';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -11573,16 +11573,23 @@ function dc190ModeIcon(kind){
   return '<svg class="dc190-mode-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+paths[kind]+'</svg>';
 }
 function dc186ModeButtons(){return [['law','book','По закону'],['free','calculator','Свой срок'],['range','calendar','Период']].map(function(x,i){return '<button type="button" class="dc186-mode'+(i===0?' selected':'')+'" data-act="dc186-mode" data-v="'+x[0]+'" aria-pressed="'+(i===0?'true':'false')+'">'+dc190ModeIcon(x[1])+'<span>'+x[2]+'</span></button>';}).join('');}
-function dc186DateField(id,label){return '<div class="fld"><label for="'+id+'">'+label+'</label><div class="dc186-date-row">'+premiumDateControl(id,'','Выберите дату',false)+'<button type="button" class="dc186-today" data-act="dc186-today" data-v="'+id+'">Сегодня</button></div></div>';}
+/* 6.191: coherent gold pictograms for the independent calculator form. */
+function dc191FormIcon(kind){
+  if(kind==='book'||kind==='calendar')return dc190ModeIcon(kind).replace('dc190-mode-icon','dc191-form-icon');
+  var paths={doc:'<path d="M5 2.5h9l5 5V21H5zM14 2.5v5h5"/><path class="dc190-icon-detail" d="M8 11h8m-8 3.5h8M8 18h5"/>',gavel:'<g transform="rotate(-42 12 11)"><rect x="5.1" y="4.2" width="13.8" height="5.7" rx="1"/><path d="M8 4.2V9.9m8-5.7v5.7M11 10h2v11h-2z"/></g><path d="M3 19.5h7v2H3z"/>',clock:'<circle cx="12" cy="12" r="9.3"/><path d="M12 6.5v5.8l4 2.3"/>'};
+  return '<svg class="dc191-form-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+paths[kind]+'</svg>';
+}
+function dc191DateControl(id){return premiumDateControl(id,'','Выберите дату',false);}
+function dc186DateField(id,label){return '<div class="fld"><label for="'+id+'">'+label+'</label><div class="dc186-date-row">'+dc191DateControl(id)+'</div></div>';}
 function openDeadlineCalculator185(){
   openPage('<div class="dc185-page dc186-page" data-mode="law" data-dir="1" data-include="0">'+
     '<header class="dc185-head"><button type="button" class="report6785-back" data-act="rep-back" aria-label="Назад">'+ico('left')+'</button><div class="dc185-head-copy">'+dc190Emblem()+'<h2>Калькулятор сроков</h2><div class="dc188-ornament" aria-hidden="true"><i></i><b>◆</b><i></i></div></div></header>'+
     '<div class="dc186-modes" role="group" aria-label="Вид расчёта">'+dc186ModeButtons()+'</div>'+
     '<div class="dc185-scroll"><p class="dc185-intro" id="dc186-intro">Расчёт по норме закона без создания задачи.</p>'+
-    '<section class="dc185-card"><div class="dc185-section">'+advEmbossIcon('doc')+'<b>Исходные данные</b><i></i></div>'+
+    '<section class="dc185-card"><div class="dc185-section">'+dc191FormIcon('doc')+'<b>Исходные данные</b><i></i></div>'+
     '<div class="dc186-panel" data-panel="law"><div class="fld"><label for="dc185-code">Кодекс</label><select id="dc185-code">'+dc187CodeOptions()+'</select></div>'+
     '<div class="fld"><label for="dc185-rule">Что необходимо сделать?</label><select id="dc185-rule">'+deadlineCalculator185Options('all')+'</select></div>'+
-    '<div class="fld"><label id="dc185-date-label">Исходная дата</label><div class="dc186-date-row">'+premiumDateControl('dc185-date','','Выберите дату',false)+'<button type="button" class="dc186-today" data-act="dc186-today" data-v="dc185-date">Сегодня</button></div><p class="dc186-help" id="dc187-source-notice" hidden>Для новой нормы требуется дата другого события. Укажите её заново.</p></div>'+
+    '<div class="fld"><label id="dc185-date-label">Исходная дата</label><div class="dc186-date-row">'+dc191DateControl('dc185-date')+'</div><p class="dc186-help" id="dc187-source-notice" hidden>Для новой нормы требуется дата другого события. Укажите её заново.</p></div>'+
     '<div class="fld" id="dc185-time-wrap" hidden><label id="dc185-time-label">Точное время</label>'+premiumTimeControl('dc185-time','','default','Укажите время')+'</div></div>'+
     '<div class="dc186-panel" data-panel="free" hidden>'+dc186DateField('dc186-free-date','Исходная дата')+
     '<div class="fld"><label>Направление</label><div class="dc186-segments" role="group" aria-label="Направление расчёта"><button type="button" class="selected" data-act="dc186-dir" data-v="1" aria-pressed="true">Прибавить</button><button type="button" data-act="dc186-dir" data-v="-1" aria-pressed="false">Вычесть</button></div></div>'+
@@ -11596,8 +11603,8 @@ function openDeadlineCalculator185(){
   var p=deadlineCalculator185Page();if(p){upgradePremiumSelects(p);dc188FieldIcons(p);deadlineCalculator185Change('');}
 }
 function dc188FieldIcons(p){
-  var marks={'dc185-code':'scroll','dc185-rule':'gavel','dc185-date':'calendar','dc185-time':'clock','dc186-free-date':'calendar','dc186-range-from':'calendar','dc186-range-to':'calendar','dc186-unit':'clock','dc186-shift':'calendar'};
-  Object.keys(marks).forEach(function(id){var b=p.querySelector('[data-premium-select-for="'+id+'"],[data-date-for="'+id+'"],[data-time-for="'+id+'"]');if(b&&!b.querySelector('.dc188-field-icon'))b.insertAdjacentHTML('afterbegin','<span class="dc188-field-icon">'+advEmbossIcon(marks[id])+'</span>');});
+  var marks={'dc185-code':'book','dc185-rule':'gavel','dc185-date':'calendar','dc185-time':'clock','dc186-free-date':'calendar','dc186-range-from':'calendar','dc186-range-to':'calendar','dc186-unit':'clock','dc186-shift':'calendar'};
+  Object.keys(marks).forEach(function(id){var b=p.querySelector('[data-premium-select-for="'+id+'"],[data-date-for="'+id+'"],[data-time-for="'+id+'"]');if(b&&!b.querySelector('.dc188-field-icon')){b.insertAdjacentHTML('afterbegin','<span class="dc188-field-icon" aria-hidden="true">'+dc191FormIcon(marks[id])+'</span>');if(b.matches('.premium-date-field'))b.insertAdjacentHTML('beforeend','<span class="dc191-date-end" aria-hidden="true">'+dc191FormIcon('calendar')+'</span>');}});
 }
 function deadlineCalculator185Read(){
   var p=deadlineCalculator185Page();if(!p)return null;
