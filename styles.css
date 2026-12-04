@@ -50701,3 +50701,20 @@ html body #page .dc202-page :is(.dc202-ref-head b,.dc188-meta strong,.dc188-hero
 #page .dc202-page .dc202-rule-notes p{font-size:12px;line-height:1.42;}
 #page .dc202-page .dc205-review{display:block;font-size:10px;line-height:1.45;margin-top:5px;}
 #page .dc202-page .dc192-explanation.deadline-calc-warn{border-color:var(--dc-gold);}
+
+/* 6.207 — standalone UDO fields; keep app typography and gold frame. */
+#page .dc202-page #dc207-udo[hidden],#page .dc202-page #dc207-udo .fld[hidden]{display:none!important;}
+#page .dc202-page #dc207-udo :is(select,input:not([type=checkbox])){box-sizing:border-box;width:100%;min-width:0;min-height:43px;padding:9px 10px;border:1px solid #c7b08a;border-radius:12px;background:#fffaf1;color:var(--dc-ink);font:600 15px/1.3 system-ui,sans-serif;font-variant-numeric:tabular-nums;}
+#page .dc202-page #dc207-udo select{appearance:auto;-webkit-appearance:menulist;display:block;position:static;opacity:1;}
+#page .dc202-page .dc207-duration{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+#page .dc202-page .dc207-duration label{font-size:12px;}
+#page .dc202-page .dc207-help{font:400 12px/1.45 system-ui,sans-serif;color:var(--dc-muted);margin:5px 0 10px;}
+#page .dc202-page .dc207-confirm{display:flex;align-items:flex-start;gap:9px;font:400 12px/1.45 system-ui,sans-serif;color:var(--dc-ink);}
+#page .dc202-page .dc207-confirm input{appearance:auto;-webkit-appearance:checkbox;flex:none;accent-color:#9a742c;width:19px;height:19px;margin:2px 0 0;}
+
+/* 6.208: separate sentence-result cards, no horizontal overflow */
+#page .dc202-page .dc208-result+.dc208-result{margin-top:12px;}
+#page .dc202-page .dc208-result .dc188-hero-copy{min-width:0;overflow-wrap:anywhere;}
+#page .dc202-page #dc207-udo details{border:1px solid #c7b08a;border-radius:12px;padding:10px;margin:12px 0;background:#fffaf1;}
+#page .dc202-page #dc207-udo summary{font:600 14px/1.4 system-ui,sans-serif;color:#79541d;cursor:pointer;}
+#page .dc202-page #dc207-udo .dc207-confirm{margin:10px 0;}
