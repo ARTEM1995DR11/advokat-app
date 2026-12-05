@@ -51721,9 +51721,9 @@ html body.light:has(#page.open>.ag6234.ag-type-step){
 
 /* 6.275 — manual criminal step 2, reference layout; shares only approved step-1 header/background. */
 #page .ag6234.ag-subject-step .ag-subject-scroll{padding-bottom:clamp(16px,5vw,25px);}
-#page .ag6234.ag-subject-step .ag-type-head>img{width:clamp(72px,23.5vw,98px);height:clamp(44px,14vw,58px);margin-bottom:5px;}
-#page .ag6234.ag-subject-step .ag-type-head h2{font-size:clamp(19px,7.05vw,30px)!important;letter-spacing:-.02em!important;margin-bottom:clamp(9px,2.4vw,12px)!important;}
-#page .ag6234.ag-subject-step .ag-progress{margin-bottom:7px;}
+
+
+
 #page .ag6234.ag-subject-step .ag-progress span.done{color:#66615a;}
 #page .ag6234.ag-subject-step .ag-progress i.done{background:var(--ag-type-gold);}
 #page .ag6234.ag-subject-step .ag-progress i:not(.done){background:var(--ag-type-line);}
@@ -51752,9 +51752,9 @@ body:not(.light) #page .ag6234.ag-subject-step .ag-subject-row:not(.selected){bo
 @media(max-width:355px){#page .ag6234.ag-subject-step .ag-subject-row{grid-template-columns:44px 1px minmax(0,1fr) 24px;column-gap:8px;padding-inline:9px;font-size:clamp(15px,4.9vw,18px);}#page .ag6234.ag-subject-step .ag-subject-banner{gap:10px;}#page .ag6234.ag-subject-step .ag-subject-title{font-size:clamp(16px,5.65vw,20px)!important;}}
 
 /* 6.276 — Step 2 criminal: reference geometry only; never matches step 1 alone. */
-#page .ag6234.ag-subject-step .ag-type-head>img{width:clamp(74px,24.3vw,101px);height:clamp(44px,14.4vw,60px);margin-bottom:clamp(4px,1.3vw,6px);}
-#page .ag6234.ag-subject-step .ag-type-head h2{font-size:var(--ag-subject-fit,clamp(23px,8.05vw,33px))!important;letter-spacing:-.012em!important;margin-bottom:clamp(7px,2.1vw,10px)!important;}
-#page .ag6234.ag-subject-step .ag-progress{margin-bottom:6px;}
+
+
+
 #page .ag6234.ag-subject-step .ag-subject-banner{margin-top:clamp(7px,2.3vw,11px);padding-block:6px;min-height:clamp(46px,12.4vw,57px);gap:clamp(10px,4.2vw,18px);}
 #page .ag6234.ag-subject-step .ag-subject-title{font-size:var(--ag-subject-fit,clamp(18px,6.42vw,27px))!important;letter-spacing:-.016em;margin:clamp(8px,2.3vw,12px) 0 clamp(7px,2.2vw,11px)!important;white-space:nowrap;}
 #page .ag6234.ag-subject-step .ag-subject-list{gap:clamp(6px,1.6vw,8px);}
@@ -51844,3 +51844,6 @@ html body.light #page.open:has(>.ag6234.ag-subject-step){background-size:100% ma
 #page .ag6234.ag-type-step:not(.ag-subject-step) .ag-type-next-content svg {
  flex:0 0 auto;transform:translateY(2.5px);
 }
+
+/* 6.286: shared manual header (steps 1 and criminal 2), same dimensions and typography. */
+#page .ag6234.ag-type-step .ag-type-scroll {overflow-anchor:none;}
