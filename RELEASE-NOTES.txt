@@ -1468,3 +1468,9 @@ Version 6.7 (Build 6608)
 6.256 / build 6857 — этап 6 шага 1: шесть SVG-контуров непосредственно по утверждённому макету, индивидуальные золотые палитры, размеры графики по измерениям. Геометрия карточек, галочка выбора и расчётное ядро неизменны.
 
 6.257 / 6858 — Step 1, stage 7: card finish, selection badge, consistent label spacing and icon placement. No calculation or vector changes.
+
+6.258 / 6859 — Step 1, stage 8: header microgeometry, headings, emblem, back button, progress and step capsule. Scoped CSS; no changes to vector artwork, card styling or calculation logic.
+
+6.259 / 6860 — Step 1 stage 9: next-button active/disabled finish, arrow, geometry, lighter marble veil. Scoped styling only; no calculation or navigation logic changes.
+
+6.260 / 6861 - Step 1 stage 10: consolidated verification release; no visual or business logic changes.
