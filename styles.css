@@ -51829,3 +51829,18 @@ html body.light #page.open:has(>.ag6234.ag-subject-step){background-size:100% ma
 
 /* 6.284: reuse approved step-1 scales at the previous subject icon width. */
 #page .ag6234.ag-subject-step [data-v="stage|execution"] .ag-subject-icon img{height:90%;}
+
+/* 6.285: optical centering, manual step 1 only. Step 2 and other screens untouched. */
+#page .ag6234.ag-type-step:not(.ag-subject-step) .ag-type-footer .ag-primary {
+ padding:0 8px;gap:0;align-items:center;justify-content:center;
+}
+#page .ag6234.ag-type-step:not(.ag-subject-step) .ag-type-next-content {
+ display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+ gap:clamp(9px,2.7vw,12px);white-space:nowrap;transform:translate(clamp(5px,2vw,9px),-1.5px);
+}
+#page .ag6234.ag-type-step:not(.ag-subject-step) .ag-type-next-label {
+ display:block;flex:0 0 auto;line-height:1.1;
+}
+#page .ag6234.ag-type-step:not(.ag-subject-step) .ag-type-next-content svg {
+ flex:0 0 auto;transform:translateY(2.5px);
+}
