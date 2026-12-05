@@ -51958,3 +51958,6 @@ html body #page.open:has(>.ag6234.ag-subject-step){
 #page .ag6234.ag-subject-step .ag-subject-row .ag-subject-divider{height:clamp(27px,7vw,31px);}
 #page .ag6234.ag-type-step.ag-subject-step .ag-subject-footer{margin-top:16px;}
 #page .ag6234.ag-type-step.ag-subject-step .ag-subject-footer .ag-subject-next-content{gap:8px;transform:translate(5px,-.5px);}
+
+/* 6.293: compact shared step indicator */
+#page .ag6234.ag-type-step .ag-progress{width:72%;max-width:260px;margin-inline:auto;}
