@@ -51173,3 +51173,8 @@ body.light #page .ag6234.ag-home .ag-home-card{box-shadow:inset 0 .9px 0 #e9b958
 
 /* 6.245 — audit 9: narrower metallic button rim and warm contact shadow; geometry and card finish preserved. */
 #page .ag6234.ag-home .ag-home-start{background:linear-gradient(180deg,#0b3e62 0%,#083654 9%,#052b49 34%,#02223e 58%,#001b31 91%,#001827 100%) padding-box,linear-gradient(180deg,#fff6bd 0%,#edbb49 5%,#d39320 35%,#d29a32 72%,#ffeb9b 94%,#b47618 100%) border-box;box-shadow:inset 0 .35px 0 #fff1b580,inset 0 -1.25px 0 #ffe7a0,0 .55px 0 #b97920,0 1px .65px #ad6e1d,0 3px 4px #a7692368,0 5px 6px #bd802b1a;}
+
+/* 6.246: final color calibration of agreement home only. Preserve geometry and shadow dimensions. */
+#page .ag6234.ag-home .ag-home-head{background:radial-gradient(ellipse at 38% 0%,#02213a 0%,#001a31 54%,#001524 100%);}
+body.light #page .ag6234.ag-home .ag-home-card{background:radial-gradient(ellipse at 48% 27%,#fffdf77a,transparent 71%) padding-box,linear-gradient(180deg,#fbf2e7 0%,#fcf5ea 37%,#fff3df 76%,#fdf2df 100%) padding-box,linear-gradient(180deg,#edd095 0%,#d69d34 3%,#dca748 48%,#e0ad45 94%,#925208 100%) border-box;}
+#page .ag6234.ag-home .ag-home-start{background:linear-gradient(180deg,#073b62 0%,#053454 9%,#042b49 34%,#012039 58%,#001426 91%,#001426 100%) padding-box,linear-gradient(180deg,#fff6bd 0%,#edbb49 5%,#d39320 35%,#d29a32 72%,#ffeb9b 94%,#af7016 100%) border-box;box-shadow:inset 0 .35px 0 #fff1b580,inset 0 -1.25px 0 #ffe7a0,0 .55px 0 #b5741c,0 1px .65px #ac6a18,0 3px 4px #a7692368,0 5px 6px #bd802b1a;}
