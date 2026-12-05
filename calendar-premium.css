@@ -214,7 +214,7 @@ html body #sc-cal .calendar-project .calendar-title-head p{
 #sc-cal .calendar-project[data-calendar-view="month"] .calendar-grid .cday.sel .cdots i{
   display:none!important;
 }
-#sc-cal .calendar-project[data-calendar-view="month"] .calendar-grid .cday.sel .cdots::after{
+#sc-cal .calendar-project[data-calendar-view="month"] .calendar-grid .cday.sel .cdots:not(:empty)::after{
   content:'';display:block;flex:none;width:5px;height:5px;border-radius:50%;background:#fff;
   box-shadow:0 1px 1px rgba(96,64,24,.25);
 }

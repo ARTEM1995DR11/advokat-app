@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.248', APP_BUILD='6849';
+var APP_VERSION='6.249', APP_BUILD='6850';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -5371,7 +5371,7 @@ function renderCal6781(){
         return '<button type="button" class="cal-premium-weekday cal-weekday'+(selected?' is-selected':'')+(isToday?' is-today':'')+'" data-act="cday" data-v="'+date+'" aria-pressed="'+selected+'"'+(isToday?' aria-current="date"':'')+' aria-label="'+esc(['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'][i]+', '+fmtD(date,true)+', записей: '+dayRecords.length)+'">'+
           '<small>'+['ПН','ВТ','СР','ЧТ','ПТ','СБ','ВС'][i]+'</small>'+
           '<b>'+parseD(date).getDate()+'</b>'+
-          '<span class="cal-week-dots" aria-hidden="true">'+(selected?'<i class="cal-week-selection-dot"></i>':dots.map(function(x){return '<i class="cal-dot-'+x+'"></i>';}).join(''))+'</span></button>';
+          '<span class="cal-week-dots" aria-hidden="true">'+(selected?(dots.length?'<i class="cal-week-selection-dot"></i>':''):dots.map(function(x){return '<i class="cal-dot-'+x+'"></i>';}).join(''))+'</span></button>';
       }).join('')+'</div>'+ 
       '<div class="cal-week-stats" role="group" aria-label="Показатели недели с '+esc(fmtD(period.from,true))+' по '+esc(fmtD(period.to,true))+'">'+
         '<div class="cal-week-stat" aria-label="'+weekOpen+' активных записей за неделю">'+monthStatGlyph('brief')+'<span><b>'+weekOpen+'</b><small>активных '+plural(weekOpen,'запись','записи','записей')+'</small></span></div>'+
