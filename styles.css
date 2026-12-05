@@ -51434,3 +51434,43 @@ body:not(.light) #page .ag6234.ag-type-step .ag-type-footer button:focus-visible
 #page .ag6234.ag-type-step [data-v="type|admin"] .ag-type-icon img{width:59%;}
 #page .ag6234.ag-type-step [data-v="type|koap"] .ag-type-icon img{width:66%;}
 #page .ag6234.ag-type-step [data-v="type|other"] .ag-type-icon img{width:69%;}
+
+/* 6.257 — Step 1, audit 2 items 7–9, 14–15. Card finish and local content alignment.
+   Same box metrics in both states; no changes to traced artwork or surrounding layout. */
+#page .ag6234.ag-type-step .ag-type-tile,
+#page .ag6234.ag-type-step .ag-type-tile.selected{
+ border-width:1px;padding:8px 3px;gap:3px;
+ border-radius:clamp(17px,5.45vw,23px);
+}
+#page .ag6234.ag-type-step .ag-type-tile:not(.selected){
+ box-shadow:inset 0 .65px 0 #fffaf1b0,0 1px 2px #a47b3d38,0 4px 6px #a77a3b15;
+}
+body.light #page .ag6234.ag-type-step .ag-type-tile:not(.selected){
+ background:linear-gradient(180deg,#FEF7EC 0%,#FEF7EB 29%,#FEF6E9 55%,#FEF3E2 100%) padding-box,
+ linear-gradient(180deg,#D5B268 0%,#E8CA8E 28%,#E1C28A 75%,#C29A53 100%) border-box;
+}
+#page .ag6234.ag-type-step .ag-type-tile.selected{
+ background:linear-gradient(180deg,#012D50 0%,#012D50 22%,#002647 52%,#01223D 100%) padding-box,
+ linear-gradient(180deg,#FFE7A0 0%,#E4AF35 12%,#DFA72B 55%,#F2C957 90%,#B77C17 100%) border-box;
+ box-shadow:inset 0 0 0 1.1px #E1AA24,0 1px 2px #91672c48,0 4px 6px #a77a3b20;
+}
+#page .ag6234.ag-type-step .ag-type-label{line-height:1.04;}
+#page .ag6234.ag-type-step .ag-type-icon{position:relative;top:0;}
+#page .ag6234.ag-type-step [data-v="type|criminal"] .ag-type-icon{top:1px;}
+#page .ag6234.ag-type-step [data-v="type|civil"] .ag-type-icon{top:-3px;}
+#page .ag6234.ag-type-step [data-v="type|arbitr"] .ag-type-icon{top:-1px;}
+#page .ag6234.ag-type-step [data-v="type|admin"] .ag-type-icon{top:clamp(-7px,-1.74vw,-4px);}
+#page .ag6234.ag-type-step [data-v="type|koap"] .ag-type-icon{top:clamp(-10px,-2.49vw,-6px);}
+#page .ag6234.ag-type-step [data-v="type|other"] .ag-type-icon{top:-3px;}
+#page .ag6234.ag-type-step [data-v="type|admin"] .ag-type-label,
+#page .ag6234.ag-type-step [data-v="type|other"] .ag-type-label{position:relative;top:-3px;}
+#page .ag6234.ag-type-step [data-v="type|koap"] .ag-type-label{position:relative;top:-1px;}
+#page .ag6234.ag-type-step .ag-type-check{
+ width:clamp(26px,8.1vw,33px);height:clamp(26px,8.1vw,33px);right:2px;top:2px;
+ background:linear-gradient(145deg,#FFFDF5,#FFF0CF);border:2px solid #D59A21;
+ box-shadow:inset 0 0 0 .8px #fff8e4,0 1.5px 2.5px #00182b45;
+}
+#page .ag6234.ag-type-step .ag-type-check svg{width:65%;height:65%;stroke-width:3.5;}
+body:not(.light) #page .ag6234.ag-type-step .ag-type-tile:not(.selected){
+ box-shadow:inset 0 .6px 0 #ffffff1a,0 2px 3px #00000045;
+}
