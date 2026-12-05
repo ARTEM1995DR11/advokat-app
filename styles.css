@@ -51984,3 +51984,6 @@ html.ag297-transition::view-transition-old(ag297-page){animation:ag297-dissolve 
 /* 6.298 — civil subject selector inherits all 6.297 geometry and art. */
 #page .ag6234.ag-civil-subject [data-v="stage|super"] .ag-subject-icon img{height:98%;}
 #page .ag6234.ag-civil-subject [data-v="stage|execution"] .ag-subject-label{overflow-wrap:anywhere;}
+
+/* 6.299 — identical geometry and art; arbitration-specific shield sizing. */
+#page .ag6234.ag-arbitr-subject [data-v="stage|super"] .ag-subject-icon img{height:98%;}
