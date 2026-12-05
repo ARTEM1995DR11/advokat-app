@@ -1474,3 +1474,11 @@ Version 6.7 (Build 6608)
 6.259 / 6860 — Step 1 stage 9: next-button active/disabled finish, arrow, geometry, lighter marble veil. Scoped styling only; no calculation or navigation logic changes.
 
 6.260 / 6861 - Step 1 stage 10: consolidated verification release; no visual or business logic changes.
+
+6.261 / 6862 - Step 1 stage 11: source-derived alpha-matted icons, dedicated gold palettes, local detail and icon size refinements.
+
+6.262 / 6863 - Step 1 stage 12: label typography and vertical spacing, safe-area retained, exact reference gradient and step-line anchors, normal artwork median colors calibrated.
+
+6.263 / build 6864 — этап 13: косметическая отделка ручного шага 1, замечания 13–17. Усилена галочка, уточнены золотые грани, тени, кнопка Далее, индикатор и кнопка Назад, ослаблена контрастность мрамора. Восемь цветовых точек, иконки, сетка и расчётное ядро сохранены. Эталонный растр и iPhone требуют отдельной приёмки.
+
+6.264 / build 6865 — этап 14: контрольная сборка после этапа 13. Без изменений визуального и расчётного кода; проверка сборки и стендовые испытания. Реальный iPhone, SW и эталонный растр требуют отдельной приёмки.
