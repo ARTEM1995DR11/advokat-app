@@ -51366,3 +51366,63 @@ body:not(.light) #page .ag6234.ag-type-step .ag-type-icon .ag-type-art-dark{disp
 @media(min-width:541px){
  #page .ag6234.ag-type-step .ag-type-scroll{padding-inline:max(16px,calc((100% - 510px)/2));}
 }
+
+/* 6.254 — manual step 1: premium finish, audit items 26–30.
+   Direct reference color anchors; constant border widths and content insets. */
+#page .ag6234.ag-type-step{
+ --ag-type-blue-top:#012D50;--ag-type-blue-bottom:#01223D;
+ --ag-type-next-top:#033053;--ag-type-next-bottom:#002440;
+ --ag-type-frame-top:#D5B268;--ag-type-frame-bottom:#B78A3F;
+ --ag-type-active-rim:#E1AA24;
+}
+body.light #page .ag6234.ag-type-step{
+ --ag-type-cream-top:#FEF7EC;--ag-type-cream-bottom:#FEF3E2;
+}
+#page .ag6234.ag-type-step .ag-type-tile{
+ border-color:transparent;
+ background:linear-gradient(180deg,var(--ag-type-cream-top) 0%,var(--ag-type-cream-top) 24%,var(--ag-type-cream-bottom) 90%,var(--ag-type-cream-bottom) 100%) padding-box,
+ linear-gradient(180deg,var(--ag-type-frame-top) 0%,#E8CC91 20%,#DCC08A 72%,var(--ag-type-frame-bottom) 100%) border-box;
+ box-shadow:inset 0 .65px 0 #fffaf1b0,0 .65px 0 #b2823b55,0 2px 3px #91672c38,0 5px 7px #a77a3b19;
+}
+#page .ag6234.ag-type-step .ag-type-tile.selected{
+ border-color:transparent;
+ background:linear-gradient(180deg,var(--ag-type-blue-top) 0%,var(--ag-type-blue-top) 18%,#032a49 42%,var(--ag-type-blue-bottom) 87%,var(--ag-type-blue-bottom) 100%) padding-box,
+ linear-gradient(180deg,#FFE7A0 0%,#E4AF35 9%,var(--ag-type-active-rim) 57%,#F2C957 90%,#B77C17 100%) border-box;
+ box-shadow:inset 0 .65px 0 #fff3b366,0 .7px 0 #ad6e1d80,0 2px 3px #91672c55,0 5px 7px #a77a3b20;
+}
+#page .ag6234.ag-type-step .ag-type-footer button{
+ min-height:58px;border-color:transparent;
+ background:linear-gradient(180deg,var(--ag-type-next-top) 0%,var(--ag-type-next-top) 20%,#032b4c 45%,var(--ag-type-next-bottom) 84%,var(--ag-type-next-bottom) 100%) padding-box,
+ linear-gradient(180deg,#FFF0B4 0%,#E4B239 8%,#D69A20 60%,#FFE496 92%,#AD6E1D 100%) border-box;
+ box-shadow:inset 0 .55px 0 #fff2b560,0 .6px 0 #ad6e1d,0 2px 3px #90652f45,0 5px 7px #a77a3b20;
+ font-size:clamp(24px,7.3vw,30px);gap:12px;
+}
+#page .ag6234.ag-type-step .ag-type-footer svg{stroke-width:2.5;}
+#page .ag6234.ag-type-step .ag-type-footer button:disabled{
+ opacity:1;color:#F1F4F4;cursor:default;
+ background:linear-gradient(180deg,#4B6477,#3D5263) padding-box,
+ linear-gradient(180deg,#D8C69C,#B7A273) border-box;
+ box-shadow:inset 0 .6px 0 #ffffff25,0 2px 3px #90652f25;
+}
+body:not(.light) #page .ag6234.ag-type-step{
+ --ag-type-frame-top:#B99A58;--ag-type-frame-bottom:#8A6B36;
+}
+body:not(.light) #page .ag6234.ag-type-step .ag-type-tile:not(.selected){
+ background:linear-gradient(180deg,var(--ag-type-cream-top),var(--ag-type-cream-bottom)) padding-box,
+ linear-gradient(180deg,var(--ag-type-frame-top),var(--ag-type-frame-bottom)) border-box;
+ box-shadow:inset 0 .6px 0 #ffffff1a,0 2px 3px #00000045;
+}
+
+/* 6.255 — Step 1 final accessibility / scroll audit. The background and safe
+   areas remain from the accepted layout; keyboard focus must stay visible. */
+#page .ag6234.ag-type-step .ag-type-tile:focus-visible,
+#page .ag6234.ag-type-step .ag-back:focus-visible,
+#page .ag6234.ag-type-step .ag-type-footer button:focus-visible{
+ outline:2px solid #A9730C;outline-offset:2px;
+}
+body:not(.light) #page .ag6234.ag-type-step .ag-type-tile:focus-visible,
+body:not(.light) #page .ag6234.ag-type-step .ag-back:focus-visible,
+body:not(.light) #page .ag6234.ag-type-step .ag-type-footer button:focus-visible{
+ outline-color:#FFE19B;
+}
+#page .ag6234.ag-type-step .ag-type-scroll{overscroll-behavior-y:contain;scroll-padding-block:6px 12px;}
