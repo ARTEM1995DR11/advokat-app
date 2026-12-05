@@ -51980,3 +51980,7 @@ html.ag297-transition::view-transition-new(ag297-page){animation:none;opacity:1;
 html.ag297-transition::view-transition-old(ag297-page){animation:ag297-dissolve 280ms cubic-bezier(.25,.55,.3,1) both;mix-blend-mode:normal;z-index:1;}
 @keyframes ag297-dissolve{from{opacity:1;}to{opacity:0;}}
 @media (prefers-reduced-motion:reduce){html.ag297-transition::view-transition-old(ag297-page){animation:none;opacity:0;}}
+
+/* 6.298 — civil subject selector inherits all 6.297 geometry and art. */
+#page .ag6234.ag-civil-subject [data-v="stage|super"] .ag-subject-icon img{height:98%;}
+#page .ag6234.ag-civil-subject [data-v="stage|execution"] .ag-subject-label{overflow-wrap:anywhere;}
