@@ -51300,3 +51300,25 @@ body:not(.light) #page .ag6234.ag-type-step .ag-step{color:#102c49;}
  font:700 clamp(1.05rem,5.1vw,1.35rem)/1 Arial,'Helvetica Neue',sans-serif;
  font-variant-numeric:tabular-nums lining-nums;
 }
+
+/* 6.252 — category artwork only, audit items 17–25. No image filters. */
+#page .ag6234.ag-type-step .ag-type-tile .ag-type-icon img,
+#page .ag6234.ag-type-step .ag-type-tile.selected:not([data-v="type|criminal"]) img,
+#page .ag6234.ag-type-step .ag-type-tile[data-v="type|criminal"]:not(.selected) img{
+ filter:none!important;opacity:1;object-fit:contain;image-rendering:auto;
+}
+#page .ag6234.ag-type-step .ag-type-icon img{width:87%;height:100%;}
+#page .ag6234.ag-type-step .ag-type-icon .ag-type-art-dark{display:none;}
+body:not(.light) #page .ag6234.ag-type-step .ag-type-icon .ag-type-art-light{display:none;}
+body:not(.light) #page .ag6234.ag-type-step .ag-type-icon .ag-type-art-dark{display:block;}
+#page .ag6234.ag-type-step [data-v="type|civil"] .ag-type-icon img{width:92%;}
+#page .ag6234.ag-type-step [data-v="type|arbitr"] .ag-type-icon img{width:82%;}
+#page .ag6234.ag-type-step [data-v="type|admin"] .ag-type-icon img{width:64%;}
+#page .ag6234.ag-type-step [data-v="type|koap"] .ag-type-icon img{width:70%;}
+#page .ag6234.ag-type-step [data-v="type|other"] .ag-type-icon img{width:70%;}
+#page .ag6234.ag-type-step .ag-type-check{
+ width:clamp(27px,8.35vw,34px);height:clamp(27px,8.35vw,34px);right:3px;top:3px;
+ background:linear-gradient(145deg,#fffdf5,#fff0cf);border:2px solid #d59a21;
+ box-shadow:inset 0 0 0 1px #fff8e4,0 1.5px 3px #00182b60;
+}
+#page .ag6234.ag-type-step .ag-type-check svg{width:65%;height:65%;stroke:#a9730c;stroke-width:3.7;}
