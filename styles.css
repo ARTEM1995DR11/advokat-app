@@ -51426,3 +51426,11 @@ body:not(.light) #page .ag6234.ag-type-step .ag-type-footer button:focus-visible
  outline-color:#FFE19B;
 }
 #page .ag6234.ag-type-step .ag-type-scroll{overscroll-behavior-y:contain;scroll-padding-block:6px 12px;}
+
+/* 6.256: sizes from reference icon bounding boxes; slot and tile geometry unchanged. */
+#page .ag6234.ag-type-step [data-v="type|criminal"] .ag-type-icon img{width:89%;}
+#page .ag6234.ag-type-step [data-v="type|civil"] .ag-type-icon img{width:92%;}
+#page .ag6234.ag-type-step [data-v="type|arbitr"] .ag-type-icon img{width:80%;}
+#page .ag6234.ag-type-step [data-v="type|admin"] .ag-type-icon img{width:59%;}
+#page .ag6234.ag-type-step [data-v="type|koap"] .ag-type-icon img{width:66%;}
+#page .ag6234.ag-type-step [data-v="type|other"] .ag-type-icon img{width:69%;}
