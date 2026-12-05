@@ -51136,3 +51136,23 @@ body.light #page .ag6234.ag-home .ag-home-card{
  #page .ag6234.ag-home .ag-home-divider{transform:translateY(8px);}
  #page .ag6234.ag-home .ag-home-card:nth-child(2) .ag-home-divider{transform:translateY(8px);}
 }
+
+
+/* 6.242 — sixth visual audit: three finish details and user-approved tighter entry spacing.
+   Layout applies only to the agreement mode selector. Card/button metrics remain unchanged. */
+@media (min-width:356px) and (min-height:741px){
+ #page .ag6234.ag-home{--ag-band-top:clamp(22px,7.5vw,36px);}
+}
+body.light #page .ag6234.ag-home .ag-home-card{
+ background:radial-gradient(ellipse at 48% 27%,#fffdf77a,transparent 71%) padding-box,
+ linear-gradient(180deg,#fcf4ec 0%,#fcf5ea 37%,#fff2dc 76%,#fdf0d8 100%) padding-box,
+ linear-gradient(169deg,#b77a20 0%,#e0b95c 2%,#fff0ad 4%,#d1a13e 8%,#c99735 38%,#e8bd65 66%,#c68923 94%,#96520e 100%) border-box;
+ box-shadow:inset 0 .7px 0 #fff8df,inset 0 0 0 .35px #dca24770,
+ 0 1.4px 1.2px #96500db0,0 3px 4px #ad681f54,0 7px 10px #bc7c302e;
+}
+#page .ag6234.ag-home .ag-home-start{
+ background:linear-gradient(180deg,#0b3e62 0%,#083654 9%,#052b49 34%,#02223e 58%,#001b31 91%,#001827 100%) padding-box,
+ linear-gradient(180deg,#fff1ad 0%,#edbb49 5%,#d39320 35%,#d29a32 72%,#ffeb9b 94%,#b47618 100%) border-box;
+ box-shadow:inset 0 .65px 0 #fff1b580,inset 0 -.65px 0 #ffe4a180,
+ 0 1.4px 1px #8d500db8,0 3px 4px #b277265c,0 7px 9px #a76b292d;
+}
