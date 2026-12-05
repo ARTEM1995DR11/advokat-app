@@ -51964,3 +51964,7 @@ html body #page.open:has(>.ag6234.ag-subject-step){
 
 /* 6.294: compact shared step indicator, narrower track without changing circles */
 #page .ag6234.ag-type-step .ag-progress{width:60%;max-width:210px;margin-inline:auto;}
+
+
+/* 6.296: compact shared step indicator */
+#page .ag6234.ag-type-step .ag-progress{width:52%;max-width:180px;margin-inline:auto;}
