@@ -51156,3 +51156,11 @@ body.light #page .ag6234.ag-home .ag-home-card{
  box-shadow:inset 0 .65px 0 #fff1b580,inset 0 -.65px 0 #ffe4a180,
  0 1.4px 1px #8d500db8,0 3px 4px #b277265c,0 7px 9px #a76b292d;
 }
+
+
+/* 6.243 — seventh visual audit: measured metallic edges and contact shadows; preserve geometry and fill. */
+body.light #page .ag6234.ag-home .ag-home-card{background:radial-gradient(ellipse at 48% 27%,#fffdf77a,transparent 71%) padding-box,linear-gradient(180deg,#fcf4ec 0%,#fcf5ea 37%,#fff2dc 76%,#fdf0d8 100%) padding-box,linear-gradient(180deg,#eacb88 0%,#d69d34 3%,#dca748 48%,#e0ad45 94%,#925208 100%) border-box;box-shadow:inset 0 .9px 0 #e9b958,inset 0 -.95px 0 #e7b24d,0 .6px 0 #8e4f0a,0 2px 2px #9b550d88,0 4px 5px #b2742745,0 8px 10px #bc7c3020;
+}
+#page .ag6234.ag-home .ag-home-start{background:linear-gradient(180deg,#0b3e62 0%,#083654 9%,#052b49 34%,#02223e 58%,#001b31 91%,#001827 100%) padding-box,linear-gradient(180deg,#fff1ad 0%,#edbb49 5%,#d39320 35%,#d29a32 72%,#ffeb9b 94%,#b47618 100%) border-box;box-shadow:inset 0 .35px 0 #fff1b580,inset 0 -1.2px 0 #ffe7a0,0 .7px 0 #d49b31,0 1.5px 1px #ad6e1d,0 3px 4px #a7692358,0 6px 7px #a76b291c;
+}
+
