@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.296', APP_BUILD='6897';
+var APP_VERSION='6.297', APP_BUILD='6898';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -16035,43 +16035,28 @@ function ag295BackNow(){var root=agRoot();if(!root)return false;var s=root._ag;i
 function ag295ActionNow(a,v){var root=agRoot();if(!root||!navigation6137Allowed())return;var s=root._ag,parts=v?v.split('|'):[];if(a==='back'){appBack();return;}if(a==='edit'){root.querySelector('.ag-scroll').scrollTop=0;return;}if(a==='mode'){root._ag=agFresh(v);}else if(a==='pick'){agSet(root,parts[0],parts[1]);}else if(a==='example'){s.text=v;}else if(a==='analyse'){if(!s.text.trim())return;var t=s.text;root._ag=s=agFresh('smart');s.text=t;var d=agDetect(s.text);s.hypothesis=d.kind;s.type=d.id||['theft','fraud','execution'].includes(d.kind)?'criminal':d.kind==='civil'?'civil':d.kind==='admin'?'admin':'';s.stage=d.kind==='execution'?'execution':agStages(s).includes(d.stage)?d.stage:'';s.role='';s.article=d.id;s.cat=d.id?dc207Category(DC207_ARTICLES[d.id][1],DC207_ARTICLES[d.id][3]):'';s.answers={};s.step=2;}else if(a==='answer'){s.answers[parts[0]]=parts[1];s.article=s.cat='';s.verified=false;}else if(a==='next'){if(s.step===1&&s.type)s.step=2;else if(s.step===2&&s.type&&agStages(s).includes(s.stage)&&(ag6275ManualCr(s)||s.role)){if(s.mode==='smart'){var c=agQuestionCandidate(s);if(c){s.article=c;s.cat=dc207Category(DC207_ARTICLES[c][1],DC207_ARTICLES[c][3]);}}s.step=3;}}else if(a==='copy'){var r=agCompute(s);if(!r.complete)return;copyText(['Предварительный расчёт юридической помощи',AG_TYPES[s.type],AG_STAGES[s.stage],AG_ROLES[s.role],DC207_ARTICLES[s.article]?dc218ArticleLabel(s.article):'',r.unit?s.count+' '+r.unit:'','Вознаграждение: '+agMoney(r.fee),'Расходы: '+agMoney(r.expenses),'Итого: '+agMoney(r.total),'П. '+r.ref+' рекомендаций АП Ивановской области от 28.11.2025. Окончательная стоимость определяется соглашением.'].filter(Boolean).join('\n'));return;}agRender(root,a==='pick'||a==='answer');}
 
 
-/* 6.295 — calculator-only premium navigation. No geometry changes, no animation on selection or input. */
+/* 6.297 — continuous same-document crossfade. The incoming page is opaque throughout;
+   the previous page dissolves above it. No sequential fade to a blank frame. */
 function ag295Reduced(){return typeof window.matchMedia==='function'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;}
-function ag295Nodes(root){
- var shared=root.querySelector('.ag-type-scroll'),head=shared&&shared.querySelector('.ag-type-head');
- if(head)return Array.from(shared.children).filter(function(e){return e!==head;});
- return Array.from(root.children).filter(function(e){return !e.matches('header');});
-}
-function ag295Animations(root,direction,enter,fadeHead){
- var duration=enter?165:85, easing=enter?'cubic-bezier(.22,.7,.25,1)':'cubic-bezier(.4,0,.7,1)',
-  nodes=ag295Nodes(root),out=[];
- function run(el,frames){try{out.push(el.animate(frames,{duration:duration,easing:easing,fill:'both'}));}catch(e){/* Unsupported animation: navigation still succeeds. */}}
- nodes.forEach(function(el){var delta=(enter?direction:-direction)*(enter?16:12),shift='translateX('+delta+'px)';
-  run(el,enter?[{opacity:0,transform:shift},{opacity:1,transform:'none'}]:[{opacity:1,transform:'none'},{opacity:0,transform:shift}]);});
- if(fadeHead){var head=root.querySelector('.ag-home-head,.ag-head');if(head)run(head,enter?[{opacity:0},{opacity:1}]:[{opacity:1},{opacity:0}]);}
- return out;
-}
-function ag295Wait(animations,duration){
- if(!animations.length)return Promise.resolve();
- return new Promise(function(resolve){var timer=setTimeout(resolve,duration+100);Promise.all(animations.map(function(a){return a.finished.catch(function(){});})).then(function(){clearTimeout(timer);resolve();});});
-}
-function ag295Cancel(animations){animations.forEach(function(a){try{a.cancel();}catch(e){}});}
 function ag295Navigate(root,direction,fadeHead,commit){
  if(root._agMotion)return;
- if(ag295Reduced()||document.hidden||typeof Element.prototype.animate!=='function'){commit();return;}
- var token={},state=root._ag,step=state.step,mode=state.mode,animations=[];
- root._agMotion=token;root.setAttribute('aria-busy','true');
+ if(ag295Reduced()||document.hidden||typeof document.startViewTransition!=='function'){commit();return;}
+ var page=root.parentElement,token={},state=root._ag,step=state.step,mode=state.mode,transition,observer,media,committed=false,finished=false;
+ var html=document.documentElement;
+ root._agMotion=token;root.setAttribute('aria-busy','true');html.classList.add('ag297-transition');
  function current(){return root._agMotion===token&&root.isConnected&&agRoot()===root&&navigation6137Allowed();}
- function finish(){ag295Cancel(animations);if(root._agMotion===token){delete root._agMotion;root.removeAttribute('aria-busy');}}
- animations=ag295Animations(root,direction,false,fadeHead);
- ag295Wait(animations,85).then(function(){
-  if(!current()||root._ag!==state||state.step!==step||state.mode!==mode){finish();return;}
-  // Synchronous swap in one frame; retain the shared header node and its scroll reset logic.
-  ag295Cancel(animations);animations=[];commit();
-  if(!current()||ag295Reduced()||document.hidden){finish();return;}
-  animations=ag295Animations(root,direction,true,fadeHead);
-  return ag295Wait(animations,165).then(finish);
- }).catch(function(err){finish();console.error('Calculator transition:',err);});
+ function apply(){if(committed||!current()||root._ag!==state||state.step!==step||state.mode!==mode)return;committed=true;commit();}
+ function finish(){if(finished)return;finished=true;if(observer)observer.disconnect();document.removeEventListener('visibilitychange',guard);window.removeEventListener('pagehide',skip);if(media&&media.removeEventListener)media.removeEventListener('change',guard);html.classList.remove('ag297-transition');if(root._agMotion===token){delete root._agMotion;root.removeAttribute('aria-busy');}}
+ function skip(){if(transition){try{transition.skipTransition();}catch(e){}}}
+ function guard(){if(!current()||document.hidden||ag295Reduced())skip();}
+ try{transition=document.startViewTransition(apply);}catch(e){finish();applyFallback();return;}
+ function applyFallback(){if(!committed&&root.isConnected&&agRoot()===root&&navigation6137Allowed()&&root._ag===state&&state.step===step&&state.mode===mode){committed=true;commit();}}
+ // Skip visual snapshots promptly if the app is hidden, locked or navigated away.
+ observer=new MutationObserver(guard);observer.observe(page,{childList:true,attributes:true,attributeFilter:['class']});observer.observe(document.body,{attributes:true,attributeFilter:['class']});var lock=document.getElementById('lock');if(lock)observer.observe(lock,{attributes:true,attributeFilter:['class']});
+ document.addEventListener('visibilitychange',guard);window.addEventListener('pagehide',skip);if(typeof window.matchMedia==='function'){media=window.matchMedia('(prefers-reduced-motion: reduce)');if(media.addEventListener)media.addEventListener('change',guard);}
+ transition.ready.catch(function(){});transition.updateCallbackDone.catch(function(err){console.error('Calculator transition:',err);});
+ transition.finished.then(function(){finish();},function(){finish();applyFallback();});
+ guard();
 }
 function agBack(){
  var root=agRoot();if(!root)return false;if(root._agMotion)return true;

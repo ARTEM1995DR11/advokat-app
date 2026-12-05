@@ -51968,3 +51968,15 @@ html body #page.open:has(>.ag6234.ag-subject-step){
 
 /* 6.296: compact shared step indicator */
 #page .ag6234.ag-type-step .ag-progress{width:52%;max-width:180px;margin-inline:auto;}
+
+/* 6.297: continuous, stationary crossfade of calculator surface only. */
+html.ag297-transition #page.open{view-transition-name:ag297-page;}
+html.ag297-transition::view-transition-group(root),
+html.ag297-transition::view-transition-group(ag297-page){animation:none;}
+html.ag297-transition::view-transition-old(root){animation:none;opacity:0;}
+html.ag297-transition::view-transition-new(root){animation:none;opacity:1;}
+html.ag297-transition::view-transition-image-pair(ag297-page){isolation:isolate;}
+html.ag297-transition::view-transition-new(ag297-page){animation:none;opacity:1;mix-blend-mode:normal;z-index:0;}
+html.ag297-transition::view-transition-old(ag297-page){animation:ag297-dissolve 280ms cubic-bezier(.25,.55,.3,1) both;mix-blend-mode:normal;z-index:1;}
+@keyframes ag297-dissolve{from{opacity:1;}to{opacity:0;}}
+@media (prefers-reduced-motion:reduce){html.ag297-transition::view-transition-old(ag297-page){animation:none;opacity:0;}}
