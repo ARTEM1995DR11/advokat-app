@@ -51114,3 +51114,25 @@ body.light #page .ag6234.ag-home .ag-home-card{
  #page .ag6234.ag-home .ag-home-divider{transform:translateY(4px);}
  #page .ag6234.ag-home .ag-home-card:nth-child(2) .ag-home-divider{transform:translateY(6px);}
 }
+
+/* 6.241 / audit 5: five local finish items. Keep the approved geometry. */
+body.light #page .ag6234.ag-home .ag-home-card{
+ background:radial-gradient(ellipse at 48% 27%,#fffdf77a,transparent 71%) padding-box,
+ linear-gradient(180deg,#fcf4ec 0%,#fcf5ea 37%,#fff2dc 76%,#fdf0d8 100%) padding-box,
+ linear-gradient(155deg,#c58924 0%,#ffdf84 12%,#f6df98 26%,#c88a25 53%,#e0ad4a 81%,#a66a15 100%) border-box;
+ box-shadow:inset 0 0 0 .45px #e4ad5490,inset 0 1px 0 #fff7db,0 1px 0 #b37a28,0 4px 6px #ad712b50,0 9px 13px #b27b2524;
+}
+#page .ag6234.ag-home .ag-home-divider:before,#page .ag6234.ag-home .ag-home-divider:after{
+ height:1px;
+ background:linear-gradient(90deg,transparent 0%,#edcb84 13%,#c58a27 35%,#ad6c12 78%,#a66a13 100%);
+ box-shadow:0 .6px 0 #e7b96160;
+}
+#page .ag6234.ag-home .ag-home-start{
+ background:linear-gradient(180deg,#083959 0%,#073351 12%,#052b49 34%,#02223e 58%,#001b31 91%,#001827 100%) padding-box,
+ linear-gradient(180deg,#ffe59b 0%,#e4b33c 12%,#d99d2f 47%,#f9d56d 83%,#ffe8a0 95%,#bb7914 100%) border-box;
+ box-shadow:inset 0 .6px 0 #ffe39d80,inset 0 -.8px 0 #ffda7c65,0 1px 1px #a96e20ba,0 4px 6px #a46b2460,0 8px 10px #b17a282c;
+}
+@media(min-width:356px) and (min-height:741px){
+ #page .ag6234.ag-home .ag-home-divider{transform:translateY(8px);}
+ #page .ag6234.ag-home .ag-home-card:nth-child(2) .ag-home-divider{transform:translateY(8px);}
+}
