@@ -51182,3 +51182,30 @@ body.light #page .ag6234.ag-home .ag-home-card{background:radial-gradient(ellips
 /* 6.247 — audit 11: local gold palette only; retain accepted geometry and shadow dimensions. */
 body.light #page .ag6234.ag-home .ag-home-card{background:radial-gradient(ellipse at 48% 27%,#fffdf77a,transparent 71%) padding-box,linear-gradient(180deg,#fbf2e7 0%,#fcf5ea 37%,#fff3df 76%,#fdf2df 100%) padding-box,linear-gradient(180deg,#f4d395 0%,#cd912b 3%,#dca748 48%,#e0ad45 94%,#925208 100%) border-box;}body.light #page .ag6234.ag-home .ag-home-card{box-shadow:inset 0 .9px 0 #e9b958,inset 0 -.95px 0 #e7b24d,0 .6px 0 #8e4f0a,0 2px 2px #9b550d60,0 4px 5px #b274274f,0 8px 10px #bc7c3010;}
 #page .ag6234.ag-home .ag-home-start{background:linear-gradient(180deg,#073b62 0%,#053454 9%,#042b49 34%,#012039 58%,#001426 91%,#001426 100%) padding-box,linear-gradient(180deg,#fff6bd 0%,#edbb49 5%,#d39320 35%,#d29a32 72%,#fff2ab 94%,#aa6507 100%) border-box;}#page .ag6234.ag-home .ag-home-start{box-shadow:inset 0 .35px 0 #fff1b580,inset 0 -1.25px 0 #ffe7a0,0 .55px 0 #ba7c22,0 1px .65px #b6751a,0 3px 4px #a7692368,0 5px 6px #bd802b1a;}
+
+/* 6.248 — approved reference HEX palette, directly used as gradient anchors.
+   No layout, type, icons or shadow dimensions changed. */
+#page .ag6234.ag-home {
+ --ag-ref-head:#001C32;
+ --ag-ref-blue-top:#053053;
+ --ag-ref-blue-bottom:#00182B;
+ --ag-ref-cream:#FEF4E0;
+ --ag-ref-gold-manual:#AD6E1D;
+ --ag-ref-gold-smart:#AA6507;
+ --ag-ref-frame-manual:#D5B268;
+ --ag-ref-frame-smart:#CBAA59;
+}
+#page .ag6234.ag-home .ag-home-card{--ag-ref-frame:var(--ag-ref-frame-manual);--ag-ref-gold:var(--ag-ref-gold-manual);}
+#page .ag6234.ag-home .ag-home-card:nth-child(2){--ag-ref-frame:var(--ag-ref-frame-smart);--ag-ref-gold:var(--ag-ref-gold-smart);}
+#page .ag6234.ag-home .ag-home-head{background:radial-gradient(ellipse at 38% 0%,#02213a 0%,var(--ag-ref-head) 25%,var(--ag-ref-head) 54%,#001524 100%);}
+body.light #page .ag6234.ag-home .ag-home-card{
+ background:radial-gradient(ellipse at 48% 27%,#fffdf77a,transparent 71%) padding-box,
+ linear-gradient(180deg,#fbf2e7 0%,#fcf5ea 37%,#fff3df 76%,var(--ag-ref-cream) 92%,var(--ag-ref-cream) 100%) padding-box,
+ linear-gradient(180deg,var(--ag-ref-frame) 0%,var(--ag-ref-frame) 1%,#cd912b 3%,#dca748 48%,#e0ad45 94%,#925208 100%) border-box;
+ box-shadow:inset 0 .9px 0 var(--ag-ref-frame),inset 0 -.95px 0 #e7b24d,0 .6px 0 #8e4f0a,0 2px 2px #9b550d60,0 4px 5px #b274274f,0 8px 10px #bc7c3010;
+}
+#page .ag6234.ag-home .ag-home-start{
+ background:linear-gradient(180deg,#073b62 0%,var(--ag-ref-blue-top) 12%,var(--ag-ref-blue-top) 25%,#042b49 34%,#012039 58%,var(--ag-ref-blue-bottom) 67%,var(--ag-ref-blue-bottom) 82%,#001426 100%) padding-box,
+ linear-gradient(180deg,#fff6bd 0%,#edbb49 5%,#d39320 35%,#d29a32 72%,#fff2ab 94%,var(--ag-ref-gold) 100%) border-box;
+ box-shadow:inset 0 .35px 0 #fff1b580,inset 0 -1.25px 0 #ffe7a0,0 .55px 0 var(--ag-ref-gold),0 1px .65px var(--ag-ref-gold),0 3px 4px #a7692368,0 5px 6px #bd802b1a;
+}

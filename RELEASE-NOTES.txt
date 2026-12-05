@@ -1448,3 +1448,5 @@ Version 6.7 (Build 6608)
 6.246 / build 6847 — окончательная цветовая доводка стартовой страницы калькулятора соглашений: синие градиенты шапки и кнопок, золотые грани, кремовые поверхности и верхняя рамка карточек. Геометрия, тени карточек, иконки и расчётное ядро сохранены. Приёмка на iPhone отдельно.
 
 6.247 / build 6848 — two localized gold palette adjustments after visual audit 11. No geometry or calculation changes.
+
+6.248 / build 6849: exact reference HEX palette for agreement home; no layout or logic changes.
