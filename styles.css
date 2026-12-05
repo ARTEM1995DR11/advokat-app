@@ -51987,3 +51987,9 @@ html.ag297-transition::view-transition-old(ag297-page){animation:ag297-dissolve 
 
 /* 6.299 — identical geometry and art; arbitration-specific shield sizing. */
 #page .ag6234.ag-arbitr-subject [data-v="stage|super"] .ag-subject-icon img{height:98%;}
+
+/* 6.300 — KAS: same geometry and graphics as civil; fit long category label only. */
+#page .ag6234.ag-admin-subject [data-v="stage|super"] .ag-subject-icon img{height:98%;}
+#page .ag6234.ag-admin-subject [data-v="stage|execution"] .ag-subject-label{overflow-wrap:anywhere;}
+#page .ag6234.ag-admin-subject .ag-subject-banner b{white-space:nowrap;min-width:0;}
+#page .ag6234.ag-admin-subject .ag-subject-banner img,#page .ag6234.ag-admin-subject .ag-subject-banner .ag-subject-divider{flex-shrink:0;}
