@@ -51322,3 +51322,47 @@ body:not(.light) #page .ag6234.ag-type-step .ag-type-icon .ag-type-art-dark{disp
  box-shadow:inset 0 0 0 1px #fff8e4,0 1.5px 3px #00182b60;
 }
 #page .ag6234.ag-type-step .ag-type-check svg{width:65%;height:65%;stroke:#a9730c;stroke-width:3.7;}
+
+/* 6.253 — Step 1 geometry and composition, audit items 7–16.
+   Reference at 402 CSS px: ~16 px side inset, 38 px step circles,
+   117 px equal rows, 9.5 px gaps. Safe-area top is never overridden. */
+#page .ag6234.ag-type-step .ag-type-scroll{
+ padding-inline:clamp(12px,4vw,16px);padding-bottom:12px;
+}
+#page .ag6234.ag-type-step .ag-type-head>img{
+ width:clamp(76px,25.1vw,104px);height:clamp(46px,15.2vw,63px);margin-bottom:4px;
+}
+#page .ag6234.ag-type-step .ag-back{
+ top:3px;width:clamp(44px,11.5vw,48px);height:clamp(44px,10.8vw,46px);
+ border-radius:14px;background:linear-gradient(145deg,#fffaf1,#f9efdf);
+ border-color:#e4c78d;box-shadow:0 2px 3px #a37c3638,0 4px 6px #9a72301c;
+}
+#page .ag6234.ag-type-step .ag-type-head h2{margin-bottom:6px!important;}
+#page .ag6234.ag-type-step .ag-progress{width:82.5%;margin-bottom:8px;}
+#page .ag6234.ag-type-step .ag-progress span{
+ width:clamp(32px,9.4vw,40px);height:clamp(32px,9.4vw,40px);flex-shrink:0;
+ background:linear-gradient(155deg,#fffdf6,#f9efdd);border-color:#e4cfb2;
+ box-shadow:inset 0 1px 0 #fffef7,0 2px 3px #99774130;
+}
+#page .ag6234.ag-type-step .ag-progress span.current{
+ background:linear-gradient(155deg,#d39a29 0%,#bd8a17 48%,#a66a01 100%);
+ border-color:#d6a53c;box-shadow:inset 0 1px 0 #f6d375,0 2px 3px #99774138;
+}
+#page .ag6234.ag-type-step .ag-progress i{height:3px;flex:1;min-width:0;background:#e4cfb2;}
+#page .ag6234.ag-type-step .ag-progress i:nth-child(2){background:#a9730c;}
+#page .ag6234.ag-type-step .ag-step{
+ border-color:#e4c88e;background:linear-gradient(180deg,#fffaf0,#fbefdb);
+ box-shadow:inset 0 1px 0 #fffef8,0 2px 3px #9a6f2e35,0 4px 5px #9a6f2e16;
+}
+#page .ag6234.ag-type-step h3.ag-type-title{margin:12px 0 20px!important;}
+#page .ag6234.ag-type-step .ag-type-grid{gap:clamp(8px,2.36vw,10px);grid-auto-rows:1fr;}
+#page .ag6234.ag-type-step .ag-type-tile{min-height:clamp(88px,29.1vw,124px);}
+/* A constant content inset prevents the selected 2px border from moving the art. */
+#page .ag6234.ag-type-step .ag-type-tile.selected{padding:7px 2px;}
+@media(max-width:355px){
+ #page .ag6234.ag-type-step .ag-type-head h2{margin-bottom:7px!important;}
+ #page .ag6234.ag-type-step h3.ag-type-title{margin:11px 0 15px!important;}
+}
+@media(min-width:541px){
+ #page .ag6234.ag-type-step .ag-type-scroll{padding-inline:max(16px,calc((100% - 510px)/2));}
+}
