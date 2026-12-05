@@ -51718,3 +51718,35 @@ html body.light:has(#page.open>.ag6234.ag-type-step){
 #page .ag6234.ag-type-step [data-v="type|admin"] .ag-type-label{transform:scaleY(1.10);transform-origin:center;}
 #page .ag6234.ag-type-step [data-v="type|koap"] .ag-type-label{transform:scaleY(1.035);transform-origin:center;}
 #page .ag6234.ag-type-step [data-v="type|other"] .ag-type-label{transform:scaleY(.96);transform-origin:center;}
+
+/* 6.275 — manual criminal step 2, reference layout; shares only approved step-1 header/background. */
+#page .ag6234.ag-subject-step .ag-subject-scroll{padding-bottom:clamp(16px,5vw,25px);}
+#page .ag6234.ag-subject-step .ag-type-head>img{width:clamp(72px,23.5vw,98px);height:clamp(44px,14vw,58px);margin-bottom:5px;}
+#page .ag6234.ag-subject-step .ag-type-head h2{font-size:clamp(19px,7.05vw,30px)!important;letter-spacing:-.02em!important;margin-bottom:clamp(9px,2.4vw,12px)!important;}
+#page .ag6234.ag-subject-step .ag-progress{margin-bottom:7px;}
+#page .ag6234.ag-subject-step .ag-progress span.done{color:#66615a;}
+#page .ag6234.ag-subject-step .ag-progress i.done{background:var(--ag-type-gold);}
+#page .ag6234.ag-subject-step .ag-progress i:not(.done){background:var(--ag-type-line);}
+#page .ag6234.ag-subject-step .ag-subject-banner{display:flex;align-items:center;justify-content:center;gap:clamp(10px,4.6vw,19px);margin:clamp(9px,2.8vw,13px) 3.6% 0;padding:7px 12px;min-height:clamp(46px,12.4vw,57px);border:1.5px solid transparent;border-radius:26px;background:linear-gradient(180deg,#012D50,#01213F) padding-box,linear-gradient(180deg,#FFF2AF,#E5A416 56%,#FFD057 91%,#BC7B08) border-box;box-shadow:inset 0 0 0 .7px #E9AF20,0 2px 3px #91672c55,0 4px 7px #a77a3b25;color:#fffdf5;flex:none;font:700 clamp(19px,6.1vw,27px)/1.05 var(--ag-type-serif);}
+#page .ag6234.ag-subject-step .ag-subject-banner img{width:clamp(43px,13vw,56px);height:clamp(30px,8.7vw,39px);object-fit:contain;filter:none!important;}
+#page .ag6234.ag-subject-step .ag-subject-divider{display:block;width:1px;height:68%;min-height:29px;align-self:center;background:linear-gradient(180deg,#E7BD64,#AE7A13 55%,#E1B257);flex:none;}
+#page .ag6234.ag-subject-step .ag-subject-banner .ag-subject-divider{background:#EAC467;}
+#page .ag6234.ag-subject-step .ag-subject-title{font:700 clamp(17px,5.9vw,25px)/1.12 var(--ag-type-serif)!important;letter-spacing:-.025em;text-align:center;color:var(--ag-type-ink)!important;margin:clamp(10px,3vw,15px) 0 clamp(10px,3vw,15px)!important;flex:none;}
+#page .ag6234.ag-subject-step .ag-subject-list{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(6px,1.9vw,9px);flex:none;}
+#page .ag6234.ag-subject-step .ag-subject-row{width:100%;display:grid;grid-template-columns:clamp(51px,17vw,74px) 1px minmax(0,1fr) clamp(27px,7.1vw,32px);align-items:center;column-gap:clamp(8px,3.8vw,16px);min-height:clamp(50px,13.55vw,62px);padding:5px clamp(10px,3.9vw,18px) 5px clamp(10px,3.4vw,16px);border:1.4px solid transparent;border-radius:clamp(16px,5.1vw,22px);background:linear-gradient(180deg,var(--ag-type-cream-top) 0%,var(--ag-type-cream-bottom) 100%) padding-box,linear-gradient(180deg,#E9C477,#F0D8A2 22%,#DDBB7C 74%,#BB8736 100%) border-box;box-shadow:inset 0 .6px 0 #fffaf1b0,0 2px 3px #91672c45,0 4px 7px #a77a3b25;text-align:left;color:var(--ag-type-ink);font:700 clamp(15px,4.95vw,22px)/1.04 var(--ag-type-serif);letter-spacing:-.012em;flex:none;}
+#page .ag6234.ag-subject-step .ag-subject-row.selected{background:linear-gradient(180deg,#012D50 0%,#012D50 22%,#002647 52%,#01213F 86%,#01213F 100%) padding-box,linear-gradient(180deg,#FFF2AF,#F1BB32 12%,#E5A416 55%,#FFD057 91%,#BC7B08) border-box;box-shadow:inset 0 0 0 .8px #E9AF20,0 2px 4px #91672c55,0 4px 7px #a77a3b32;color:#fffdf5;}
+#page .ag6234.ag-subject-step .ag-subject-icon{display:flex;align-items:center;justify-content:center;height:clamp(34px,10.1vw,46px);}
+#page .ag6234.ag-subject-step .ag-subject-icon img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;filter:none!important;opacity:1;image-rendering:auto;}
+#page .ag6234.ag-subject-step .ag-subject-art-dark{display:none;}
+body:not(.light) #page .ag6234.ag-subject-step .ag-subject-art-light{display:none;}
+body:not(.light) #page .ag6234.ag-subject-step .ag-subject-art-dark{display:block;}
+body:not(.light) #page .ag6234.ag-subject-step .ag-subject-row:not(.selected){box-shadow:inset 0 .6px 0 #ffffff1a,0 2px 3px #00000045;}
+#page .ag6234.ag-subject-step .ag-subject-label{display:block;overflow-wrap:normal;word-break:normal;hyphens:none;}
+#page .ag6234.ag-subject-step .ag-subject-mark{display:grid;place-items:center;justify-self:center;width:clamp(22px,6.1vw,28px);height:clamp(22px,6.1vw,28px);border:1.25px solid #D5A445;border-radius:50%;}
+#page .ag6234.ag-subject-step .ag-subject-row.selected .ag-subject-mark{border:2px solid #D99A16;background:linear-gradient(145deg,#FFFEF7,#FFF3DA);box-shadow:inset 0 0 0 .85px #FFFBEF,0 2px 3px #00182b60;}
+#page .ag6234.ag-subject-step .ag-subject-mark svg{width:72%;height:72%;fill:none;stroke:#AE790E;stroke-width:3.8;stroke-linecap:round;stroke-linejoin:round;}
+#page .ag6234.ag-subject-step .ag-subject-footer{display:flex;gap:clamp(8px,2.5vw,12px);margin:clamp(20px,7.5vw,35px) 0 0;padding:0;}
+#page .ag6234.ag-subject-step .ag-subject-footer button{font-size:clamp(22px,6.6vw,29px);min-height:clamp(46px,12.2vw,56px);border-radius:clamp(15px,5.2vw,22px);}
+#page .ag6234.ag-type-step.ag-subject-step .ag-subject-footer .ag-secondary:not(:disabled){flex:0 1 45%;background:linear-gradient(180deg,var(--ag-type-cream-top),var(--ag-type-cream-bottom)) padding-box,linear-gradient(180deg,#F0C86A,#D99A16) border-box;color:var(--ag-type-ink);box-shadow:0 2px 3px #91672c45;}
+#page .ag6234.ag-subject-step .ag-subject-footer .ag-primary{flex:1;}
+@media(max-width:355px){#page .ag6234.ag-subject-step .ag-subject-row{grid-template-columns:44px 1px minmax(0,1fr) 24px;column-gap:8px;padding-inline:9px;font-size:clamp(15px,4.9vw,18px);}#page .ag6234.ag-subject-step .ag-subject-banner{gap:10px;}#page .ag6234.ag-subject-step .ag-subject-title{font-size:clamp(16px,5.65vw,20px)!important;}}
