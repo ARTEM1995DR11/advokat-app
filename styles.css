@@ -52299,3 +52299,21 @@ body:not(.light) #page .ag6234.ag305-check .ag305-category{background:var(--ag31
 #page .ag6234.ag317-inv .ag317-complex-note{display:flex;align-items:center;gap:6px;margin-inline:4px;}
 #page .ag6234.ag317-inv .ag317-note-icon{color:var(--ag-ref-gold);font:700 17px/1 system-ui,sans-serif;flex:none;}
 #page .ag6234.ag317-inv #ag317-complex-details[hidden]{display:none!important;}
+
+/* 6.318 — investigation only. Preserve the approved 6.316 palette and shared page scroll. */
+#page .ag6234.ag317-inv .ag305-banner{display:grid;grid-template-columns:clamp(43px,13vw,56px) 1px minmax(0,1fr);column-gap:clamp(7px,2vw,10px);padding-inline:clamp(9px,3vw,14px);min-height:56px;align-items:center;}
+#page .ag6234.ag317-inv .ag305-banner>img{justify-self:center;flex:none;}
+#page .ag6234.ag317-inv .ag305-banner>div{min-width:0;text-align:left;}
+#page .ag6234.ag317-inv .ag305-banner small{display:block;font-size:var(--ag318-stage-fit,clamp(12px,3.45vw,15px));line-height:1.12;letter-spacing:-.012em;white-space:normal;overflow-wrap:normal;}
+/* Clip only the top system safe area, not the bottom buttons. */
+html body #page.open:has(>.ag6234.ag317-inv){clip-path:inset(var(--top) 0 0 0);}
+#page .ag6234.ag317-inv .ag317-complex-head{gap:6px;justify-content:flex-start;}
+#page .ag6234.ag317-inv .ag317-complex-head h4{flex:0 1 auto;}
+#page .ag6234.ag317-inv .ag317-complex-head .ag312-info{width:22px;height:22px;min-width:22px;min-height:22px;display:grid;place-items:center;padding:0;}
+#page .ag6234.ag317-inv .ag317-complex-head .ag312-info svg{width:19px;height:19px;}
+#page .ag6234.ag317-inv .ag317-condition{min-height:33px;padding:3px 0;gap:8px;}
+#page .ag6234.ag317-inv .ag317-condition>span{min-width:0;overflow-wrap:break-word;}
+#page .ag6234.ag317-inv .ag317-complex-note{min-width:0;align-items:center;padding:5px 7px;gap:6px;}
+#page .ag6234.ag317-inv .ag317-complex-note>span:last-child{min-width:0;overflow-wrap:break-word;}
+#page .ag6234.ag317-inv .ag317-note-icon{display:grid;place-items:center;width:19px;height:19px;}
+#page .ag6234.ag317-inv .ag317-note-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
