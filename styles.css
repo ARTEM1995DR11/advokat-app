@@ -52211,3 +52211,19 @@ html body #page .ag6234.ag305-check .ag305-control[data-c305^="query:"]::placeho
  #page .ag6234.ag305-check .ag309-form .ag305-card>.ag305-link{margin-inline:1px;}
  #page .ag6234.ag305-check .ag305-parts>div{gap:4px;}
 }
+
+/* 6.315 — compact controls, common page scroll unchanged. */
+#page .ag6234.ag305-check .ag309-form .ag305-card{padding:5px 12px;gap:3px;}
+#page .ag6234.ag305-check .ag309-form .ag305-card h4>span{min-height:21px;}
+#page .ag6234.ag305-check .ag309-form .ag305-control{min-height:32px;padding-block:4px;line-height:1.16;}
+#page .ag6234.ag305-check .ag309-form .ag307-trigger,
+#page .ag6234.ag305-check .ag309-form .ag305-selected-btn{min-height:32px;padding-block:3px;}
+#page .ag6234.ag305-check .ag309-search-field .ag313-search-mode{height:28px;}
+#page .ag6234.ag305-check .ag305-qual{gap:4px;}
+#page .ag6234.ag305-check .ag305-part{min-width:clamp(35px,11vw,46px);min-height:29px;padding:3px 5px;border-radius:8px;}
+#page .ag6234.ag305-check .ag305-category{grid-template-columns:26px minmax(0,1fr);align-items:center;padding:5px 9px;gap:8px;}
+#page .ag6234.ag305-check .ag305-tick{width:26px;height:26px;flex-basis:26px;}
+#page .ag6234.ag305-check .ag305-tick svg{width:17px;height:17px;}
+#page .ag6234.ag305-check .ag305-category small{font-weight:600;line-height:1.2;}
+body.light #page .ag6234.ag305-check .ag305-category{background:linear-gradient(145deg,#fff1ce,#f8e5b3);}
+#page .ag6234.ag305-check .ag309-form .ag309-urgent.ag305-card{padding:6px 12px;gap:4px;}
