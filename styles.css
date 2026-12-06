@@ -52139,3 +52139,21 @@ html.ag297-transition::view-transition-old(ag297-page){animation:ag297-dissolve 
 #page .ag6234.ag305-check .ag310-place-label{display:block;color:var(--ag-ink);font:700 17px/1.2 var(--ag305-font);overflow-wrap:anywhere;}
 #page .ag6234.ag305-check .ag310-travel-note{margin:0;line-height:1.35;}
 #page .ag6234.ag305-check .ag307-choice>span:first-child{min-width:0;overflow-wrap:break-word;}
+
+/* 6.311 — lining, tabular numerals, without changing the serif headings and labels. */
+html body #page .ag6234.ag305-check .ag311-num,
+html body #page .ag6234.ag305-check .ag305-part,
+html body #page .ag6234.ag305-check .ag305-control[data-c305^="query:"],
+html body #page .ag6234.ag305-check .ag305-control[type="number"],
+html body #page .ag6234.ag305-check .ag305-amount{
+ font-family:var(--adv-counter-font,system-ui),sans-serif!important;
+ font-variant-numeric:lining-nums tabular-nums!important;
+ font-feature-settings:"lnum" 1,"tnum" 1,"onum" 0!important;
+ font-style:normal!important;letter-spacing:normal!important;
+}
+html body #page .ag6234.ag305-check .ag311-num{
+ display:inline!important;font-size:inherit!important;font-weight:inherit!important;
+ line-height:inherit!important;color:inherit!important;vertical-align:baseline!important;white-space:nowrap!important;
+}
+/* Preserve serif placeholder in the search control. */
+html body #page .ag6234.ag305-check .ag305-control[data-c305^="query:"]::placeholder{font-family:var(--ag305-font);}
