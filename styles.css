@@ -52342,3 +52342,25 @@ html body:not(.light) #page.open:has(>.ag6234.ag317-inv){
 #page .ag6234.ag317-inv .ag317-complex-note>span:last-child{min-width:0;overflow-wrap:break-word;}
 #page .ag6234.ag317-inv .ag317-note-icon{display:grid;place-items:center;width:19px;height:19px;}
 #page .ag6234.ag317-inv .ag317-note-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+
+/* 6.321 — investigation: continuous canvas and soft safe-area scroll edge.
+   The scrollport now spans the canvas; insets belong to the scrolling content.
+   Alpha only affects scrolling content, never the opaque marble or dark canvas. */
+#page.open>.ag6234.ag317-inv{padding-top:0;}
+#page .ag6234.ag317-inv .ag-type-scroll.ag-subject-scroll{
+ padding-top:calc(var(--top) + 9px);
+ scroll-padding-top:calc(var(--top) + 9px);
+ -webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent max(0px,calc(var(--top) - 12px)),#000 calc(var(--top) + 8px),#000 100%)!important;
+ mask-image:linear-gradient(to bottom,transparent 0,transparent max(0px,calc(var(--top) - 12px)),#000 calc(var(--top) + 8px),#000 100%)!important;
+}
+/* Match the card edges, preserving the approved art and palette. */
+#page .ag6234.ag317-inv .ag305-banner{margin-inline:0;min-height:51px;padding-block:4px;grid-template-columns:clamp(43px,14vw,62px) 1px minmax(0,1fr);column-gap:clamp(8px,3vw,13px);}
+#page .ag6234.ag317-inv .ag305-banner .ag-subject-divider{height:36px;}
+#page .ag6234.ag317-inv .ag309-form .ag305-card{padding-block:5px;gap:3px;}
+#page .ag6234.ag317-inv .ag309-form .ag305-selected-btn{grid-template-columns:18px minmax(0,1fr) 18px;column-gap:5px;padding:4px 7px;}
+#page .ag6234.ag317-inv .ag305-selected-btn .ag309-selected-text{font-size:clamp(13px,3.65vw,16px);line-height:1.16;letter-spacing:-.015em;overflow-wrap:break-word;}
+#page .ag6234.ag317-inv .ag305-selected-btn .ag309-search-glyph,#page .ag6234.ag317-inv .ag305-selected-btn .ag309-search-arrow{width:18px;height:18px;}
+#page .ag6234.ag317-inv .ag305-selected-btn .ag309-search-glyph svg,#page .ag6234.ag317-inv .ag305-selected-btn .ag309-search-arrow svg{width:18px;height:18px;}
+#page .ag6234.ag317-inv .ag317-complex .ag305-small-label{margin-top:1px;font-size:clamp(12px,3.45vw,15px);}
+#page .ag6234.ag317-inv .ag317-condition{min-height:30px;padding:2px 0;font-size:clamp(12px,3.35vw,15px);}
+#page .ag6234.ag317-inv .ag317-complex-note{padding:4px 7px;margin-top:1px;}
