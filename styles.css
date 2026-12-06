@@ -52103,3 +52103,39 @@ html.ag297-transition::view-transition-old(ag297-page){animation:ag297-dissolve 
 #page .ag6234.ag305-check .ag307-radio{border:1.35px solid #D7A13A;background:transparent;}
 #page .ag6234.ag305-check .ag307-choice.selected .ag307-radio{border:2px solid #D99A16;background:linear-gradient(145deg,#FFFEF7,#FFF3DA);box-shadow:inset 0 0 0 .85px #FFFBEF,0 1px 1px #8C5D1240,0 2px 3px #00182b55;}
 #page .ag6234.ag305-check .ag307-radio svg{display:block;width:16px;height:16px;fill:none;stroke:#AE790E;stroke-width:3.3;stroke-linecap:round;stroke-linejoin:round;}
+
+/* 6.309 — approved compact pre-investigation form, no prospective expenses. */
+#page .ag6234.ag305-check .ag309-form .ag305-card{padding:9px 12px;gap:7px;border-radius:20px;box-shadow:inset 0 .6px 0 #fff6cf75,0 1px 2px #90652f38,0 3px 6px #90652f19;}
+#page .ag6234.ag305-check .ag309-form .ag305-card h4{gap:8px;font-size:clamp(13px,3.98vw,17px)!important;line-height:1.15!important;}
+#page .ag6234.ag305-check .ag309-form .ag305-card h4>span{padding-left:9px;min-height:23px;display:flex;align-items:center;}
+#page .ag6234.ag305-check .ag309-form .ag305-icon{width:24px;height:24px;flex:0 0 24px;}
+#page .ag6234.ag305-check .ag309-form .ag305-control{min-height:36px;border-radius:10px;box-shadow:inset 0 .7px 0 #fff9e26b,0 1px 2px #90652f45,0 2px 4px #90652f1c;}
+#page .ag6234.ag305-check .ag309-form .ag307-trigger{min-height:36px;padding:6px 10px;}
+#page .ag6234.ag305-check .ag309-search-field{display:flex;position:relative;align-items:center;min-width:0;}
+#page .ag6234.ag305-check .ag309-search-field input{padding-left:38px;font-size:clamp(13px,3.8vw,17px);}
+#page .ag6234.ag305-check .ag309-search-field .ag309-search-glyph{position:absolute;left:10px;pointer-events:none;}
+#page .ag6234.ag305-check .ag305-selected-btn{display:grid;grid-template-columns:22px minmax(0,1fr) 22px;gap:7px;align-items:center;min-height:36px;padding:6px 10px;}
+#page .ag6234.ag305-check .ag305-selected-btn .ag309-selected-text{font:inherit;color:inherit;overflow-wrap:anywhere;}
+#page .ag6234.ag305-check .ag309-search-glyph,#page .ag6234.ag305-check .ag309-search-arrow{width:22px;height:22px;display:grid;place-items:center;color:var(--ag-type-gold);}
+#page .ag6234.ag305-check .ag309-search-glyph svg,#page .ag6234.ag305-check .ag309-search-arrow svg{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;}
+#page .ag6234.ag305-check .ag305-parts{gap:5px;font-size:clamp(13px,3.6vw,16px);}
+#page .ag6234.ag305-check .ag305-part{min-width:clamp(28px,9vw,40px);min-height:30px;padding:3px 5px;font-size:17px;box-shadow:0 1px 2px #90652f40,0 2px 3px #90652f20;}
+#page .ag6234.ag305-check .ag305-tick svg{display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;}
+#page .ag6234.ag305-check .ag305-category{gap:9px;padding:7px 10px;}
+#page .ag6234.ag305-check .ag305-category>div{padding-left:9px;}
+#page .ag6234.ag305-check .ag305-category small{font-size:clamp(11px,3.15vw,13px);line-height:1.2;}
+#page .ag6234.ag305-check .ag309-urgent-head{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+#page .ag6234.ag305-check .ag309-urgent-head h4{flex:1;min-width:0;}
+#page .ag6234.ag305-check .ag309-switch{position:relative;flex:0 0 48px;width:48px;height:28px;box-sizing:border-box;padding:0;border:1px solid #d5a64a;border-radius:20px;background:#dcd0bb;box-shadow:inset 0 1px 2px #90652f22;}
+#page .ag6234.ag305-check .ag309-switch>span{position:absolute;width:24px;height:24px;top:1px;left:1px;border-radius:50%;border:1px solid #c8a572;background:linear-gradient(#fffdf4,#f8eedc);box-shadow:0 1px 3px #90652f50;box-sizing:border-box;transition:transform .18s ease;}
+#page .ag6234.ag305-check .ag309-switch[aria-checked="true"]{background:linear-gradient(#033053,#002141);}
+#page .ag6234.ag305-check .ag309-switch[aria-checked="true"]>span{transform:translateX(20px);background:linear-gradient(#f4d17c,#d69b23);}
+#page .ag6234.ag305-check .ag309-urgent-note{margin:0;font:500 clamp(12px,3.25vw,14px)/1.3 var(--ag305-font);color:var(--ag-muted);}
+#page .ag6234.ag305-check .ag309-calc-content{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:0;}
+#page .ag6234.ag305-check .ag-subject-footer .ag309-calc-content svg{width:21px;height:21px;display:block;flex:0 0 21px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transform:none;}
+@media (prefers-reduced-motion:reduce){#page .ag6234.ag305-check .ag309-switch>span{transition:none;}}
+
+/* 6.310 — territory and tariff policy. */
+#page .ag6234.ag305-check .ag310-place-label{display:block;color:var(--ag-ink);font:700 17px/1.2 var(--ag305-font);overflow-wrap:anywhere;}
+#page .ag6234.ag305-check .ag310-travel-note{margin:0;line-height:1.35;}
+#page .ag6234.ag305-check .ag307-choice>span:first-child{min-width:0;overflow-wrap:break-word;}
