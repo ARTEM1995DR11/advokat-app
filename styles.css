@@ -52328,42 +52328,39 @@ body:not(.light) #page .ag6234.ag305-check .ag305-category{background:var(--ag31
 #page .ag6234.ag317-inv .ag317-condition{min-height:30px;padding:2px 0;font-size:clamp(12px,3.35vw,15px);}
 #page .ag6234.ag317-inv .ag317-complex-note{padding:4px 7px;margin-top:1px;}
 
-/* 6.325 — one native scroll surface for every active calculator step.
-   The existing backdrop carries an opaque, stationary full-viewport texture;
-   #page is transparent and clipped by safe-area geometry, not a mask.
-   Both use the same viewport coordinates; no gradient fade or extra scroller. */
+/* 6.326 — same full-screen scroll architecture as #sheet.courts76-home-sheet.
+   Safe areas are ordinary padding; the background is attached to the border box. */
 html:has(#page.open>.ag6234.ag-wizard-scroll){
- --ag325-top:max(var(--top),env(safe-area-inset-top,0px),32px);
- --ag325-bottom:max(var(--bot),env(safe-area-inset-bottom,0px));
- --ag325-surface:linear-gradient(150deg,#172b3c,#0d1b29);
- background-color:#0d1b29!important;background-image:var(--ag325-surface)!important;
- background-size:100% 100lvh!important;background-position:center top!important;background-repeat:no-repeat!important;
+ --ag326-top:max(var(--top),env(safe-area-inset-top,0px),32px);
+ --ag326-bottom:max(var(--bot),env(safe-area-inset-bottom,0px),12px);
+ --ag326-surface:linear-gradient(150deg,#172b3c,#0d1b29);--ag326-canvas:#0d1b29;
+ min-height:100%!important;
+ background-color:var(--ag326-canvas)!important;background-image:var(--ag326-surface)!important;
+ background-size:100% 100%!important;background-position:center bottom!important;background-repeat:no-repeat!important;background-attachment:scroll!important;
 }
 html:has(body.light #page.open>.ag6234.ag-wizard-scroll){
- --ag325-surface:var(--ag324-marble);
- background-color:#fcefdf!important;background-image:var(--ag325-surface)!important;
+ --ag326-surface:var(--ag324-marble);--ag326-canvas:#fcefdf;
+ background-color:var(--ag326-canvas)!important;background-image:var(--ag326-surface)!important;
+ background-size:100% 100%!important;background-position:center bottom!important;background-repeat:no-repeat!important;
 }
-html:has(#page.open>.ag6234.ag-wizard-scroll) body{
- background:transparent!important;
-}
+html:has(#page.open>.ag6234.ag-wizard-scroll) body,
+html body.light:has(#page.open>.ag6234.ag-wizard-scroll){background:transparent!important;}
 html:has(#page.open>.ag6234.ag-wizard-scroll) body #scrim.open{
- background-color:#0d1b29!important;background-image:var(--ag325-surface)!important;
- background-size:100% 100lvh!important;background-position:center top!important;background-repeat:no-repeat!important;
- backdrop-filter:none!important;-webkit-backdrop-filter:none!important;opacity:1!important;
- transition:none!important;z-index:39!important;
+ background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;opacity:1!important;transition:none!important;z-index:39!important;
 }
-html:has(body.light #page.open>.ag6234.ag-wizard-scroll) body.light #scrim.open{background-color:#fcefdf!important;}
 html body #page.open:has(>.ag6234.ag-wizard-scroll),
 html:has(body.light #page.open>.ag6234.ag-wizard-scroll) body.light #page.open:has(>.ag6234.ag-wizard-scroll){
- position:fixed!important;inset:var(--ag325-top) 0 var(--ag325-bottom)!important;box-sizing:border-box!important;width:100%!important;
+ position:fixed!important;inset:0!important;box-sizing:border-box!important;width:100%!important;
  height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;
- padding:4px 0 12px!important;
+ padding:calc(var(--ag326-top) + 4px) 0 calc(var(--ag326-bottom) + 12px)!important;
  overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;
  scrollbar-width:none!important;-ms-overflow-style:none;-webkit-overflow-scrolling:touch!important;overflow-anchor:none;
- background:transparent!important;
+ background-color:var(--ag326-canvas)!important;background-image:var(--ag326-surface)!important;
+ background-size:100% 100%!important;background-position:center top!important;background-repeat:no-repeat!important;
+ background-attachment:scroll!important;background-origin:border-box!important;background-clip:border-box!important;
  border:0!important;border-radius:0!important;box-shadow:none!important;
  -webkit-mask-image:none!important;mask-image:none!important;clip-path:none!important;
- scroll-padding:4px 0 12px!important;
+ scroll-padding:calc(var(--ag326-top) + 4px) 0 calc(var(--ag326-bottom) + 12px)!important;
 }
 html body #page.open:has(>.ag6234.ag-wizard-scroll)::-webkit-scrollbar{display:none!important;width:0!important;height:0!important;}
 #page .ag6234.ag-wizard-scroll{height:auto;min-height:0;display:block;overflow:visible;}
