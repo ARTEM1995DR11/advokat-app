@@ -52442,3 +52442,48 @@ body.light #page .ag6234.ag-wizard-scroll:not(.ag-type-step){--ag-card:linear-gr
 
 /* 6.325 — explanatory text uses the same typography as the legal notes. */
 #page .ag6234.ag305-check .ag305-muted{font:400 clamp(11px,3.1vw,14px)/1.25 var(--ag305-font);color:var(--ag316-muted);letter-spacing:0;margin:3px 4px;}
+
+/* 6.338 — stable numerals; preserve serif lettering, dimensions and shared palette. */
+:root {font-variant-numeric:lining-nums tabular-nums;}
+html body #page .ag6234 .ag-progress span,
+html body #page .ag6234.ag-type-step .ag-progress span.current,
+html body #page .ag6234.ag-type-step .ag-progress span.done {
+ font-family:"Times New Roman",Times,"Liberation Serif",serif!important;
+ font-size:17px!important;font-weight:700!important;line-height:1!important;
+ font-variant-numeric:lining-nums tabular-nums!important;
+ font-feature-settings:"lnum" 1,"tnum" 1,"onum" 0!important;
+ letter-spacing:0!important;font-style:normal!important;
+}
+html body #page .ag6234 .ag-step .ag-step-number{
+ font-family:"Times New Roman",Times,"Liberation Serif",serif!important;
+ font-variant-numeric:lining-nums tabular-nums!important;
+ font-feature-settings:"lnum" 1,"tnum" 1,"onum" 0!important;
+}
+/* All agreement picker values, including execution article references. */
+html body #page .ag6234 .ag311-num{
+ font-family:var(--adv-counter-font,system-ui),sans-serif!important;
+ font-variant-numeric:lining-nums tabular-nums!important;
+ font-feature-settings:"lnum" 1,"tnum" 1,"onum" 0!important;
+ font-size:inherit!important;font-weight:inherit!important;line-height:inherit!important;
+ display:inline!important;vertical-align:baseline!important;letter-spacing:normal!important;
+ font-style:normal!important;color:inherit!important;white-space:nowrap!important;
+}
+/* Numeric-only controls elsewhere: no global replacement of heading/paragraph fonts. */
+html body #sc-cal .calendar-project .cal-day-num,
+html body #sc-cal .calendar-project .cal-weekday>b,
+html body #sc-today .today-next7-group .today-date b,
+html body #lock #lock-pad button[data-n]:not([data-n="del"]),
+html body :is(#app,#page,#sheet) input:is([type="number"],[type="date"],[type="time"],[inputmode="numeric"],[inputmode="decimal"]){
+ font-variant-numeric:lining-nums tabular-nums!important;
+ font-feature-settings:"lnum" 1,"tnum" 1,"onum" 0!important;
+}
+html body #sc-cal .calendar-project .cal-day-num,
+html body #sc-cal .calendar-project .cal-weekday>b{
+ font-family:var(--adv-counter-font,system-ui),sans-serif!important;
+}
+
+/* Calendar week/day: explicit numeric variants after font shorthands. */
+html body #sc-cal .calendar-project :is(.cal-week-number,.cal-week-stat b,.cal-month-stat b,.cal-day-kpi b,.cal-day-clock,.cal-weekday>b){
+ font-variant-numeric:lining-nums tabular-nums!important;
+ font-feature-settings:"lnum" 1,"tnum" 1,"onum" 0!important;
+}
