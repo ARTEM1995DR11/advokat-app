@@ -52305,13 +52305,12 @@ body:not(.light) #page .ag6234.ag305-check .ag305-category{background:var(--ag31
 #page .ag6234.ag317-inv .ag305-banner>img{justify-self:center;flex:none;}
 #page .ag6234.ag317-inv .ag305-banner>div{min-width:0;text-align:left;}
 #page .ag6234.ag317-inv .ag305-banner small{display:block;font-size:var(--ag318-stage-fit,clamp(12px,3.45vw,15px));line-height:1.12;letter-spacing:-.012em;white-space:normal;overflow-wrap:normal;}
-/* 6.320 — one opaque full-viewport canvas; only the content scrolls.
-   The previous body pseudo-element sat behind #scrim (z-index 40).
-   Keep the status area within #page, outside the inner scrollport. */
+/* 6.322 — use the approved 6.291 outer #page scroll, no nested viewport or fade.
+   Keep the opaque viewport canvas above the scrim, as in 6.320. */
 html body #page.open:has(>.ag6234.ag317-inv){
- top:0!important;bottom:0!important;padding:0!important;overflow:hidden!important;
+ top:0!important;bottom:0!important;
+ padding:calc(var(--top) + 9px) 0 max(9px,var(--bot))!important;
  border:0!important;box-shadow:none!important;clip-path:none!important;-webkit-clip-path:none!important;
- scroll-padding:0!important;overscroll-behavior:none;
 }
 html body.light #page.open:has(>.ag6234.ag317-inv){
  background-color:#f8efe0!important;background-image:var(--ag-step-marble)!important;
@@ -52320,18 +52319,6 @@ html body.light #page.open:has(>.ag6234.ag317-inv){
 html body:not(.light) #page.open:has(>.ag6234.ag317-inv){
  background-size:100% 100lvh!important;background-position:center top!important;
 }
-#page.open>.ag6234.ag317-inv{
- box-sizing:border-box;height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden;
- padding-top:calc(var(--top) + 3px);
-}
-#page .ag6234.ag317-inv .ag-type-scroll.ag-subject-scroll{
- flex:1 1 auto;height:auto;min-height:0;overflow-y:auto;overflow-x:hidden;
- padding-bottom:calc(max(9px,var(--bot)) + clamp(10px,2.7vw,16px));
- overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;
- scroll-padding-bottom:max(9px,var(--bot));overflow-anchor:none;
-}
-/* The footer and every form card must retain their natural height in the flex scrollport. */
-#page .ag6234.ag317-inv .ag-type-scroll.ag-subject-scroll>*{flex-shrink:0;}
 #page .ag6234.ag317-inv .ag317-complex-head{gap:6px;justify-content:flex-start;}
 #page .ag6234.ag317-inv .ag317-complex-head h4{flex:0 1 auto;}
 #page .ag6234.ag317-inv .ag317-complex-head .ag312-info{width:22px;height:22px;min-width:22px;min-height:22px;display:grid;place-items:center;padding:0;}
@@ -52343,16 +52330,6 @@ html body:not(.light) #page.open:has(>.ag6234.ag317-inv){
 #page .ag6234.ag317-inv .ag317-note-icon{display:grid;place-items:center;width:19px;height:19px;}
 #page .ag6234.ag317-inv .ag317-note-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
 
-/* 6.321 — investigation: continuous canvas and soft safe-area scroll edge.
-   The scrollport now spans the canvas; insets belong to the scrolling content.
-   Alpha only affects scrolling content, never the opaque marble or dark canvas. */
-#page.open>.ag6234.ag317-inv{padding-top:0;}
-#page .ag6234.ag317-inv .ag-type-scroll.ag-subject-scroll{
- padding-top:calc(var(--top) + 9px);
- scroll-padding-top:calc(var(--top) + 9px);
- -webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent max(0px,calc(var(--top) - 12px)),#000 calc(var(--top) + 8px),#000 100%)!important;
- mask-image:linear-gradient(to bottom,transparent 0,transparent max(0px,calc(var(--top) - 12px)),#000 calc(var(--top) + 8px),#000 100%)!important;
-}
 /* Match the card edges, preserving the approved art and palette. */
 #page .ag6234.ag317-inv .ag305-banner{margin-inline:0;min-height:51px;padding-block:4px;grid-template-columns:clamp(43px,14vw,62px) 1px minmax(0,1fr);column-gap:clamp(8px,3vw,13px);}
 #page .ag6234.ag317-inv .ag305-banner .ag-subject-divider{height:36px;}

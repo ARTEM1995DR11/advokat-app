@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.321', APP_BUILD='6922';
+var APP_VERSION='6.322', APP_BUILD='6923';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -16117,7 +16117,7 @@ function ag305Query(root,e){var k=e.target.dataset.c305;if(!k||k.indexOf('query:
 // 6.306: fixed, optically centered numerals; the same outline in every state.
 var AG306_STEP_DIGITS=["M4.9086 14.2V13.2847H6.3248Q6.7738 13.2847 6.9811 13.0429Q7.1883 12.8011 7.1883 12.1621V3.5097Q6.532 4.3042 6.0053 4.805Q5.4786 5.3058 4.9604 5.3058Q4.546 5.3058 4.2524 4.9604Q3.9588 4.615 3.9588 4.0279Q4.4769 3.8897 5.1245 3.6134Q5.7721 3.337 6.6184 2.6981L7.8273 1.8H9.7616V12.1621Q9.7616 12.6975 9.9343 12.9911Q10.107 13.2847 10.6423 13.2847H12.0412V14.2Z","M3.9066 14.2V12.4359L6.4414 9.8497Q7.5033 8.7707 8.0685 7.9486Q8.6337 7.1265 8.8564 6.3729Q9.079 5.6193 9.079 4.7287Q9.079 3.7525 8.7193 3.2986Q8.3597 2.8448 7.7431 2.8448Q6.8696 2.8448 6.5185 3.5898Q6.1674 4.3348 6.1674 5.8077Q5.1912 5.8077 4.5831 5.4224Q3.9751 5.037 3.9751 4.1122Q3.9751 3.4956 4.3948 2.9646Q4.8144 2.4337 5.6536 2.1169Q6.4928 1.8 7.7431 1.8Q9.6613 1.8 10.6633 2.5622Q11.6652 3.3243 11.6652 4.6431Q11.6652 5.2425 11.4511 5.8077Q11.237 6.3729 10.7403 7.0409Q10.2436 7.7088 9.3873 8.5909Q8.5309 9.4729 7.2464 10.689L5.5337 12.316H9.5243Q10.6204 12.316 10.9459 11.1343L11.0829 10.6033H12.0934L12.0077 14.2Z","M7.5354 14.2Q6.2684 14.2 5.4659 13.9128Q4.6635 13.6256 4.2834 13.161Q3.9033 12.6965 3.9033 12.1728Q3.9033 11.5308 4.3341 11.1929Q4.7649 10.855 5.3392 10.855Q5.3392 11.9362 5.9136 12.4768Q6.488 13.0174 7.4172 13.0174Q7.9747 13.0174 8.4477 12.7978Q8.9207 12.5782 9.2079 12.0376Q9.4951 11.497 9.4951 10.5341Q9.4951 9.5711 8.8193 8.946Q8.1436 8.321 6.8766 8.321H5.8292V7.2736H6.9441Q8.0422 7.2736 8.5659 6.5894Q9.0896 5.9052 9.0896 4.7902Q9.0896 3.8779 8.7349 3.3542Q8.3801 2.8305 7.6875 2.8305Q7.0793 2.8305 6.7668 3.2106Q6.4542 3.5907 6.3444 4.1905Q6.2346 4.7902 6.2346 5.449Q5.1872 5.449 4.6128 5.0858Q4.0384 4.7226 4.0384 3.9455Q4.0384 3.0501 4.9845 2.4251Q5.9305 1.8 7.7719 1.8Q9.5796 1.8 10.627 2.518Q11.6744 3.236 11.6744 4.5537Q11.6744 5.6856 10.9311 6.4542Q10.1877 7.2229 9.0896 7.5946Q9.7654 7.7128 10.458 8.0422Q11.1507 8.3717 11.6237 8.9714Q12.0967 9.5711 12.0967 10.551Q12.0967 11.5815 11.7166 12.2826Q11.3365 12.9837 10.6861 13.406Q10.0357 13.8283 9.2248 14.0142Q8.4139 14.2 7.5354 14.2Z"];
 function ag306StepDigit(n){return '<svg class="ag306-step-digit" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="'+AG306_STEP_DIGITS[n-1]+'"/></svg>';}
-function agRender(root,keep){var s=root._ag,page=root.parentElement,wasSubject=root.classList.contains('ag-subject-step'),old=wasSubject&&!root.classList.contains('ag317-inv')?page:root.querySelector('.ag-scroll'),top=keep&&old?old.scrollTop:0,h='',footer='',title=s.mode==='smart'?'Умный расчёт':'Калькулятор соглашений';
+function agRender(root,keep){var s=root._ag,page=root.parentElement,wasSubject=root.classList.contains('ag-subject-step'),old=wasSubject?page:root.querySelector('.ag-scroll'),top=keep&&old?old.scrollTop:0,h='',footer='',title=s.mode==='smart'?'Умный расчёт':'Калькулятор соглашений';
  if(!s.mode){h='<div class="ag-home-modes">'+agHomeMode('manual','Ручной расчёт','Самостоятельный расчёт стоимости юридической помощи по заданным параметрам.')+agHomeMode('smart','Умный расчёт','Анализ описания ситуации, автоматическое определение параметров и расчёт стоимости.')+'</div>';}
  else if(ag305Check(s)){var c305=ag305State(s);h=c305.result?ag305Result(c305):ag305Form(c305);footer=ag305Footer(c305);}
  else if(s.mode==='manual'&&s.step===1){h=ag6250Types(s);footer=agBtn('next','','<span class="ag-type-next-content"><span class="ag-type-next-label">Далее</span><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M3 12h24M19 3l9 9-9 9"/></svg></span>','ag-primary',!s.type);}
@@ -16143,7 +16143,7 @@ function agRender(root,keep){var s=root._ag,page=root.parentElement,wasSubject=r
   while(sharedHead.nextSibling)sharedHead.nextSibling.remove();
   sharedHead.insertAdjacentHTML('afterend',h+'<footer class="ag-footer ag-type-footer'+(subjectStep||checkStep?' ag-subject-footer':'')+'">'+footer+'</footer>');
   ag6251FitTypography(root);if(subjectStep||checkStep)ag6276FitSubject(root);
-  if(root.classList.contains('ag317-inv')){page.scrollTop=0;sharedScroll.scrollTop=top;}else if(subjectStep||checkStep){sharedScroll.scrollTop=0;page.scrollTop=top;}else{if(wasSubject)page.scrollTop=0;sharedScroll.scrollTop=top;}return;
+  if(subjectStep||checkStep){sharedScroll.scrollTop=0;page.scrollTop=top;}else{if(wasSubject)page.scrollTop=0;sharedScroll.scrollTop=top;}return;
  }
  if(wasSubject)page.scrollTop=0;
 
