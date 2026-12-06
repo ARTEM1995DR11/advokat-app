@@ -52001,3 +52001,6 @@ html.ag297-transition::view-transition-old(ag297-page){animation:ag297-dissolve 
 
 /* 6.302 — KoAP banner art only; layout unaffected. */
 #page .ag6234.ag-koap-subject .ag-subject-banner img{transform:translateX(1px) scale(1.26);filter:none!important;}
+
+/* 6.304 — other subjects: shared geometry, wrap long Russian labels by words. */
+#page .ag6234.ag-other-subject .ag-subject-label{overflow-wrap:normal;word-break:normal;hyphens:none;line-height:1.08;}
