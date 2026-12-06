@@ -52063,3 +52063,15 @@ html.ag297-transition::view-transition-old(ag297-page){animation:ag297-dissolve 
 #page .ag6234.ag305-check .ag305-link{min-height:25px;padding-block:2px;}
 #page .ag6234.ag305-check .ag305-category{padding-block:6px;}
 #page .ag6234.ag305-check .ag305-conditions{padding-block:7px;}
+
+/* 6.306 — shared manual wizard: the drawn outline, not the font line box, is centered.
+   No layout, diameter, color, shadow or connector changes. */
+#page .ag6234 .ag-progress>span[data-ag306-digit]{
+ display:flex;align-items:center;justify-content:center;box-sizing:border-box;
+ padding:0;line-height:1;text-indent:0;letter-spacing:0;
+}
+#page .ag6234 .ag-progress>span[data-ag306-digit]>.ag306-step-digit{
+ display:block;width:16px;height:16px;flex:0 0 16px;margin:0;padding:0;
+ transform:none;overflow:visible;color:inherit;
+}
+#page .ag6234 .ag-progress>span[data-ag306-digit]>.ag306-step-digit path{fill:currentColor;stroke:none;}
