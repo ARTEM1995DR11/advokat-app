@@ -52075,3 +52075,18 @@ html.ag297-transition::view-transition-old(ag297-page){animation:ag297-dissolve 
  transform:none;overflow:visible;color:inherit;
 }
 #page .ag6234 .ag-progress>span[data-ag306-digit]>.ag306-step-digit path{fill:currentColor;stroke:none;}
+
+/* 6.307 — app-native selectors and full catalogue, compact initial agreement. */
+#page .ag6234.ag305-check .ag307-picker{min-width:0;display:grid;gap:5px;}
+#page .ag6234.ag305-check .ag307-trigger{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:8px;white-space:normal;min-height:36px;}
+#page .ag6234.ag305-check .ag307-trigger>span:first-child{min-width:0;overflow-wrap:anywhere;}
+#page .ag6234.ag305-check .ag307-chevron{flex:0 0 18px;font:700 22px/1 Arial;color:var(--ag-type-gold);text-align:center;}
+#page .ag6234.ag305-check .ag307-choices{display:grid;gap:5px;min-width:0;}
+#page .ag6234.ag305-check .ag307-choice{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;padding:8px 10px;border:1px solid var(--ag-type-frame-top);border-radius:11px;background:var(--ag-field);color:var(--ag-type-ink);font:700 15px/1.2 var(--ag305-font);text-align:left;}
+#page .ag6234.ag305-check .ag307-choice.selected{background:linear-gradient(#033053,#002141);color:#fff;border-color:#dfa82d;}
+#page .ag6234.ag305-check .ag307-radio{display:grid;place-items:center;flex:0 0 20px;width:20px;height:20px;border:1px solid #cfa045;border-radius:50%;color:#a57516;font:700 14px/1 Arial;}
+#page .ag6234.ag305-check .ag307-choice.selected .ag307-radio{background:#fff1cf;border-color:#e7ad35;}
+#page .ag6234.ag305-check .ag307-search-actions{display:flex;justify-content:space-between;flex-wrap:wrap;gap:3px 8px;}
+#page .ag6234.ag305-check .ag307-search-count{font:500 12px/1.3 -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:var(--ag-muted);padding:4px 2px;}
+#page .ag6234.ag305-check .ag305-suggestions{max-height:240px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
+#page .ag6234.ag305-check .ag305-search{min-width:0;}
