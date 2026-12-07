@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.352', APP_BUILD='6953';
+var APP_VERSION='6.353', APP_BUILD='6954';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -16334,9 +16334,9 @@ function ag349Icon(k){var p={
  group:'<circle cx="8" cy="6" r="4" fill="currentColor" stroke="none"/><circle cx="18" cy="6" r="3.7" fill="currentColor" stroke="none"/><path d="M0 22v-3a8 8 0 0 1 16 0v3ZM17.5 12a6.6 6.6 0 0 1 6.5 6.6V20h-6v-1a9 9 0 0 0-3.1-7Z" fill="currentColor" stroke="none"/>',
  court:'<path d="M1 7 12 1 23 7v2H1ZM3 10h3v10H3Zm7.5 0h3v10h-3Zm7.5 0h3v10h-3ZM1 21h22v2H1Z" fill="currentColor" stroke="none"/>',
  order:'<path d="m2 5 2 2 4-4M2 12l2 2 4-4M2 19l2 2 4-4M11 5h11M11 12h11M11 19h11"/>',
- complexity:'<path stroke-width="1.5" d="M6.6 3.5A3 3 0 1 0 7 6M6.6 10.5A3 3 0 1 0 7 13M6.6 17.5A3 3 0 1 0 7 20M2.6 5l1.5 1.5L7.8 2.8M2.6 12l1.5 1.5L7.8 9.8M2.6 19l1.5 1.5 3.7-3.7"/><path d="M11 5h11M11 12h11M11 19h11"/>',
- folders:'<path d="M2 19V4h7l2 3h10v3M2 10h21l-3 12H2Z"/>',
- doc:'<path d="M13 21H4V3h9l4 4v3M13 3v5h5M7 8h3M7 12h5M7 16h3M12 17l8-8 3 3-8 8-4 1Z"/>',
+ complexity:'<circle cx="4.7" cy="4.8" r="3" stroke-width="1.5"/><circle cx="4.7" cy="12" r="3" stroke-width="1.5"/><circle cx="4.7" cy="19.2" r="3" stroke-width="1.5"/><path d="m3.3 4.7 1.1 1.1 2.2-2.5m-3.3 8.6 1.1 1.1 2.2-2.5m-3.3 8.6 1.1 1.1 2.2-2.5" stroke-width="1.4"/><path d="M11 4.8h11M11 12h11M11 19.2h11"/>',
+ folders:'<path d="M3 19V5.5Q3 4 4.5 4H9l2.4 3H20q1.5 0 1.5 1.5V10"/><path d="M2 10h19.5q1 0 .7 1.3l-2.6 9.2H3.5Q2 20.5 2 19Z"/>',
+ doc:'<path d="M12.5 22H4.5Q3 22 3 20.5V3.5Q3 2 4.5 2H13l5 5v3M13 2v5h5M6.5 7h3M6.5 11h7M6.5 15h4"/><path d="m12 18.5 7.7-7.7 3 3-7.7 7.7-4.1 1.1Z"/><path d="m18 12.5 3 3" stroke-width="1.5"/>',
  pin:'<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 24S4 14 4 9a8 8 0 1 1 16 0c0 5-8 15-8 15ZM12 5a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z"/>',
  video:'<rect x="3" y="3" width="18" height="14" rx="1"/><path d="M3 19h18l2 3H1Z"/>'};return p[k]?'<svg class="ag305-icon ag350-icon ag350-'+k+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p[k]+'</svg>':ag305Icon(k);}
 function ag349Picker(c,k,label,icon){var opts=ag349Fields(c)[k];if(!opts)return '';return '<section class="ag305-card ag350-picker-card"><h4>'+ag349Icon(icon)+'<span>'+esc(label)+'</span></h4>'+ag305Options(c[k],opts,k,label,c)+'</section>';}
