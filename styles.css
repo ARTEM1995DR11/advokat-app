@@ -52696,3 +52696,9 @@ body:not(.light) #page.ag351-civil-page .ag6234.ag349-civil:not(.ag342-client) .
  font-feature-settings:"lnum" 1,"tnum" 1,"onum" 0!important;
  font-style:normal!important;
 }
+
+/* 6.355 — local civil first-instance polish; no layout or scroll changes. */
+body.light #page.ag351-civil-page .ag6234.ag349-civil:not(.ag342-client) .ag317-complex .ag309-switch[aria-checked="false"]>span{box-shadow:0 1px 2px #90652f30;}
+body:not(.light) #page.ag351-civil-page .ag6234.ag349-civil:not(.ag342-client) .ag317-complex .ag309-switch[aria-checked="false"]>span{box-shadow:0 1px 2px #00000038;}
+#page.ag351-civil-page .ag6234.ag349-civil .ag355-price-unit{white-space:nowrap;vertical-align:baseline;}
+html body #page.ag351-civil-page .ag6234.ag349-civil :is(.ag342-amount,.ag342-money,input[data-c349-fee]){font-family:var(--adv-counter-font,system-ui),sans-serif!important;font-variant-numeric:lining-nums tabular-nums!important;font-feature-settings:"lnum" 1,"tnum" 1,"onum" 0!important;}
