@@ -52553,3 +52553,28 @@ body:not(.light) #page .ag6234.ag305-check .ag342-details{border-color:var(--ag3
 body.light #page .ag6234.ag342-client.ag305-check .ag342-details{background:linear-gradient(180deg,#fcf1e0,#fdf1dc) padding-box,linear-gradient(180deg,#d5b268,#dca748 60%,#925208) border-box;}
 body:not(.light) #page .ag6234.ag342-client.ag305-check{--ag343-line:#806c4e;}
 @media(max-width:350px){#page .ag6234.ag342-client.ag305-check .ag342-price{margin-inline:-2px;padding:10px 7px;gap:9px;}#page .ag6234.ag342-client.ag305-check .ag342-period{padding-inline:2px;}#page .ag6234.ag342-client.ag305-check .ag342-next{padding-inline:5px;}#page .ag6234.ag342-client.ag305-check .ag342-row{gap:5px;}}
+
+/* 6.344 — client result only. Keep the stationary viewport background;
+   the real scroll surface starts below the system status area, no mask or overlay. */
+html body #page.open:has(>.ag6234.ag-wizard-scroll.ag342-client),
+html:has(body.light #page.open>.ag6234.ag-wizard-scroll.ag342-client) body.light #page.open:has(>.ag6234.ag-wizard-scroll.ag342-client){
+ inset:var(--ag326-top) 0 var(--ag326-bottom) 0!important;
+ padding:4px 0 12px!important;scroll-padding:4px 0 12px!important;
+ background:transparent!important;
+}
+html:has(#page.open>.ag6234.ag-wizard-scroll.ag342-client){background-position:center top!important;}
+#page .ag6234.ag342-client.ag305-check .ag342-price{
+ padding:12px 9px 10px;gap:10px;
+ background:linear-gradient(180deg,#023256 0%,#042d4c 32%,#01273e 63%,#021a2b 100%) padding-box,linear-gradient(180deg,#f3d17a,#c28b2c 42%,#edc15b 85%,#92601f) border-box;
+}
+#page .ag6234.ag342-client.ag305-check .ag342-amount{min-width:min(69%,100%);padding:8px 13px;background:linear-gradient(180deg,#fdf4e4,#fff1d5) padding-box,linear-gradient(180deg,#eac56b,#b88129 60%,#f3d67e) border-box;}
+#page .ag6234.ag342-client.ag305-check .ag342-next{background:linear-gradient(180deg,#fdf4e4,#fff1da) padding-box,linear-gradient(180deg,#ead3a1,#c69a48) border-box;}
+#page .ag6234.ag342-client.ag305-check .ag342-next.ag344-agreed{grid-template-columns:24px minmax(0,1fr);column-gap:6px;row-gap:3px;}
+#page .ag6234.ag342-client.ag305-check .ag342-next.ag344-agreed>.ag305-icon{grid-row:1 / 3;}
+#page .ag6234.ag342-client.ag305-check .ag342-next.ag344-agreed>b{grid-column:2;text-align:left;padding-left:8px;font-size:clamp(11px,3.4vw,15px);}
+#page .ag6234.ag342-client.ag305-check .ag342-next.ag344-agreed>span{overflow-wrap:break-word;}
+#page .ag6234.ag342-client.ag305-check .ag342-copy svg.ag305-icon{stroke-width:1.25!important;stroke-linejoin:round;stroke-linecap:round;}
+#page .ag6234.ag342-client.ag305-check .ag342-copy svg.ag305-icon path{stroke-width:1.25!important;}
+body.light #page .ag6234.ag342-client.ag305-check{--ag343-line:#e8ddca;}
+body.light #page .ag6234.ag342-client.ag305-check .ag342-details{background:linear-gradient(180deg,#fef4e2,#fdf1dc) padding-box,linear-gradient(180deg,#d5b268,#dca748 60%,#925208) border-box;}
+@media(max-width:350px){#page .ag6234.ag342-client.ag305-check .ag342-price{padding:10px 7px;gap:9px;}#page .ag6234.ag342-client.ag305-check .ag342-next.ag344-agreed{grid-template-columns:20px minmax(0,1fr);}}
