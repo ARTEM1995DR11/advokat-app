@@ -52646,3 +52646,33 @@ html:has(body.light #page.open>.ag6234.ag-wizard-scroll.ag349-civil) body.light 
 #page .ag6234.ag349-civil:not(.ag342-client) .ag317-complex-head .ag312-info{margin-left:auto;}
 #page .ag6234.ag349-civil .ag350-calc-text{display:block;width:100%;text-align:center;}
 #page .ag6234.ag349-civil .ag311-num,#page .ag6234.ag349-civil .ag-step-number{font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"lnum" 1,"tnum" 1;}
+
+/* 6.351 civil-only layout, independent of :has() and isolated from approved criminal forms. */
+html.ag351-civil-active{--ag351-top:max(var(--top,0px),env(safe-area-inset-top,0px),32px);--ag351-bottom:max(var(--bot,0px),env(safe-area-inset-bottom,0px),12px);--ag351-surface:linear-gradient(150deg,#172b3c,#0d1b29);--ag351-canvas:#0d1b29;background:var(--ag351-canvas)!important;}
+html.ag351-civil-active body{background:transparent!important;}
+html.ag351-civil-active body.light{--ag351-surface:var(--ag324-marble,linear-gradient(#fcefdf,#fcefdf));--ag351-canvas:#fcefdf;}
+html.ag351-civil-active body > #app,html.ag351-civil-active body > #tabbar,html.ag351-civil-active body > #fab,html.ag351-civil-active body > #pill{visibility:hidden!important;pointer-events:none!important;}
+html.ag351-civil-active body #scrim.open{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;background-color:var(--ag351-canvas)!important;background-image:var(--ag351-surface)!important;background-size:100% 100%!important;background-repeat:no-repeat!important;background-position:center top!important;opacity:1!important;visibility:visible!important;transition:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transform:none!important;z-index:39!important;}
+html.ag351-civil-active body #page.open.ag351-civil-page{position:fixed!important;inset:var(--ag351-top) 0 var(--ag351-bottom) 0!important;box-sizing:border-box!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:4px 0 12px!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;overflow-anchor:none;scroll-padding:4px 0 12px!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;-webkit-mask-image:none!important;mask-image:none!important;clip-path:none!important;z-index:40!important;}
+html.ag351-civil-active body #page.open.ag351-civil-page::-webkit-scrollbar{display:none!important;}
+#page.ag351-civil-page .ag6234.ag349-civil:not(.ag342-client) .ag-type-scroll{padding-inline:clamp(10px,2.85vw,14px);}
+#page.ag351-civil-page .ag6234.ag349-civil:not(.ag342-client) .ag309-form{gap:5px;}
+#page.ag351-civil-page .ag6234.ag349-civil:not(.ag342-client) .ag309-form .ag350-picker-card{padding:3px 11px 4px;gap:0;}
+#page.ag351-civil-page .ag6234.ag349-civil:not(.ag342-client) .ag350-picker-card>.ag307-picker{margin-inline:clamp(17px,6.2vw,27px) 2px;}
+#page.ag351-civil-page .ag6234.ag349-civil:not(.ag342-client) .ag309-form .ag350-picker-card .ag307-trigger{min-height:27px;border-radius:12px;padding:2px 8px;}
+#page.ag351-civil-page .ag6234.ag349-civil:not(.ag342-client) .ag309-form .ag305-card h4{font-size:clamp(13px,3.8vw,16px)!important;}
+#page.ag351-civil-page .ag6234.ag349-civil:not(.ag342-client) .ag317-complex-head h4{flex:1 1 auto;min-width:0;}
+#page.ag351-civil-page .ag6234.ag349-civil:not(.ag342-client) .ag317-complex-head .ag312-info{margin-left:auto;}
+#page.ag351-civil-page .ag6234.ag349-civil:not(.ag342-client) .ag317-complex-note{font-weight:600;}
+#page.ag351-civil-page .ag6234.ag349-civil:not(.ag342-client) .ag309-switch{width:37px;height:21px;flex-basis:37px;}
+#page.ag351-civil-page .ag6234.ag349-civil:not(.ag342-client) .ag309-switch>span{width:17px;height:17px;}
+#page.ag351-civil-page .ag6234.ag349-civil:not(.ag342-client) .ag309-switch[aria-checked="true"]>span{transform:translateX(16px);}
+#page.ag351-civil-page .ag6234.ag349-civil:not(.ag342-client) .ag309-switch::after{inset:-10px -5px;}
+#page.ag351-civil-page .ag6234.ag349-civil:not(.ag342-client) .ag350-calc-text{width:100%;display:block;text-align:center;}
+
+/* Align the compact civil picker geometry with the approved reference; keep text readable and allow scroll. */
+#page.ag351-civil-page .ag6234.ag349-civil:not(.ag342-client) .ag309-form .ag350-picker-card{padding:3px 11px 3px;gap:0;}
+#page.ag351-civil-page .ag6234.ag349-civil:not(.ag342-client) .ag350-picker-card h4>.ag305-icon{width:19px;height:19px;flex-basis:19px;}
+#page.ag351-civil-page .ag6234.ag349-civil:not(.ag342-client) .ag350-picker-card h4>span{min-height:18px;}
+#page.ag351-civil-page .ag6234.ag349-civil:not(.ag342-client) .ag309-form .ag350-picker-card .ag307-trigger{min-height:23px;padding:1px 8px;line-height:1.15;}
+#page.ag351-civil-page .ag6234.ag349-civil:not(.ag342-client) .ag317-condition{min-height:24px;}

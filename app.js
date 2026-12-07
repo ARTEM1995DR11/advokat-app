@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.350', APP_BUILD='6951';
+var APP_VERSION='6.351', APP_BUILD='6952';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -3239,7 +3239,7 @@ function openSheet(html){
   var openedNode=s.querySelector(':scope > .grab');
   setTimeout(function(){if(s.classList.contains('open')&&s.querySelector(':scope > .grab')===openedNode){upgradePremiumSelects(s);advUpgradeIconSurfaces(s);}},0);
 }
-function openPage(html){ var p = $('#page');picker231CloseFor(p);audit6773ReleasePage();p.textContent='';p.innerHTML = html; p._mid = null; p._navType = 'page';
+function openPage(html){ var p = $('#page');p.classList.remove('ag351-civil-page');document.documentElement.classList.remove('ag351-civil-active');picker231CloseFor(p);audit6773ReleasePage();p.textContent='';p.innerHTML = html; p._mid = null; p._navType = 'page';
   p.classList.remove('dossier-page');p.classList.add('open'); $('#scrim').classList.add('open'); p.scrollTop = 0; requestAnimationFrame(function(){advUpgradeIconSurfaces(p);}); }
 function closeAll(){
   matter6764Capture(true);
@@ -14997,6 +14997,23 @@ if('serviceWorker' in navigator){
     prepareOffline();
   });
   document.addEventListener('visibilitychange',function(){if(!document.hidden)vaultRefreshOffline();});
+  // 6.351: version check is advisory on a resumed document; never reload an open form.
+  var ag351Checking=false,ag351LastCheck=0,ag351Notified='';
+  async function ag351CheckPublished(){
+    if(document.hidden||!navigator.onLine||ag351Checking||Date.now()-ag351LastCheck<15000)return;
+    ag351Checking=true;ag351LastCheck=Date.now();
+    var abort=new AbortController(),timer=setTimeout(function(){abort.abort();},5000);
+    try{
+      var reg=await navigator.serviceWorker.getRegistration();if(reg)reg.update().catch(function(){});
+      var response=await fetch('./VERSION.txt?_launch='+Date.now(),{cache:'no-store',signal:abort.signal});
+      if(!response.ok)return;var m=(await response.text()).match(/Build:\s*(\d+)/i);if(!m||Number(m[1])<=Number(APP_BUILD))return;
+      if(ag351Notified!==m[1]&&unlocked){ag351Notified=m[1];toast('Доступна новая версия. Закройте приложение и откройте снова.');}
+    }catch(_e){}finally{clearTimeout(timer);ag351Checking=false;}
+  }
+  window.addEventListener('load',ag351CheckPublished);
+  window.addEventListener('pageshow',ag351CheckPublished);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)ag351CheckPublished();});
+  window.addEventListener('online',ag351CheckPublished);
   window.addEventListener('online',function(){
     var worker=navigator.serviceWorker.controller;
     if(worker)worker.postMessage({type:'WARM_OFFLINE_ASSETS',build:APP_BUILD});
@@ -15858,6 +15875,8 @@ var AG_STAGES={check:'Доследственная проверка',inv:'Доз
 var AG_ROLES={def:'Защитник',victim:'Представитель потерпевшего',witness:'Адвокат свидетеля',person:'Физическое лицо',company:'Юридическое лицо',ip:'ИП',koapDef:'Защитник лица, в отношении которого ведётся производство',koapVictim:'Представитель потерпевшего'};
 var AG_SERVICES={consult:['Устная консультация',2500,5000,'2.1'],claim:['Претензия / деловое письмо',6000,6000,'2.4'],suit:['Исковое / административное исковое заявление',10000,15000,'2.7 / 5.4'],visit:['Посещение СИЗО / места отбытия наказания',15000,15000,'4.6'],enforce:['Предъявление исполнительного листа',3000,3000,'10.1'],enforceDay:['Участие в исполнительных действиях',10000,10000,'10.2']};
 function agRoot(){return $('#page.open > .ag6234');}
+/* 6.351: do not depend on relational selectors for the safe-area surface. */
+(function ag351ObservePage(){var p=document.getElementById('page');if(!p||typeof MutationObserver==='undefined')return;new MutationObserver(function(){var active=p.classList.contains('open')&&!!p.querySelector(':scope > .ag6234.ag349-civil');p.classList.toggle('ag351-civil-page',active);document.documentElement.classList.toggle('ag351-civil-active',active);}).observe(p,{attributes:true,attributeFilter:['class'],childList:true});})();
 function agFresh(mode){return {mode:mode||'',step:1,type:'',stage:'',role:'',article:'',cat:'',count:'',vol:'',people:'',crimes:'',away:'',urgent:'',expenses:'',fee:'',court:'',complex:'',scope:'',service:'',text:'',hypothesis:'',answers:{},confirmed:false,verified:false};}
 function agStages(s){return ag6304ManualOther(s)?Object.keys(AG6304_OTHER_SUBJECTS):ag6301ManualKoap(s)?Object.keys(AG6301_KOAP_SUBJECTS):ag6300ManualAdmin(s)?Object.keys(AG6300_ADMIN_SUBJECTS):ag6299ManualArbitr(s)?Object.keys(AG6299_ARBITR_SUBJECTS):s.mode==='manual'&&s.type==='civil'?Object.keys(AG6298_CIVIL_SUBJECTS):!s.type?[]:s.type==='criminal'?(s.mode==='manual'?['check','inv','court','appeal','cass','execution','service']:['check','inv','court','appeal','cass','super','execution']):s.type==='other'?['service']:s.type==='koap'?['organ','court','appeal','cass','super']:['pre','court','appeal','cass','super'];}
 function agRoles(s){return !s.type||!s.stage?[]:ag6301ManualKoap(s)?['koapDef','koapVictim']:s.type==='criminal'?s.stage==='inv'?['def','victim','witness']:s.stage==='court'?['def','victim']:s.stage==='check'||s.stage==='execution'?['def']:['def','victim']:['person','ip','company'];}
@@ -16316,9 +16335,10 @@ function ag349Icon(k){var p={
  court:'<path d="M1 7 12 1 23 7v2H1ZM3 10h3v10H3Zm7.5 0h3v10h-3Zm7.5 0h3v10h-3ZM1 21h22v2H1Z" fill="currentColor" stroke="none"/>',
  order:'<path d="m2 5 2 2 4-4M2 12l2 2 4-4M2 19l2 2 4-4M11 5h11M11 12h11M11 19h11"/>',
  complexity:'<path stroke-width="1.5" d="M6.6 3.5A3 3 0 1 0 7 6M6.6 10.5A3 3 0 1 0 7 13M6.6 17.5A3 3 0 1 0 7 20M2.6 5l1.5 1.5L7.8 2.8M2.6 12l1.5 1.5L7.8 9.8M2.6 19l1.5 1.5 3.7-3.7"/><path d="M11 5h11M11 12h11M11 19h11"/>',
- folders:'<path d="M2 8V4h7l2 2h10v3M2 9h20l-3 12H2Z"/>',
+ folders:'<path d="M2 19V4h7l2 3h10v3M2 10h21l-3 12H2Z"/>',
+ doc:'<path d="M13 21H4V3h9l4 4v3M13 3v5h5M7 8h3M7 12h5M7 16h3M12 17l8-8 3 3-8 8-4 1Z"/>',
  pin:'<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 24S4 14 4 9a8 8 0 1 1 16 0c0 5-8 15-8 15ZM12 5a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z"/>',
- video:'<rect x="3" y="3" width="18" height="14" rx="1"/><path d="M1 20h22M8 20h8"/>'};return p[k]?'<svg class="ag305-icon ag350-icon ag350-'+k+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p[k]+'</svg>':ag305Icon(k);}
+ video:'<rect x="3" y="3" width="18" height="14" rx="1"/><path d="M3 19h18l2 3H1Z"/>'};return p[k]?'<svg class="ag305-icon ag350-icon ag350-'+k+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p[k]+'</svg>':ag305Icon(k);}
 function ag349Picker(c,k,label,icon){var opts=ag349Fields(c)[k];if(!opts)return '';return '<section class="ag305-card ag350-picker-card"><h4>'+ag349Icon(icon)+'<span>'+esc(label)+'</span></h4>'+ag305Options(c[k],opts,k,label,c)+'</section>';}
 function ag349Switch(c,k,label,on){return '<div class="ag317-condition"><span>'+ag311NumberText(label)+'</span><button type="button" class="ag309-switch" role="switch" aria-label="'+esc(label)+'" aria-checked="'+!!on+'" data-act="ag-pick" data-v="c349flag|'+k+'"><span aria-hidden="true"></span></button></div>';}
 function ag349ComplexCard(c){var info=!!c.info,hearing=ag349Hearing(c),flag=ag349Complex(c),volume=(hearing||ag350CompanyDoc(c))&&c.entry==='existing',text=flag?'Повышение за сложность: +50%.':volume&&c.volume==='unknown'?'Объём пока неизвестен. Надбавка за объём не учтена.':'Основания для повышения не выбраны.';if(c.client==='company'&&c.scope==='hearing')text='Сложность учитывается в согласованной ставке.';return '<section class="ag305-card ag317-complex"><div class="ag317-complex-head"><h4>'+ag349Icon('complexity')+'<span>Сложность гражданского дела</span></h4><button type="button" class="ag312-info" aria-label="Условия повышения за сложность" aria-expanded="'+info+'" aria-controls="ag349-info" data-act="ag-pick" data-v="c349info|"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7v.5"/></svg></button></div>'+(volume?'<label class="ag305-small-label">Объём материалов дела</label>'+ag305Options(c.volume,AG349_VOLUME,'volume','Объём материалов дела',c):'')+ag349Flags(c).map(function(x){return ag349Switch(c,x[0],x[1],c.flags[x[0]]);}).join('')+'<p class="ag317-complex-note"><span class="ag317-note-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7v.5"/></svg></span><span>'+ag311NumberText(text)+'</span></p><p id="ag349-info" class="ag305-muted"'+(info?'':' hidden')+'>'+ag311NumberText('П. '+(c.client==='company'?'5.12':'3.17')+' АПИО. Учитываются только установленные обстоятельства. Минимальное повышение 50%; при нескольких основаниях предварительно применяется однократное повышение, окончательно — по соглашению. При упрощённом производстве сочетание повышений с пониженной ставкой является предварительным расчётом. Экспертизу включайте только если она проводится по делу.')+'</p></section>';}
@@ -16341,7 +16361,7 @@ function agRender(root,keep){root.classList.remove('ag342-client');var s=root._a
  else{h=agCard('Параметры расчёта','<p class="ag-muted">'+esc((AG_TYPES[s.type]||'')+' · '+ag6275SubjectLabel(s)+' · '+(AG_ROLES[s.role]||''))+'</p>'+(ag6298ManualSubjects(s)?agSelect(s,'role','Роль / вид доверителя',agOptions(AG_ROLES,agRoles(s))):'')+(ag6275ManualCr(s)&&s.stage==='service'?agSelect(s,'service','Вид отдельного поручения',agOptions(AG6275_SEPARATE))+'<p class="ag-warning">Автоматический тариф для отдельных поручений пока не реализован.</p>':'')+(ag6298ManualCivil(s)&&s.stage==='service'?agSelect(s,'service','Вид отдельного поручения',agOptions(AG6298_CIVIL_SEPARATE))+'<p class="ag-warning">Автоматический тариф для отдельных поручений пока не реализован.</p>':'')+(ag6299ManualArbitr(s)&&s.stage==='service'?agSelect(s,'service','Вид отдельного поручения',agOptions(AG6299_ARBITR_SEPARATE))+'<p class="ag-warning">Автоматический тариф для отдельных поручений пока не реализован.</p>':'')+(ag6300ManualAdmin(s)&&s.stage==='service'?agSelect(s,'service','Вид отдельного поручения',agOptions(AG6300_ADMIN_SEPARATE))+'<p class="ag-warning">Автоматический тариф для отдельных поручений пока не реализован.</p>':'')+(ag6301ManualKoap(s)?agSelect(s,'koapClient','Вид доверителя',[['person','Физическое лицо'],['ip','ИП'],['company','Юридическое лицо']])+agSelect(s,'koapForum','Орган / суд',s.stage==='koapStart'?[['organ','Орган / должностное лицо'],['prosecutor','Прокуратура'],['other','Иной уполномоченный орган']]:s.stage==='koapReview'?[['cass','Кассационный суд общей юрисдикции'],['supreme','Верховный Суд РФ'],['arbitr','Арбитражный суд (по АПК РФ)']]:[['organ','Орган / должностное лицо'],['world','Мировой судья'],['district','Районный суд'],['region','Суд субъекта РФ'],['arbitr','Арбитражный суд (по АПК РФ)'],['other','Иной компетентный орган / суд']])+(s.stage==='service'?agSelect(s,'service','Вид отдельного поручения',agOptions(AG6301_KOAP_SEPARATE)):'')+'<p class="ag-warning">Автоматические тарифы по новым сценариям будут доступны после проверки рекомендаций АП. Пока сумма не подставляется.</p>':'')+agParameters(s),'gavel')+'<div class="ag-live-result" aria-live="polite">'+agResult(s)+'</div>';footer=agBtn('back','','← Назад')+agBtn('copy','','Скопировать расчёт','ag-primary',!agCompute(s).complete);}
  var steps=s.mode?'<div class="ag-progress" aria-label="Шаг '+s.step+' из 3">'+[1,2,3].map(function(i){return (i>1?'<i class="'+(i<=s.step?'done':'')+'"></i>':'')+'<span class="'+(i<s.step?'done':i===s.step?'current':'')+'" '+(i===s.step?'aria-current="step"':'')+(s.mode==='manual'?' data-ag306-digit="'+i+'" aria-label="'+i+'"':'')+'>'+(s.mode==='manual'?ag306StepDigit(i):(i<s.step?'✓':i))+'</span>';}).join('')+'</div><p class="ag-step">Шаг <span class="ag-step-number">'+s.step+'</span> из <span class="ag-step-number">3</span></p>':'';
  root.classList.toggle('ag-home',!s.mode);root.classList.toggle('ag-wizard-scroll',!!s.mode);
- var typeStep=s.mode==='manual'&&s.step===1,subjectStep=ag6298ManualSubjects(s)&&s.step===2,civilStep=ag349Check(s),checkStep=ag305Check(s)||civilStep;root.classList.toggle('ag349-civil',civilStep);root.classList.toggle('ag305-check',checkStep);root.classList.toggle('ag317-inv',checkStep&&['inv','court','appeal','cass','execution','service'].includes(s.stage));root.classList.toggle('ag-type-step',typeStep||subjectStep||checkStep);root.classList.toggle('ag-subject-step',subjectStep||checkStep);root.classList.toggle('ag-civil-subject',subjectStep&&ag6298ManualCivil(s));root.classList.toggle('ag-arbitr-subject',subjectStep&&ag6299ManualArbitr(s));root.classList.toggle('ag-admin-subject',subjectStep&&ag6300ManualAdmin(s));root.classList.toggle('ag-koap-subject',subjectStep&&ag6301ManualKoap(s));root.classList.toggle('ag-other-subject',subjectStep&&ag6304ManualOther(s));
+ var typeStep=s.mode==='manual'&&s.step===1,subjectStep=ag6298ManualSubjects(s)&&s.step===2,civilStep=ag349Check(s),checkStep=ag305Check(s)||civilStep;root.classList.toggle('ag349-civil',civilStep);page.classList.toggle('ag351-civil-page',civilStep);if(civilStep)root.dataset.build=APP_BUILD;else delete root.dataset.build;document.documentElement.classList.toggle('ag351-civil-active',civilStep);root.classList.toggle('ag305-check',checkStep);root.classList.toggle('ag317-inv',checkStep&&['inv','court','appeal','cass','execution','service'].includes(s.stage));root.classList.toggle('ag-type-step',typeStep||subjectStep||checkStep);root.classList.toggle('ag-subject-step',subjectStep||checkStep);root.classList.toggle('ag-civil-subject',subjectStep&&ag6298ManualCivil(s));root.classList.toggle('ag-arbitr-subject',subjectStep&&ag6299ManualArbitr(s));root.classList.toggle('ag-admin-subject',subjectStep&&ag6300ManualAdmin(s));root.classList.toggle('ag-koap-subject',subjectStep&&ag6301ManualKoap(s));root.classList.toggle('ag-other-subject',subjectStep&&ag6304ManualOther(s));
  if(typeStep||subjectStep||checkStep){
   var sharedScroll=root.querySelector('.ag-type-scroll'),sharedHead=sharedScroll&&sharedScroll.querySelector('.ag-type-head');
   if(!sharedHead){
