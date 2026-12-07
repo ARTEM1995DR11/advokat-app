@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.345', APP_BUILD='6946';
+var APP_VERSION='6.346', APP_BUILD='6947';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -16214,8 +16214,8 @@ function ag342Sync(c){var signature=ag342Signature(c);if(c.clientSignature!==sig
 function ag342Positive(v){var n=ag305Number(v);return n!==null&&n>0?n:null;}
 function ag342Offer(c){ag342Sync(c);var r=ag305Calc(c),o={ready:false,manual:true,amount:null,rate:null,period:'',next:'',rows:[],scope:[],conditions:[],r:r};if(!r.ready)return o;
  var execution=ag337Execution(c),service=ag339Service(c),review=ag331Appeal(c),court=ag328Court(c),inv=ag317Inv(c),victim=c.role==='victim';
- // Kineshma and other territories: no invented personal rates. Ivanovo uses the already implemented official calculation only where it is applicable.
- o.manual=r.place.id!=='ivanovo'||r.official===null||(court&&c.jury)||(execution&&c.execVisit&&r.visitPlace.id!=='ivanovo');
+ // Until a personal price list is approved, apply the existing APIO schedule for every territory. Only genuinely unpriced services require individual pricing.
+ o.manual=!(typeof r.official==='number'&&Number.isFinite(r.official)&&r.official>0);
  o.amount=o.manual?ag342Positive(c.clientFee):r.official;
  if(service){o.period='За отдельное поручение';o.rows=ag339Lines(c,r).filter(function(x){return x[0]!=='Срочность'||c.urgent==='yes';});o.scope=[r.item[1]];}
  else if(execution){o.period=c.execScope==='doc'?'За подготовку документа':'За первые 5 дней участия';o.rows=ag337Lines(c,r).filter(function(x){return x[0]!=='Посещение'||c.execVisit;});if(c.execScope==='doc'||c.execScope==='both')o.scope.push('Изучение доступных материалов и подготовка ходатайства / заявления');if(c.execScope!=='doc'){o.scope.push('Участие в судебном рассмотрении вопроса');o.next='Каждый день участия с 6-го';}if(c.execVisit)o.scope.push('Один день посещения осуждённого ('+r.visitPlace.label+')');if(c.execScope==='doc')o.period='За согласованное поручение';}
@@ -16232,7 +16232,7 @@ function ag342Offer(c){ag342Sync(c);var r=ag305Calc(c),o={ready:false,manual:tru
  o.conditions.push('Поручения за пределами согласованного объёма оплачиваются отдельно по соглашению сторон.');
  o.ready=o.amount!==null&&(!o.manual||!o.next||c.clientRate===''||o.rate!==null);return o;
 }
-function ag342Form(c){var h=ag342OldForm(c),o=ag342Offer(c);if(!o.r.ready||!o.manual)return h;return h+'<div class="ag305-list ag309-form ag342-private">'+ag305Card('coins','Стоимость поручения','<p class="ag305-muted">'+(o.r.place.personal?'Личный прайс-лист пока не задан.':'Автоматическая ставка для этих условий не задана.')+' Укажите сумму для этого предложения.</p><label>Гонорар, ₽</label>'+ag305Input(c.clientFee,'clientFee','Гонорар для клиента','Укажите сумму')+(o.next?'<label>'+ag311NumberText(o.next)+', ₽ (если согласовано)</label>'+ag305Input(c.clientRate,'clientRate','Стоимость последующего периода или дня','По согласованию'):'')+'<p class="ag305-muted ag342-validation" role="status">'+ag342Validation(c,o)+'</p>')+'</div>';}
+function ag342Form(c){var h=ag342OldForm(c),o=ag342Offer(c);if(!o.r.ready||!o.manual)return h;return h+'<div class="ag305-list ag309-form ag342-private">'+ag305Card('coins','Стоимость поручения','<p class="ag305-muted">'+'Для выбранного поручения отдельная автоматическая ставка не установлена. Укажите согласованный гонорар.</p><label>Гонорар, ₽</label>'+ag305Input(c.clientFee,'clientFee','Гонорар для клиента','Укажите сумму')+(o.next?'<label>'+ag311NumberText(o.next)+', ₽ (если согласовано)</label>'+ag305Input(c.clientRate,'clientRate','Стоимость последующего периода или дня','По согласованию'):'')+'<p class="ag305-muted ag342-validation" role="status">'+ag342Validation(c,o)+'</p>')+'</div>';}
 function ag342Validation(c,o){return o.ready?'':(c.clientFee!==''&&o.amount===null||o.next&&c.clientRate!==''&&o.rate===null)?'Введите положительную целую сумму до 1 млрд ₽.':'Укажите гонорар для расчёта.';}
 function ag342Money(n){return esc(agMoney(n).replace(/\s/g,'\u00a0'));}
 function ag342Icon(k){var p={list:'<path d="m2 5 2 2 4-4M11 5h11M2 12l2 2 4-4M11 12h11M2 19l2 2 4-4M11 19h11"/>',calendar:'<rect x="2.5" y="4.5" width="19" height="17" rx="2.2"/><path d="M7 2v5M17 2v5M3 10h18"/><g fill="currentColor" stroke="none"><circle cx="7" cy="13.5" r="1.15"/><circle cx="12" cy="13.5" r="1.15"/><circle cx="17" cy="13.5" r="1.15"/><circle cx="7" cy="17.5" r="1.15"/><circle cx="12" cy="17.5" r="1.15"/><circle cx="17" cy="17.5" r="1.15"/></g>',copy:'<path d="M9 5V3a1 1 0 0 1 1-1h7l5 5v12h-4M17 2v5h5M3 8h9l5 5v9H3zM12 8v5h5"/>'};return p[k]?'<svg class="ag305-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p[k]+'</svg>':ag305Icon(k);}
