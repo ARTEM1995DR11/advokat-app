@@ -52627,3 +52627,22 @@ html:has(body #page.open>.ag6234.ag-wizard-scroll.ag342-client) body > #page.ope
 #page .ag6234.ag342-client.ag305-check .ag342-row.ag347-stack{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;}
 #page .ag6234.ag342-client.ag305-check .ag342-row.ag347-stack>span,#page .ag6234.ag342-client.ag305-check .ag342-row.ag347-stack>b{min-width:0;overflow-wrap:break-word;}
 @media(max-width:350px){#page .ag6234.ag342-client.ag305-check .ag305-banner{grid-template-columns:43px 1px minmax(0,1fr);padding-inline:9px;column-gap:6px;}#page .ag6234.ag342-client.ag305-check .ag342-row:not(.ag347-stack){gap:5px;}#page .ag6234.ag342-client.ag305-check .ag342-row.ag347-qual{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;}}
+
+/* 6.350 — civil first instance: approved compact cards and isolated safe-area scroll. */
+html:has(body #page.open>.ag6234.ag-wizard-scroll.ag349-civil) body > :is(#app,#tabbar,#fab,#pill){visibility:hidden!important;pointer-events:none!important;}
+html:has(body #page.open>.ag6234.ag-wizard-scroll.ag349-civil) body > #scrim.open,
+html:has(body.light #page.open>.ag6234.ag-wizard-scroll.ag349-civil) body.light > #scrim.open{
+ position:fixed!important;inset:0!important;width:auto!important;height:auto!important;background-color:var(--ag326-canvas,#0d1b29)!important;background-image:var(--ag326-surface,none)!important;background-size:100% 100%!important;background-position:center top!important;background-repeat:no-repeat!important;opacity:1!important;visibility:visible!important;transform:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transition:none!important;z-index:39!important;
+}
+html body #page.open:has(>.ag6234.ag-wizard-scroll.ag349-civil),
+html:has(body.light #page.open>.ag6234.ag-wizard-scroll.ag349-civil) body.light #page.open:has(>.ag6234.ag-wizard-scroll.ag349-civil){inset:var(--ag326-top) 0 var(--ag326-bottom) 0!important;padding:4px 0 12px!important;scroll-padding:4px 0 12px!important;background:transparent!important;z-index:40!important;}
+#page .ag6234.ag349-civil:not(.ag342-client) .ag309-form{gap:6px;}
+#page .ag6234.ag349-civil:not(.ag342-client) .ag309-form .ag350-picker-card{padding:3px 11px 4px;gap:0;}
+#page .ag6234.ag349-civil:not(.ag342-client) .ag350-picker-card>.ag307-picker{margin-inline:clamp(14px,5.4vw,25px) 2px;}
+#page .ag6234.ag349-civil:not(.ag342-client) .ag350-picker-card .ag307-trigger{min-height:27px;border-radius:12px;padding:2px 8px;}
+#page .ag6234.ag349-civil:not(.ag342-client) .ag350-picker-card .ag307-trigger>span:first-child{min-width:0;white-space:normal;overflow-wrap:normal;}
+#page .ag6234.ag349-civil:not(.ag342-client) .ag309-form .ag305-card h4{font-size:clamp(13px,3.8vw,16px)!important;}
+#page .ag6234.ag349-civil:not(.ag342-client) .ag317-complex-head h4{flex:1;}
+#page .ag6234.ag349-civil:not(.ag342-client) .ag317-complex-head .ag312-info{margin-left:auto;}
+#page .ag6234.ag349-civil .ag350-calc-text{display:block;width:100%;text-align:center;}
+#page .ag6234.ag349-civil .ag311-num,#page .ag6234.ag349-civil .ag-step-number{font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"lnum" 1,"tnum" 1;}
