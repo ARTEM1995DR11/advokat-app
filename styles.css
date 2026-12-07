@@ -52578,3 +52578,26 @@ html:has(#page.open>.ag6234.ag-wizard-scroll.ag342-client){background-position:c
 body.light #page .ag6234.ag342-client.ag305-check{--ag343-line:#e8ddca;}
 body.light #page .ag6234.ag342-client.ag305-check .ag342-details{background:linear-gradient(180deg,#fef4e2,#fdf1dc) padding-box,linear-gradient(180deg,#d5b268,#dca748 60%,#925208) border-box;}
 @media(max-width:350px){#page .ag6234.ag342-client.ag305-check .ag342-price{padding:10px 7px;gap:9px;}#page .ag6234.ag342-client.ag305-check .ag342-next.ag344-agreed{grid-template-columns:20px minmax(0,1fr);}}
+
+/* 6.345 — isolate the client result from the live application shell.
+   One opaque, stationary viewport surface underneath the safe-area scrollport.
+   The scrim is a sibling of #page, not a mask over the content. The root
+   screen stays mounted, but neither its paint nor its controls are exposed. */
+html:has(body #page.open>.ag6234.ag-wizard-scroll.ag342-client) body > :is(#app,#tabbar,#fab,#pill){
+ visibility:hidden!important;pointer-events:none!important;
+}
+html:has(body #page.open>.ag6234.ag-wizard-scroll.ag342-client) body > #scrim.open,
+html:has(body.light #page.open>.ag6234.ag-wizard-scroll.ag342-client) body.light > #scrim.open{
+ position:fixed!important;inset:0!important;width:auto!important;height:auto!important;
+ background-color:var(--ag326-canvas,#0d1b29)!important;
+ background-image:var(--ag326-surface,none)!important;
+ background-size:100% 100%!important;background-position:center top!important;
+ background-repeat:no-repeat!important;background-attachment:scroll!important;
+ background-origin:border-box!important;background-clip:border-box!important;
+ opacity:1!important;visibility:visible!important;transform:none!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ transition:none!important;z-index:39!important;
+}
+html:has(body #page.open>.ag6234.ag-wizard-scroll.ag342-client) body > #page.open{
+ z-index:40!important;
+}
