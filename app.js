@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.353', APP_BUILD='6954';
+var APP_VERSION='6.354', APP_BUILD='6955';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -5451,7 +5451,7 @@ async function vaultRefreshOffline(){
       var timer=setTimeout(function(){finish(null);},4000);
       function finish(v){if(done)return;done=true;clearTimeout(timer);channel.port1.close();resolve(v);}
       channel.port1.onmessage=function(e){finish(e.data||null);};
-      try{worker.postMessage({type:'GET_OFFLINE_STATUS'},[channel.port2]);}catch(e){finish(null);}
+      try{worker.postMessage({type:'GET_OFFLINE_STATUS',build:APP_BUILD},[channel.port2]);}catch(e){finish(null);}
     }):null;
   }catch(e){VAULT_OFFLINE_STATUS=null;}
   finally{VAULT_OFFLINE_BUSY=false;var el=$('#sc-more .more50-foot>p');if(el&&unlocked)el.textContent=offlineStatusText();}
@@ -5534,7 +5534,7 @@ function renderMore(){
       '<span class="more50-arrow" aria-hidden="true">'+ico('chev','s')+'</span></button>'+
     (backupDue()?'<p class="more50-backup-warning">Рекомендуется обновить резервную копию</p>':'')+
     '<footer class="more50-foot">'+
-      '<div class="more50-version"><i></i><span>'+ico('info','s')+'</span><b>Версия '+esc(APP_VERSION)+'</b><i></i></div>'+
+      '<div class="more50-version"><i></i><span>'+ico('info','s')+'</span><b>Версия '+esc(APP_VERSION)+' · Build '+esc(APP_BUILD)+'</b><i></i></div>'+
       '<p>'+esc(offlineStatusText())+'</p>'+
 
     '</footer>'+
@@ -14971,53 +14971,69 @@ window.addEventListener('pageshow',function(event){
   if(!event.persisted||document.hidden||!hiddenAt)return;
   audit6774Resume();
 },{passive:true});
-/* 6.147 — the browser's normal navigation loads the published application.
-   No release checks, update dialogs, version probes or automatic reloads.
-   The worker is retained exclusively for offline availability. */
+/* 6.354 — a release is verified before a safe restart. Never interrupt an editor,
+   a PIN/Face ID request or an unfinished/failed encrypted write. */
 if('serviceWorker' in navigator){
+  var ag354Checking=false,ag354LastCheck=0,ag354Notified='',ag354Restarting=false;
+  function ag354SafeRestart(){
+    if(document.hidden||VAULT_BUSY||VAULT_PIN_BUSY||VAULT_UNSAVED_LOCK||VAULT_LOCK_AFTER||SETTINGS60_LOCK_PENDING||vaultOtherBusy()||BIO_REQUEST||AUDIT6774_RESUME_PENDING)return false;
+    if(!unlocked)return !!(META&&pinEnabled()&&!SESSION_KEY&&!pinBuf&&$('#lock').classList.contains('on')&&$('#lock-pad').style.display!=='none');
+    return !!(SESSION_KEY&&!PERSIST_ERROR_NOTIFIED&&!backSwipeSurface()&&!AUDIT6776_IMPORT&&!COURTS74_RETURN&&!(document.activeElement&&document.activeElement.matches('input,textarea,select,[contenteditable="true"]'))&&!document.body.classList.contains('vault6107-covered'));
+  }
+  function ag354Ask(worker,message,timeout){return new Promise(function(resolve){
+    if(!worker){resolve(null);return;}var channel=new MessageChannel(),done=false;
+    var timer=setTimeout(function(){finish(null);},timeout);
+    function finish(v){if(done)return;done=true;clearTimeout(timer);channel.port1.close();resolve(v);}
+    channel.port1.onmessage=function(e){finish(e.data||null);};
+    try{worker.postMessage(message,[channel.port2]);}catch(_e){finish(null);}
+  });}
+  async function ag354CheckPublished(force){
+    if(document.hidden||!navigator.onLine||ag354Checking||ag354Restarting||(!force&&Date.now()-ag354LastCheck<15000))return;
+    ag354Checking=true;ag354LastCheck=Date.now();
+    var hadEditorAtStart=!!backSwipeSurface();
+    try{
+      var reg=await navigator.serviceWorker.getRegistration();if(reg)reg.update().catch(function(){});
+      var worker=navigator.serviceWorker.controller;
+      var release=await ag354Ask(worker,{type:'PREPARE_RELEASE',build:APP_BUILD},25000);
+      if(!release||!release.ready||!/^\d+$/.test(release.build)||Number(release.build)<=Number(APP_BUILD))return;
+      // A failed attempt is not retried in a reload loop; a later foreground launch can retry.
+      var url=new URL(location.href);if(url.searchParams.get('_build')===release.build)return;
+      if(hadEditorAtStart||!ag354SafeRestart()){
+        if(unlocked&&ag354Notified!==release.build){ag354Notified=release.build;toast('Новая версия готова. Обновление при безопасном открытии приложения.');}return;
+      }
+      var state=S,key=SESSION_KEY,activity=SETTINGS60_LAST_ACTIVITY,wasUnlocked=unlocked;
+      if(wasUnlocked){if(!await flushSave())return;}
+      if(!ag354SafeRestart()||state!==S||key!==SESSION_KEY||activity!==SETTINGS60_LAST_ACTIVITY||wasUnlocked!==unlocked||(wasUnlocked&&saveTimer))return;
+      ag354Restarting=true;
+      // Same origin, scope and storage; this is ordinary navigation, not a reset.
+      var target=new URL('./',location.href);target.searchParams.set('_build',release.build);target.searchParams.set('_launch',String(Date.now()));
+      location.replace(target.href);
+    }catch(_e){ag354Restarting=false;}finally{ag354Checking=false;}
+  }
   window.addEventListener('load',function(){
     async function prepareOffline(){
       try{
         var reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
-        function warm(){
-          var worker=navigator.serviceWorker.controller||reg.active;
-          if(worker)worker.postMessage({type:'WARM_OFFLINE_ASSETS',build:APP_BUILD});
-          vaultRefreshOffline();
-        }
-        warm();
-        navigator.serviceWorker.ready.then(warm).catch(function(){});
-        setTimeout(vaultRefreshOffline,12000);
+        function warm(){var worker=navigator.serviceWorker.controller||reg.active;if(worker)worker.postMessage({type:'WARM_OFFLINE_ASSETS',build:APP_BUILD});vaultRefreshOffline();}
+        warm();navigator.serviceWorker.ready.then(warm).catch(function(){});setTimeout(vaultRefreshOffline,12000);
+        ag354CheckPublished(true);
       }catch(_e){vaultRefreshOffline();}
     }
     navigator.serviceWorker.addEventListener('controllerchange',function(){
-      var worker=navigator.serviceWorker.controller;
-      if(worker)worker.postMessage({type:'WARM_OFFLINE_ASSETS',build:APP_BUILD});
-      vaultRefreshOffline();
+      var worker=navigator.serviceWorker.controller;if(worker)worker.postMessage({type:'WARM_OFFLINE_ASSETS',build:APP_BUILD});
+      vaultRefreshOffline();ag354CheckPublished(true);
     });
     prepareOffline();
   });
-  document.addEventListener('visibilitychange',function(){if(!document.hidden)vaultRefreshOffline();});
-  // 6.351: version check is advisory on a resumed document; never reload an open form.
-  var ag351Checking=false,ag351LastCheck=0,ag351Notified='';
-  async function ag351CheckPublished(){
-    if(document.hidden||!navigator.onLine||ag351Checking||Date.now()-ag351LastCheck<15000)return;
-    ag351Checking=true;ag351LastCheck=Date.now();
-    var abort=new AbortController(),timer=setTimeout(function(){abort.abort();},5000);
-    try{
-      var reg=await navigator.serviceWorker.getRegistration();if(reg)reg.update().catch(function(){});
-      var response=await fetch('./VERSION.txt?_launch='+Date.now(),{cache:'no-store',signal:abort.signal});
-      if(!response.ok)return;var m=(await response.text()).match(/Build:\s*(\d+)/i);if(!m||Number(m[1])<=Number(APP_BUILD))return;
-      if(ag351Notified!==m[1]&&unlocked){ag351Notified=m[1];toast('Доступна новая версия. Закройте приложение и откройте снова.');}
-    }catch(_e){}finally{clearTimeout(timer);ag351Checking=false;}
-  }
-  window.addEventListener('load',ag351CheckPublished);
-  window.addEventListener('pageshow',ag351CheckPublished);
-  document.addEventListener('visibilitychange',function(){if(!document.hidden)ag351CheckPublished();});
-  window.addEventListener('online',ag351CheckPublished);
+  // Capture before the existing resume handler closes transient screens. If an
+  // editor was open at resume, do not initiate an update from that event.
+  document.addEventListener('visibilitychange',function(){
+    if(!document.hidden){var hadEditor=!!backSwipeSurface();vaultRefreshOffline();if(!hadEditor)ag354CheckPublished(true);}
+  },true);
+  window.addEventListener('pageshow',function(e){if(e.persisted&&!backSwipeSurface())ag354CheckPublished(true);});
   window.addEventListener('online',function(){
-    var worker=navigator.serviceWorker.controller;
-    if(worker)worker.postMessage({type:'WARM_OFFLINE_ASSETS',build:APP_BUILD});
-    vaultRefreshOffline();
+    var worker=navigator.serviceWorker.controller;if(worker)worker.postMessage({type:'WARM_OFFLINE_ASSETS',build:APP_BUILD});
+    vaultRefreshOffline();ag354CheckPublished(true);
   });
 }
 if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(function(){});}
