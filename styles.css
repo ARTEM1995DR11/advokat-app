@@ -52721,3 +52721,8 @@ html:has(body.light #page.open>.ag6234.ag-wizard-scroll.ag342-client.ag305-check
 html body #page.open:has(>.ag6234.ag-wizard-scroll.ag342-client.ag372-super),
 html:has(body.light #page.open>.ag6234.ag-wizard-scroll.ag342-client.ag372-super) body.light #page.open:has(>.ag6234.ag-wizard-scroll.ag342-client.ag372-super){inset:0!important;padding:calc(var(--ag326-top) + 4px) 0 calc(var(--ag326-bottom) + 12px)!important;scroll-padding:calc(var(--ag326-top) + 4px) 0 calc(var(--ag326-bottom) + 12px)!important;background:transparent!important;}
 #page .ag372-super .ag342-amount.ag342-long{overflow-wrap:anywhere;}
+
+/* 6.374 — civil enforcement result: same full viewport scroll as Judicial Services. */
+html body #page.open:has(>.ag6234.ag-wizard-scroll.ag342-client.ag374-execution),
+html:has(body.light #page.open>.ag6234.ag-wizard-scroll.ag342-client.ag374-execution) body.light #page.open:has(>.ag6234.ag-wizard-scroll.ag342-client.ag374-execution){inset:0!important;padding:calc(var(--ag326-top) + 4px) 0 calc(var(--ag326-bottom) + 12px)!important;scroll-padding:calc(var(--ag326-top) + 4px) 0 calc(var(--ag326-bottom) + 12px)!important;background:transparent!important;}
+#page .ag374-execution .ag342-amount.ag342-long{overflow-wrap:anywhere;}
