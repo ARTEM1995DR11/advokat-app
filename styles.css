@@ -52731,3 +52731,10 @@ html:has(body.light #page.open>.ag6234.ag-wizard-scroll.ag342-client.ag374-execu
 html body #page.open:has(>.ag6234.ag-wizard-scroll.ag342-client.ag375-service),
 html:has(body.light #page.open>.ag6234.ag-wizard-scroll.ag342-client.ag375-service) body.light #page.open:has(>.ag6234.ag-wizard-scroll.ag342-client.ag375-service){inset:0!important;padding:calc(var(--ag326-top) + 4px) 0 calc(var(--ag326-bottom) + 12px)!important;scroll-padding:calc(var(--ag326-top) + 4px) 0 calc(var(--ag326-bottom) + 12px)!important;background:transparent!important;}
 #page .ag375-service .ag342-amount.ag342-long{overflow-wrap:anywhere;}
+
+/* 6.377 — all civil result screens: use the same stationary scrim as Judicial Services.
+   Keep the approved form geometry and full viewport scrollport. */
+html.ag351-civil-active body #page.open.ag351-civil-page:has(>.ag6234.ag349-civil.ag342-client),
+html.ag351-civil-active:has(body.light #page.open>.ag6234.ag-wizard-scroll.ag349-civil.ag342-client) body.light #page.open.ag351-civil-page:has(>.ag6234.ag-wizard-scroll.ag349-civil.ag342-client){
+ background:transparent!important;
+}
