@@ -52705,3 +52705,14 @@ html body #page.ag351-civil-page .ag6234.ag349-civil :is(.ag342-amount,.ag342-mo
 
 /* 6.356: numeric controls within civil calculation only. */
 #page.ag351-civil-page .ag6234.ag349-civil input[data-c356-field]{font-family:var(--adv-counter-font,system-ui),sans-serif!important;font-variant-numeric:lining-nums tabular-nums!important;font-feature-settings:"lnum" 1,"tnum" 1,"onum" 0!important;}
+
+/* 6.371 — criminal result only: full viewport scroll, like Judicial Services.
+   Keep the existing stationary opaque scrim and safe-area padding inside
+   the scroll surface. No clipped safe-area viewport or nested scrollport. */
+html body #page.open:has(>.ag6234.ag-wizard-scroll.ag342-client.ag305-check:not(.ag349-civil)),
+html:has(body.light #page.open>.ag6234.ag-wizard-scroll.ag342-client.ag305-check:not(.ag349-civil)) body.light #page.open:has(>.ag6234.ag-wizard-scroll.ag342-client.ag305-check:not(.ag349-civil)){
+ inset:0!important;
+ padding:calc(var(--ag326-top) + 4px) 0 calc(var(--ag326-bottom) + 12px)!important;
+ scroll-padding:calc(var(--ag326-top) + 4px) 0 calc(var(--ag326-bottom) + 12px)!important;
+ background:transparent!important;
+}
