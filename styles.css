@@ -52285,7 +52285,7 @@ body:not(.light) #page .ag6234.ag305-check .ag305-category{background:var(--ag31
 #page .ag6234.ag305-check .ag305-tick{background:linear-gradient(#edbb49,var(--ag-ref-gold));border-color:var(--ag-ref-frame);}
 
 /* 6.317 — investigation: existing 6.316 components and color anchors. */
-#page .ag6234.ag317-inv .ag305-banner small{font-size:clamp(12px,3.65vw,16px);white-space:normal;overflow-wrap:normal;}
+#page .ag6234:is(.ag317-inv,.ag370-check) .ag305-banner small{font-size:clamp(12px,3.65vw,16px);white-space:normal;overflow-wrap:normal;}
 #page .ag6234.ag317-inv .ag317-complex-head{display:flex;align-items:center;gap:5px;}
 #page .ag6234.ag317-inv .ag317-complex-head h4{flex:1;min-width:0;margin:0;}
 #page .ag6234.ag317-inv .ag317-complex-head .ag312-info{flex:none;margin:0;}
@@ -52301,10 +52301,10 @@ body:not(.light) #page .ag6234.ag305-check .ag305-category{background:var(--ag31
 #page .ag6234.ag317-inv #ag317-complex-details[hidden]{display:none!important;}
 
 /* 6.318 — investigation only. Preserve the approved 6.316 palette and shared page scroll. */
-#page .ag6234.ag317-inv .ag305-banner{display:grid;grid-template-columns:clamp(43px,13vw,56px) 1px minmax(0,1fr);column-gap:clamp(7px,2vw,10px);padding-inline:clamp(9px,3vw,14px);min-height:56px;align-items:center;}
-#page .ag6234.ag317-inv .ag305-banner>img{justify-self:center;flex:none;}
-#page .ag6234.ag317-inv .ag305-banner>div{min-width:0;text-align:left;}
-#page .ag6234.ag317-inv .ag305-banner small{display:block;font-size:var(--ag318-stage-fit,clamp(12px,3.45vw,15px));line-height:1.12;letter-spacing:-.012em;white-space:normal;overflow-wrap:normal;}
+#page .ag6234:is(.ag317-inv,.ag370-check) .ag305-banner{display:grid;grid-template-columns:clamp(43px,13vw,56px) 1px minmax(0,1fr);column-gap:clamp(7px,2vw,10px);padding-inline:clamp(9px,3vw,14px);min-height:56px;align-items:center;}
+#page .ag6234:is(.ag317-inv,.ag370-check) .ag305-banner>img{justify-self:center;flex:none;}
+#page .ag6234:is(.ag317-inv,.ag370-check) .ag305-banner>div{min-width:0;text-align:left;}
+#page .ag6234:is(.ag317-inv,.ag370-check) .ag305-banner small{display:block;font-size:var(--ag318-stage-fit,clamp(12px,3.45vw,15px));line-height:1.12;letter-spacing:-.012em;white-space:normal;overflow-wrap:normal;}
 #page .ag6234.ag317-inv .ag317-complex-head{gap:6px;justify-content:flex-start;}
 #page .ag6234.ag317-inv .ag317-complex-head h4{flex:0 1 auto;}
 #page .ag6234.ag317-inv .ag317-complex-head .ag312-info{width:22px;height:22px;min-width:22px;min-height:22px;display:grid;place-items:center;padding:0;}
@@ -52317,8 +52317,8 @@ body:not(.light) #page .ag6234.ag305-check .ag305-category{background:var(--ag31
 #page .ag6234.ag317-inv .ag317-note-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
 
 /* Match the card edges, preserving the approved art and palette. */
-#page .ag6234.ag317-inv .ag305-banner{margin-inline:0;min-height:51px;padding-block:4px;grid-template-columns:clamp(43px,14vw,62px) 1px minmax(0,1fr);column-gap:clamp(8px,3vw,13px);}
-#page .ag6234.ag317-inv .ag305-banner .ag-subject-divider{height:36px;}
+#page .ag6234:is(.ag317-inv,.ag370-check) .ag305-banner{margin-inline:0;min-height:51px;padding-block:4px;grid-template-columns:clamp(43px,14vw,62px) 1px minmax(0,1fr);column-gap:clamp(8px,3vw,13px);}
+#page .ag6234:is(.ag317-inv,.ag370-check) .ag305-banner .ag-subject-divider{height:36px;}
 #page .ag6234.ag317-inv .ag309-form .ag305-card{padding-block:5px;gap:3px;}
 #page .ag6234.ag317-inv .ag309-form .ag305-selected-btn{grid-template-columns:18px minmax(0,1fr) 18px;column-gap:5px;padding:4px 7px;}
 #page .ag6234.ag317-inv .ag305-selected-btn .ag309-selected-text{font-size:clamp(13px,3.65vw,16px);line-height:1.16;letter-spacing:-.015em;overflow-wrap:break-word;}
@@ -52390,8 +52390,8 @@ body.light #page .ag6234.ag-type-step .ag-type-tile:not(.selected),body.light #p
 #page .ag6234.ag-type-step.ag-subject-step .ag-subject-footer button{height:45px;min-height:45px;border-radius:15px;}
 /* Shared criminal form components. */
 #page .ag6234.ag305-check .ag305-banner{margin-inline:0;min-height:51px;padding-block:4px;border-width:1.5px;}
-#page .ag6234.ag317-inv .ag305-banner{grid-template-columns:clamp(51px,17.5vw,74px) 1.2px minmax(0,1fr);padding-inline:clamp(12px,4vw,18px);column-gap:clamp(7px,2.2vw,12px);}
-#page .ag6234.ag317-inv .ag305-banner>img{width:clamp(44px,14vw,58px);height:39px;}
+#page .ag6234:is(.ag317-inv,.ag370-check) .ag305-banner{grid-template-columns:clamp(51px,17.5vw,74px) 1.2px minmax(0,1fr);padding-inline:clamp(12px,4vw,18px);column-gap:clamp(7px,2.2vw,12px);}
+#page .ag6234:is(.ag317-inv,.ag370-check) .ag305-banner>img{width:clamp(44px,14vw,58px);height:39px;}
 #page .ag6234.ag305-check .ag309-form{gap:7px;}
 #page .ag6234.ag305-check .ag309-form .ag305-card{padding:4px 10px;gap:2px;border-radius:14px;}
 #page .ag6234.ag305-check .ag309-form .ag305-card h4{gap:7px;font-size:clamp(14px,3.95vw,17px)!important;}
@@ -52413,7 +52413,7 @@ body.light #page .ag6234.ag-type-step .ag-type-tile:not(.selected),body.light #p
 #page .ag6234.ag305-check .ag309-form .ag309-urgent.ag305-card{padding:5px 10px;gap:3px;}
 #page .ag6234.ag305-check .ag307-choice{min-height:44px;}
 #page .ag6234.ag305-check .ag309-switch::after{content:'';position:absolute;inset:-5px -2px;}
-@media(max-width:350px){#page .ag6234.ag317-inv .ag305-banner{grid-template-columns:43px 1px minmax(0,1fr);padding-inline:9px;column-gap:6px;}}
+@media(max-width:350px){#page .ag6234:is(.ag317-inv,.ag370-check) .ag305-banner{grid-template-columns:43px 1px minmax(0,1fr);padding-inline:9px;column-gap:6px;}}
 
 /* 6.324 — final measured refinements, kept common to the two approved criminal forms. */
 #page .ag6234.ag-type-step .ag-type-head h2{margin:2px auto 5px!important;}
@@ -52432,13 +52432,13 @@ body.light #page .ag6234.ag-type-step .ag-type-tile:not(.selected),body.light #p
 #page .ag6234.ag317-inv .ag317-complex-note{padding:3px 6px;}
 #page .ag6234.ag317-inv .ag317-complex .ag305-small-label{margin-top:0;}
 #page .ag6234.ag305-check .ag309-form .ag309-urgent.ag305-card{padding:4px 10px;gap:3px;}
-#page .ag6234.ag317-inv .ag305-banner{grid-template-columns:clamp(51px,18.7vw,79px) 1.2px minmax(0,1fr);padding-inline:clamp(12px,4.7vw,20px);column-gap:clamp(7px,2.3vw,12px);}
-#page .ag6234.ag317-inv .ag305-banner>div{width:100%;}
-#page .ag6234.ag317-inv .ag305-banner small{max-width:100%;}
+#page .ag6234:is(.ag317-inv,.ag370-check) .ag305-banner{grid-template-columns:clamp(51px,18.7vw,79px) 1.2px minmax(0,1fr);padding-inline:clamp(12px,4.7vw,20px);column-gap:clamp(7px,2.3vw,12px);}
+#page .ag6234:is(.ag317-inv,.ag370-check) .ag305-banner>div{width:100%;}
+#page .ag6234:is(.ag317-inv,.ag370-check) .ag305-banner small{max-width:100%;}
 #page .ag6234.ag305-check .ag305-banner{border-width:1.8px;}
 body.light #page .ag6234.ag-wizard-scroll:not(.ag-type-step){--ag-card:linear-gradient(180deg,#FEF5E6,#FCF6E6 48%,#FEF0D5);--ag-field:var(--ag323-field);--ag-active:linear-gradient(145deg,#fff0c9,#FEE8B6);--ag-line:#D5B268;}
 #page .ag6234.ag-wizard-scroll:not(.ag-type-step) .ag-primary:not(:disabled),#page .ag6234.ag-wizard-scroll:not(.ag-type-step) .ag-result-hero{background:var(--ag323-blue);border:1px solid transparent;}
-@media(max-width:350px){#page .ag6234.ag317-inv .ag305-banner{grid-template-columns:43px 1px minmax(0,1fr);padding-inline:9px;column-gap:6px;}}
+@media(max-width:350px){#page .ag6234:is(.ag317-inv,.ag370-check) .ag305-banner{grid-template-columns:43px 1px minmax(0,1fr);padding-inline:9px;column-gap:6px;}}
 
 /* 6.325 — explanatory text uses the same typography as the legal notes. */
 #page .ag6234.ag305-check .ag305-muted{font:400 clamp(11px,3.1vw,14px)/1.25 var(--ag305-font);color:var(--ag316-muted);letter-spacing:0;margin:3px 4px;}
@@ -52702,3 +52702,6 @@ body.light #page.ag351-civil-page .ag6234.ag349-civil:not(.ag342-client) .ag317-
 body:not(.light) #page.ag351-civil-page .ag6234.ag349-civil:not(.ag342-client) .ag317-complex .ag309-switch[aria-checked="false"]>span{box-shadow:0 1px 2px #00000038;}
 #page.ag351-civil-page .ag6234.ag349-civil .ag355-price-unit{white-space:nowrap;vertical-align:baseline;}
 html body #page.ag351-civil-page .ag6234.ag349-civil :is(.ag342-amount,.ag342-money,input[data-c349-fee]){font-family:var(--adv-counter-font,system-ui),sans-serif!important;font-variant-numeric:lining-nums tabular-nums!important;font-feature-settings:"lnum" 1,"tnum" 1,"onum" 0!important;}
+
+/* 6.356: numeric controls within civil calculation only. */
+#page.ag351-civil-page .ag6234.ag349-civil input[data-c356-field]{font-family:var(--adv-counter-font,system-ui),sans-serif!important;font-variant-numeric:lining-nums tabular-nums!important;font-feature-settings:"lnum" 1,"tnum" 1,"onum" 0!important;}
