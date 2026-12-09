@@ -52779,3 +52779,10 @@ body:not(.light) #page .ag6234.ag379-arbitr{--ag379-cutout:#243747;--ag379-gold:
 #page.ag351-civil-page .ag6234.ag379-arbitr:not(.ag342-client) .ag317-condition .ag309-switch{flex:none;align-self:center;}
 #page .ag6234.ag379-arbitr .ag342-amount.ag342-long{overflow-wrap:anywhere;}
 #page .ag6234.ag379-arbitr .ag343-cost-notes p{margin-block:3px;}
+
+/* 6.382 — arbitration only: fixed venue and conditional surcharge basis. */
+#page.ag351-civil-page .ag6234.ag349-civil.ag379-arbitr:not(.ag342-client) .ag309-form .ag379-picker-card .ag382-fixed{min-height:28px;line-height:1.15;box-sizing:border-box;justify-content:flex-start;cursor:default;}
+#page.ag351-civil-page .ag6234.ag349-civil.ag379-arbitr:not(.ag342-client) .ag309-form .ag379-picker-card .ag382-fixed>span{min-width:0;white-space:normal;overflow-wrap:anywhere;}
+#page.ag351-civil-page .ag6234.ag349-civil.ag379-arbitr:not(.ag342-client) .ag309-form .ag382-basis-help{margin:0 6px;padding:2px 6px;line-height:1.3;text-align:left;overflow-wrap:anywhere;}
+#page.ag351-civil-page .ag6234.ag349-civil.ag379-arbitr:not(.ag342-client) .ag309-form .ag382-basis-input{width:100%;min-width:0;max-width:100%;font-variant-numeric:tabular-nums;}
+#page.ag351-civil-page .ag6234.ag349-civil.ag379-arbitr:not(.ag342-client) .ag309-form .ag379-picker-card .ag307-choice>span:first-child{min-width:0;overflow-wrap:anywhere;}
