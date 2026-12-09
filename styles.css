@@ -52786,3 +52786,12 @@ body:not(.light) #page .ag6234.ag379-arbitr{--ag379-cutout:#243747;--ag379-gold:
 #page.ag351-civil-page .ag6234.ag349-civil.ag379-arbitr:not(.ag342-client) .ag309-form .ag382-basis-help{margin:0 6px;padding:2px 6px;line-height:1.3;text-align:left;overflow-wrap:anywhere;}
 #page.ag351-civil-page .ag6234.ag349-civil.ag379-arbitr:not(.ag342-client) .ag309-form .ag382-basis-input{width:100%;min-width:0;max-width:100%;font-variant-numeric:tabular-nums;}
 #page.ag351-civil-page .ag6234.ag349-civil.ag379-arbitr:not(.ag342-client) .ag309-form .ag379-picker-card .ag307-choice>span:first-child{min-width:0;overflow-wrap:anywhere;}
+
+/* 6.383 — arbitration form only: inline preliminary warnings; stationary scrim, one full-viewport scrollport. */
+#page.ag351-civil-page .ag6234.ag379-arbitr:not(.ag342-client) .ag309-form .ag383-hint{margin:0 6px;padding:0 6px 2px;line-height:1.3;text-align:left;overflow-wrap:anywhere;}
+html.ag351-civil-active body #page.open.ag351-civil-page:has(>.ag6234.ag379-arbitr:not(.ag342-client)),
+html.ag351-civil-active:has(body.light #page.open>.ag6234.ag379-arbitr:not(.ag342-client)) body.light #page.open.ag351-civil-page:has(>.ag6234.ag379-arbitr:not(.ag342-client)){
+ background:transparent!important;
+ padding:calc(var(--ag351-top) + 4px) 0 calc(max(var(--ag351-bottom),var(--ag326-bottom)) + 24px)!important;
+ scroll-padding:calc(var(--ag351-top) + 4px) 0 calc(max(var(--ag351-bottom),var(--ag326-bottom)) + 24px)!important;
+}
