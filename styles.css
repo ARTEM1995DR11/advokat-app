@@ -52769,3 +52769,13 @@ body:not(.light) #page .ag6234.ag379-arbitr{--ag379-cutout:#243747;--ag379-gold:
 #page .ag6234.ag342-client.ag305-check.ag379-arbitr :is(.ag342-amount,.ag342-next,.ag342-details){border-radius:9px;}
 #page .ag6234.ag342-client.ag305-check.ag379-arbitr .ag342-details summary>.ag379-icon{color:var(--ag379-gold);}
 @media(max-width:350px){#page .ag6234.ag305-check.ag379-arbitr .ag379-banner{grid-template-columns:42px 1px minmax(0,1fr);column-gap:6px;padding-inline:12px;}#page .ag6234.ag305-check.ag379-arbitr .ag-subject-title{gap:4px;}#page.ag351-civil-page .ag6234.ag349-civil.ag379-arbitr:not(.ag342-client) .ag309-form .ag379-picker-card{grid-template-columns:34px minmax(0,1fr);column-gap:6px;}}
+
+/* 6.380 — shared arbitration form/result; preserve the Judicial Services scrollport. */
+#page.ag351-civil-page .ag6234.ag379-arbitr:not(.ag342-client) .ag379-picker-card h4{line-height:1.13;align-self:end;}
+#page.ag351-civil-page .ag6234.ag379-arbitr:not(.ag342-client) .ag379-picker-card .ag307-trigger{box-sizing:border-box;min-height:26px;line-height:1.15;}
+#page.ag351-civil-page .ag6234.ag379-arbitr:not(.ag342-client) .ag379-picker-card .ag373-fixed-venue{display:flex;align-items:center;min-height:26px;}
+#page.ag351-civil-page .ag6234.ag379-arbitr:not(.ag342-client) .ag317-condition{align-items:center;min-height:25px;gap:8px;}
+#page.ag351-civil-page .ag6234.ag379-arbitr:not(.ag342-client) .ag317-condition>span{min-width:0;}
+#page.ag351-civil-page .ag6234.ag379-arbitr:not(.ag342-client) .ag317-condition .ag309-switch{flex:none;align-self:center;}
+#page .ag6234.ag379-arbitr .ag342-amount.ag342-long{overflow-wrap:anywhere;}
+#page .ag6234.ag379-arbitr .ag343-cost-notes p{margin-block:3px;}
