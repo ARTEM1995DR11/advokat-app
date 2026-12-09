@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.380', APP_BUILD='6981';
+var APP_VERSION='6.381', APP_BUILD='6982';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -354,7 +354,7 @@ async function unlockWithPin(pin){
   try{
     var payload=await idbGet('state'),meta=await vaultReadMeta(payload);
     if(meta.mode!=='pin'||!payload)return false;
-    await loadForSecret(pin,payload,meta);return true;
+    await loadForSecret(pin,payload,meta);RESUME6982_READY=await resume6982Read(SESSION_KEY);return true;
   }catch(e){SESSION_KEY=null;unlocked=false;return false;}
 }
 async function vaultRotate(mode,secret,currentPin){
@@ -434,11 +434,12 @@ function audit6774Resume(){
   vaultUncover();SETTINGS60_LAST_ACTIVITY=Date.now();
   if(JSON.stringify(S.matterDraft6764||null)!==JSON.stringify(mem&&mem.matterDraft6764||null)){MATTER6230_RETRIES=0;matter6764Queue(450);}
   if(courts74RestoreReturn()||courts74JustRestored()){hiddenAt=0;schedule();settleFixedChrome();return;}
-  if(hiddenAt){
-    hiddenAt=0;S.ui.tab='today';S.ui.calView='month';S.ui.calSel=today();S.ui.calM=S.ui.calSel.slice(0,7);S.ui.q='';S.ui._sq=false;NAV_TABS=[];
-    closeAll();save();
-  }
-  try{render();schedule();settleFixedChrome();}catch(e){console.error('UI resume failed',e&&e.name||'Error');if(unlocked&&!document.hidden)toast('Не удалось обновить экран. Откройте раздел повторно.');}
+  hiddenAt=0;
+  try{
+    // Keep the live DOM, drafts, navigation stack and native scroll offsets.
+    // Refresh root lists only for an actual clock change, never over an open editor.
+    if(!backSwipeSurface()&&meeting6117ClockSignature()!==AUDIT6773_CLOCK_SIG)renderPreservingCalendarPosition();
+    schedule();settleFixedChrome();}catch(e){console.error('UI resume failed',e&&e.name||'Error');if(unlocked&&!document.hidden)toast('Не удалось обновить экран. Откройте раздел повторно.');}
 }
 function vaultCover(message,wait){
   reminder229Cancel();
@@ -468,19 +469,111 @@ function vaultForgetScreens(){
   if(typeof STAGE_WIZARD!=='undefined')STAGE_WIZARD=null;
   if(typeof STAGE_HEARING_NAV!=='undefined')STAGE_HEARING_NAV=null;
 }
+/* 6.381 — a live PWA session resumes in place. A cold boot always opens Today.
+   Re-authentication may rebuild supported routes using an AES-GCM snapshot held
+   ONLY in this document's memory. Never write resume data to IndexedDB/storage. */
+var RESUME6982_CIPHER=null,RESUME6982_READY=null,RESUME6982_WAS_HIDDEN=false;
+function resume6982Controls(root,selector){
+  var values={};if(!root)return values;
+  root.querySelectorAll(selector).forEach(function(e){if(e.id&&e.type!=='password'&&e.type!=='file')values[e.id]=e.type==='checkbox'?e.checked:e.value;});return values;
+}
+function resume6982ApplyControls(root,values){
+  Object.keys(values||{}).forEach(function(id){var e=document.getElementById(id);if(!e||!root.contains(e)||e.type==='password'||e.type==='file')return;if(e.type==='checkbox')e.checked=!!values[id];else e.value=values[id];if(e.tagName==='SELECT')syncPremiumSelectButton(id);});
+}
+function resume6982Capture(){
+  var tab=S.ui.tab,sc=$('#sc-'+tab),pg=$('#page'),sh=$('#sheet'),r={tab:tab,scroll:sc?sc.scrollTop:0,page:null,sheet:null,history:NAV_TABS.map(function(t){return {tab:t.tab,fields:t.fields,scroll:t.scroll};})};
+  if(pg&&pg.classList.contains('open')){
+    var ag=agRoot(),dc=deadlineCalculator185Page(),d=nav6138DossierContext();
+    if(ag&&ag._ag)r.page={kind:'agreement',data:clone(ag._ag),scroll:pg.scrollTop,inner:ag.querySelector('.ag-scroll')?ag.querySelector('.ag-scroll').scrollTop:0};
+    else if(dc)r.page={kind:'deadline',values:resume6982Controls(dc,'input[id],select[id]'),scroll:dc.querySelector('.dc185-scroll').scrollTop};
+    else if(d)r.page={kind:'matter',data:d};
+    if(r.page)r.page.details=Array.from(pg.querySelectorAll('details')).map(function(x){return x.open;});
+  }
+  if(sh&&sh.classList.contains('open')){
+    var c=sh.querySelector('.courts73-page'),t=tpl656State(),s=null;
+    if(c&&courts74ValidRoute(c.dataset.route)){var v=nav6139CourtSnapshot(c);s={kind:'courts',data:{route:v.route,scroll:v.scroll,search:v.search,form:v.form,panels:v.panels,list:v.list}};}
+    else if(t)s={kind:'templates',data:clone(t)};
+    else if(sh.querySelector('#gq')){var q=nav6138CaptureSearch();s={kind:'search',data:{query:q.query,category:q.category,tip:q.tip,scroll:q.scroll}};}
+    else if(sh.classList.contains('task-editor-sheet')&&ED){pullEditor();s={kind:'task',data:clone(ED),titleEdited:NEW_TITLE_USER_EDITED};}
+    else if(sh.classList.contains('matter-editor-sheet')&&MED){pullMatterDraft();s={kind:'matter-editor',data:clone(MED)};}
+    else if(sh.querySelector('.profile51-content'))s={kind:'profile',values:resume6982Controls(sh,'#p-name,#p-phone,#p-email')};
+    else if(sh.querySelector('.settings57-page'))s={kind:'settings'};
+    else if(sh.querySelector('.rem116'))s={kind:'notify'};
+    else if(sh.querySelector('.backup97-page'))s={kind:'backup'};
+    else if(sh.getAttribute('aria-label')==='Автоматическая блокировка')s={kind:'autolock'};
+    else if(sh.querySelector('.settings6131-privacy'))s={kind:'privacy'};
+    // Confirmation dialogs, PIN/password screens, destructive actions and
+    // unsupported ephemeral editors are intentionally not reconstructed.
+    if(s){s.scroll=sh.scrollTop;var body=sh.querySelector('.shbody');s.inner=body?body.scrollTop:0;s.details=Array.from(sh.querySelectorAll('details')).map(function(x){return x.open;});r.sheet=s;}
+  }
+  return r;
+}
+async function resume6982Pack(){
+  RESUME6982_READY=null;
+  if(!APP_STARTED||!SESSION_KEY||!unlocked)return;
+  // When authentication finished in the background without rebuilding the UI,
+  // keep the previous encrypted snapshot rather than replacing it with a blank one.
+  if(RESUME6982_CIPHER)return;
+  try{RESUME6982_CIPHER=await encryptObj(resume6982Capture(),SESSION_KEY);}catch(e){RESUME6982_CIPHER=null;}
+}
+async function resume6982Read(key){
+  var cipher=RESUME6982_CIPHER;
+  if(!APP_STARTED||!cipher||!key)return null;
+  try{return await decryptObj(cipher,key);}catch(e){if(RESUME6982_CIPHER===cipher)RESUME6982_CIPHER=null;return null;}
+}
+function resume6982Restore(){
+  var r=RESUME6982_READY;RESUME6982_READY=null;RESUME6982_CIPHER=null;
+  if(!APP_STARTED||!r||!unlocked||document.hidden)return false;
+  if(!['today','tasks','matters','cal','more'].includes(r.tab))return false;
+  S.ui.tab=r.tab;NAV_TABS=(r.history||[]).filter(function(t){return ['today','tasks','matters','cal','more'].includes(t.tab);}).map(function(t){return Object.assign({},t,{session:SESSION_KEY});});
+  render();var screen=$('#sc-'+r.tab);nav6138RestoreScroll(screen,r.scroll,function(){return unlocked&&S.ui.tab===r.tab;});
+  var p=r.page,s=r.sheet,pg=$('#page'),sh=$('#sheet');
+  if(p&&p.kind==='matter')nav6138RestoreDossier(p.data);
+  else if(p&&p.kind==='agreement'){
+    agOpen();var ag=agRoot();ag._ag=p.data;agRender(ag);
+    nav6138RestoreScroll(pg,p.scroll,function(){return unlocked&&agRoot()===ag;});
+    var inner=ag.querySelector('.ag-scroll');if(inner)nav6138RestoreScroll(inner,p.inner,function(){return unlocked&&agRoot()===ag;});
+  }else if(p&&p.kind==='deadline'){
+    openDeadlineCalculator185();var dc=deadlineCalculator185Page(),v=p.values||{};
+    resume6982ApplyControls(dc,{'dc185-code':v['dc185-code']||''});deadlineCalculator185Change('dc185-code');
+    resume6982ApplyControls(dc,{'dc185-rule':v['dc185-rule']||''});deadlineCalculator185Change('dc185-rule');
+    dc186SetDate('dc185-date',v['dc185-date']||'');resume6982ApplyControls(dc,v);
+    var time=dc.querySelector('[data-time-for="dc185-time"]');if(time&&v['dc185-time']){time.classList.remove('empty');time.querySelector('b').textContent=v['dc185-time'];}
+    deadlineCalculator185Change('');nav6138RestoreScroll(dc.querySelector('.dc185-scroll'),p.scroll,function(){return unlocked&&deadlineCalculator185Page()===dc;});
+  }
+  if(p&&pg.classList.contains('open'))Array.from(pg.querySelectorAll('details')).forEach(function(d,i){if(p.details&&typeof p.details[i]==='boolean')d.open=p.details[i];});
+  if(s){
+    if(s.kind==='courts'&&courts74ValidRoute(s.data.route)){courts73Open(s.data.route);nav6139RestoreCourt(Object.assign({},s.data,{state:S,session:SESSION_KEY}));}
+    else if(s.kind==='templates')tpl656Render(s.data);
+    else if(s.kind==='search')sheetGlobalSearch(s.data);
+    else if(s.kind==='task'&&(!s.data.id||S.tasks.some(function(t){return sameRecordId(t.id,s.data.id);}))){ED=s.data;NEW_TITLE_USER_EDITED=!!s.titleEdited||!!s.data.title;drawEditor(false,true);}
+    else if(s.kind==='matter-editor'){if(!s.data.id)editMatter(null);else if(matter(s.data.id)&&!matter(s.data.id).archived)editMatter(s.data);}
+    else if(s.kind==='profile'){sheetProfile();resume6982ApplyControls(sh,s.values);var name=$('#p-name'),preview=$('#p-name-preview');if(name&&preview)preview.textContent=name.value.trim()||'Адвокат';}
+    else if(s.kind==='settings')sheetMoreService();
+    else if(s.kind==='notify')sheetNotify();
+    else if(s.kind==='backup')sheetBackup();
+    else if(s.kind==='autolock')sheetSettings57Auto();
+    else if(s.kind==='privacy')sheetSettings57Privacy();
+    if(sh.classList.contains('open')){var node=sh.firstElementChild,body=sh.querySelector('.shbody');Array.from(sh.querySelectorAll('details')).forEach(function(d,i){if(s.details&&typeof s.details[i]==='boolean'&&!d.classList.contains('courts632-picker'))d.open=s.details[i];});var valid=function(){return unlocked&&sh.classList.contains('open')&&sh.firstElementChild===node;};nav6138RestoreScroll(sh,s.scroll,valid);if(body)nav6138RestoreScroll(body,s.inner,valid);}
+  }
+  return true;
+}
+
 function settings60LockVault(message,autoBio){
   if(SETTINGS60_LOCK_PENDING||VAULT_UNSAVED_LOCK||!pinEnabled()||!unlocked)return Promise.resolve(false);
   if(VAULT_BUSY||vaultOtherBusy()){if(autoBio)BIO_AUTO_ON_LOCK=true;VAULT_LOCK_AFTER=true;vaultCover('Завершается сохранение данных…',true);return Promise.resolve(false);}
   autoBio=!!(autoBio||BIO_AUTO_ON_LOCK);BIO_AUTO_ON_LOCK=false;
   matter6764Capture(false);matter6764CancelTimer();
+  var resumeJob=resume6982Pack();
   AUDIT6774_RESUME_PENDING=false;AUDIT6774_RESUME_AT=0;VAULT_LOCK_AFTER=false;SETTINGS60_LOCK_PENDING=true;vaultCover('Сохраняем данные перед блокировкой…',true);
   timers.forEach(clearTimeout);timers=[];
-  return flushSave().then(function(ok){
+  return resumeJob.then(function(){return flushSave();}).then(function(ok){
     if(!ok)throw new Error('save');
     courts74ForgetReturn();COURTS623_JUR_RETURN=null;closeAll();vaultForgetScreens();
     S=clone(DEF);mem=null;SESSION_KEY=null;unlocked=false;
     BIO_AUTO_TRIED=false;vaultCover(message||'Введите PIN для продолжения',false);return true;
   }).catch(function(){
+    RESUME6982_CIPHER=null;RESUME6982_READY=null;
     VAULT_UNSAVED_LOCK=true;
     vaultCover('Не удалось сохранить изменения. Введите PIN, чтобы вернуться к несохранённым данным и создать копию.',false);
     return false;
@@ -7434,7 +7527,7 @@ function meeting6114ResultField(t){
   var cancelled=typeof t.meetingCancelled==='boolean'?t.meetingCancelled:t.investigationStatus==='cancelled';
   return '<div class="fld"><label for="e-meeting-state">Отмена встречи</label><select id="e-meeting-state"><option value="active"'+(!cancelled?' selected':'')+'>Не отменена</option><option value="cancelled"'+(cancelled?' selected':'')+'>Отменена</option></select></div>';
 }
-function drawEditor(preserveScroll){
+function drawEditor(preserveScroll,resumeDraft){
   var previousBody=$('#sheet .shbody');
   var previousScroll=(preserveScroll&&previousBody)?previousBody.scrollTop:0;
   var t = ED, isNew = !t.id, hearing=t.kind==='hearing', meeting=t.kind==='meeting', timedEvent=(t.kind==='hearing'||t.kind==='meeting');
@@ -7538,7 +7631,7 @@ function drawEditor(preserveScroll){
     }
   }
   if(t.kind==='deadline'){upgradePremiumSelects(editorSheet);applyDeadlineRuleFromDom();}
-  if(isNew && !hearing && t.kind!=='deadline' && !preserveScroll){
+  if(isNew && !hearing && t.kind!=='deadline' && !preserveScroll && !resumeDraft){
     /* No autofocus: iOS may restore a previous value when the field is focused programmatically. */
     armNewTitleManualGuard();
   }
@@ -13295,10 +13388,12 @@ async function vaultBioUnlock(){
     var key=await vaultBioUnwrap(record,wrappingKey),payload=await idbGet('state'),meta=await vaultReadMeta(payload),actual=vaultBioRecord(meta);
     if(!payload||!payload.revision||!actual||JSON.stringify(actual)!==JSON.stringify(record))throw new Error('Настройки доступа изменились. Введите PIN.');
     var data=await decryptObj(payload,key);vaultValidateState(data);var next=mergeState(clone(data));
+    var resume=await resume6982Read(key);
     // A cancelled prompt, PIN input, hidden screen or changed lock must never
     // publish decrypted data even if the system delivers a late assertion.
     if(BIO_REQUEST!==request||document.hidden||unlocked||VAULT_PIN_BUSY||VAULT_UNSAVED_LOCK||SETTINGS60_LOCK_PENDING||VAULT_BUSY||!$('#lock').classList.contains('on'))return false;
     vaultAdoptCommit(payload);META=meta;SESSION_KEY=key;S=next;audit6773Remember(next);unlocked=true;putMeta();
+    RESUME6982_READY=resume;
     vault6110PinReset();vaultBioCancel();hiddenAt=0;vaultUncover();
     try{afterUnlock();}catch(e){console.error('UI refresh after biometric unlock failed',e);refreshFixedChrome();}
     return true;
@@ -14886,7 +14981,7 @@ function meeting6117ClockSignature(){
 }
 function afterUnlock(){
   if(!unlocked)return;
-  SETTINGS60_LAST_ACTIVITY=Date.now();
+  SETTINGS60_LAST_ACTIVITY=Date.now();hiddenAt=0;
   /* 5.0.249: a stale invisible scrim must never block taps after launch. */
   try{
     var startupScrim=$('#scrim');
@@ -14912,7 +15007,9 @@ function afterUnlock(){
     closeAll();
     save();
   }
-  if(!courts74RestoreReturn())render();schedule();
+  var resumed=false;
+  if(APP_STARTED&&RESUME6982_READY){try{resumed=resume6982Restore();}catch(e){console.error('Resume route unavailable',e&&e.name||'Error');}}
+  if(!resumed&&!courts74RestoreReturn())render();schedule();
   refreshFixedChrome();
   if(typeof requestIdleCallback==='function') requestIdleCallback(warmDossierAssets,{timeout:1800});
   else setTimeout(warmDossierAssets,900);
@@ -14956,9 +15053,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 document.addEventListener('visibilitychange',function(){
   if(document.hidden){
-    reminder229Cancel();
+    RESUME6982_WAS_HIDDEN=true;reminder229Cancel();
     AUDIT6774_RESUME_AT=0;
-    matter6764Capture(false);matter6764CancelTimer();globalSearchForget144();NAV6138_SEARCH=null;
+    matter6764Capture(false);matter6764CancelTimer();globalSearchHideDictation144();
     if(!unlocked&&!BIO_REQUEST&&!VAULT_PIN_BUSY){BIO_AUTO_TRIED=false;pinBuf='';paintDots();}
     if($('#settings67-dialog.vault6110-backup-dialog'))settings67DismissDialog(true);
     COURTS74_RESTORED_AT=0;if(!hiddenAt)hiddenAt=Date.now();courts6117MarkDeparture();
@@ -14976,6 +15073,7 @@ window.addEventListener('pageshow',function(event){
 if('serviceWorker' in navigator){
   var ag354Checking=false,ag354LastCheck=0,ag354Notified='',ag354Restarting=false;
   function ag354SafeRestart(){
+    if(RESUME6982_WAS_HIDDEN)return false;
     if(document.hidden||VAULT_BUSY||VAULT_PIN_BUSY||VAULT_UNSAVED_LOCK||VAULT_LOCK_AFTER||SETTINGS60_LOCK_PENDING||vaultOtherBusy()||BIO_REQUEST||AUDIT6774_RESUME_PENDING)return false;
     if(!unlocked)return !!(META&&pinEnabled()&&!SESSION_KEY&&!pinBuf&&$('#lock').classList.contains('on')&&$('#lock-pad').style.display!=='none');
     return !!(SESSION_KEY&&!PERSIST_ERROR_NOTIFIED&&!backSwipeSurface()&&!AUDIT6776_IMPORT&&!COURTS74_RETURN&&!(document.activeElement&&document.activeElement.matches('input,textarea,select,[contenteditable="true"]'))&&!document.body.classList.contains('vault6107-covered'));
@@ -15037,7 +15135,7 @@ if('serviceWorker' in navigator){
   });
 }
 if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(function(){});}
-window.addEventListener('pagehide',function(){reminder229Cancel();matter6764Capture(false);matter6764CancelTimer();globalSearchForget144();NAV6138_SEARCH=null;COURTS74_RESTORED_AT=0;vaultBioCancel();if(!unlocked&&!VAULT_PIN_BUSY)BIO_AUTO_TRIED=false;vaultBioClearSetup();if($('#settings67-dialog.vault6110-backup-dialog'))settings67DismissDialog(true);if(unlocked){if(!hiddenAt)hiddenAt=Date.now();courts6117MarkDeparture();if(pinEnabled()&&!VAULT_UNSAVED_LOCK)vaultCover('Защита данных',true);audit6774BackgroundSave();}});
+window.addEventListener('pagehide',function(){RESUME6982_WAS_HIDDEN=true;reminder229Cancel();matter6764Capture(false);matter6764CancelTimer();globalSearchHideDictation144();COURTS74_RESTORED_AT=0;vaultBioCancel();if(!unlocked&&!VAULT_PIN_BUSY)BIO_AUTO_TRIED=false;vaultBioClearSetup();if($('#settings67-dialog.vault6110-backup-dialog'))settings67DismissDialog(true);if(unlocked){if(!hiddenAt)hiddenAt=Date.now();courts6117MarkDeparture();if(pinEnabled()&&!VAULT_UNSAVED_LOCK)vaultCover('Защита данных',true);audit6774BackgroundSave();}});
 window.addEventListener('offline',function(){vaultRefreshOffline();if(unlocked)toast('Нет подключения к интернету');});
 window.addEventListener('online',function(){if(unlocked)toast('Подключение восстановлено');});
 
