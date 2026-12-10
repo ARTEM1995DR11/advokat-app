@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.399', APP_BUILD='7000';
+var APP_VERSION='6.401', APP_BUILD='7002';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -16934,8 +16934,70 @@ function ag388Calc(c){
  r.total=r.manual||!r.ready?null:r.fee;r.notes.push('Окончательная стоимость определяется соглашением.');return r;
 }
 function ag388Form(c){var h=ag388Fields(c);if(ag390Urgent(c))h+=ag388Pick(c,'urgent','Срочное поручение','clock',['Нет','Да, в течение 24 часов / нерабочее время']);var r=ag388Calc(c);return ag388Banner(c)+'<h3 class="ag-subject-title">Параметры расчёта</h3><div class="ag388-list">'+h+'</div><p class="ag388-hint ag388-status" role="status"'+(r.ready?' hidden':'')+'>'+esc(r.reason)+'</p>';}
-function ag388Result(c){var r=ag388Calc(c);if(!r.ready){c.result=false;return ag388Form(c);}var line=x=>'<div class="ag388-result-row"><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></div>';return ag388Banner(c)+'<h3 class="ag-subject-title">Результат расчёта</h3><div class="ag388-list"><section class="ag388-total"><span>Стоимость соглашения</span><strong>'+esc(r.manual?'Индивидуально':agMoney(r.fee))+'</strong><p>'+esc(r.period)+'</p>'+(r.next?line([r.next,agMoney(r.rate)]):'')+'</section><section class="ag388-summary"><h4>Параметры поручения</h4>'+c.summary.map(line).join('')+'</section><section class="ag388-summary"><h4>Условия расчёта</h4>'+r.notes.map(x=>'<p class="ag388-hint">'+esc(x)+'</p>').join('')+'<p class="ag388-hint">'+esc('Рекомендации АПИО от 28.11.2025: '+r.refs.join(', '))+ '</p></section></div>';}
-function ag388Footer(c){var r=ag388Calc(c);return agBtn('back','','Назад','ag-secondary')+agBtn('pick','kas388|'+(c.result?'copy':'calculate'),c.result?'Скопировать':'Рассчитать','ag-primary',!r.ready);}
+/* 6.400: client-facing KAS results. Calculation functions intentionally unchanged. */
+function ag400KasHelp(c,r){
+ const s=c.scope,stage=c.stage,role=c.role,doc=(name)=>['Изучение представленных документов и обстоятельств','Подготовка '+name],hearing=['Подготовка к согласованному судебному заседанию','Представление интересов в течение одного дня участия'];
+ if(stage==='court'){
+  if(s==='Ведение дела в первой инстанции')return ['Изучение документов и материалов дела','Выработка правовой позиции',role==='Административный истец'?'Подготовка административного иска и необходимых документов':role==='Административный ответчик'?'Подготовка возражений и необходимых документов':'Подготовка письменных объяснений и необходимых документов',ag392Written(c)?'Представительство в письменном производстве без судебного заседания':'Представительство в суде в пределах согласованного поручения'+(r.included?' (до '+r.included+' дней участия)':'')];
+  if(s==='Участие в судебном заседании')return hearing;
+  return doc(({'Подготовка административного иска':'административного искового заявления','Подготовка возражений':'возражений на административный иск','Подготовка встречного административного иска':'встречного административного искового заявления','Подготовка письменных объяснений':'письменных объяснений'})[s]||'согласованного документа');
+ }
+ if(['appeal','cass','super'].includes(stage)){
+  const name={appeal:'апелляционной',cass:'кассационной',super:'надзорной'}[stage],conditional=stage==='super'||stage==='cass'&&/ВС РФ/.test(c.court||''),participation=conditional?'Участие в судебном заседании при передаче жалобы на рассмотрение':'Участие в судебном заседании при его назначении';
+  if(s==='Участие в судебном заседании')return conditional?[hearing[0],participation+' (1 день)']:hearing;
+  const response=/возражен/i.test(s),full=/участие/i.test(s),nameDoc=s.includes('частной')?'частной жалобы':response?'возражений на '+name+' жалобу':name+' жалобы';
+  return ['Изучение судебных актов и материалов дела','Подготовка '+nameDoc,...(full?[participation+' (1 день)']:[])];
+ }
+ if(stage==='execution'){
+  const options={
+   'Содействие исполнению акта органом власти':['Анализ судебного акта и порядка его исполнения','Подготовка обращений в орган власти и контроль исполнения в согласованном объёме'],
+   'Получение и предъявление исполнительного документа':['Проверка исполнительного документа и необходимых приложений','Предъявление исполнительного документа в ФССП','Получение документа — по отдельной договорённости'],
+   'Комплексное сопровождение исполнения':['Анализ хода исполнения судебного акта','Подготовка обращений и представление интересов в согласованном объёме'],
+   'Участие в исполнительных действиях':['Подготовка к согласованному исполнительному действию','Участие адвоката в исполнительных действиях (1 день)'],
+   'Жалоба вышестоящему судебному приставу':['Анализ постановления, действий или бездействия пристава','Подготовка жалобы вышестоящему должностному лицу']};
+  if(options[s])return options[s];
+  const topic=({'Разъяснение судебного акта / документа':'разъяснению судебного акта или исполнительного документа','Отсрочка или рассрочка исполнения':'отсрочке или рассрочке исполнения','Изменение способа и порядка исполнения':'изменению способа и порядка исполнения','Приостановление, прекращение или возобновление':'приостановлению, прекращению или возобновлению исполнения','Поворот исполнения судебного акта':'повороту исполнения','Индексация присуждённых сумм':'индексации присуждённых сумм'})[s]||'согласованному вопросу исполнения';
+  return ['Изучение обстоятельств исполнения',...(c.work!=='Участие в заседании'?['Подготовка документа по '+topic]:[]),...(c.work!=='Подготовка документа'?['Представительство в заседании по '+topic+' (1 день)']:[])];
+ }
+ if(s==='Пересмотр по новым или вновь открывшимся обстоятельствам')return ['Анализ оснований пересмотра',...(c.work!=='Участие в заседании'?['Подготовка заявления о пересмотре']:[]),...(c.work!=='Подготовка заявления'?[c.work==='Комплексное представительство'?'Представительство при пересмотре в согласованном объёме':'Участие в согласованном заседании']:[])];
+ return ({
+  'Досудебное обжалование':['Анализ оспариваемого решения, действия или бездействия','Подготовка досудебной жалобы в компетентный орган'],
+  'Изучение документов и консультация':['Изучение представленных документов','Консультация о правовой позиции и дальнейших действиях'],
+  'Составление административного иска':doc('административного искового заявления'),
+  'Подготовка возражений':doc('возражений'),
+  'Подготовка ходатайства':doc('ходатайства'),
+  'Ознакомление с материалами дела':['Ознакомление с материалами дела в согласованном объёме','Фиксация необходимых сведений из материалов дела'],
+  'Получение / подача документов':['Проверка комплектности документов','Подача документов; получение согласовывается отдельно'],
+  'Участие в отдельном заседании':hearing,
+  'Возражения на судебный приказ':doc('возражений относительно исполнения судебного приказа'),
+  'Подготовка заявления о вынесении судебного приказа':doc('заявления о вынесении судебного приказа'),
+  'Иное поручение':['Юридическая помощь в пределах индивидуально согласованного поручения']
+ })[s]||['Юридическая помощь в пределах согласованного поручения'];
+}
+function ag400KasView(c,r){
+ const official=!r.manual&&Number.isFinite(r.official)&&r.official!==r.fee;
+ const source='Рекомендации АПИО от 28.11.2025'+(r.refs.length?' · п. '+r.refs.join(', '):'');
+ const notes=r.notes.filter(x=>!x.startsWith('Ориентир АПИО:')&&!x.startsWith('Если подтвердится основание сложности')&&!x.startsWith('Возможный ориентир АПИО с территориальным повышением')&&x!=='Окончательная стоимость определяется соглашением.');
+ const conditions=[];
+ if(official)conditions.push('Практический ориентир при дистанционном участии из Кинешмы — без территориального повышения.');
+ if(r.possibleFee!==undefined)conditions.push('При подтверждении основания сложности: '+agMoney(r.possibleFee)+(r.possibleRate?' · последующий день '+agMoney(r.possibleRate):'')+'. Сейчас повышение не учтено.');
+ if(r.possibleOfficial!==undefined&&r.possibleOfficial!==r.possibleFee)conditions.push('Возможный ориентир АПИО: '+agMoney(r.possibleOfficial)+(r.possibleOfficialRate?' · последующий день '+agMoney(r.possibleOfficialRate):'')+'.');
+ conditions.push(...notes,'Окончательная стоимость определяется соглашением.');
+ return {title:'Ориентировочная стоимость соглашения',amount:r.manual?'Индивидуально':agMoney(r.fee),official,source,conditions,help:ag400KasHelp(c,r)};
+}
+function ag400KasCopy(c,r){const v=ag377CivilView('kas',c,ag401KasPresentation(c,r));return ['Предварительный расчёт юридической помощи','Административное дело (КАС РФ) — '+AG6300_ADMIN_SUBJECTS[c.stage].join(' '),v.title+': '+(v.manual?'Индивидуально':agMoney(v.amount)),v.period,v.next?v.next+' — '+agMoney(v.rate):''].filter(Boolean).concat(v.notes,['Предмет соглашения:'],c.summary.map(x=>x.join(': ')),['Объём юридической помощи:'],ag400KasHelp(c,r)).join('\n');}
+/* 6.401 — use the existing civil result renderer for KAS, preserving all calculated values. */
+function ag401KasPresentation(c,r){
+ const v=ag400KasView(c,r),notes=v.conditions.slice();
+ if(v.official)notes.unshift('Ориентир АПИО: '+agMoney(r.official)+(r.officialRate?'; доп. день — '+agMoney(r.officialRate):'')+'.');
+ notes.push(v.source);
+ return {amount:r.fee,rate:r.rate,manual:r.manual,period:r.period,next:r.next,notes,practical:v.official};
+}
+function ag388Result(c){
+ const r=ag388Calc(c);if(!r.ready){c.result=false;return ag388Form(c);}
+ return ag377CivilResult('kas',c,ag401KasPresentation(c,r),ag388Banner(c),c.summary,ag400KasHelp(c,r));
+}
+function ag388Footer(c){var r=ag388Calc(c);return agBtn('back','','Назад','ag-secondary')+agBtn('pick','kas388|'+(c.result?'copy':'calculate'),c.result?'<span class="ag342-copy">'+ag342Icon('copy')+'<span>Скопировать</span></span>':'Рассчитать','ag-primary',!r.ready);}
 function ag388Action(root,action,key,index){var c=ag388State(root._ag);
  if(action==='complextoggle'){
   if(c.result||c.picker!=='complex'||!c.options||!c.options.complex)return;
@@ -16950,7 +17012,7 @@ function ag388Action(root,action,key,index){var c=ag388State(root._ag);
   else{if(c.picker!==key||!/^\d+$/.test(index)||!c.options[key][Number(index)])return;var next=c.options[key][Number(index)],old=c[key];c[key]=next;c.picker='';if(next!==old&&key!=='urgent'){if(['scope','role','work'].includes(key))c.urgent='Нет';if(key==='role'){delete c.scope;delete c.work;delete c.order;delete c.written;delete c.prior;delete c.mode;delete c.visit;}if(key==='scope'){delete c.work;delete c.mode;delete c.order;delete c.prior;delete c.written;delete c.visit;}if(key==='order')delete c.written;if(key==='place')delete c.visit;}}
   agRender(root,true);var button=root.querySelector('[data-v="kas388|picker|'+key+'"]');if(button&&typeof button.focus==='function'){try{button.focus({preventScroll:true});}catch(e){}}return;
  }
- var r=ag388Calc(c);if(!r.ready)return;if(action==='calculate'){c.picker='';c.result=true;agRender(root);}if(action==='copy'){copyText(['Административное дело (КАС РФ)',AG6300_ADMIN_SUBJECTS[c.stage].join(' '),...c.summary.map(x=>x.join(': ')),'Вознаграждение: '+(r.manual?'Индивидуально':agMoney(r.fee)),r.period,...(r.next?[r.next+': '+agMoney(r.rate)]:[]),...r.notes,'Рекомендации АПИО от 28.11.2025: '+r.refs.join(', ')].join('\n'));}}
+ var r=ag388Calc(c);if(!r.ready)return;if(action==='calculate'){c.picker='';c.result=true;agRender(root);}if(action==='copy'&&c.result){copyText(ag400KasCopy(c,r));}}
 
 function agRender(root,keep){root.classList.remove('ag342-client');var s=root._ag,page=root.parentElement,wasSubject=root.classList.contains('ag-wizard-scroll'),old=wasSubject?page:root.querySelector('.ag-scroll'),top=keep&&old?old.scrollTop:0,h='',footer='',title=s.mode==='smart'?'Умный расчёт':'Калькулятор соглашений';
  if(!s.mode){h='<div class="ag-home-modes">'+agHomeMode('manual','Ручной расчёт','Самостоятельный расчёт стоимости юридической помощи по заданным параметрам.')+agHomeMode('smart','Умный расчёт','Анализ описания ситуации, автоматическое определение параметров и расчёт стоимости.')+'</div>';}
@@ -16978,7 +17040,7 @@ function agRender(root,keep){root.classList.remove('ag342-client');var s=root._a
    root.innerHTML='<div class="ag-scroll ag-type-scroll"><header class="ag-head ag-type-head">'+agBtn('back','',dc193BackIcon(),'ag-back')+'<img src="'+AG6250_ART.emblem+'" alt=""><h2>Калькулятор соглашений</h2>'+steps+'</header></div>';
    sharedScroll=root.querySelector('.ag-type-scroll');sharedHead=sharedScroll.querySelector('.ag-type-head');
   }
-  sharedScroll.classList.toggle('ag-subject-scroll',subjectStep||checkStep);root.classList.toggle('ag342-client',!!(checkStep&&(civilStep?(ag388Check(s)?false:ag378Check(s)?ag378State(s).result:ag375Check(s)?ag375State(s).result:ag374Check(s)?ag374State(s).result:ag372Check(s)?ag372State(s).result:ag361Check(s)?ag361State(s).result:ag359Check(s)?ag359State(s).result:ag349State(s).result):ag305State(s).result)));
+  sharedScroll.classList.toggle('ag-subject-scroll',subjectStep||checkStep);root.classList.toggle('ag342-client',!!(checkStep&&(civilStep?(ag388Check(s)?ag388State(s).result:ag378Check(s)?ag378State(s).result:ag375Check(s)?ag375State(s).result:ag374Check(s)?ag374State(s).result:ag372Check(s)?ag372State(s).result:ag361Check(s)?ag361State(s).result:ag359Check(s)?ag359State(s).result:ag349State(s).result):ag305State(s).result)));
   var progress=sharedHead.querySelector('.ag-progress');progress.setAttribute('aria-label','Шаг '+s.step+' из 3');
   Array.from(progress.querySelectorAll('span')).forEach(function(el,j){var n=j+1;el.className=n<s.step?'done':n===s.step?'current':'';if(el.dataset.ag306Digit!==String(n)||!el.querySelector('.ag306-step-digit')){el.dataset.ag306Digit=String(n);el.setAttribute('aria-label',String(n));el.innerHTML=ag306StepDigit(n);}if(n===s.step)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');});
   Array.from(progress.querySelectorAll('i')).forEach(function(el,j){el.classList.toggle('done',j+2<=s.step);});
