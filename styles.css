@@ -52984,11 +52984,17 @@ html body #page.open:has(>.ag6234:is(.ag-admin-subject,.ag388-kas))::after{displ
  margin-inline:calc(clamp(12px,3.55vw,16px) - clamp(10px,2.85vw,14px));
 }
 
-/* 6.398 — inline KAS complexity facts; existing scrollport, header and chevron unchanged. */
-#page .ag6234.ag388-kas .ag398-fact{display:grid;gap:7px;padding:8px 9px;border:1px solid var(--kas-line);border-radius:8px;color:var(--kas-value);font:600 14px/1.26 Georgia,'Times New Roman',serif;overflow-wrap:break-word;min-width:0;}
-#page .ag6234.ag388-kas .ag398-answers{display:grid;grid-template-columns:1fr 1fr 1.65fr;gap:4px;min-width:0;}
-#page .ag6234.ag388-kas .ag398-answer,#page .ag6234.ag388-kas .ag398-tools button{appearance:none;-webkit-appearance:none;min-width:0;min-height:44px;padding:5px 3px;border:1px solid var(--kas-line);border-radius:7px;background:var(--kas-bg);color:var(--kas-value);font:600 12px/1.15 system-ui,sans-serif;box-shadow:none;white-space:normal;overflow-wrap:anywhere;}
-#page .ag6234.ag388-kas .ag398-answer.selected{background:linear-gradient(#073b62,#02182c);color:#fff3dc;border-color:#c49a46;}
-#page .ag6234.ag388-kas .ag398-answer:focus-visible,#page .ag6234.ag388-kas .ag398-tools button:focus-visible{outline:2px solid var(--kas-icon);outline-offset:-3px;}
-#page .ag6234.ag388-kas .ag398-tools{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
-#page .ag6234.ag388-kas .ag398-intro{margin:2px 0 4px;}
+/* 6.399 — KAS complexity: the compact condition switches from the adjacent civil/arbitration forms. */
+#page .ag6234.ag388-kas .ag399-facts{gap:0;}
+#page .ag6234.ag388-kas .ag399-intro{margin:2px 0 5px;}
+#page .ag6234.ag388-kas .ag399-condition{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:5px 6px;color:var(--kas-value);font:600 clamp(13px,3.55vw,15px)/1.25 Georgia,'Times New Roman',serif;box-sizing:border-box;}
+#page .ag6234.ag388-kas .ag399-condition+.ag399-condition{border-top:1px solid var(--kas-line);}
+#page .ag6234.ag388-kas .ag399-condition>span{min-width:0;overflow-wrap:break-word;}
+#page .ag6234.ag388-kas .ag399-condition .ag309-switch{position:relative;flex:0 0 37px;width:37px;height:21px;box-sizing:border-box;padding:0;border:1px solid #d5a64a;border-radius:20px;background:#dcd0bb;box-shadow:inset 0 1px 2px #90652f22;align-self:center;}
+#page .ag6234.ag388-kas .ag399-condition .ag309-switch>span{position:absolute;width:17px;height:17px;top:1px;left:1px;border-radius:50%;border:1px solid #c8a572;background:linear-gradient(#fffdf4,#f8eedc);box-shadow:0 1px 3px #90652f50;box-sizing:border-box;transition:transform .18s ease;}
+#page .ag6234.ag388-kas .ag399-condition .ag309-switch[aria-checked="true"]{background:linear-gradient(#033053,#002141);}
+#page .ag6234.ag388-kas .ag399-condition .ag309-switch[aria-checked="true"]>span{transform:translateX(16px);background:linear-gradient(#f4d17c,#d69b23);}
+#page .ag6234.ag388-kas .ag399-condition .ag309-switch::after{content:'';position:absolute;inset:-11.5px -5px;}
+#page .ag6234.ag388-kas .ag399-condition .ag309-switch:focus-visible{outline:2px solid var(--kas-icon);outline-offset:3px;}
+#page .ag6234.ag388-kas .ag399-note{margin:6px 0 1px;padding-top:6px;border-top:1px solid var(--kas-line);}
+@media (prefers-reduced-motion:reduce){#page .ag6234.ag388-kas .ag399-condition .ag309-switch>span{transition:none;}}
