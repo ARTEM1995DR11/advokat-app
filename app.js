@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.385', APP_BUILD='6986';
+var APP_VERSION='6.386', APP_BUILD='6987';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -16789,13 +16789,13 @@ function ag378Help(c){
 }
 function ag385ArbitrView(c,o){
  var partial=o.manual&&c.stage==='super'&&c.scope==='fullResponse'&&o.rate>0, amount=partial?o.knownAmount:o.amount;
- var title=partial?'Известная часть':o.manual?'Стоимость соглашения':o.practical?'Практический ориентир':'Ориентир АПИО',period=o.period,next=o.next;
+ var title=partial?'Стоимость участия':o.manual?'Стоимость соглашения':o.practical?'Практический ориентир':'Ориентир АПИО',period=o.period,next=o.next;
  if(c.stage==='execution'&&c.scope==='filingExec')period='За предъявление исполнительного листа';
  if(c.stage==='execution'&&c.scope==='actions'){period='За 1 день исполнительных действий';next='Каждый дополнительный день';}
  if(c.stage==='execution'&&c.scope==='document')period='За составление документа';
  if(c.stage==='execution'&&c.scope==='bailiff')period='За составление жалобы';
  if(c.scope==='negotiation'){period='За 1 день переговоров';next='Каждый дополнительный день';}
- if(partial)period='Без стоимости отзыва';else if(o.manual)period='За согласованный объём помощи';
+ if(partial)period=ag380Extra(c)?'Участие с надбавкой, без отзыва':'Без стоимости отзыва';else if(o.manual)period='За согласованный объём помощи';
  var notes=[];
  for(var n of o.notes){
   if(n.startsWith('Рекомендации АПИО от')||n.startsWith('Известная часть без отзыва:')||n.startsWith('Участие и применимая надбавка показаны')||n.startsWith('Практический расчёт при дистанционном'))continue;

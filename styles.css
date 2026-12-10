@@ -52819,3 +52819,35 @@ html.ag351-civil-active:has(body.light #page.open>.ag6234.ag379-arbitr.ag342-cli
 #page .ag6234.ag342-client.ag305-check.ag379-arbitr .ag342-row>span,#page .ag6234.ag342-client.ag305-check.ag379-arbitr .ag342-row>b{min-width:0;overflow-wrap:break-word;word-break:normal;}
 #page .ag6234.ag342-client.ag305-check.ag379-arbitr .ag342-scope li{overflow-wrap:break-word;line-height:1.25;}
 #page .ag6234.ag342-client.ag305-check.ag379-arbitr .ag342-amount,#page .ag6234.ag342-client.ag305-check.ag379-arbitr .ag342-money{font-variant-numeric:tabular-nums;}
+
+
+/* 6.386 — final arbitration result polish; no form or tariff changes.
+   Safe bottom spacing lives in the scrollable content (not a clipped viewport).
+   A single fixed full-viewport scrollport sits above the stationary marble. */
+html.ag351-civil-active body #page.open.ag351-civil-page:has(>.ag6234.ag379-arbitr.ag342-client),
+html.ag351-civil-active:has(body.light #page.open>.ag6234.ag379-arbitr.ag342-client) body.light #page.open.ag351-civil-page:has(>.ag6234.ag379-arbitr.ag342-client){
+ --ag386-end:max(calc(env(safe-area-inset-bottom,0px) + 16px),calc(var(--ag351-bottom) + 16px),50px);
+ inset:0!important;
+ padding:calc(var(--ag351-top) + 4px) 0 0!important;
+ scroll-padding:calc(var(--ag351-top) + 4px) 0 var(--ag386-end)!important;
+ overflow-y:auto!important;overflow-x:hidden!important;
+ background:transparent!important;
+}
+#page.ag351-civil-page .ag6234.ag379-arbitr.ag342-client.ag-wizard-scroll .ag-type-scroll{
+ box-sizing:border-box;overflow:visible!important;max-height:none!important;
+ padding-bottom:var(--ag386-end,50px)!important;
+}
+#page .ag6234.ag342-client.ag305-check.ag379-arbitr .ag342-row:not(.ag347-stack):not(.ag348-short),
+#page .ag6234.ag342-client.ag305-check.ag379-arbitr .ag342-row.ag348-short:not(.ag347-stack){
+ display:grid;grid-template-columns:minmax(0, .94fr) minmax(0,1.16fr);
+ column-gap:12px;row-gap:3px;align-items:start;
+}
+#page .ag6234.ag342-client.ag305-check.ag379-arbitr .ag342-row>span,
+#page .ag6234.ag342-client.ag305-check.ag379-arbitr .ag342-row>b{
+ min-width:0;max-width:100%;overflow-wrap:break-word;word-break:normal;line-height:1.24;
+}
+#page .ag6234.ag342-client.ag305-check.ag379-arbitr .ag342-row.ag347-stack{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;}
+@media(max-width:350px){
+ #page .ag6234.ag342-client.ag305-check.ag379-arbitr .ag342-row:not(.ag347-stack):not(.ag348-short),
+ #page .ag6234.ag342-client.ag305-check.ag379-arbitr .ag342-row.ag348-short:not(.ag347-stack){column-gap:9px;}
+}
