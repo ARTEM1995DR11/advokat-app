@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.401', APP_BUILD='7002';
+var APP_VERSION='6.402', APP_BUILD='7003';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -16912,10 +16912,10 @@ function ag388Calc(c){
   if(s==='Получение и предъявление исполнительного документа'){flat(3000,'10.1');r.notes.push('Ставка за предъявление документа в ФССП; получение и иные действия согласуются отдельно.');}
   else if(s==='Участие в исполнительных действиях')daily(10000,'10.2');
   else if(s==='Жалоба вышестоящему судебному приставу')flat(10000,'10.3');
-  else if(s==='Комплексное сопровождение исполнения'||s==='Содействие исполнению акта органом власти'||s==='Иные вопросы исполнения')individual();
+  else if(s==='Содействие исполнению акта органом власти'){flat(10000,'13.1');ref('10.3');r.localEstimate=true;r.period='За одно обращение';r.notes.push('Практический ориентир за анализ акта и подготовку одного обращения; аналогия с документом на стадии исполнения (п. 10.3), не прямая ставка АПИО. Дальнейший контроль и повторные обращения согласовываются отдельно.');}else if(s==='Комплексное сопровождение исполнения'||s==='Иные вопросы исполнения')individual();
   else if(opts.work){if(c.work!=='Подготовка документа'){r.rate=10000;r.fee+=10000;r.next='Каждый последующий день участия';r.period=c.work==='Документ и участие в заседании'?'За документ и 1 день участия':'За 1 день участия';ref('10.4');r.notes.push('П. 10.4 — при судебном представительстве на стадии исполнительного производства.');}if(c.work!=='Участие в заседании'){r.fee+=10000;ref('10.3');r.notes.push('Ориентир за документ по п. 10.3 — при его подготовке в ходе исполнительного производства; в иных случаях сумма уточняется.');}}else individual();
  }else{
-  if(s==='Изучение документов и консультация')flat(company?15000:10000,company?'5.2':'3.5');
+  if(s==='Досудебное обжалование'){flat(company?15000:10000,'13.1');ref(company?'5.4':'3.7');r.localEstimate=true;r.period='За одну досудебную жалобу';r.notes.push('Практический ориентир по аналогии с подготовкой процессуального документа; не прямая ставка АПИО за досудебную жалобу. Дополнительные обращения и представительство согласовываются отдельно.');}else if(s==='Изучение документов и консультация')flat(company?15000:10000,company?'5.2':'3.5');
   else if(s==='Составление административного иска'||s==='Подготовка возражений')flat(company?15000:10000,company?'5.4':'3.7');
   else if(s==='Подготовка ходатайства')flat(4000,'2.9');
   else if(s==='Ознакомление с материалами дела'){flat(c.volume==='Более 3 томов'?(company?20000:15000):(company?15000:10000),company?'5.6':'3.10');if(c.volume==='Пока неизвестен')r.notes.push('Объём дела уточняется.');}
@@ -16950,7 +16950,7 @@ function ag400KasHelp(c,r){
  }
  if(stage==='execution'){
   const options={
-   'Содействие исполнению акта органом власти':['Анализ судебного акта и порядка его исполнения','Подготовка обращений в орган власти и контроль исполнения в согласованном объёме'],
+   'Содействие исполнению акта органом власти':['Анализ судебного акта и порядка его исполнения','Подготовка одного обращения в орган власти','Дальнейший контроль исполнения — по отдельной договорённости'],
    'Получение и предъявление исполнительного документа':['Проверка исполнительного документа и необходимых приложений','Предъявление исполнительного документа в ФССП','Получение документа — по отдельной договорённости'],
    'Комплексное сопровождение исполнения':['Анализ хода исполнения судебного акта','Подготовка обращений и представление интересов в согласованном объёме'],
    'Участие в исполнительных действиях':['Подготовка к согласованному исполнительному действию','Участие адвоката в исполнительных действиях (1 день)'],
@@ -16985,17 +16985,28 @@ function ag400KasView(c,r){
  conditions.push(...notes,'Окончательная стоимость определяется соглашением.');
  return {title:'Ориентировочная стоимость соглашения',amount:r.manual?'Индивидуально':agMoney(r.fee),official,source,conditions,help:ag400KasHelp(c,r)};
 }
-function ag400KasCopy(c,r){const v=ag377CivilView('kas',c,ag401KasPresentation(c,r));return ['Предварительный расчёт юридической помощи','Административное дело (КАС РФ) — '+AG6300_ADMIN_SUBJECTS[c.stage].join(' '),v.title+': '+(v.manual?'Индивидуально':agMoney(v.amount)),v.period,v.next?v.next+' — '+agMoney(v.rate):''].filter(Boolean).concat(v.notes,['Предмет соглашения:'],c.summary.map(x=>x.join(': ')),['Объём юридической помощи:'],ag400KasHelp(c,r)).join('\n');}
-/* 6.401 — use the existing civil result renderer for KAS, preserving all calculated values. */
+function ag400KasCopy(c,r){const v=ag401KasPresentation(c,r),view=ag377CivilView('kas',c,v);return ['Предварительный расчёт юридической помощи','Административное дело (КАС РФ) — '+AG6300_ADMIN_SUBJECTS[c.stage].join(' '),view.title+': '+(view.manual?'Индивидуально':agMoney(view.amount)),view.period,view.next?view.next+' — '+agMoney(view.rate):''].filter(Boolean).concat(v.notes,['Предмет соглашения:'],c.summary.map(x=>x.join(': ')),['Объём юридической помощи:'],ag400KasHelp(c,r),['Основания расчёта:'],v.detailNotes).join('\n');}
+/* 6.402 — KAS only: compact common price card, separate expandable calculation details. */
 function ag401KasPresentation(c,r){
- const v=ag400KasView(c,r),notes=v.conditions.slice();
- if(v.official)notes.unshift('Ориентир АПИО: '+agMoney(r.official)+(r.officialRate?'; доп. день — '+agMoney(r.officialRate):'')+'.');
- notes.push(v.source);
- return {amount:r.fee,rate:r.rate,manual:r.manual,period:r.period,next:r.next,notes,practical:v.official};
+ const v=ag400KasView(c,r),detailNotes=v.conditions.filter(x=>x!=='Окончательная стоимость определяется соглашением.'&&!x.startsWith('Транспортные расходы'));
+ const notes=[];
+ if(v.official)notes.push('Ориентир АПИО: '+agMoney(r.official)+(r.officialRate?'; доп. день — '+agMoney(r.officialRate):'')+'.');
+ if(r.manual)notes.push('Объём и гонорар согласовываются индивидуально.');
+ if(r.localEstimate)notes.push('Расчёт по аналогии; отдельной ставки АПИО нет.');
+ if(r.notes.some(x=>x.startsWith('Учтено повышение за сложность')))notes.push('Учтено повышение за сложность: +50%.');
+ if(r.notes.some(x=>x.startsWith('Надбавка ')))notes.push('База доплаты — справочная.');
+ if(c.stage==='super'&&c.hearing)notes.push('Участие — при передаче жалобы в Президиум.');
+ if(r.notes.some(x=>x.startsWith('Транспортные расходы')))notes.push(ag310TravelNote());
+ notes.push('Окончательная стоимость определяется соглашением.');
+ detailNotes.push(v.source);
+ return {amount:r.fee,rate:r.rate,manual:r.manual,period:r.period,next:r.next,notes,detailNotes,practical:v.official||!!r.localEstimate};
 }
 function ag388Result(c){
  const r=ag388Calc(c);if(!r.ready){c.result=false;return ag388Form(c);}
- return ag377CivilResult('kas',c,ag401KasPresentation(c,r),ag388Banner(c),c.summary,ag400KasHelp(c,r));
+ const v=ag401KasPresentation(c,r);
+ const rows=c.summary.map(([k,x])=>[({'Место рассмотрения дела':'Место рассмотрения','Вид отдельного поручения':'Вид поручения'})[k]||k,x]);
+ let html=ag377CivilResult('kas',c,v,ag388Banner(c),rows,ag400KasHelp(c,r));
+ return html.slice(0,-6)+ag342Details('doc','Основания расчёта','<ul class="ag342-scope">'+v.detailNotes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>',false)+'</div>';
 }
 function ag388Footer(c){var r=ag388Calc(c);return agBtn('back','','Назад','ag-secondary')+agBtn('pick','kas388|'+(c.result?'copy':'calculate'),c.result?'<span class="ag342-copy">'+ag342Icon('copy')+'<span>Скопировать</span></span>':'Рассчитать','ag-primary',!r.ready);}
 function ag388Action(root,action,key,index){var c=ag388State(root._ag);
