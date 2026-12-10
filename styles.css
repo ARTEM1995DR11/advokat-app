@@ -53002,7 +53002,7 @@ html body #page.open:has(>.ag6234:is(.ag-admin-subject,.ag388-kas))::after{displ
 
 /* 6.409 — same approved KoAP artwork on type tile and subject banner. */
 #page .ag6234.ag-type-step [data-v="type|koap"] .ag-type-icon img{width:100%;height:100%;object-fit:contain;transform:none;}
-body.light #page .ag6234.ag-type-step [data-v="type|koap"]:not(.selected) .ag-type-icon img{filter:brightness(.76) saturate(1.13);}
+body.light #page .ag6234.ag-type-step .ag-type-tile[data-v="type|koap"]:not(.selected) .ag-type-icon img{filter:brightness(.70) saturate(1.35)!important;}
 
 /* 6.410 — KoAP D03 C only */
 html:has(body #page.open>.ag6234:is(.ag-koap-subject,.ag410-koap)){
