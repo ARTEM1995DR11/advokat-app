@@ -52934,3 +52934,7 @@ html.ag351-civil-active:has(body.light #page.open>.ag6234.ag388-kas) body.light 
 }
 #page.ag351-civil-page .ag6234.ag388-kas.ag-wizard-scroll .ag-type-scroll{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;padding-bottom:calc(var(--kas389-bottom,12px) + 24px)!important;}
 #page.ag351-civil-page .ag6234.ag388-kas .ag-subject-footer{margin-top:16px;}
+
+/* 6.390 KAS: individual quote and compact result */
+#page .ag6234.ag388-kas .ag388-total>strong{overflow-wrap:anywhere;max-width:100%;}
+#page .ag6234.ag388-kas .ag388-summary>.ag388-hint{margin:8px 0;overflow-wrap:anywhere;}
