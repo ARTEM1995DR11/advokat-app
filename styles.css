@@ -52803,3 +52803,19 @@ html.ag351-civil-active:has(body.light #page.open>.ag6234.ag379-arbitr:not(.ag34
 #page.ag351-civil-page .ag6234.ag349-civil.ag379-arbitr:not(.ag342-client) .ag309-form .ag384-picker-open .ag307-choices{grid-area:3/1/4/3;grid-template-columns:minmax(0,1fr);grid-auto-rows:auto;gap:5px;margin-top:5px;min-width:0;}
 #page.ag351-civil-page .ag6234.ag349-civil.ag379-arbitr:not(.ag342-client) .ag309-form .ag384-picker-open .ag307-choice{min-height:44px;height:auto;padding:7px 10px;width:100%;min-width:0;align-self:start;line-height:1.2;}
 #page.ag351-civil-page .ag6234.ag349-civil.ag379-arbitr:not(.ag342-client) .ag309-form .ag384-picker-open .ag307-choice>span:first-child{white-space:normal;overflow-wrap:break-word;word-break:normal;}
+
+
+/* 6.385 — arbitration results only. Stationary scrim, one full-viewport scroller. */
+html.ag351-civil-active body #page.open.ag351-civil-page:has(>.ag6234.ag379-arbitr.ag342-client),
+html.ag351-civil-active:has(body.light #page.open>.ag6234.ag379-arbitr.ag342-client) body.light #page.open.ag351-civil-page:has(>.ag6234.ag379-arbitr.ag342-client){
+ background:transparent!important;
+ padding:calc(var(--ag351-top) + 4px) 0 calc(max(var(--ag351-bottom),var(--ag326-bottom)) + 24px)!important;
+ scroll-padding:calc(var(--ag351-top) + 4px) 0 calc(max(var(--ag351-bottom),var(--ag326-bottom)) + 24px)!important;
+}
+#page .ag6234.ag342-client.ag305-check.ag379-arbitr .ag343-cost-notes{line-height:1.28;padding-inline:3px;}
+#page .ag6234.ag342-client.ag305-check.ag379-arbitr .ag343-cost-notes p{margin:0;}
+#page .ag6234.ag342-client.ag305-check.ag379-arbitr .ag343-cost-notes p+p{margin-top:4px;}
+#page .ag6234.ag342-client.ag305-check.ag379-arbitr .ag342-row:not(.ag347-stack):not(.ag348-short){display:grid;grid-template-columns:minmax(0, .9fr) minmax(0,1.35fr);gap:8px;}
+#page .ag6234.ag342-client.ag305-check.ag379-arbitr .ag342-row>span,#page .ag6234.ag342-client.ag305-check.ag379-arbitr .ag342-row>b{min-width:0;overflow-wrap:break-word;word-break:normal;}
+#page .ag6234.ag342-client.ag305-check.ag379-arbitr .ag342-scope li{overflow-wrap:break-word;line-height:1.25;}
+#page .ag6234.ag342-client.ag305-check.ag379-arbitr .ag342-amount,#page .ag6234.ag342-client.ag305-check.ag379-arbitr .ag342-money{font-variant-numeric:tabular-nums;}
