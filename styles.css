@@ -52983,3 +52983,12 @@ html body #page.open:has(>.ag6234:is(.ag-admin-subject,.ag388-kas))::after{displ
 #page.ag351-civil-page .ag6234.ag388-kas .ag-type-head{
  margin-inline:calc(clamp(12px,3.55vw,16px) - clamp(10px,2.85vw,14px));
 }
+
+/* 6.398 — inline KAS complexity facts; existing scrollport, header and chevron unchanged. */
+#page .ag6234.ag388-kas .ag398-fact{display:grid;gap:7px;padding:8px 9px;border:1px solid var(--kas-line);border-radius:8px;color:var(--kas-value);font:600 14px/1.26 Georgia,'Times New Roman',serif;overflow-wrap:break-word;min-width:0;}
+#page .ag6234.ag388-kas .ag398-answers{display:grid;grid-template-columns:1fr 1fr 1.65fr;gap:4px;min-width:0;}
+#page .ag6234.ag388-kas .ag398-answer,#page .ag6234.ag388-kas .ag398-tools button{appearance:none;-webkit-appearance:none;min-width:0;min-height:44px;padding:5px 3px;border:1px solid var(--kas-line);border-radius:7px;background:var(--kas-bg);color:var(--kas-value);font:600 12px/1.15 system-ui,sans-serif;box-shadow:none;white-space:normal;overflow-wrap:anywhere;}
+#page .ag6234.ag388-kas .ag398-answer.selected{background:linear-gradient(#073b62,#02182c);color:#fff3dc;border-color:#c49a46;}
+#page .ag6234.ag388-kas .ag398-answer:focus-visible,#page .ag6234.ag388-kas .ag398-tools button:focus-visible{outline:2px solid var(--kas-icon);outline-offset:-3px;}
+#page .ag6234.ag388-kas .ag398-tools{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+#page .ag6234.ag388-kas .ag398-intro{margin:2px 0 4px;}
