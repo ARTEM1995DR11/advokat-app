@@ -1,0 +1,734 @@
+/* .98 — page-specific backup design. Nothing affects other Settings sheets. */
+#sheet.backup97-sheet{
+ --backup100-safe:max(env(safe-area-inset-top,0px),44px);
+ --backup100-bottom:max(env(safe-area-inset-bottom,0px),12px);
+ position:fixed!important;inset:0!important;box-sizing:border-box!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
+ display:block!important;margin:0!important;padding:var(--backup100-safe) 0 0!important;border:0!important;border-radius:0!important;
+ /* .103: same background-layer model as the approved courts home. */
+ background:#f6e8d2!important;
+ background-image:url('backup98-decor.webp?v=6578'),linear-gradient(145deg,#fff2dc6e 0%,#fff5e435 32%,#fff3e31a 100%),url('backup102-marble.webp?v=6578')!important;
+ background-position:right top,center top,center top!important;
+ background-size:min(35.5vw,215px) auto,100% 100%,cover!important;
+ background-repeat:no-repeat,no-repeat,no-repeat!important;background-attachment:scroll,scroll,scroll!important;
+ background-origin:border-box!important;background-clip:border-box!important;
+ /* .107: identical scrolling architecture to courts76-home-sheet.
+    The scroll attachment anchors all three background layers to the sheet,
+    not to the scrollable contents. Initial top padding scrolls with content. */
+ overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;isolation:isolate;
+ scrollbar-width:none!important;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;
+ scroll-padding-top:var(--backup100-safe);scroll-padding-bottom:calc(var(--backup100-bottom) + 16px);
+}
+#sheet.backup97-sheet.open{transform:none!important}
+#sheet.backup97-sheet>.grab{display:none!important}
+#sheet.backup97-sheet::-webkit-scrollbar{display:none;width:0;height:0}
+#sheet.backup97-sheet .backup97-page{--navy:#101936;--ink:#292018;--gold:#94601e;--serif:Georgia,'Times New Roman',serif;--sans:-apple-system,BlinkMacSystemFont,Arial,sans-serif;box-sizing:border-box;width:100%;max-width:660px;margin:0 auto;padding:0 clamp(13px,3.65vw,25px) 16px;min-width:0;color:var(--navy);font-family:var(--sans)}
+#sheet.backup97-sheet .backup97-page *{box-sizing:border-box}
+#sheet.backup97-sheet .backup97-head{display:grid;grid-template-columns:36px 48px minmax(0,1fr);align-items:center;gap:6px;min-height:58px;margin:0 0 7px;padding-right:clamp(36px,13vw,74px);position:relative}
+#sheet.backup97-sheet .backup97-back{width:36px;height:38px;display:grid;place-items:center;padding:0;border:1px solid #c6995c;border-radius:10px;background:linear-gradient(145deg,#fffdf7,#f2e0bf);box-shadow:inset 0 0 0 1px #fffaf1,0 3px 6px #92632c40;color:#98621f}
+#sheet.backup97-sheet .backup97-back svg{width:21px;height:21px;stroke-width:2.5}
+#sheet.backup97-sheet .backup97-head-art{width:48px;height:48px;object-fit:contain;display:block;border-left:1px solid #ba8b4c;padding-left:4px}
+#sheet.backup97-sheet .backup97-heading{min-width:0;border-left:1px solid #b88a4b;padding-left:7px;background:transparent;position:relative}
+#sheet.backup97-sheet .backup97-heading>span{display:block;color:#885516;font:700 clamp(9px,2.55vw,13px)/1.2 var(--serif);letter-spacing:.025em}
+#sheet.backup97-sheet .backup97-heading h2{margin:3px 0!important;color:var(--navy)!important;font:700 clamp(16px,4.4vw,29px)/1.10 var(--serif)!important;letter-spacing:-.028em;overflow-wrap:normal}
+#sheet.backup97-sheet .backup97-heading p{margin:0!important;color:var(--ink);font:500 clamp(11px,2.75vw,15px)/1.18 var(--sans)!important}
+#sheet.backup97-sheet .backup97-group{display:flex;align-items:center;gap:8px;margin:10px 2px 6px;min-width:0;color:var(--gold)}
+#sheet.backup97-sheet .backup97-group img{display:block;width:25px;height:25px;object-fit:contain;flex:none}
+#sheet.backup97-sheet .backup97-group h3{font:700 clamp(11px,3.05vw,17px)/1.18 var(--serif)!important;letter-spacing:.012em;color:#865319!important;margin:0!important;max-width:calc(100% - 40px)}
+#sheet.backup97-sheet .backup97-group i{display:block;height:1.3px;min-width:8px;flex:1;background:linear-gradient(90deg,#945b13,#c38e3e)}
+#sheet.backup97-sheet .backup97-card{margin:0;min-width:0;border:1px solid #d0a66b;border-radius:17px;background:linear-gradient(150deg,#fffdf9 0%,#fff9ef 40%,#f7e6cb 100%);box-shadow:inset 0 0 0 1.5px #fffdf7,inset 0 -2px 3px #cfa76b29,0 2px 0 #b7894826,0 5px 9px #94612640;color:var(--navy)}
+#sheet.backup97-sheet .backup97-formats{padding:2px 11px}
+#sheet.backup97-sheet .backup97-format{display:grid;grid-template-columns:53px minmax(0,1fr);align-items:center;gap:9px;padding:7px 2px}
+#sheet.backup97-sheet .backup97-format+.backup97-format{border-top:1px solid #dfc295}
+#sheet.backup97-sheet .backup97-tile{display:grid;place-items:center;width:53px;height:51px;flex:none;border:1px solid #e8c998;border-radius:12px;background:linear-gradient(140deg,#fff9ec,#f5dfb9);box-shadow:inset 0 1px 1px #fffefa,0 3px 5px #94652539}
+#sheet.backup97-sheet .backup97-tile img{width:39px;height:40px;object-fit:contain;display:block}
+#sheet.backup97-sheet .backup97-copy{display:block;min-width:0;border-left:1px solid #c49553;padding-left:9px;text-align:left}
+#sheet.backup97-sheet .backup97-copy strong{display:block;color:var(--navy);font:700 clamp(15px,4.1vw,24px)/1.12 var(--serif)!important;letter-spacing:-.016em}
+#sheet.backup97-sheet .backup97-copy p,#sheet.backup97-sheet .backup97-copy small{display:block;margin:3px 0 0!important;color:var(--ink);font:500 clamp(12px,3.1vw,16px)/1.23 var(--sans)!important;overflow-wrap:anywhere}
+#sheet.backup97-sheet .backup97-status{display:grid;grid-template-columns:53px minmax(0,1fr);gap:9px;align-items:center;padding:6px 12px}
+#sheet.backup97-sheet .backup97-status .backup97-tile{height:43px}
+#sheet.backup97-sheet .backup97-status .backup97-tile img{height:35px}
+#sheet.backup97-sheet .backup97-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:7px}
+#sheet.backup97-sheet .backup97-stat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:77px;padding:4px 4px}
+#sheet.backup97-sheet .backup97-stat img{width:41px;height:38px;object-fit:contain;display:block}
+#sheet.backup97-sheet .backup97-stat b{color:var(--navy);font:700 clamp(25px,7.15vw,39px)/.98 var(--serif)}
+#sheet.backup97-sheet .backup97-stat span{color:var(--ink);font:500 clamp(11px,3.1vw,15px)/1.12 var(--sans)}
+#sheet.backup97-sheet .backup97-form{padding:9px 13px 13px}
+#sheet.backup97-sheet .backup97-form label{display:block;margin:0 0 5px!important;color:var(--navy);font:700 clamp(14px,3.6vw,20px)/1.2 var(--serif)!important}
+#sheet.backup97-sheet .backup97-field{display:grid;grid-template-columns:30px minmax(0,1fr) 44px;align-items:center;min-height:44px;border:1px solid #cfa569;border-radius:11px;background:linear-gradient(130deg,#fffaf1,#fffdf8 65%,#f8ecd8);box-shadow:inset 0 0 0 1px #fffefa,inset 0 2px 4px #a57e3d2e,0 3px 5px #a57e3d2b;margin:0 0 9px;overflow:hidden}
+#sheet.backup97-sheet .backup97-field>img{width:24px;height:26px;object-fit:contain;justify-self:center}
+#sheet.backup97-sheet .backup97-field input{width:100%;min-width:0;height:40px;background:transparent!important;border:0!important;border-left:1px solid #c8aa7e!important;border-radius:0!important;box-shadow:none!important;margin:0!important;padding:0 7px!important;color:var(--ink);font:400 16px/1.2 var(--sans)!important;outline:none!important}
+#sheet.backup97-sheet .backup97-field input::placeholder{color:#8e8176;opacity:1;font-size:clamp(11px,3.25vw,15px)}
+#sheet.backup97-sheet .backup97-field:focus-within{outline:2px solid #bd8a3d;outline-offset:1px}
+#sheet.backup97-sheet .backup97-eye{width:44px;height:44px;display:grid;place-items:center;border:0;background:transparent;padding:0;color:#a87324;cursor:pointer}
+#sheet.backup97-sheet .backup97-eye svg{width:23px;height:23px}
+#sheet.backup97-sheet .backup97-save{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:52px;padding:7px 9px;border:1px solid #9d6010;border-radius:13px;margin-top:10px;background:linear-gradient(115deg,#d39a35 0%,#ffdf87 38%,#e6ad44 68%,#b87818 100%);box-shadow:inset 0 0 0 1px #fff0bb,inset 0 -3px #98601855,0 3px 0 #89550f,0 6px 10px #97642f49;color:#2e1b0b;font:700 clamp(16px,4.35vw,23px)/1.15 var(--serif)!important;cursor:pointer}
+#sheet.backup97-sheet .backup97-save-art{flex:none;width:39px;height:39px;color:#fff2cb;filter:drop-shadow(0 1px 1px #80500c)}
+#sheet.backup97-sheet .backup97-save span{border-left:1px solid #ffedb2;padding-left:12px;text-align:center}
+#sheet.backup97-sheet .backup97-warning{display:grid;grid-template-columns:42px minmax(0,1fr);gap:8px;align-items:center;padding:11px 13px;margin:12px 0;background:linear-gradient(135deg,#fff9ed,#f6e6cc)}
+#sheet.backup97-sheet .backup97-warning img{width:35px;height:37px;object-fit:contain;justify-self:center}
+#sheet.backup97-sheet .backup97-warning p{margin:0!important;border-left:1px solid #bd9458;padding-left:10px;color:var(--ink);font:500 clamp(12px,3.35vw,16px)/1.35 var(--sans)!important}
+#sheet.backup97-sheet .backup97-restore{width:100%;display:grid;grid-template-columns:53px minmax(0,1fr) 32px;align-items:center;gap:9px;padding:10px 12px;text-align:left;cursor:pointer}
+#sheet.backup97-sheet .backup97-arrow{display:grid;place-items:center;width:32px;height:32px;border:1px solid #99631b;border-radius:50%;background:linear-gradient(145deg,#d0a15c,#a46c18 65%,#90580d);box-shadow:inset 0 1px #f7dfb3,0 2px 4px #8b5e2e50;color:#fffaf0}
+#sheet.backup97-sheet .backup97-arrow svg{width:22px;height:22px;stroke-width:2.25}
+#sheet.backup97-sheet .backup97-back:active,#sheet.backup97-sheet .backup97-save:active,#sheet.backup97-sheet .backup97-restore:active{filter:brightness(.96);transform:translateY(1px)}
+#sheet.backup97-sheet button:focus-visible{outline:2px solid #93601b;outline-offset:2px}
+@media(max-width:360px){#sheet.backup97-sheet .backup97-head{grid-template-columns:34px 40px minmax(0,1fr);gap:5px;padding-right:34px}#sheet.backup97-sheet .backup97-head-art{width:40px;height:40px}#sheet.backup97-sheet .backup97-formats{padding:3px 9px}#sheet.backup97-sheet .backup97-format,#sheet.backup97-sheet .backup97-status,#sheet.backup97-sheet .backup97-restore{grid-template-columns:43px minmax(0,1fr);gap:8px}#sheet.backup97-sheet .backup97-restore{grid-template-columns:43px minmax(0,1fr) 30px}#sheet.backup97-sheet .backup97-tile{width:43px;height:45px}#sheet.backup97-sheet .backup97-tile img{width:31px;height:33px}#sheet.backup97-sheet .backup97-form{padding:10px 10px 14px}#sheet.backup97-sheet .backup97-copy{padding-left:7px}}
+@media(min-width:600px){#sheet.backup97-sheet .backup97-head{grid-template-columns:46px 58px minmax(0,1fr)}#sheet.backup97-sheet .backup97-back{width:44px;height:44px}#sheet.backup97-sheet .backup97-head-art{width:58px;height:58px}#sheet.backup97-sheet .backup97-format,#sheet.backup97-sheet .backup97-status{grid-template-columns:66px minmax(0,1fr)}#sheet.backup97-sheet .backup97-tile{width:63px;height:60px}#sheet.backup97-sheet .backup97-restore{grid-template-columns:66px minmax(0,1fr) 36px}}
+
+/* .98: keep compact mobile layout without shrinking password touch targets. */
+@media(max-width:360px){#sheet.backup97-sheet .backup97-heading h2{font-size:16px!important}#sheet.backup97-sheet .backup97-heading>span{font-size:9px}#sheet.backup97-sheet .backup97-group{gap:6px}#sheet.backup97-sheet .backup97-stat img{width:36px;height:34px}}
+
+
+/* .100 — repair scroll regression from .99; audit points 6–10 only. */
+#sheet.backup97-sheet .backup97-page{position:relative;padding-top:6px;padding-bottom:calc(var(--backup100-bottom) + 16px);background:transparent!important;margin:0 auto!important}
+#sheet.backup97-sheet .backup97-page::before{content:none!important;display:none!important}
+#sheet.backup97-sheet .backup97-head{grid-template-columns:36px 44px minmax(0,1fr);gap:5px;padding:3px clamp(35px,12vw,70px) 0 0;min-height:57px;margin-bottom:7px;align-items:center}
+#sheet.backup97-sheet .backup97-head-art{width:44px;height:40px;padding-left:4px;border-left-color:#ad7934}
+#sheet.backup97-sheet .backup97-heading{container-type:normal;border-left:0;padding-left:7px;position:relative}
+#sheet.backup97-sheet .backup97-heading::before{content:"";position:absolute;left:0;top:50%;height:min(42px,100%);width:1px;background:#ad7934;transform:translateY(-50%);pointer-events:none}
+#sheet.backup97-sheet .backup97-heading>span{font-size:clamp(9px,2.4vw,13px);line-height:1.13}
+#sheet.backup97-sheet .backup97-heading h2{font-size:clamp(14px,4.12vw,25px)!important;line-height:1.1!important;letter-spacing:-.025em;margin:3px 0!important}
+#sheet.backup97-sheet .backup97-heading p{font-size:clamp(10.5px,2.68vw,15px)!important;line-height:1.15!important;letter-spacing:-.015em}
+#sheet.backup97-sheet .backup97-group i{height:1.5px;background:linear-gradient(90deg,#8b500d 0%,#ac731f 72%,#b9832e 100%)}
+#sheet.backup97-sheet .backup97-formats{padding:2px 10px}
+#sheet.backup97-sheet .backup97-format{grid-template-columns:50px minmax(0,1fr);gap:9px;padding:5px 2px}
+#sheet.backup97-sheet .backup97-format .backup97-tile{width:50px;height:46px}
+#sheet.backup97-sheet .backup97-format .backup97-tile img{width:37px;height:37px}
+#sheet.backup97-sheet .backup97-format .backup97-copy strong{font-size:clamp(14px,4vw,23px)!important;line-height:1.10!important}
+#sheet.backup97-sheet .backup97-format .backup97-copy p{font:400 clamp(11.5px,3.02vw,15.5px)/1.17 var(--sans)!important;margin-top:2px!important;overflow-wrap:normal}
+#sheet.backup97-sheet .backup97-status{grid-template-columns:50px minmax(0,1fr);gap:9px;padding:5px 11px}
+#sheet.backup97-sheet .backup97-status .backup97-tile{width:50px;height:38px}
+#sheet.backup97-sheet .backup97-status .backup97-tile img{width:37px;height:32px}
+#sheet.backup97-sheet .backup97-status .backup97-copy strong{font-size:clamp(14px,4vw,23px)!important;line-height:1.1!important}
+#sheet.backup97-sheet .backup97-status .backup97-copy p{font:400 clamp(11.5px,3.02vw,15.5px)/1.15 var(--sans)!important;margin-top:2px!important}
+#sheet.backup97-sheet .backup97-stat{display:grid;grid-template-rows:clamp(27px,7.4vw,38px) clamp(23px,6.3vw,35px) auto;justify-items:center;align-items:center;align-content:center;justify-content:stretch;gap:0;min-height:0;padding:3px 3px 5px}
+#sheet.backup97-sheet .backup97-stat img{width:clamp(34px,10vw,47px);height:100%;object-fit:contain;align-self:center}
+#sheet.backup97-sheet .backup97-stat b{font:700 clamp(24px,6.7vw,37px)/.94 'Times New Roman',Georgia,serif;font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"lnum" 1,"tnum" 1;align-self:center}
+#sheet.backup97-sheet .backup97-stat span{font:500 clamp(11px,2.95vw,15px)/1.12 var(--sans);align-self:center;text-align:center}
+@media(max-width:360px){
+ #sheet.backup97-sheet .backup97-head{grid-template-columns:34px 39px minmax(0,1fr);gap:4px;padding-right:31px}
+ #sheet.backup97-sheet .backup97-head-art{width:39px;height:37px}
+ #sheet.backup97-sheet .backup97-format,#sheet.backup97-sheet .backup97-status{grid-template-columns:43px minmax(0,1fr);gap:7px}
+ #sheet.backup97-sheet .backup97-format .backup97-tile,#sheet.backup97-sheet .backup97-status .backup97-tile{width:43px}
+ #sheet.backup97-sheet .backup97-format .backup97-tile img,#sheet.backup97-sheet .backup97-status .backup97-tile img{width:31px}
+}
+@media(min-width:600px){
+ #sheet.backup97-sheet .backup97-head{grid-template-columns:46px 58px minmax(0,1fr)}
+ #sheet.backup97-sheet .backup97-head-art{width:58px;height:50px}
+ #sheet.backup97-sheet .backup97-format,#sheet.backup97-sheet .backup97-status{grid-template-columns:60px minmax(0,1fr)}
+ #sheet.backup97-sheet .backup97-format .backup97-tile,#sheet.backup97-sheet .backup97-status .backup97-tile{width:59px;height:49px}
+}
+
+/* .101 — audit points 11–17, with persistent decorative background. */
+#sheet.backup97-sheet .backup97-page{padding-top:4px;padding-bottom:calc(var(--backup100-bottom) + 12px)}
+#sheet.backup97-sheet .backup97-card{border-color:#d6b17b;background:linear-gradient(150deg,#fffdf8 0%,#fff9ed 48%,#f8e8d0 100%);box-shadow:inset 0 0 0 1px #fffaf0,inset 0 -1px 2px #cda76d20,0 4px 8px #97652a32}
+#sheet.backup97-sheet .backup97-form{padding:8px 12px 11px}
+#sheet.backup97-sheet .backup97-form label{font-size:clamp(13px,3.35vw,19px)!important;line-height:1.15!important;margin-bottom:4px!important}
+#sheet.backup97-sheet .backup97-field{grid-template-columns:38px minmax(0,1fr) 44px;min-height:44px;margin-bottom:6px;border-color:#d7b27e;border-radius:10px;box-shadow:inset 0 1px 3px #ad865b29,0 2px 4px #9a6a2f25;position:relative}
+#sheet.backup97-sheet .backup97-field::before{content:"";position:absolute;left:38px;top:50%;height:24px;width:1px;background:#b99a6f;transform:translateY(-50%);pointer-events:none}
+#sheet.backup97-sheet .backup97-field input{height:42px;border-left:0!important;padding:0 10px!important;font-size:16px!important}
+#sheet.backup97-sheet .backup97-eye{min-width:44px;min-height:44px}
+#sheet.backup97-sheet .backup97-save{min-height:46px;padding:4px 9px;gap:9px;margin-top:8px;border-radius:12px;border-color:#a76b13;background:radial-gradient(ellipse at 42% 0%,#fff0aaaf 0%,#ffe18b55 25%,transparent 58%),linear-gradient(180deg,#ffdb82 0%,#eab145 44%,#c88a1c 85%,#b47310 100%);box-shadow:inset 0 1px 1px #fff5cc,inset 0 -2px 0 #f4ce70,0 3px 0 #895209,0 5px 7px #80501b42;color:#251509;font-size:clamp(15px,4.03vw,23px)!important}
+#sheet.backup97-sheet .backup97-save-art{width:36px;height:36px;filter:drop-shadow(0 1px 1px #70430780)}
+#sheet.backup97-sheet .backup97-save span{padding-left:10px;border-color:#fff0bb}
+#sheet.backup97-sheet .backup97-warning{grid-template-columns:36px minmax(0,1fr);gap:6px;padding:7px 11px;margin:9px 0;background:linear-gradient(135deg,#fff8ed,#f7e5cb)}
+#sheet.backup97-sheet .backup97-warning img{width:32px;height:33px}
+#sheet.backup97-sheet .backup97-warning p{font:400 clamp(12px,3.05vw,16px)/1.21 var(--sans)!important;padding-left:9px;overflow-wrap:break-word}
+#sheet.backup97-sheet .backup97-restore{grid-template-columns:50px minmax(0,1fr) 32px;gap:8px;padding:7px 11px;min-height:57px}
+#sheet.backup97-sheet .backup97-restore .backup97-tile{width:50px;height:44px}
+#sheet.backup97-sheet .backup97-restore .backup97-tile img{width:38px;height:38px}
+#sheet.backup97-sheet .backup97-restore .backup97-copy strong{font-size:clamp(14px,4vw,23px)!important;line-height:1.1!important}
+#sheet.backup97-sheet .backup97-restore .backup97-copy small{font:400 clamp(12px,3.02vw,16px)/1.18 var(--sans)!important;margin-top:2px!important;overflow-wrap:normal}
+#sheet.backup97-sheet .backup97-arrow{background:linear-gradient(150deg,#c99b5a 0%,#ad7526 44%,#925b11 100%);box-shadow:inset 0 1px #efd4a0,0 2px 4px #8253204c}
+#sheet.backup97-sheet .backup97-arrow svg{width:25px;height:25px;stroke-width:2}
+@media(max-width:360px){#sheet.backup97-sheet .backup97-form{padding:8px 9px 11px}#sheet.backup97-sheet .backup97-restore{grid-template-columns:43px minmax(0,1fr) 30px;gap:7px;padding:7px 9px}#sheet.backup97-sheet .backup97-restore .backup97-tile{width:43px;height:43px}#sheet.backup97-sheet .backup97-restore .backup97-tile img{width:31px}#sheet.backup97-sheet .backup97-save{gap:6px}#sheet.backup97-sheet .backup97-save span{padding-left:7px}}
+
+/* .106 — stage 3: header only, matching the approved backup mock.
+   Keep .105 background and header geometry untouched. */
+#sheet.backup97-sheet .backup97-page{padding-top:0}
+#sheet.backup97-sheet .backup97-head{
+ grid-template-columns:34px 49px minmax(0,1fr);gap:4px;
+ min-height:46px;margin:0 0 5px;padding:0 clamp(26px,10vw,66px) 0 0;
+ align-items:center;
+}
+/* Smaller visual button, 44px touch target preserved. */
+#sheet.backup97-sheet .backup97-back{
+ width:44px;height:44px;position:relative;justify-self:center;
+ border:0;border-radius:10px;background:transparent;box-shadow:none;
+}
+#sheet.backup97-sheet .backup97-back::before{
+ content:"";position:absolute;inset:6px 7px;border:1px solid #c6995c;
+ border-radius:8px;background:linear-gradient(145deg,#fffdf7,#f2e0bf);
+ box-shadow:inset 0 0 0 1px #fffaf1,0 3px 6px #92632c40;pointer-events:none;
+}
+#sheet.backup97-sheet .backup97-back svg{position:relative;width:19px;height:19px;stroke-width:2.2!important}
+#sheet.backup97-sheet .backup97-back svg path{stroke-width:2.2!important}
+#sheet.backup97-sheet .backup97-head-art{width:49px;height:38px;padding-left:5px;border-left:0}
+#sheet.backup97-sheet .backup97-head::before{
+ content:"";position:absolute;left:38px;top:50%;width:1px;height:31px;
+ background:#a97430;transform:translateY(-50%);pointer-events:none;
+}
+#sheet.backup97-sheet .backup97-heading{padding-left:4px;border:0}
+#sheet.backup97-sheet .backup97-heading::before{content:none;display:none}
+#sheet.backup97-sheet .backup97-heading>span{font-size:clamp(8.5px,2.3vw,13px);line-height:1.12;letter-spacing:.015em}
+#sheet.backup97-sheet .backup97-heading h2{font-size:clamp(14px,3.85vw,25px)!important;line-height:1.10!important;letter-spacing:-.018em;margin:2px 0!important}
+#sheet.backup97-sheet .backup97-heading p{font:400 clamp(10px,2.52vw,15px)/1.15 var(--sans)!important;letter-spacing:0}
+@media(max-width:360px){
+ #sheet.backup97-sheet .backup97-head{grid-template-columns:32px 42px minmax(0,1fr);gap:3px;padding-right:22px}
+ #sheet.backup97-sheet .backup97-head::before{left:35px;height:29px}
+ #sheet.backup97-sheet .backup97-head-art{width:42px;height:35px;padding-left:4px}
+ #sheet.backup97-sheet .backup97-heading{padding-left:3px}
+}
+@media(min-width:600px){
+ #sheet.backup97-sheet .backup97-head{grid-template-columns:44px 62px minmax(0,1fr);gap:7px;min-height:60px;padding-right:80px}
+ #sheet.backup97-sheet .backup97-head::before{left:51px;height:39px}
+ #sheet.backup97-sheet .backup97-back::before{inset:1px 2px}
+ #sheet.backup97-sheet .backup97-head-art{width:62px;height:48px;padding-left:7px}
+}
+
+/* .108 — stage 4: only the three thematic headings; preserve the header,
+   fixed sheet background, card geometry and working scroll architecture. */
+#sheet.backup97-sheet .backup97-group{
+ gap:4px;margin:10px 4px 6px;min-height:25px;
+}
+#sheet.backup97-sheet .backup97-group img{
+ width:23px;height:23px;object-fit:contain;flex:0 0 23px;
+}
+#sheet.backup97-sheet .backup97-group h3{
+ font:700 clamp(10.5px,2.76vw,16px)/1.18 var(--serif)!important;
+ letter-spacing:.002em;color:#865319!important;min-width:0;
+ max-width:calc(100% - 43px);overflow-wrap:normal;
+}
+#sheet.backup97-sheet .backup97-group i{
+ height:1px;min-width:12px;flex:1 0 12px;
+ background:linear-gradient(90deg,#98601b 0%,#b78331 100%);
+}
+
+
+/* .109 — stage 5: only the two-format information card. */
+#sheet.backup97-sheet .backup97-formats{
+ padding:2px clamp(12px,3.45vw,20px);
+ border-color:#d9b784;
+ background:linear-gradient(150deg,#fffdf8 0%,#fff8ec 52%,#f8e9d2 100%);
+ box-shadow:inset 0 0 0 .65px #fffaf0,0 3px 7px #98642b38;
+}
+#sheet.backup97-sheet .backup97-format{
+ grid-template-columns:clamp(42px,12.5vw,66px) minmax(0,1fr);
+ gap:clamp(9px,2.75vw,14px);padding:3px 0 3px clamp(5px,2.05vw,12px);
+}
+#sheet.backup97-sheet .backup97-format .backup97-tile{
+ width:100%;height:clamp(40px,10.9vw,56px);border-radius:11px;
+ box-shadow:inset 0 1px 1px #fffefa,0 3px 5px #94652545;
+}
+#sheet.backup97-sheet .backup97-format .backup97-tile img{width:76%;height:83%;object-fit:contain}
+#sheet.backup97-sheet .backup97-format .backup97-copy{position:relative;border-left:0;padding:0 0 0 clamp(9px,2.5vw,13px)}
+#sheet.backup97-sheet .backup97-format .backup97-copy::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:1px;background:#b68e57;pointer-events:none}
+#sheet.backup97-sheet .backup97-format .backup97-copy strong{font-size:clamp(13px,3.72vw,22px)!important;line-height:1.09!important;letter-spacing:-.015em}
+#sheet.backup97-sheet .backup97-format .backup97-copy p{font:400 clamp(11px,2.91vw,15.5px)/1.17 var(--sans)!important;margin-top:2px!important;overflow-wrap:break-word}
+#sheet.backup97-sheet .backup97-format+.backup97-format{border-top:1px solid #dfc49b}
+
+
+/* .110 — stage 6: last-backup status only, aligned with stage 5. */
+#sheet.backup97-sheet .backup97-status{
+ grid-template-columns:clamp(42px,12.5vw,66px) minmax(0,1fr);
+ gap:clamp(9px,2.75vw,14px);align-items:center;
+ padding:3px clamp(12px,3.45vw,20px) 3px calc(clamp(12px,3.45vw,20px) + clamp(5px,2.05vw,12px));
+ border-color:#d9b784;
+ background:linear-gradient(150deg,#fffdf8 0%,#fff8ec 52%,#f8e9d2 100%);
+ box-shadow:inset 0 0 0 .65px #fffaf0,0 3px 7px #98642b38;
+}
+#sheet.backup97-sheet .backup97-status .backup97-tile{width:100%;height:clamp(33px,9.25vw,47px);border-radius:11px;box-shadow:inset 0 1px 1px #fffefa,0 3px 5px #94652545}
+#sheet.backup97-sheet .backup97-status .backup97-tile img{width:76%;height:85%;object-fit:contain}
+#sheet.backup97-sheet .backup97-status .backup97-copy{position:relative;border-left:0;padding:0 0 0 clamp(9px,2.5vw,13px)}
+#sheet.backup97-sheet .backup97-status .backup97-copy::before{content:"";position:absolute;left:0;top:3px;bottom:3px;width:1px;background:#b68e57;pointer-events:none}
+#sheet.backup97-sheet .backup97-status .backup97-copy strong{font-size:clamp(13px,3.72vw,22px)!important;line-height:1.09!important;letter-spacing:-.015em;overflow-wrap:normal}
+#sheet.backup97-sheet .backup97-status .backup97-copy p{font:400 clamp(11px,2.91vw,15.5px)/1.17 var(--sans)!important;margin-top:2px!important;overflow-wrap:break-word}
+
+/* .111 — stage 7: statistics only. Fixed rows, equal optical baselines. */
+#sheet.backup97-sheet .backup97-stat{
+ grid-template-rows:clamp(25px,7.1vw,39px) clamp(21px,5.8vw,32px) auto;
+ gap:0;align-content:center;padding:2px 3px 6px;
+ border-color:#dfbd89;background:linear-gradient(145deg,#fffdf7 0%,#fff8ec 56%,#f8e8d0 100%);
+ box-shadow:inset 0 0 0 .65px #fffaf0,0 3px 7px #98642b38;
+}
+#sheet.backup97-sheet .backup97-stat img{width:clamp(35px,10.6vw,51px);height:100%;object-fit:contain;align-self:center}
+#sheet.backup97-sheet .backup97-stat b{font:700 clamp(23px,6.45vw,36px)/1 Georgia,'Times New Roman',serif;font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"lnum" 1,"tnum" 1;letter-spacing:-.025em;align-self:center}
+#sheet.backup97-sheet .backup97-stat span{font:400 clamp(10.5px,2.8vw,14px)/1.1 var(--sans);align-self:center;text-align:center}
+
+/* .112 — stage 8: password fields and form only; 44px touch targets retained. */
+#sheet.backup97-sheet .backup97-form{
+ padding:7px clamp(11px,3.7vw,21px) 10px;
+ border-color:#dfbd89;background:linear-gradient(145deg,#fffdf7 0%,#fff9ef 52%,#f8e9d2 100%);
+ box-shadow:inset 0 0 0 .65px #fffaf0,0 3px 7px #98642b38;
+}
+#sheet.backup97-sheet .backup97-form label{font-size:clamp(12.5px,3.24vw,18px)!important;line-height:1.13!important;margin:0 0 3px 5px!important;letter-spacing:-.012em}
+#sheet.backup97-sheet .backup97-field{
+ --backup112-lock-col:clamp(36px,11.4vw,54px);
+ grid-template-columns:var(--backup112-lock-col) minmax(0,1fr) 44px;
+ min-height:44px;margin-bottom:5px;border-color:#dfbe93;border-radius:10px;
+ background:linear-gradient(155deg,#fff9ef 0%,#fffdfa 48%,#f9efdf 100%);
+ box-shadow:inset 0 1px 3px #ad865b20,0 2px 4px #9a6a2f20;
+}
+#sheet.backup97-sheet .backup97-field::before{left:var(--backup112-lock-col);height:20px;background:#b49c7c}
+#sheet.backup97-sheet .backup97-field>img{width:23px;height:24px}
+#sheet.backup97-sheet .backup97-field input{height:44px;padding:0 10px!important;font-size:16px!important}
+#sheet.backup97-sheet .backup97-field input::placeholder{font-size:clamp(11px,3.05vw,15px);color:#8b827a}
+#sheet.backup97-sheet .backup97-eye{width:44px;height:44px;min-width:44px;min-height:44px;color:#ad731e}
+#sheet.backup97-sheet .backup97-eye svg{width:23px;height:23px}
+
+/* .113 — stage 9: a dedicated scalable graphical gold face, real accessible button. */
+#sheet.backup97-sheet .backup97-save{
+ display:grid;grid-template-columns:clamp(66px,25%,112px) minmax(0,1fr);align-items:center;gap:0;
+ width:100%;min-height:46px;margin-top:6px;padding:3px 8px 7px 4px;
+ border:0;border-radius:12px;background:transparent url('backup113-save-face.svg?v=6578') center/100% 100% no-repeat;
+ box-shadow:0 3px 5px #80501b42;color:#241407;font-size:clamp(14px,3.84vw,22px)!important;
+}
+#sheet.backup97-sheet .backup97-save-art{width:clamp(37px,10vw,54px);height:clamp(31px,8.1vw,43px);justify-self:center;filter:drop-shadow(0 1.5px 1px #70430780)}
+#sheet.backup97-sheet .backup97-save span{border-left:1px solid #fff2c2;padding:4px 2px 4px 7px;min-width:0;line-height:1.12;text-align:center;letter-spacing:-.012em}
+
+/* .114 — stage 10: safety warning only. */
+#sheet.backup97-sheet .backup97-warning{
+ grid-template-columns:clamp(34px,11vw,55px) minmax(0,1fr);gap:clamp(7px,2.2vw,12px);
+ padding:7px clamp(12px,3.45vw,20px);margin:9px 0;
+ border-color:#dfbd89;background:linear-gradient(145deg,#fffaf1 0%,#fff4e4 52%,#f8e7ce 100%);
+ box-shadow:inset 0 0 0 .65px #fffaf0,0 3px 7px #98642b38;
+}
+#sheet.backup97-sheet .backup97-warning img{width:clamp(28px,8.4vw,45px);height:clamp(28px,8.4vw,45px);object-fit:contain}
+#sheet.backup97-sheet .backup97-warning p{position:relative;border:0;padding:0 0 0 clamp(10px,3.2vw,17px);font:400 clamp(11.5px,2.9vw,16px)/1.19 var(--sans)!important;overflow-wrap:break-word}
+#sheet.backup97-sheet .backup97-warning p::before{content:"";position:absolute;left:0;top:2px;bottom:2px;width:1px;background:#b68e57;pointer-events:none}
+
+/* .115 — stage 11: restore action only; same alignment as the approved cards. */
+#sheet.backup97-sheet .backup97-restore{
+ grid-template-columns:clamp(42px,12.5vw,66px) minmax(0,1fr) clamp(30px,8.1vw,42px);
+ gap:clamp(7px,2.1vw,13px);padding:6px clamp(12px,3.45vw,20px) 6px calc(clamp(12px,3.45vw,20px) + clamp(3px,1.3vw,9px));min-height:56px;
+ border-color:#d9b784;background:linear-gradient(150deg,#fffdf8 0%,#fff8ec 52%,#f8e9d2 100%);
+ box-shadow:inset 0 0 0 .65px #fffaf0,0 3px 7px #98642b38;
+}
+#sheet.backup97-sheet .backup97-restore .backup97-tile{width:100%;height:clamp(38px,10.4vw,55px);border-radius:11px;box-shadow:inset 0 1px 1px #fffefa,0 3px 5px #94652545}
+#sheet.backup97-sheet .backup97-restore .backup97-tile img{width:80%;height:85%;object-fit:contain}
+#sheet.backup97-sheet .backup97-restore .backup97-copy{position:relative;border:0;padding:0 0 0 clamp(8px,2.1vw,12px)}
+#sheet.backup97-sheet .backup97-restore .backup97-copy::before{content:"";position:absolute;left:0;top:3px;bottom:3px;width:1px;background:#b68e57;pointer-events:none}
+#sheet.backup97-sheet .backup97-restore .backup97-copy strong{font-size:clamp(13px,3.72vw,22px)!important;line-height:1.09!important;letter-spacing:-.015em}
+#sheet.backup97-sheet .backup97-restore .backup97-copy small{font:400 clamp(11px,2.91vw,15.5px)/1.17 var(--sans)!important;overflow-wrap:break-word;margin-top:2px!important}
+#sheet.backup97-sheet .backup97-restore .backup97-arrow{width:100%;height:auto;aspect-ratio:1;background:linear-gradient(165deg,#d1a35f 0%,#bc8a42 25%,#a56e1e 52%,#9b6310 82%,#90580d 100%);box-shadow:inset 0 1px #efd4a0,0 2px 4px #8253204c}
+#sheet.backup97-sheet .backup97-restore .backup97-arrow svg{width:69%;height:69%;stroke-width:2.25!important}
+#sheet.backup97-sheet .backup97-restore .backup97-arrow svg path{stroke-width:2.25!important}
+
+/* .116 — stage 12: overall rhythm and safe scrolling. Keep .107 sheet background. */
+#sheet.backup97-sheet .backup97-page{padding-bottom:calc(var(--backup100-bottom) + 8px)}
+#sheet.backup97-sheet .backup97-head{margin-bottom:3px;min-height:44px}
+#sheet.backup97-sheet .backup97-group{margin-top:8px;margin-bottom:5px;min-height:24px}
+#sheet.backup97-sheet .backup97-stats{margin-top:6px}
+#sheet.backup97-sheet .backup97-warning{margin:8px 0}
+#sheet.backup97-sheet .backup97-form{padding-top:7px;padding-bottom:9px}
+#sheet.backup97-sheet .backup97-field{margin-bottom:4px}
+#sheet.backup97-sheet .backup97-save{margin-top:5px}
+#sheet.backup97-sheet .backup97-field input{scroll-margin-block:12px}
+@media(max-width:360px){
+ #sheet.backup97-sheet .backup97-head{padding-right:20px}
+ #sheet.backup97-sheet .backup97-heading h2{font-size:clamp(13px,3.85vw,16px)!important;overflow-wrap:normal}
+ #sheet.backup97-sheet .backup97-group h3{max-width:calc(100% - 40px)}
+}
+@media(min-width:600px){#sheet.backup97-sheet .backup97-head{min-height:58px}}
+/* For short viewports, preserve touch targets and allow natural scrolling. */
+@media(max-height:520px){#sheet.backup97-sheet{scroll-padding-bottom:24px}}
+
+/* .118 — second pass A: normalized reference horizontal geometry.
+   The reference has shared axes for formats/status, and intentional offsets
+   for warning/restore. Scope tokens to this page; no vertical/style changes. */
+#sheet.backup97-sheet .backup97-page{
+ --bk118-card-inset:clamp(12px,3.45vw,20px);
+ --bk118-info-inset:clamp(5px,2.05vw,12px);
+ --bk118-info-column:clamp(42px,12.5vw,66px);
+ --bk118-info-gap:clamp(8px,2.4vw,13px);
+ --bk118-info-text:clamp(9px,2.5vw,13px);
+ --bk118-warning-column:clamp(30px,9.6vw,49px);
+ --bk118-warning-gap:clamp(7px,2.2vw,12px);
+ --bk118-restore-inset:clamp(4px,1.75vw,10px);
+ --bk118-restore-column:clamp(38px,11vw,58px);
+ --bk118-restore-gap:clamp(7px,2.1vw,13px);
+}
+#sheet.backup97-sheet .backup97-formats{padding-inline:var(--bk118-card-inset)}
+#sheet.backup97-sheet .backup97-format{
+ grid-template-columns:var(--bk118-info-column) minmax(0,1fr);
+ column-gap:var(--bk118-info-gap);padding-left:var(--bk118-info-inset);
+}
+#sheet.backup97-sheet .backup97-status{
+ grid-template-columns:var(--bk118-info-column) minmax(0,1fr);
+ column-gap:var(--bk118-info-gap);padding-right:var(--bk118-card-inset);
+ padding-left:calc(var(--bk118-card-inset) + var(--bk118-info-inset));
+}
+#sheet.backup97-sheet .backup97-format .backup97-copy,
+#sheet.backup97-sheet .backup97-status .backup97-copy{padding-left:var(--bk118-info-text)}
+#sheet.backup97-sheet .backup97-warning{
+ grid-template-columns:var(--bk118-warning-column) minmax(0,1fr);
+ column-gap:var(--bk118-warning-gap);padding-inline:var(--bk118-card-inset);
+}
+#sheet.backup97-sheet .backup97-restore{
+ grid-template-columns:var(--bk118-restore-column) minmax(0,1fr) clamp(30px,8.1vw,42px);
+ column-gap:var(--bk118-restore-gap);padding-right:var(--bk118-card-inset);
+ padding-left:calc(var(--bk118-card-inset) + var(--bk118-restore-inset));
+}
+#sheet.backup97-sheet .backup97-restore .backup97-copy{padding-left:clamp(9px,2.6vw,14px)}
+
+
+/* .119 — second pass: shared visual scale from approved Judicial Services .96.
+   Backup remains its own layout; no viewport-height fitting or forced single-line titles.
+   Longer text grows naturally; sheet remains the sole scroller. */
+#sheet.backup97-sheet .backup97-page{
+ --navy:#0b1837;--ink:#251c18;--gold:#7e4b12;
+ --bk119-title:clamp(16px,4.5vw,24px);
+ --bk119-description:clamp(11px,3.05vw,15px);
+ --bk119-icon-w:54px;--bk119-icon-h:clamp(43px,calc(13vw - 8px),44px);
+ --bk119-arrow:29px;--bk119-back:clamp(32px,9vw,46px);
+ --bk119-head-icon:clamp(34px,10.1vw,55px);
+ --bk119-card-inset:clamp(13px,3.8vw,24px);
+ max-width:690px;padding-inline:var(--bk119-card-inset);
+}
+#sheet.backup97-sheet .backup97-head{
+ grid-template-columns:max(44px,var(--bk119-back)) var(--bk119-head-icon) minmax(0,1fr);
+ gap:clamp(5px,1.65vw,10px);min-height:clamp(52px,14vw,72px);
+ padding:0 clamp(35px,15vw,92px) 0 0;margin:12px 0 20px;
+}
+#sheet.backup97-sheet .backup97-head::before{left:calc(max(44px,var(--bk119-back)) + 2px);height:32px}
+#sheet.backup97-sheet .backup97-back{width:max(44px,var(--bk119-back));height:max(44px,var(--bk119-back));color:#94611d}
+#sheet.backup97-sheet .backup97-back::before{
+ inset:50% auto auto 50%;width:var(--bk119-back);height:var(--bk119-back);transform:translate(-50%,-50%);box-sizing:border-box;
+ border:1px solid #ba8740;border-radius:clamp(10px,2.8vw,15px);
+ background:linear-gradient(145deg,#fffefa 5%,#fff7e6 52%,#efd4a2 100%);
+ box-shadow:inset 0 0 0 1px #fff9e9,inset 0 -2px 3px #c6924740,0 3px 5px #94602040,0 1px 1px #9e65294a;
+}
+#sheet.backup97-sheet .backup97-back svg{width:24px;height:24px;stroke-width:2.4!important}
+#sheet.backup97-sheet .backup97-back svg path{stroke-width:2.4!important}
+#sheet.backup97-sheet .backup97-head-art{width:100%;height:auto;aspect-ratio:114/101;object-fit:contain;padding:0;transform:scale(1.08)}
+#sheet.backup97-sheet .backup97-heading{padding-left:clamp(4px,1.25vw,8px)}
+#sheet.backup97-sheet .backup97-heading h2{
+ font:700 clamp(17px,5.05vw,32px)/1.08 var(--serif)!important;letter-spacing:-.025em;color:#0c1735!important;
+ -webkit-text-stroke:.08px currentColor;white-space:normal;overflow-wrap:normal;
+}
+#sheet.backup97-sheet .backup97-heading p{font:500 clamp(9.5px,2.65vw,17px)/1.24 var(--sans)!important;color:#231a14;white-space:normal}
+#sheet.backup97-sheet .backup97-group{display:grid;grid-template-columns:26px minmax(0,max-content) minmax(10px,1fr);gap:8px;min-height:26px;margin:14px 2px 8px}
+#sheet.backup97-sheet .backup97-group img{width:26px;height:24px;justify-self:center}
+#sheet.backup97-sheet .backup97-group h3{font:700 clamp(10px,3.10vw,18px)/1.14 var(--serif)!important;color:#7e4b12!important;letter-spacing:.004em;max-width:none;white-space:normal}
+#sheet.backup97-sheet .backup97-group i{width:100%;height:1px;min-width:10px;background:linear-gradient(90deg,#ad741f,#c5913c);box-shadow:0 1px 0 #fff4db80}
+/* Same approved card material and optical weight; no fixed overall height. */
+#sheet.backup97-sheet .backup97-card{
+ border-radius:clamp(11px,3.05vw,16px);border:1px solid transparent;
+ background:linear-gradient(155deg,#fffcf7 0%,#fdf6eb 48%,#f5e6cf 100%) padding-box,
+ linear-gradient(180deg,#cba773 0%,#e8d3ac 28%,#e0c18d 73%,#c49d66 100%) border-box!important;
+ box-shadow:inset 0 0 0 1px #fffdf8,inset 0 0 0 2px #e2c89a35,inset 0 3px 7px #ffffff87,inset 0 -3px 7px #d5a35a25,0 2px 1px #bc8d4e20,0 5px 8px -3px #86545e54!important;
+}
+#sheet.backup97-sheet .backup97-formats{padding:4px 11px}
+#sheet.backup97-sheet .backup97-format,#sheet.backup97-sheet .backup97-status,#sheet.backup97-sheet .backup97-restore{
+ grid-template-columns:var(--bk119-icon-w) minmax(0,1fr);column-gap:7px;padding:8px 11px 8px 8px;
+}
+#sheet.backup97-sheet .backup97-format{padding:10px 0}
+#sheet.backup97-sheet .backup97-status,#sheet.backup97-sheet .backup97-restore{min-height:clamp(58px,16vw,80px)}
+#sheet.backup97-sheet .backup97-restore{grid-template-columns:var(--bk119-icon-w) minmax(0,1fr) var(--bk119-arrow)}
+#sheet.backup97-sheet .backup97-format .backup97-tile,#sheet.backup97-sheet .backup97-status .backup97-tile,#sheet.backup97-sheet .backup97-restore .backup97-tile{width:var(--bk119-icon-w);height:var(--bk119-icon-h);border-radius:10px}
+#sheet.backup97-sheet .backup97-format .backup97-copy,#sheet.backup97-sheet .backup97-status .backup97-copy,#sheet.backup97-sheet .backup97-restore .backup97-copy{padding-left:10px}
+#sheet.backup97-sheet .backup97-format .backup97-copy strong,#sheet.backup97-sheet .backup97-status .backup97-copy strong,#sheet.backup97-sheet .backup97-restore .backup97-copy strong{
+ font:700 var(--bk119-title)/1.08 var(--serif)!important;letter-spacing:-.012em;color:#0b1837;-webkit-text-stroke:.08px currentColor;white-space:normal;overflow-wrap:normal;
+}
+#sheet.backup97-sheet .backup97-format .backup97-copy p,#sheet.backup97-sheet .backup97-status .backup97-copy p,#sheet.backup97-sheet .backup97-restore .backup97-copy small{
+ font:500 var(--bk119-description)/1.2 var(--sans)!important;color:#251c18;margin-top:3px!important;letter-spacing:0;white-space:normal;
+}
+#sheet.backup97-sheet .backup97-format .backup97-copy::before,#sheet.backup97-sheet .backup97-status .backup97-copy::before,#sheet.backup97-sheet .backup97-restore .backup97-copy::before{background:linear-gradient(180deg,#d6b17a,#a97732 48%,#d6b17a)}
+#sheet.backup97-sheet .backup97-stats{margin-top:9px}
+#sheet.backup97-sheet .backup97-stat{min-height:90px;grid-template-rows:36px auto auto;gap:3px;padding:8px 4px 10px}
+#sheet.backup97-sheet .backup97-stat img{width:44px;height:36px}
+#sheet.backup97-sheet .backup97-stat span{font:500 var(--bk119-description)/1.2 var(--sans)}
+#sheet.backup97-sheet .backup97-form{padding:12px clamp(11px,3.7vw,21px) 14px}
+#sheet.backup97-sheet .backup97-form label{font:700 var(--bk119-title)/1.15 var(--serif)!important;margin:0 0 6px 5px!important;white-space:normal}
+#sheet.backup97-sheet .backup97-field{min-height:48px;margin-bottom:10px}
+#sheet.backup97-sheet .backup97-field input{height:48px}
+#sheet.backup97-sheet .backup97-field input::placeholder{font-size:var(--bk119-description)}
+#sheet.backup97-sheet .backup97-save{min-height:56px;margin-top:8px;font-size:var(--bk119-title)!important}
+#sheet.backup97-sheet .backup97-warning{padding:12px 13px;margin:14px 0}
+#sheet.backup97-sheet .backup97-warning p{font:500 var(--bk119-description)/1.25 var(--sans)!important;color:#251c18}
+#sheet.backup97-sheet .backup97-restore .backup97-arrow{width:var(--bk119-arrow);height:var(--bk119-arrow);border:1px solid #8e5a18;box-shadow:inset 0 1px 0 #f5d9a4,inset 0 -2px 3px #74410835,0 2px 4px #80501955}
+#sheet.backup97-sheet .backup97-restore .backup97-arrow svg{width:22px;height:22px}
+@media(max-width:370px){
+ #sheet.backup97-sheet .backup97-page{--bk119-icon-w:46px;--bk119-icon-h:40px;--bk119-arrow:26px}
+ #sheet.backup97-sheet .backup97-group{grid-template-columns:23px minmax(0,max-content) minmax(8px,1fr);gap:6px}
+ #sheet.backup97-sheet .backup97-group img{width:23px;height:22px}
+ #sheet.backup97-sheet .backup97-restore .backup97-arrow svg{width:20px;height:20px}
+}
+@media(min-width:380px) and (max-width:499px) and (min-height:740px) and (orientation:portrait){#sheet.backup97-sheet .backup97-page{--bk119-icon-w:58px;--bk119-icon-h:50px}}
+@media(min-width:500px){#sheet.backup97-sheet .backup97-page{--bk119-icon-w:68px;--bk119-icon-h:57px;--bk119-arrow:36px}#sheet.backup97-sheet .backup97-restore .backup97-arrow svg{width:27px;height:27px}}
+@media(min-width:500px) and (min-height:740px){#sheet.backup97-sheet .backup97-page{--bk119-icon-w:72px;--bk119-icon-h:58px}}
+/* Retain common information axes after adopting the larger artwork. */
+#sheet.backup97-sheet .backup97-status,#sheet.backup97-sheet .backup97-restore{padding-inline:11px}
+
+/* .120 — New mockup, stage 1: Горизонтальная сетка и единый масштаб. */
+
+#sheet.backup97-sheet .backup97-page{--bk-grid-inset:11px;--bk-grid-gap:7px;--bk-grid-copy:9px;--bk119-title:clamp(16px,4.5vw,24px);--bk119-description:clamp(11px,3.05vw,15px);max-width:690px;padding-inline:clamp(13px,3.8vw,24px)}
+#sheet.backup97-sheet .backup97-formats{padding-inline:var(--bk-grid-inset)}
+#sheet.backup97-sheet .backup97-format,#sheet.backup97-sheet .backup97-status{grid-template-columns:var(--bk119-icon-w) minmax(0,1fr);column-gap:var(--bk-grid-gap)}
+#sheet.backup97-sheet .backup97-status{padding-inline:var(--bk-grid-inset)}
+#sheet.backup97-sheet .backup97-format .backup97-copy,#sheet.backup97-sheet .backup97-status .backup97-copy{padding-left:var(--bk-grid-copy)}
+#sheet.backup97-sheet .backup97-copy strong,#sheet.backup97-sheet .backup97-copy p,#sheet.backup97-sheet .backup97-copy small{overflow-wrap:break-word;hyphens:none}
+@media(max-width:370px){#sheet.backup97-sheet .backup97-page{--bk-grid-inset:9px;--bk-grid-gap:6px;--bk-grid-copy:8px}}
+
+
+/* .121 — New mockup, stage 2: Два формата: карточка, иконки и типографика. */
+
+#sheet.backup97-sheet .backup97-formats{padding-block:4px}
+#sheet.backup97-sheet .backup97-format{padding:12px 0;min-height:76px;align-items:center}
+#sheet.backup97-sheet .backup97-format+.backup97-format{border-top:1px solid #d9b784}
+#sheet.backup97-sheet .backup97-format .backup97-tile img{width:80%;height:85%;object-fit:contain}
+#sheet.backup97-sheet .backup97-format .backup97-copy strong{font:700 var(--bk119-title)/1.08 var(--serif)!important}
+#sheet.backup97-sheet .backup97-format .backup97-copy p{font:500 var(--bk119-description)/1.25 var(--sans)!important;margin-top:4px!important;overflow-wrap:break-word}
+#sheet.backup97-sheet .backup97-format .backup97-copy::before{top:3px;bottom:3px}
+
+
+/* .122 — New mockup, stage 3: Последнее резервирование и статистика. */
+
+#sheet.backup97-sheet .backup97-status{min-height:clamp(64px,17.4vw,86px);padding-block:9px}
+#sheet.backup97-sheet .backup97-status .backup97-tile img{width:80%;height:85%}
+#sheet.backup97-sheet .backup97-status .backup97-copy p{font:500 var(--bk119-description)/1.25 var(--sans)!important;margin-top:4px!important}
+#sheet.backup97-sheet .backup97-stats{gap:8px;margin-top:10px;align-items:stretch}
+#sheet.backup97-sheet .backup97-stat{min-height:clamp(96px,27vw,128px);grid-template-rows:clamp(32px,9.5vw,47px) auto auto;gap:3px;padding:9px 4px 11px;align-content:center}
+#sheet.backup97-sheet .backup97-stat img{width:clamp(39px,11vw,56px);height:100%;object-fit:contain}
+#sheet.backup97-sheet .backup97-stat b{font:700 clamp(28px,8.0vw,43px)/1 var(--serif);letter-spacing:-.02em;font-variant-numeric:lining-nums tabular-nums}
+#sheet.backup97-sheet .backup97-stat span{font:500 var(--bk119-description)/1.2 var(--sans);overflow-wrap:break-word;max-width:100%;text-align:center}
+
+
+/* .123 — New mockup, stage 4: Пароли: поля, разделители, читаемость. */
+
+#sheet.backup97-sheet .backup97-form{padding:12px clamp(11px,3.2vw,20px) 15px}
+#sheet.backup97-sheet .backup97-form label{font:700 var(--bk119-title)/1.15 var(--serif)!important;margin:0 0 7px 4px!important;letter-spacing:-.012em}
+#sheet.backup97-sheet .backup97-field{--backup112-lock-col:clamp(38px,11.4vw,54px);grid-template-columns:var(--backup112-lock-col) minmax(0,1fr) 44px;min-height:48px;margin-bottom:12px;border-radius:11px;border-color:#d7b886;box-shadow:inset 0 1px 3px #ad865b20,0 3px 5px #9a6a2f23}
+#sheet.backup97-sheet .backup97-field::before{left:var(--backup112-lock-col);height:26px;background:#b68e57}
+#sheet.backup97-sheet .backup97-field>img{width:25px;height:28px}
+#sheet.backup97-sheet .backup97-field input{height:48px;padding:0 10px!important;font-size:16px!important}
+#sheet.backup97-sheet .backup97-field input::placeholder{font-size:var(--bk119-description);color:#746e67}
+#sheet.backup97-sheet .backup97-eye{color:#a87324;min-width:44px;min-height:44px}
+#sheet.backup97-sheet .backup97-eye svg{width:23px;height:23px}
+
+
+/* .124 — New mockup, stage 5: Золотая кнопка и иконка сохранения. */
+
+#sheet.backup97-sheet .backup97-save{grid-template-columns:clamp(61px,25%,110px) minmax(0,1fr);min-height:56px;padding:5px 9px 9px 5px;margin-top:9px;border-radius:12px;font:700 var(--bk119-title)/1.12 var(--serif)!important;color:#211305;box-shadow:0 3px 6px #80501b42}
+#sheet.backup97-sheet .backup97-save-art{width:clamp(38px,10.7vw,56px);height:clamp(34px,9vw,46px);filter:drop-shadow(0 1px 1px #70430780)}
+#sheet.backup97-sheet .backup97-save span{padding:3px 3px 3px 9px;border-left:1px solid #fff1c4;line-height:1.15;overflow-wrap:break-word}
+
+
+/* .125 — New mockup, stage 6: Предупреждение о безопасности. */
+
+#sheet.backup97-sheet .backup97-warning{grid-template-columns:clamp(38px,10.7vw,55px) minmax(0,1fr);gap:10px;padding:12px var(--bk-grid-inset);margin:13px 0;align-items:center}
+#sheet.backup97-sheet .backup97-warning img{width:clamp(32px,9.3vw,47px);height:clamp(32px,9.3vw,47px)}
+#sheet.backup97-sheet .backup97-warning p{font:500 var(--bk119-description)/1.27 var(--sans)!important;padding:0 0 0 12px;overflow-wrap:break-word}
+#sheet.backup97-sheet .backup97-warning p::before{top:2px;bottom:2px;background:linear-gradient(180deg,#d6b17a,#a97732 48%,#d6b17a)}
+
+
+/* .126 — New mockup, stage 7: Восстановление из копии. */
+
+#sheet.backup97-sheet .backup97-restore{grid-template-columns:var(--bk119-icon-w) minmax(0,1fr) var(--bk119-arrow);gap:var(--bk-grid-gap);padding:9px var(--bk-grid-inset) 9px 8px;min-height:clamp(68px,18vw,88px)}
+#sheet.backup97-sheet .backup97-restore .backup97-tile img{width:80%;height:85%}
+#sheet.backup97-sheet .backup97-restore .backup97-copy{padding-left:var(--bk-grid-copy)}
+#sheet.backup97-sheet .backup97-restore .backup97-copy strong{font:700 var(--bk119-title)/1.08 var(--serif)!important;overflow-wrap:break-word}
+#sheet.backup97-sheet .backup97-restore .backup97-copy small{font:500 var(--bk119-description)/1.25 var(--sans)!important;overflow-wrap:break-word}
+#sheet.backup97-sheet .backup97-restore .backup97-arrow{background:linear-gradient(165deg,#d1a35f 0%,#bc8a42 25%,#a56e1e 52%,#9b6310 82%,#90580d 100%);color:#fffaf0}
+
+
+/* .127 — New mockup, stage 8: Шапка и тематические заголовки. */
+
+#sheet.backup97-sheet .backup97-head{grid-template-columns:44px var(--bk119-head-icon) minmax(0,1fr);gap:6px;padding:0 clamp(38px,16vw,92px) 0 0;min-height:clamp(60px,16vw,78px);margin:13px 0 22px}
+#sheet.backup97-sheet .backup97-head::before{content:none;display:none}
+#sheet.backup97-sheet .backup97-head-art{width:100%;height:auto;aspect-ratio:114/101;transform:none;object-fit:contain}
+#sheet.backup97-sheet .backup97-heading{position:relative;padding-left:6px;border:0}
+#sheet.backup97-sheet .backup97-heading::before{content:"";display:block;position:absolute;left:0;top:50%;height:min(40px,100%);width:1px;background:#a97630;transform:translateY(-50%)}
+#sheet.backup97-sheet .backup97-heading>span{font:700 clamp(9px,2.6vw,14px)/1.15 var(--serif);color:#7e4b12;letter-spacing:.015em}
+#sheet.backup97-sheet .backup97-heading h2{font:700 clamp(17px,5.05vw,32px)/1.08 var(--serif)!important;letter-spacing:-.025em;overflow-wrap:break-word;margin:3px 0!important}
+#sheet.backup97-sheet .backup97-heading p{font:500 clamp(10.5px,3.1vw,16px)/1.25 var(--sans)!important;letter-spacing:0;overflow-wrap:break-word}
+#sheet.backup97-sheet .backup97-group{margin:17px 2px 10px;min-height:26px;grid-template-columns:26px minmax(0,max-content) minmax(10px,1fr);gap:8px}
+#sheet.backup97-sheet .backup97-group h3{font:700 clamp(10px,3.10vw,18px)/1.14 var(--serif)!important;letter-spacing:.004em;color:#7e4b12!important}
+#sheet.backup97-sheet .backup97-group i{height:1px;background:linear-gradient(90deg,#a46a21,#d5a867)}
+@media(max-width:370px){#sheet.backup97-sheet .backup97-head{grid-template-columns:44px 37px minmax(0,1fr);gap:4px;padding-right:clamp(32px,13vw,56px)}#sheet.backup97-sheet .backup97-group{grid-template-columns:23px minmax(0,max-content) minmax(8px,1fr);gap:6px}}
+
+
+/* .128 — New mockup, stage 9: Общая компоновка без подгонки под высоту экрана. */
+
+#sheet.backup97-sheet .backup97-page{padding-bottom:calc(var(--backup100-bottom) + 16px);padding-top:0;min-height:0;position:relative}
+#sheet.backup97-sheet .backup97-head{margin-bottom:18px}
+#sheet.backup97-sheet .backup97-group{margin-top:18px;margin-bottom:9px}
+#sheet.backup97-sheet .backup97-stats{margin-top:9px}
+#sheet.backup97-sheet .backup97-warning{margin:13px 0}
+#sheet.backup97-sheet .backup97-form{height:auto;max-height:none}
+#sheet.backup97-sheet .backup97-format,#sheet.backup97-sheet .backup97-status,#sheet.backup97-sheet .backup97-restore{height:auto;max-height:none}
+#sheet.backup97-sheet .backup97-field input{scroll-margin-block:18px}
+@media(max-height:520px){#sheet.backup97-sheet .backup97-page{padding-bottom:40px}}
+
+
+/* .129 — New mockup, stage 10: Единые контуры, тени и золотые оттенки. */
+
+#sheet.backup97-sheet .backup97-card{border-radius:clamp(11px,3.05vw,16px);border:1px solid transparent;background:linear-gradient(155deg,#fffcf7 0%,#fdf6eb 48%,#f5e6cf 100%) padding-box,linear-gradient(180deg,#cba773 0%,#e8d3ac 28%,#e0c18d 73%,#c49d66 100%) border-box!important;box-shadow:inset 0 0 0 1px #fffdf8,inset 0 0 0 2px #e2c89a35,inset 0 3px 7px #ffffff87,inset 0 -3px 7px #d5a35a25,0 2px 1px #bc8d4e20,0 5px 8px -3px #86545e54!important}
+#sheet.backup97-sheet .backup97-format .backup97-tile,#sheet.backup97-sheet .backup97-status .backup97-tile,#sheet.backup97-sheet .backup97-restore .backup97-tile{border:1px solid #e8c998;background:linear-gradient(140deg,#fff9ec,#f5dfb9);box-shadow:inset 0 1px 1px #fffefa,0 3px 5px #94652539}
+#sheet.backup97-sheet .backup97-field{background:linear-gradient(155deg,#fff9ef 0%,#fffdfa 48%,#f9efdf 100%);border-color:#d7b886}
+
+
+/* .130 — New mockup, stage 11: Статичный фон и прокрутка по модели судебных сервисов. */
+
+#sheet.backup97-sheet{background-image:url('backup98-decor.webp?v=6578'),linear-gradient(180deg,rgba(255,250,243,.25),rgba(255,250,243,.19) 28%,rgba(255,250,243,.18)),url('courts80-background.webp?v=6578')!important;background-size:min(35.5vw,215px) auto,100% 100%,100% 100%!important;background-position:right top,center top,center top!important;background-attachment:scroll,scroll,scroll!important;background-origin:border-box!important;background-clip:border-box!important;background-repeat:no-repeat!important;overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:none!important;-webkit-overflow-scrolling:touch;isolation:isolate;mask:none!important;-webkit-mask:none!important}
+#sheet.backup97-sheet::before,#sheet.backup97-sheet::after{content:none!important;display:none!important}
+#sheet.backup97-sheet .backup97-page{background:transparent!important;mask:none!important;-webkit-mask:none!important;overflow:visible!important}
+
+
+/* .131 — New mockup, stage 12: Итоговый аудит нового макета. */
+
+/* No artificial fit-to-screen. The final render is checked at mobile widths and scroll positions. */
+#sheet.backup97-sheet .backup97-page{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+
+
+/* .132 — corrections from actual iPhone screenshots. Use the judicial-services
+   visual scale, with local long-title exceptions, not viewport-height fitting. */
+#sheet.backup97-sheet .backup97-head{
+ grid-template-columns:36px clamp(34px,10.1vw,55px) minmax(0,1fr);
+ gap:clamp(4px,1.3vw,8px);padding:0 clamp(23px,9vw,65px) 0 0;
+ min-height:60px;margin:13px 0 19px;
+}
+#sheet.backup97-sheet .backup97-back{justify-self:center}
+#sheet.backup97-sheet .backup97-head-art{width:100%;max-width:55px;aspect-ratio:114/101}
+#sheet.backup97-sheet .backup97-heading{padding-left:clamp(4px,1.25vw,8px)}
+#sheet.backup97-sheet .backup97-heading::before{height:min(36px,100%)}
+#sheet.backup97-sheet .backup97-heading>span{font-size:clamp(9px,2.4vw,13px);letter-spacing:.015em}
+#sheet.backup97-sheet .backup97-heading h2{font:700 clamp(13.5px,4.05vw,25px)/1.12 var(--serif)!important;letter-spacing:-.025em;overflow-wrap:normal;hyphens:none;margin:3px 0!important}
+#sheet.backup97-sheet .backup97-heading p{font:600 clamp(9px,2.55vw,15px)/1.24 var(--sans)!important;letter-spacing:0;overflow-wrap:normal}
+/* Match optical weight of the court rows, including the descriptive lines. */
+#sheet.backup97-sheet .backup97-format .backup97-copy p,
+#sheet.backup97-sheet .backup97-status .backup97-copy p,
+#sheet.backup97-sheet .backup97-restore .backup97-copy small{font:600 var(--bk119-description)/1.25 var(--sans)!important;color:#251c18}
+#sheet.backup97-sheet .backup97-warning p{font:500 var(--bk119-description)/1.3 var(--sans)!important}
+/* Keep card title scale. Align the three ordinary icon/text axes. */
+#sheet.backup97-sheet .backup97-restore{padding-inline:var(--bk-grid-inset);min-height:clamp(68px,18vw,88px)}
+#sheet.backup97-sheet .backup97-restore .backup97-arrow svg,
+#sheet.backup97-sheet .backup97-restore .backup97-arrow svg path{stroke-width:2.25!important}
+#sheet.backup97-sheet .backup97-format{padding-block:11px}
+/* All counters use actual grid tracks, not flex with ignored grid declarations.
+   Times New Roman has lining figures on iOS; Georgia may use oldstyle figures. */
+#sheet.backup97-sheet .backup97-stat{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:clamp(33px,9.5vw,47px) clamp(29px,8vw,43px) minmax(16px,auto);align-content:center;justify-items:center;align-items:center;gap:3px;padding:9px 4px 10px;min-height:clamp(96px,27vw,128px)}
+#sheet.backup97-sheet .backup97-stat img{width:clamp(39px,11vw,56px);height:100%;max-height:100%;object-fit:contain;object-position:center}
+#sheet.backup97-sheet .backup97-stat b{font:700 clamp(28px,8vw,43px)/1 'Times New Roman',Georgia,serif!important;font-variant-numeric:lining-nums tabular-nums;font-feature-settings:'lnum' 1,'tnum' 1;letter-spacing:-.015em;align-self:center}
+#sheet.backup97-sheet .backup97-stat span{font:600 var(--bk119-description)/1.2 var(--sans)!important;align-self:start}
+/* Form labels are labels, not full-size card headings. Keep input and eye targets. */
+#sheet.backup97-sheet .backup97-form label{font:700 clamp(13px,3.62vw,20px)/1.2 var(--serif)!important;letter-spacing:-.014em;margin:0 0 7px 4px!important}
+#sheet.backup97-sheet .backup97-field input::placeholder{font-weight:400;color:#746e67}
+#sheet.backup97-sheet .backup97-save{grid-template-columns:clamp(61px,27%,110px) minmax(0,1fr);font-size:clamp(15px,4.2vw,23px)!important;color:#211305}
+#sheet.backup97-sheet .backup97-save span{padding-left:7px;text-align:center}
+#sheet.backup97-sheet .backup97-save-art{width:clamp(38px,11.2vw,57px);height:clamp(34px,9.5vw,47px)}
+@media(max-width:370px){
+ #sheet.backup97-sheet .backup97-head{grid-template-columns:34px 34px minmax(0,1fr);gap:4px;padding-right:clamp(14px,6vw,23px)}
+ #sheet.backup97-sheet .backup97-heading h2{font-size:clamp(12.8px,3.95vw,14.6px)!important}
+ #sheet.backup97-sheet .backup97-heading p{font-size:clamp(9px,2.5vw,10px)!important}
+ #sheet.backup97-sheet .backup97-form label{font-size:clamp(12px,3.6vw,13.4px)!important}
+}
+/* At very narrow widths or enlarged accessibility text, wrap rather than clip. */
+
+/* .133 — final correction, stage 1 (items 1–6): header and group spacing only.
+   Preserve the approved group typography, artwork, static backdrop and all cards. */
+#sheet.backup97-sheet .backup97-head{
+ margin-bottom:12px;
+ padding-right:clamp(22px,8.5vw,65px);
+}
+#sheet.backup97-sheet .backup97-head-art{
+ transform:scale(1.07);transform-origin:center;
+}
+#sheet.backup97-sheet .backup97-heading h2{
+ font-size:clamp(13.5px,4.17vw,25.5px)!important;
+}
+#sheet.backup97-sheet .backup97-heading p{
+ font:500 clamp(9px,2.68vw,15px)/1.24 var(--sans)!important;
+}
+#sheet.backup97-sheet .backup97-group{
+ margin-top:15px;margin-bottom:8px;
+}
+#sheet.backup97-sheet .backup97-head + .backup97-group{
+ margin-top:12px;
+}
+@media(max-width:370px){
+ #sheet.backup97-sheet .backup97-head{padding-right:clamp(14px,5.5vw,22px)}
+ #sheet.backup97-sheet .backup97-heading h2{font-size:clamp(12.8px,4.03vw,14.9px)!important}
+ #sheet.backup97-sheet .backup97-heading p{font-size:clamp(9px,2.6vw,10.2px)!important}
+}
+
+
+/* .134 — final correction, stage 2 (items 7–11): information cards only.
+   Match the approved court-row description weight; retain the shared scale,
+   icon/text axes, artwork, frame and stage-1 header/group geometry. */
+#sheet.backup97-sheet .backup97-format .backup97-copy p,
+#sheet.backup97-sheet .backup97-status .backup97-copy p{
+ font-weight:500!important;
+}
+#sheet.backup97-sheet .backup97-format .backup97-copy::before{
+ top:7px;bottom:7px;
+}
+#sheet.backup97-sheet .backup97-format{
+ padding-block:10px;
+}
+#sheet.backup97-sheet .backup97-formats{
+ padding-block:5px;
+}
+
+
+/* .135 — final correction, stage 3 (items 12–14): statistics only.
+   Preserve the lining/tabular figures and established three-row grid.
+   A small same-color stroke increases optical weight without changing metrics. */
+#sheet.backup97-sheet .backup97-stat{
+ border-radius:clamp(14px,3.85vw,20px);
+}
+#sheet.backup97-sheet .backup97-stat b{
+ -webkit-text-stroke:0.35px currentColor;
+ paint-order:stroke fill;
+}
+#sheet.backup97-sheet .backup97-stat span{
+ font-weight:500!important;
+}
+
+
+/* .136 — final correction, stage 4 (items 15–21). Paint-only adjustments. */
+#sheet.backup97-sheet .backup97-field{
+ border-color:#cba66b;
+ box-shadow:inset 0 0 0 1px #fffdf4,inset 0 2px 4px #a981472d,inset 0 -1px 2px #d4b78320,0 3px 5px #9a6a2f23;
+}
+#sheet.backup97-sheet .backup97-field>img{filter:drop-shadow(0 1px .7px #98601833)}
+#sheet.backup97-sheet .backup97-save{box-shadow:0 3px 6px #80501b42;}
+#sheet.backup97-sheet .backup97-save-art{filter:drop-shadow(0 1px 1px #80500b9c)}
+
+
+/* .137 — final correction, stage 5 (items 22–24).
+   Local warning artwork and restore description only. */
+#sheet.backup97-sheet .backup97-warning img{
+ width:clamp(35px,10.1vw,51px);height:clamp(35px,10.1vw,51px);
+ filter:drop-shadow(0 1px .8px #8a581c36);
+}
+#sheet.backup97-sheet .backup97-restore .backup97-copy small{
+ font-weight:500!important;
+}
+
+
+/* .138 — isolate the restore caption from generic small/button styling.
+   Use the approved court caption face, without synthetic or painted bold. */
+#sheet.backup97-sheet .backup97-page button.backup97-restore .backup97-copy > .backup138-restore-description{
+ display:block;
+ margin:3px 0 0!important;
+ padding:0!important;
+ font:500 var(--bk119-description)/1.25 var(--sans)!important;
+ font-synthesis:none!important;
+ font-variant:normal!important;
+ font-stretch:normal!important;
+ -webkit-text-stroke:0 transparent!important;
+ text-shadow:none!important;
+ letter-spacing:0!important;
+ color:#251c18!important;
+ text-align:left!important;
+ text-transform:none!important;
+ white-space:normal;
+ overflow-wrap:break-word;
+ hyphens:none;
+}
+
+/* 6.131 — exact counts of current records, two balanced rows. */
+html body #sheet.backup97-sheet .backup97-stats{grid-template-columns:repeat(2,minmax(0,1fr));}
+html body #sheet.backup97-sheet .backup97-stat b{font-family:var(--adv-counter-font)!important;font-variant-numeric:lining-nums tabular-nums!important;font-feature-settings:"lnum" 1,"tnum" 1,"onum" 0!important;-webkit-text-stroke:0;}
+#sheet.backup97-sheet .backup6131-scope{font:400 12.5px/1.45 var(--adv-counter-font);color:#61533e;margin:10px 3px 15px;}
