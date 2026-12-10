@@ -52960,3 +52960,12 @@ html.ag351-civil-active body:has(#page.open>.ag6234.ag388-kas) #scrim.open{
  -webkit-mask-image:none!important;mask-image:none!important;clip-path:none!important;background:transparent!important;
 }
 #page.ag351-civil-page .ag6234.ag388-kas.ag-wizard-scroll .ag-type-scroll{padding-bottom:0!important;}
+
+/* 6.392 — KAS safe scrollport, continuous full-screen backing as in Judicial Services.
+   Inset scrollport, not scrolling safe padding; no overlay, gradient mask or duplicated reserve. */
+html.ag351-civil-active body #page.open.ag351-civil-page:has(>.ag6234.ag388-kas),
+html.ag351-civil-active:has(body.light #page.open>.ag6234.ag388-kas) body.light #page.open.ag351-civil-page:has(>.ag6234.ag388-kas){
+ inset:var(--ag351-top) 0 var(--ag351-bottom)!important;
+ padding:9px 0 12px!important;scroll-padding:9px 0 12px!important;
+ background:transparent!important;overscroll-behavior:contain!important;
+}
