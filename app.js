@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.395', APP_BUILD='6996';
+var APP_VERSION='6.396', APP_BUILD='6997';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -16825,7 +16825,7 @@ function ag388State(s){if(!s.kas388||s.kas388.stage!==s.stage)s.kas388={stage:s.
 function ag388Pick(c,k,label,icon,options){
  if(!options.includes(c[k]))c[k]=options[0];c.summary.push([label,c[k]]);c.options[k]=options;
  var open=c.picker===k,trigger='kas388|picker|'+k;
- return '<section class="ag388-field ag389-picker'+(open?' ag389-open':'')+'"><button type="button" class="ag389-trigger" data-act="ag-pick" data-v="'+trigger+'" aria-label="'+esc(label+': '+c[k])+'" aria-expanded="'+open+'"'+(open?' aria-controls="ag389-'+k+'"':'')+'><span class="ag388-icon">'+ag349Icon(icon)+'</span><span class="ag388-content"><span class="ag388-label">'+esc(label)+'</span><span class="ag388-value ag388-arrow">'+esc(c[k])+'</span></span></button>'+(open?'<div class="ag389-choices" role="group" id="ag389-'+k+'" aria-label="'+esc(label)+'">'+options.map((x,i)=>'<button type="button" class="ag389-choice'+(x===c[k]?' selected':'')+'" aria-pressed="'+(x===c[k])+'" data-act="ag-pick" data-v="kas388|choose|'+k+'|'+i+'"><span>'+esc(x)+'</span><span class="ag389-radio" aria-hidden="true">'+(x===c[k]?'✓':'')+'</span></button>').join('')+'</div>':'')+'</section>';
+ return '<section class="ag388-field ag389-picker'+(open?' ag389-open':'')+'"><button type="button" class="ag389-trigger" data-act="ag-pick" data-v="'+trigger+'" aria-label="'+esc(label+': '+c[k])+'" aria-expanded="'+open+'"'+(open?' aria-controls="ag389-'+k+'"':'')+'><span class="ag388-icon">'+ag349Icon(icon)+'</span><span class="ag388-content"><span class="ag388-label">'+esc(label)+'</span><span class="ag388-value">'+esc(c[k])+'</span></span><span class="ag396-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M3 5.5 8 10.5 13 5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>'+(open?'<div class="ag389-choices" role="group" id="ag389-'+k+'" aria-label="'+esc(label)+'">'+options.map((x,i)=>'<button type="button" class="ag389-choice'+(x===c[k]?' selected':'')+'" aria-pressed="'+(x===c[k])+'" data-act="ag-pick" data-v="kas388|choose|'+k+'|'+i+'"><span>'+esc(x)+'</span><span class="ag389-radio" aria-hidden="true">'+(x===c[k]?'✓':'')+'</span></button>').join('')+'</div>':'')+'</section>';
 }
 function ag388Fixed(c,label,icon,val){c.summary.push([label,val]);return '<div class="ag388-field"><span class="ag388-icon">'+ag349Icon(icon)+'</span><span class="ag388-content"><span class="ag388-label">'+esc(label)+'</span><span class="ag388-value">'+esc(val)+'</span></span></div>';}
 function ag388Banner(c){return '<div class="ag-subject-banner ag305-banner ag388-banner"><img alt="" src="'+ag6252Icon('admin',true,false)+'"><span class="ag-subject-divider" aria-hidden="true"></span><div><b>Административное дело</b><small>'+esc(AG6300_ADMIN_SUBJECTS[c.stage].join(' '))+'</small></div></div>';}

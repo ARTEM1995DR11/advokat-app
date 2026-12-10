@@ -52969,3 +52969,44 @@ html.ag351-civil-active:has(body.light #page.open>.ag6234.ag388-kas) body.light 
  padding:9px 0 12px!important;scroll-padding:9px 0 12px!important;
  background:transparent!important;overscroll-behavior:contain!important;
 }
+
+/* 6.396 — KAS only. The chevron is centered on the closed trigger, not its value line.
+   Expanded menus keep the chevron in the header, never centered on the entire list. */
+#page .ag6234.ag388-kas .ag389-trigger{
+ grid-template-columns:38px minmax(0,1fr) 12px;
+}
+#page .ag6234.ag388-kas .ag389-trigger .ag388-value{padding-right:0;}
+#page .ag6234.ag388-kas .ag396-chevron{display:grid;place-items:center;align-self:center;justify-self:center;width:14px;height:14px;color:var(--kas-icon);pointer-events:none;}
+#page .ag6234.ag388-kas .ag396-chevron svg{display:block;width:14px;height:14px;}
+#page .ag6234.ag388-kas .ag389-open .ag396-chevron{transform:rotate(180deg);}
+
+/* One stable safe-area scrollport and stationary marble for KAS steps 2 and 3.
+   Match the approved shared/criminal header origin (safe top + 4px).
+   Keep the narrower KAS parameter cards; compensate only the shared header.
+   Reuse ag295Navigate / ag297-dissolve, without any second animation. */
+html:has(body #page.open>.ag6234:is(.ag-admin-subject,.ag388-kas)){
+ --ag396-top:max(var(--top,0px),env(safe-area-inset-top,0px),32px);
+ --ag396-bottom:max(var(--bot,0px),env(safe-area-inset-bottom,0px),12px);
+ background-color:var(--ag326-canvas,#0d1b29)!important;
+ background-image:var(--ag326-surface,none)!important;
+ background-size:100% 100%!important;background-position:center top!important;background-repeat:no-repeat!important;
+}
+html:has(body #page.open>.ag6234:is(.ag-admin-subject,.ag388-kas)) body #scrim.open{
+ position:fixed!important;inset:0!important;width:100%!important;height:100%!important;
+ background-color:var(--ag326-canvas,#0d1b29)!important;background-image:var(--ag326-surface,none)!important;
+ background-size:100% 100%!important;background-position:center top!important;background-repeat:no-repeat!important;
+ background-attachment:scroll!important;background-origin:border-box!important;background-clip:border-box!important;
+ opacity:1!important;visibility:visible!important;transform:none!important;transition:none!important;
+}
+html body #page.open:has(>.ag6234.ag-admin-subject),
+html:has(body.light #page.open>.ag6234.ag-admin-subject) body.light #page.open:has(>.ag6234.ag-admin-subject),
+html.ag351-civil-active body #page.open.ag351-civil-page:has(>.ag6234.ag388-kas),
+html.ag351-civil-active:has(body.light #page.open>.ag6234.ag388-kas) body.light #page.open.ag351-civil-page:has(>.ag6234.ag388-kas){
+ inset:var(--ag396-top) 0 var(--ag396-bottom)!important;
+ padding:4px 0 12px!important;scroll-padding:4px 0 12px!important;
+ background:transparent!important;overflow-anchor:none;overscroll-behavior:contain!important;
+}
+#page .ag6234.ag-admin-subject.ag-wizard-scroll .ag-type-scroll{padding-bottom:0!important;}
+#page.ag351-civil-page .ag6234.ag388-kas .ag-type-head{
+ margin-inline:calc(clamp(12px,3.55vw,16px) - clamp(10px,2.85vw,14px));
+}
