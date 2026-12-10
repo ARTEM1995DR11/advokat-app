@@ -51994,13 +51994,13 @@ html.ag297-transition::view-transition-old(ag297-page){animation:ag297-dissolve 
 #page .ag6234.ag-admin-subject .ag-subject-banner b{white-space:nowrap;min-width:0;}
 #page .ag6234.ag-admin-subject .ag-subject-banner img,#page .ag6234.ag-admin-subject .ag-subject-banner .ag-subject-divider{flex-shrink:0;}
 
-/* 6.301 — KoAP long labels, compact shared geometry; first item may take 3 lines. */
+/* 6.407 — KoAP uses shared two-line subject geometry. */
 #page .ag6234.ag-koap-subject .ag-subject-label{overflow-wrap:normal;word-break:normal;hyphens:none;line-height:1.08;}
-#page .ag6234.ag-koap-subject [data-v="stage|koapStart"]{min-height:clamp(58px,15.2vw,68px);}
+#page .ag6234.ag-koap-subject [data-v="stage|koapExecution"] .ag-subject-icon img{height:90%;}
 #page .ag6234.ag-koap-subject [data-v="stage|koapReview"] .ag-subject-label{overflow-wrap:normal;}
 
 /* 6.302 — KoAP banner art only; layout unaffected. */
-#page .ag6234.ag-koap-subject .ag-subject-banner img{transform:translateX(1px) scale(1.26);filter:none!important;}
+#page .ag6234.ag-koap-subject .ag-subject-banner img{transform:translateX(1px);filter:none!important;}
 
 /* 6.304 — other subjects: shared geometry, wrap long Russian labels by words. */
 #page .ag6234.ag-other-subject .ag-subject-label{overflow-wrap:normal;word-break:normal;hyphens:none;line-height:1.08;}
