@@ -52874,8 +52874,6 @@ html.ag351-civil-active:has(body.light #page.open>.ag6234.ag379-arbitr) body.lig
 }
 
 /* 6.388 — KAS only, approved variant C. */
-html.ag351-civil-active body #page.open.ag351-civil-page:has(>.ag6234.ag388-kas),html.ag351-civil-active:has(body.light #page.open>.ag6234.ag388-kas) body.light #page.open.ag351-civil-page:has(>.ag6234.ag388-kas){--ag388-end:max(calc(env(safe-area-inset-bottom,0px) + 16px),calc(var(--ag351-bottom) + 16px),50px);inset:0!important;padding:calc(var(--ag351-top) + 4px) 0 0!important;scroll-padding:calc(var(--ag351-top) + 4px) 0 var(--ag388-end)!important;overflow-y:auto!important;overflow-x:hidden!important;background:transparent!important;}
-#page.ag351-civil-page .ag6234.ag388-kas.ag-wizard-scroll .ag-type-scroll{box-sizing:border-box;overflow:visible!important;max-height:none!important;padding-bottom:var(--ag388-end,50px)!important;}
 #page .ag6234.ag388-kas{--kas-bg:linear-gradient(#243b4b,#1c2d3e);--kas-line:#9c7941;--kas-label:#e5c792;--kas-value:#fff3dc;--kas-icon-bg:#384332;--kas-icon:#e5bc66;}
 body.light #page .ag6234.ag388-kas{--kas-bg:linear-gradient(120deg,#fffaee,#fff2da);--kas-line:#cca65d;--kas-label:#71562e;--kas-value:#14263a;--kas-icon-bg:linear-gradient(#fff4d8,#f2deb0);--kas-icon:#9e7026;}
 #page .ag6234.ag388-kas .ag388-list{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;min-width:0;}
@@ -52922,19 +52920,43 @@ body.light #page .ag6234.ag388-kas{--kas-bg:linear-gradient(120deg,#fffaee,#fff2
 #page .ag6234.ag388-kas .ag388-number input{min-height:30px;font-size:16px;}
 #page .ag6234.ag388-kas .ag388-status[hidden]{display:none!important;}
 #page .ag6234.ag388-kas .ag388-status{margin:7px 3px 0;}
-/* Single full-viewport scroller; fixed background beneath it. Gradual fade only at actual system safe areas. */
-html.ag351-civil-active body #page.open.ag351-civil-page.ag389-kas-page:has(>.ag6234.ag388-kas),
-html.ag351-civil-active:has(body.light #page.open>.ag6234.ag388-kas) body.light #page.open.ag351-civil-page.ag389-kas-page:has(>.ag6234.ag388-kas){
- --kas389-top:max(env(safe-area-inset-top,0px),var(--top,0px),32px);--kas389-bottom:max(env(safe-area-inset-bottom,0px),12px);
- position:fixed!important;inset:0!important;height:auto!important;max-height:none!important;padding:calc(var(--kas389-top) + 10px) 0 0!important;
- scroll-padding:calc(var(--kas389-top) + 10px) 0 calc(var(--kas389-bottom) + 12px)!important;
- overflow-y:auto!important;overflow-x:hidden!important;background:transparent!important;
- -webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent var(--kas389-top),#000 calc(var(--kas389-top) + 12px),#000 calc(100% - var(--kas389-bottom) - 12px),transparent calc(100% - var(--kas389-bottom)),transparent 100%)!important;
- mask-image:linear-gradient(to bottom,transparent 0,transparent var(--kas389-top),#000 calc(var(--kas389-top) + 12px),#000 calc(100% - var(--kas389-bottom) - 12px),transparent calc(100% - var(--kas389-bottom)),transparent 100%)!important;
-}
-#page.ag351-civil-page .ag6234.ag388-kas.ag-wizard-scroll .ag-type-scroll{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;padding-bottom:calc(var(--kas389-bottom,12px) + 24px)!important;}
 #page.ag351-civil-page .ag6234.ag388-kas .ag-subject-footer{margin-top:16px;}
 
 /* 6.390 KAS: individual quote and compact result */
 #page .ag6234.ag388-kas .ag388-total>strong{overflow-wrap:anywhere;max-width:100%;}
 #page .ag6234.ag388-kas .ag388-summary>.ag388-hint{margin:8px 0;overflow-wrap:anywhere;}
+
+/* 6.391 — KAS scroll uses the Judicial Services full-screen opaque scroll surface.
+   Same background on the root canvas, page and backing scrim. No gradient mask,
+   no separate safe-area strips, no double bottom reserve. Preserve KAS artwork. */
+html.ag351-civil-active:has(body #page.open>.ag6234.ag388-kas){
+ background-color:var(--ag326-canvas,#0d1b29)!important;
+ background-image:var(--ag326-surface,linear-gradient(150deg,#172b3c,#0d1b29))!important;
+ background-size:100% 100%!important;background-position:center top!important;
+ background-repeat:no-repeat!important;background-attachment:scroll!important;
+}
+html.ag351-civil-active body #page.open.ag351-civil-page:has(>.ag6234.ag388-kas),
+html.ag351-civil-active:has(body.light #page.open>.ag6234.ag388-kas) body.light #page.open.ag351-civil-page:has(>.ag6234.ag388-kas){
+ position:fixed!important;inset:0!important;box-sizing:border-box!important;
+ width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;
+ padding:calc(max(env(safe-area-inset-top,0px),32px) + 9px) 0 calc(max(env(safe-area-inset-bottom,0px),12px) + 12px)!important;
+ scroll-padding:calc(max(env(safe-area-inset-top,0px),32px) + 9px) 0 calc(max(env(safe-area-inset-bottom,0px),12px) + 12px)!important;
+ overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;
+ scrollbar-width:none!important;-webkit-overflow-scrolling:touch!important;overflow-anchor:none;
+ background-color:var(--ag326-canvas,#0d1b29)!important;background-image:var(--ag326-surface,none)!important;
+ background-size:100% 100%!important;background-position:center top!important;background-repeat:no-repeat!important;
+ background-attachment:scroll!important;background-origin:border-box!important;background-clip:border-box!important;
+ -webkit-mask-image:none!important;mask-image:none!important;clip-path:none!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+html.ag351-civil-active body:has(#page.open>.ag6234.ag388-kas) #scrim.open{
+ background-color:var(--ag326-canvas,#0d1b29)!important;background-image:var(--ag326-surface,none)!important;
+ background-size:100% 100%!important;background-position:center top!important;background-repeat:no-repeat!important;
+ background-attachment:scroll!important;background-origin:border-box!important;background-clip:border-box!important;
+}
+#page.ag351-civil-page .ag6234.ag388-kas.ag-wizard-scroll,
+#page.ag351-civil-page .ag6234.ag388-kas.ag-wizard-scroll .ag-type-scroll{
+ height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;
+ -webkit-mask-image:none!important;mask-image:none!important;clip-path:none!important;background:transparent!important;
+}
+#page.ag351-civil-page .ag6234.ag388-kas.ag-wizard-scroll .ag-type-scroll{padding-bottom:0!important;}
