@@ -53099,3 +53099,24 @@ body:not(.light) #page .ag410-koap .ko410-entry input{background:#243b4b;color:#
 @media(max-width:355px){#page .ag6234.ag305-check.ag410-koap .ko410-banner{grid-template-columns:56px 1px minmax(0,1fr)!important;}}
 #page .ag410-koap .ko410-notice{margin:8px 0 0;text-align:center;font:12px/1.35 Georgia,'Times New Roman',serif;color:#71562e;}
 body:not(.light) #page .ag410-koap .ko410-notice{color:#e5c792;}
+
+/* 6.412 — KoAP step 3: stable identifier inputs, explicit dot, aligned cards. */
+#page .ag410-koap .ko410-field[data-ko410-field=article],#page .ag410-koap .ko410-field[data-ko410-field=complex]{border-left-width:1px;box-shadow:inset 2px 0 #b78a38,0 1px 2px #90652f16;}
+#page .ag410-koap .ko410-field[data-ko410-field=place]:last-child .ko410-head,#page .ag410-koap .ko410-field[data-ko410-field=place].ko410-open .ko410-head,#page .ag410-koap .ko410-field[data-ko410-field=mode].ko410-open .ko410-head{grid-template-columns:30px minmax(0,1fr) 14px;min-height:54px;padding:7px 10px;gap:8px;}
+#page .ag410-koap .ko410-field[data-ko410-field=place]:last-child .ko410-cell,#page .ag410-koap .ko410-field[data-ko410-field=place].ko410-open .ko410-cell,#page .ag410-koap .ko410-field[data-ko410-field=mode].ko410-open .ko410-cell{width:29px;}
+#page .ag410-koap .ko410-field[data-ko410-field=place]:last-child .ko410-lab{font-size:13px;}
+#page .ag410-koap .ko410-field[data-ko410-field=place]:last-child .ko410-val{font-size:16px;}
+#page .ag410-koap .ko410-entry{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;}
+#page .ag410-koap .ko412-number{min-width:0;}
+#page .ag410-koap .ko412-number label{display:block;margin-bottom:4px;}
+#page .ag410-koap .ko412-inputwrap{display:flex;align-items:stretch;min-width:0;border:1px solid #c5a360;border-radius:8px;background:#fff8e9;overflow:hidden;height:44px;box-sizing:border-box;}
+#page .ag410-koap .ko412-inputwrap:focus-within{outline:2px solid #b78a38;outline-offset:1px;}
+#page .ag410-koap .ko410-entry .ko412-inputwrap input[data-ko410-input]{flex:1 1 0;width:0;min-width:0;height:100%;margin:0;padding:0 7px;border:0;border-radius:0;background:transparent;box-shadow:none;outline:0;font:600 16px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,'Courier New',monospace!important;font-variant-numeric:tabular-nums lining-nums;font-feature-settings:'tnum' 1,'lnum' 1;letter-spacing:0;text-align:left;transform:none;transition:none;animation:none;-webkit-text-size-adjust:100%;}
+#page .ag410-koap .ko412-dot{flex:0 0 44px;width:44px;height:100%;padding:0;margin:0;border:0;border-left:1px solid #c5a360;border-radius:0;box-shadow:none;background:transparent;color:#a47728;font:bold 24px/1 Arial,sans-serif;touch-action:manipulation;}
+#page .ag410-koap .ko412-done{justify-content:center;gap:10px;min-height:44px;text-align:center;background:linear-gradient(#073653,#03213a);color:#fff7e2;border-color:#c5a360;}
+#page .ag410-koap .ko412-done span{color:#e8c471;}
+#page .ag410-koap .ko412-error{margin:2px 0;font:13px/1.3 Georgia,serif;color:#9e342b;}
+#page .ag410-koap .ko412-error[hidden]{display:none!important;}
+body:not(.light) #page .ag410-koap .ko412-inputwrap{background:#243b4b;}
+body:not(.light) #page .ag410-koap .ko412-dot{color:#e5bc66;}
+body:not(.light) #page .ag410-koap .ko412-error{color:#ffb6a8;}
