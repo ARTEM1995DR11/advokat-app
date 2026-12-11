@@ -53133,3 +53133,11 @@ body:not(.light) #page .ag410-koap .ko413-number,body:not(.light) #page .ag410-k
 body:not(.light) #page .ag410-koap .ko413-number[aria-pressed="true"]{background:#16334a;box-shadow:inset 0 0 0 1px #e5bc66;border-color:#e5bc66;}
 body:not(.light) #page .ag410-koap .ko413-label,body:not(.light) #page .ag410-koap .ko413-key.utility{color:#e5c792;}
 body:not(.light) #page .ag410-koap .ko413-value.empty{color:#b4a58c;}
+
+/* 6.414 — KoAP summary uses the established agreement numeric typography. */
+html body #page .ag6234.ag410-koap .ko410-val .ag311-num {
+ font-family:var(--adv-counter-font,system-ui),sans-serif!important;
+ font-variant-numeric:lining-nums tabular-nums!important;
+ font-feature-settings:"lnum" 1,"tnum" 1,"onum" 0!important;
+ font-style:normal!important;letter-spacing:0!important;
+}
