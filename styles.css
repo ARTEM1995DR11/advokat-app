@@ -53141,3 +53141,17 @@ html body #page .ag6234.ag410-koap .ko410-val .ag311-num {
  font-feature-settings:"lnum" 1,"tnum" 1,"onum" 0!important;
  font-style:normal!important;letter-spacing:0!important;
 }
+
+/* 6.415 — KoAP complexity: align with the KAS switch, stable DOM on toggle. */
+#page .ag6234.ag410-koap .ko410-field[data-ko410-field="complex"] .ko410-inside{gap:0;}
+#page .ag6234.ag410-koap .ko410-checkrow{display:grid;grid-template-columns:minmax(0,1fr) 37px;align-items:center;gap:14px;min-height:44px;padding:8px 8px 8px 4px;box-sizing:border-box;font:600 clamp(13px,3.55vw,15px)/1.25 Georgia,'Times New Roman',serif;}
+#page .ag6234.ag410-koap .ko410-checkrow>span{min-width:0;overflow-wrap:break-word;}
+#page .ag6234.ag410-koap .ko410-checkrow .ko410-switch{appearance:none;position:relative;display:block;width:37px;height:21px;min-width:37px;min-height:21px;max-width:37px;box-sizing:border-box;margin:0;padding:0;border:1px solid #d5a64a;border-radius:20px;background:#dcd0bb;box-shadow:inset 0 1px 2px #90652f22;align-self:center;justify-self:end;overflow:visible;transform:none;touch-action:manipulation;}
+#page .ag6234.ag410-koap .ko410-checkrow .ko410-switch::before{content:none;display:none;}
+#page .ag6234.ag410-koap .ko410-checkrow .ko410-switch>span{position:absolute;width:17px;height:17px;top:1px;left:1px;box-sizing:border-box;border-radius:50%;border:1px solid #c8a572;background:linear-gradient(#fffdf4,#f8eedc);box-shadow:0 1px 3px #90652f50;transform:translateX(0);transition:transform .18s ease,background .18s ease;pointer-events:none;}
+#page .ag6234.ag410-koap .ko410-checkrow .ko410-switch[aria-checked="true"]{background:linear-gradient(#033053,#002141);}
+#page .ag6234.ag410-koap .ko410-checkrow .ko410-switch[aria-checked="true"]>span{transform:translateX(16px);background:linear-gradient(#f4d17c,#d69b23);}
+#page .ag6234.ag410-koap .ko410-checkrow .ko410-switch::after{content:'';position:absolute;inset:-11.5px -5px;}
+#page .ag6234.ag410-koap .ko410-checkrow .ko410-switch:focus-visible{outline:2px solid #b78a38;outline-offset:3px;}
+body:not(.light) #page .ag6234.ag410-koap .ko410-checkrow{border-color:#9c7941;}
+@media(prefers-reduced-motion:reduce){#page .ag6234.ag410-koap .ko410-checkrow .ko410-switch>span{transition:none;}}
