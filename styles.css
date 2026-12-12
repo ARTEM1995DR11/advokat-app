@@ -53757,3 +53757,58 @@ html.ag351-civil-active:has(body.light #page.open>.ag6234.ag6512-other:not(.ag34
  padding-top:calc(var(--ag326-top) + 4px)!important;
  scroll-padding-top:calc(var(--ag326-top) + 4px)!important;
 }
+
+/* 6.514 — Other form: individual cream-gold icon tiles, one vertical divider,
+   equal full-width cards and direct two-option controls. Banner and scroll unchanged. */
+#page .ag6234.ag6512-other:not(.ag342-client) .ag-subject-title{display:flex;align-items:center;justify-content:center;gap:clamp(6px,2vw,10px);}
+#page .ag6234.ag6512-other:not(.ag342-client) .ag-subject-title::before,
+#page .ag6234.ag6512-other:not(.ag342-client) .ag-subject-title::after{content:"";height:1px;flex:1 1 8px;max-width:76px;background:linear-gradient(90deg,#d9a13b,#a36b15);}
+#page .ag6234.ag6512-other:not(.ag342-client) .ko410-fields.ko417-full{grid-template-columns:minmax(0,1fr);gap:7px;}
+#page .ag6234.ag6512-other:not(.ag342-client) .ko410-fields.ko417-full .ko410-field{grid-column:1/-1;border-radius:12px;border:1px solid #cda55b;box-shadow:0 1.5px 2px #90652f24,0 3px 5px #90652f0e;}
+#page .ag6234.ag6512-other:not(.ag342-client) .ko410-fields.ko417-full .ko410-field .ko410-head,
+#page .ag6234.ag6512-other:not(.ag342-client) .ag6514-segment-head{display:grid;grid-template-columns:clamp(39px,11.5vw,45px) minmax(0,1fr) 14px;align-items:center;gap:10px;min-height:56px;padding:7px 11px;box-sizing:border-box;width:100%;}
+#page .ag6234.ag6512-other:not(.ag342-client) .ko410-fields.ko417-full .ko410-field .ko410-cell{display:grid;place-items:center;box-sizing:border-box;width:clamp(36px,10.5vw,42px);height:clamp(36px,10.5vw,42px);border:1px solid #e1c58a;border-radius:9px;background:linear-gradient(145deg,#fff8e4,#f2dfa7);color:#aa7415;box-shadow:inset 0 1px 0 #fff9e6,0 1px 2px #a77a3b18;}
+#page .ag6234.ag6512-other:not(.ag342-client) .ko410-cell svg{width:24px!important;height:24px!important;max-width:100%;max-height:100%;}
+#page .ag6234.ag6512-other:not(.ag342-client) .ko410-fields.ko417-full .ko410-field .ko410-text{border-left:1px solid #ce9a3b;padding-left:clamp(9px,3.1vw,15px);min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center;}
+#page .ag6234.ag6512-other:not(.ag342-client) .ko410-fields.ko417-full .ko410-field .ko410-lab{font:400 clamp(12px,3.45vw,15px)/1.19 Georgia,'Times New Roman',serif;color:#76552c;margin:0 0 3px;overflow-wrap:break-word;}
+#page .ag6234.ag6512-other:not(.ag342-client) .ko410-fields.ko417-full .ko410-field .ko410-val{font:700 clamp(15px,4.5vw,19px)/1.13 Georgia,'Times New Roman',serif;white-space:normal;overflow-wrap:break-word;}
+#page .ag6234.ag6512-other:not(.ag342-client) .ko410-arrow svg{width:16px;height:16px;}
+#page .ag6234.ag6512-other:not(.ag342-client) .ag6514-segment-head{grid-template-columns:clamp(39px,11.5vw,45px) minmax(0,1fr);}
+#page .ag6234.ag6512-other:not(.ag342-client) .ag6514-segment{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-top:3px;}
+#page .ag6234.ag6512-other:not(.ag342-client) .ag6514-segment button{appearance:none;min-width:0;min-height:44px;padding:5px 3px;border:1px solid #d9ba75;border-radius:7px;background:linear-gradient(#fff9e9,#fcf0d4);color:#10243a;box-shadow:0 1px 2px #90652f26;font:700 clamp(12px,3.4vw,15px)/1.1 Georgia,'Times New Roman',serif;display:flex;align-items:center;justify-content:center;gap:4px;}
+#page .ag6234.ag6512-other:not(.ag342-client) .ag6514-segment button[aria-pressed="true"]{background:linear-gradient(#073653,#03213a);border-color:#ad7a26;color:#fff7e2;}
+#page .ag6234.ag6512-other:not(.ag342-client) .ag6514-segment button:focus-visible{outline:2px solid #b78a38;outline-offset:-3px;}
+#page .ag6234.ag6512-other:not(.ag342-client) .ag6514-tick:empty{display:none;}
+#page .ag6234.ag6512-other:not(.ag342-client) .ag6514-tick{font-family:Arial,sans-serif;font-size:15px;}
+#page .ag6234.ag6512-other:not(.ag342-client) .ag6514-next-arrow{display:inline-block;width:20px;height:20px;vertical-align:middle;margin-left:7px;flex:none;}
+body:not(.light) #page .ag6234.ag6512-other:not(.ag342-client) .ko410-fields.ko417-full .ko410-field{border-color:#9c7941;}
+body:not(.light) #page .ag6234.ag6512-other:not(.ag342-client) .ko410-fields.ko417-full .ko410-field .ko410-lab{color:#e5c792;}
+body:not(.light) #page .ag6234.ag6512-other:not(.ag342-client) .ko410-fields.ko417-full .ko410-field .ko410-cell{background:linear-gradient(#394b54,#293b48);border-color:#a88a51;color:#f0cd79;box-shadow:none;}
+body:not(.light) #page .ag6234.ag6512-other:not(.ag342-client) .ag6514-segment button{background:#263a49;color:#f9e9cd;border-color:#967744;}
+body:not(.light) #page .ag6234.ag6512-other:not(.ag342-client) .ag6514-segment button[aria-pressed="true"]{background:#102b44;border-color:#e5bc66;color:#fff7e2;}
+
+/* 6.515 — one Other banner on all manual screens. Keep the 6.511 approved step-2 geometry. */
+#page .ag6234.ag-subject-step .ag6503-banner.ag305-banner.ag6503-other{
+ display:grid!important;grid-template-columns:clamp(48px,18vw,76px) 1.2px minmax(0,1fr)!important;
+ align-items:center!important;justify-items:stretch!important;justify-content:stretch!important;
+ column-gap:clamp(8px,2.5vw,12px)!important;row-gap:0!important;
+ box-sizing:border-box;width:100%!important;min-height:56px!important;height:auto!important;
+ margin:clamp(6px,1.8vw,10px) auto 0!important;padding:7px clamp(12px,4vw,18px)!important;
+ border:1.8px solid transparent!important;border-radius:24px 6px 24px 6px!important;
+ background:var(--ag323-blue)!important;color:#fffdf6!important;position:relative;isolation:auto;clip-path:none!important;
+ box-shadow:inset 0 .85px 0 #fff2b5c0,0 .4px 0 #D29A22,0 1.5px 3px #90652f27,0 3px 6px #a77a3b15!important;
+}
+#page .ag6234.ag-subject-step .ag6503-banner.ag305-banner.ag6503-other::before,
+#page .ag6234.ag-subject-step .ag6503-banner.ag305-banner.ag6503-other::after{content:none!important;display:none!important;}
+#page .ag6234.ag-subject-step .ag6503-banner.ag305-banner.ag6503-other>img{
+ width:clamp(44px,14vw,58px)!important;height:39px!important;object-fit:contain;justify-self:center;flex:none;transform:none!important;filter:none!important;
+}
+#page .ag6234.ag-subject-step .ag6503-banner.ag305-banner.ag6503-other>.ag-subject-divider{width:1.2px!important;height:36px!important;background:#EAC467!important;margin:0!important;flex:none;}
+#page .ag6234.ag-subject-step .ag6503-banner.ag305-banner.ag6503-other>div{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;width:100%;min-width:0;}
+#page .ag6234.ag-subject-step .ag6503-banner.ag305-banner.ag6503-other b{display:block;width:100%;min-width:0;font:700 clamp(17px,5.1vw,22px)/1.08 Georgia,'Times New Roman',serif!important;color:inherit;white-space:normal!important;overflow-wrap:normal;word-break:normal;}
+#page .ag6234.ag-subject-step .ag6503-banner.ag305-banner.ag6503-other small{display:block;width:100%;max-width:100%;font:700 clamp(12px,3.45vw,15px)/1.12 Georgia,'Times New Roman',serif!important;letter-spacing:-.012em;color:#ffe094!important;white-space:normal;overflow-wrap:normal;word-break:normal;}
+/* The form has wider cards than step 2. Only its banner gets the step-2 horizontal inset. */
+#page.ag351-civil-page .ag6234.ag6512-other.ag-subject-step:not(.ag342-client) .ag6503-banner.ag305-banner.ag6503-other{
+ width:calc(100% - 2 * (clamp(12px,3.55vw,16px) - clamp(10px,2.85vw,14px)))!important;
+}
+@media(max-width:350px){#page .ag6234.ag-subject-step .ag6503-banner.ag305-banner.ag6503-other{grid-template-columns:43px 1.2px minmax(0,1fr)!important;padding-inline:9px!important;column-gap:7px!important;}}
