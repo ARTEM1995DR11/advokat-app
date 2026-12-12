@@ -53331,11 +53331,82 @@ body:not(.light) #page .ag6234.ag410-koap.ag342-client{--ag379-gold:#e5bc66;--ag
 /* Result starts below iOS system chrome; form scroll rules from 6.495 remain unchanged. */
 #page.open>.ag6234.ag410-koap.ag342-client .ag-type-scroll{padding-top:8px!important;}
 
-/* 6.498 — optional input controls on KoAP step 3 only. */
-#page .ag6234.ag410-koap:not(.ag342-client) .ko6498-params{margin-top:10px;border:1px solid var(--ag379-edge,#c6a05a);border-radius:11px;padding:10px 12px;color:inherit;background:var(--ag316-card-bg,transparent);}
-#page .ag6234.ag410-koap:not(.ag342-client) .ko6498-params>summary{cursor:pointer;font-weight:700;font-size:clamp(15px,4.2vw,18px);padding:3px 0;}
-#page .ag6234.ag410-koap:not(.ag342-client) .ko6498-params .ko6497-controls{display:grid;gap:8px;min-width:0;margin-top:10px;}
-#page .ag6234.ag410-koap:not(.ag342-client) .ko6498-params .ag-field{display:grid;gap:4px;min-width:0;margin:0;}
-#page .ag6234.ag410-koap:not(.ag342-client) .ko6498-params .ag-field[hidden]{display:none!important;}
-#page .ag6234.ag410-koap:not(.ag342-client) .ko6498-params :is(input,select){width:100%;min-height:44px;max-width:100%;box-sizing:border-box;font-variant-numeric:lining-nums tabular-nums;}
-#page .ag6234.ag410-koap:not(.ag342-client) .ko6498-summary{font-size:.86em;overflow-wrap:anywhere;}
+/* 6.500 — KoAP result only: protect the system status area throughout scrolling.
+   Keep the same single scrollport; the lower safety space remains part of its content. */
+html.ag351-civil-active body #page.open.ag351-civil-page:has(>.ag6234.ag410-koap.ag342-client),
+html.ag351-civil-active:has(body.light #page.open>.ag6234.ag410-koap.ag342-client) body.light #page.open.ag351-civil-page:has(>.ag6234.ag410-koap.ag342-client){
+ --ko6500-end:max(calc(env(safe-area-inset-bottom,0px) + 16px),calc(var(--ag351-bottom,12px) + 16px),50px);
+ top:var(--ag351-top,max(env(safe-area-inset-top,0px),32px))!important;
+ bottom:0!important;padding:4px 0 0!important;scroll-padding:4px 0 var(--ko6500-end)!important;
+ background:transparent!important;
+}
+#page.open>.ag6234.ag410-koap.ag342-client .ag-type-scroll{padding-bottom:var(--ko6500-end,50px)!important;}
+#page .ag6234.ag410-koap.ag342-client .ag342-scope li{overflow-wrap:break-word;line-height:1.25;align-items:start;}
+#page .ag6234.ag410-koap.ag342-client .ko6500-scope-text{display:block;min-width:0;}
+#page .ag6234.ag410-koap.ag342-client .ko478-num{display:inline!important;vertical-align:baseline;line-height:inherit;font-family:var(--adv-counter-font,system-ui),sans-serif!important;font-variant-numeric:lining-nums tabular-nums!important;}
+#page .ag6234.ag410-koap.ag342-client .ag343-cost-notes{line-height:1.28;padding-inline:3px;}
+#page .ag6234.ag410-koap.ag342-client .ag343-cost-notes p{margin:0;}
+#page .ag6234.ag410-koap.ag342-client .ag343-cost-notes p+p{margin-top:4px;}
+#page .ag6234.ag410-koap.ag342-client .ag342-period>span{min-width:0;white-space:normal;overflow-wrap:break-word;text-align:center;}
+
+/* 6.503: category identity is preserved across steps; do not copy KAS onto other blocks.
+   Base geometry follows the previous step-3 layout; category modifiers retain original identity. */
+#page .ag6234.ag-subject-step .ag6503-banner.ag305-banner{
+ display:grid!important;grid-template-columns:clamp(51px,18.7vw,79px) 1.2px minmax(0,1fr)!important;
+ align-items:center!important;justify-content:stretch!important;justify-items:stretch;
+ column-gap:clamp(7px,2.3vw,12px)!important;row-gap:0!important;
+ box-sizing:border-box;width:100%!important;margin-inline:0!important;min-height:51px!important;
+ padding:4px clamp(12px,4.7vw,20px)!important;border:1.8px solid transparent!important;
+ border-radius:32px!important;background:var(--ag323-blue)!important;
+ color:#fffdf6!important;clip-path:none!important;position:relative;isolation:auto;
+ box-shadow:inset 0 .85px 0 #fff2b5c0,0 .4px 0 #D29A22,0 1.5px 3px #90652f27,0 3px 6px #a77a3b15!important;
+}
+#page .ag6234.ag-subject-step .ag6503-banner.ag305-banner>img{
+ width:clamp(44px,14vw,58px)!important;height:39px!important;object-fit:contain;justify-self:center;flex:none;transform:none!important;filter:none!important;
+}
+#page .ag6234.ag-subject-step .ag6503-banner.ag305-banner>.ag-subject-divider{
+ width:100%!important;height:36px!important;flex:none;margin:0!important;background:#e8bc5c!important;
+}
+#page .ag6234.ag-subject-step .ag6503-banner.ag305-banner>div{
+ min-width:0;width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;
+}
+#page .ag6234.ag-subject-step .ag6503-banner.ag305-banner b{
+ display:block;width:100%;min-width:0;white-space:normal!important;overflow-wrap:normal;word-break:normal;
+ font:700 clamp(17px,5.1vw,22px)/1.04 Georgia,'Times New Roman',serif!important;color:inherit;
+}
+#page .ag6234.ag-subject-step .ag6503-banner.ag305-banner small{
+ display:block;width:100%;max-width:100%;white-space:normal;overflow-wrap:normal;word-break:normal;
+ font:700 clamp(12px,3.45vw,15px)/1.12 Georgia,'Times New Roman',serif!important;color:#ffe094!important;letter-spacing:-.012em;
+}
+/* KAS: the rounded rectangular banner from the user's approved screenshot. */
+#page .ag6234.ag-subject-step .ag6503-banner.ag305-banner.ag6503-admin{border-radius:12px!important;}
+#page .ag6234.ag-subject-step .ag6503-banner.ag305-banner.ag6503-admin b{font:700 clamp(15px,4.2vw,19px)/1.14 Georgia,'Times New Roman',serif!important;}
+/* KoAP: keep the original rounded rectangle and the code icon, not the arbitration chamfer. */
+#page .ag6234.ag-subject-step .ag6503-banner.ag305-banner.ag6503-koap{
+ grid-template-columns:74px 1px minmax(0,1fr)!important;column-gap:10px!important;
+ padding:6px 10px!important;min-height:52px!important;border-radius:16px!important;border-width:2px!important;
+}
+#page .ag6234.ag-subject-step .ag6503-banner.ag305-banner.ag6503-koap>img{width:38px!important;height:38px!important;}
+#page .ag6234.ag-subject-step .ag6503-banner.ag305-banner.ag6503-koap b{font:700 20px/1.05 Georgia,'Times New Roman',serif!important;}
+#page .ag6234.ag-subject-step .ag6503-banner.ag305-banner.ag6503-koap small{font:700 14px/1.12 Georgia,'Times New Roman',serif!important;}
+/* Arbitration: preserve the business-style chamfer and embossed coin art on every screen. */
+#page .ag6234.ag-subject-step .ag6503-banner.ag305-banner.ag6503-arbitr{
+ isolation:isolate;border:0!important;border-radius:0!important;box-shadow:none!important;
+ background:linear-gradient(180deg,#f8df86,#d89b28 55%,#a96a08)!important;
+ clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px),0 12px)!important;
+ min-height:54px!important;padding:6px clamp(13px,4vw,20px)!important;
+ grid-template-columns:clamp(47px,18vw,75px) 1.5px minmax(0,1fr)!important;column-gap:clamp(7px,2.4vw,12px)!important;
+}
+#page .ag6234.ag-subject-step .ag6503-banner.ag305-banner.ag6503-arbitr::before{
+ content:"";position:absolute;inset:2px;z-index:-1;pointer-events:none;
+ clip-path:polygon(11px 0,calc(100% - 11px) 0,100% 11px,100% calc(100% - 11px),calc(100% - 11px) 100%,11px 100%,0 calc(100% - 11px),0 11px);
+ background:linear-gradient(135deg,transparent 0 83%,#ffffff15 83% 86%,transparent 86% 87.5%,#ffffff0d 87.5% 89%,transparent 89%),linear-gradient(180deg,#07324e,#031d31 75%,#041827);
+}
+#page .ag6234.ag-subject-step .ag6503-banner.ag305-banner.ag6503-arbitr>img{width:clamp(43px,13vw,60px)!important;height:44px!important;}
+#page .ag6234.ag-subject-step .ag6503-banner.ag305-banner.ag6503-arbitr b{font:700 clamp(16px,4.85vw,21px)/1.04 Georgia,'Times New Roman',serif!important;}
+#page .ag6234.ag-subject-step .ag6503-banner.ag305-banner.ag6503-arbitr small{color:#f7d67f!important;}
+@media(max-width:350px){
+ #page .ag6234.ag-subject-step .ag6503-banner.ag305-banner{grid-template-columns:43px 1px minmax(0,1fr)!important;padding-inline:9px!important;column-gap:6px!important;}
+ #page .ag6234.ag-subject-step .ag6503-banner.ag305-banner.ag6503-arbitr{grid-template-columns:42px 1px minmax(0,1fr)!important;padding-inline:12px!important;}
+}
+@media(max-width:355px){#page .ag6234.ag-subject-step .ag6503-banner.ag305-banner.ag6503-koap{grid-template-columns:56px 1px minmax(0,1fr)!important;}}
