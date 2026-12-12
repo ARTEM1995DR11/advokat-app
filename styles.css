@@ -53246,3 +53246,21 @@ html body #page .ag6234.ag410-koap .ko471-part{
  font:600 16px/1.1 'Courier New',monospace!important;min-height:44px;
  font-variant-numeric:tabular-nums lining-nums!important;font-kerning:none;
 }
+
+/* 6.478 — lining numerals in every KoAP article text, not just keypad. Arial has lining tabular digits on iOS; retain Georgia for prose. */
+html body #page .ag6234.ag410-koap .ko413-editor .ko478-num,
+html body #page .ag6234.ag410-koap .ko410-val .ag311-num{
+ font-family:Arial,Helvetica,sans-serif!important;font-variant-numeric:lining-nums tabular-nums!important;
+ font-feature-settings:"lnum" 1,"tnum" 1,"onum" 0!important;font-kerning:none!important;
+ font-style:normal!important;font-size:inherit!important;font-weight:inherit!important;line-height:inherit!important;
+ letter-spacing:0!important;vertical-align:baseline!important;display:inline!important;white-space:nowrap!important;
+}
+html body #page .ag6234.ag410-koap .ko413-editor :is(.ko413-value,.ko413-key,.ko471-part,.ko471-parthead span:not(.ko478-num)){
+ font-family:Arial,Helvetica,sans-serif!important;font-variant-numeric:lining-nums tabular-nums!important;
+ font-feature-settings:"lnum" 1,"tnum" 1,"onum" 0!important;font-kerning:none!important;
+}
+#page .ag410-koap .ko478-disposition{display:grid;gap:6px;min-width:0;padding:9px 10px;border:1px solid #c5a360;border-radius:9px;background:#fff9eb;}
+#page .ag410-koap .ko478-disposition p{margin:0;font:14px/1.45 Georgia,serif;overflow-wrap:anywhere;}
+#page .ag410-koap .ko478-short{font:12px/1.3 Georgia,serif;color:#795b30;}
+body:not(.light) #page .ag410-koap .ko478-disposition{background:#243b4b;color:#f9e9cd;border-color:#967744;}
+body:not(.light) #page .ag410-koap .ko478-short{color:#e5c792;}
