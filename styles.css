@@ -53187,7 +53187,7 @@ html body #page .ag6234.ag410-koap .ko413-number{appearance:none;-webkit-appeara
 html body #page .ag6234.ag410-koap .ko413-value{display:block;width:100%;height:26px;min-height:26px;max-height:26px;box-sizing:border-box;overflow:hidden;white-space:nowrap;overflow-wrap:normal;text-overflow:clip;text-align:left;direction:ltr;font:600 19px/26px ui-monospace,'SFMono-Regular','Menlo','Courier New',monospace!important;font-variant-numeric:tabular-nums lining-nums!important;font-feature-settings:"tnum" 1,"lnum" 1,"onum" 0!important;letter-spacing:0!important;font-style:normal!important;transform:none!important;transition:none!important;animation:none!important;}
 html body #page .ag6234.ag410-koap .ko413-pad{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:44px;align-items:stretch;}
 html body #page .ag6234.ag410-koap .ko413-key{appearance:none;-webkit-appearance:none;display:grid;place-items:center;width:100%;height:44px;min-height:44px;max-height:44px;margin:0;padding:0;border-width:1px;font:600 22px/1 ui-monospace,'SFMono-Regular','Menlo','Courier New',monospace!important;font-variant-numeric:tabular-nums lining-nums!important;font-feature-settings:"tnum" 1,"lnum" 1,"onum" 0!important;letter-spacing:0!important;transform:none!important;transition:none!important;animation:none!important;}
-#page .ag410-koap :is(.ko471-article-info,.ko471-sanction-info)[hidden]{display:none!important;}
+#page .ag410-koap :is(.ko471-article-info,.ko6489-status-info)[hidden]{display:none!important;}
 #page .ag410-koap .ko471-article-info{display:grid;gap:7px;min-width:0;}
 #page .ag410-koap .ko471-title{font:700 16px/1.3 Georgia,serif;overflow-wrap:anywhere;}
 #page .ag410-koap .ko471-parthead{display:flex;align-items:center;justify-content:space-between;gap:6px;font:700 14px/1.25 Georgia,serif;color:#795b30;}
@@ -53195,7 +53195,7 @@ html body #page .ag6234.ag410-koap .ko413-key{appearance:none;-webkit-appearance
 #page .ag410-koap .ko471-parts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;}
 #page .ag410-koap .ko471-part{appearance:none;min-height:44px;min-width:0;display:grid;place-items:center;border:1px solid #c5a360;border-radius:8px;background:#fff8e9;color:#10243a;font:600 16px/1.1 ui-monospace,Menlo,'Courier New',monospace;letter-spacing:0;padding:4px;box-sizing:border-box;transform:none!important;transition:none!important;}
 #page .ag410-koap .ko471-part[aria-pressed="true"]{background:linear-gradient(#073653,#03213a);color:#fff7e2;border-color:#b78a38;}
-#page .ag410-koap .ko471-sanction-info{display:grid;gap:6px;min-width:0;}
+#page .ag410-koap .ko6489-status-info{display:grid;gap:6px;min-width:0;}
 #page .ag410-koap .ko471-sanction{display:grid;gap:8px;border:1px solid #c5a360;border-radius:9px;padding:10px;background:#fff9eb;min-width:0;}
 #page .ag410-koap .ko471-sanction-list{list-style:none;margin:0;padding:0;display:grid;gap:0;min-width:0;font:14px/1.35 Georgia,serif;overflow-wrap:anywhere;}
 #page .ag410-koap .ko471-sanction-list li{margin:0;padding:7px 0;border-top:1px solid #c5a36055;}
@@ -53264,3 +53264,14 @@ html body #page .ag6234.ag410-koap .ko413-editor :is(.ko413-value,.ko413-key,.ko
 #page .ag410-koap .ko478-short{font:12px/1.3 Georgia,serif;color:#795b30;}
 body:not(.light) #page .ag410-koap .ko478-disposition{background:#243b4b;color:#f9e9cd;border-color:#967744;}
 body:not(.light) #page .ag410-koap .ko478-short{color:#e5c792;}
+
+/* 6.494 — КоАП: итоговая цена выше параметров, устойчивые цифры, без изменения общей палитры. */
+#page .ag410-koap .ko494-price{display:grid;gap:4px;box-sizing:border-box;min-width:0;margin:0 0 10px;padding:12px 14px;border:1px solid #b78a38;border-radius:12px;background:linear-gradient(#17344c,#10243a);color:#fff7e2;text-align:left;overflow-wrap:anywhere;}
+#page .ag410-koap .ko494-price-label{font:600 14px/1.3 Georgia,serif;color:#e5c792;}
+#page .ag410-koap .ko494-price-value{font:700 25px/1.25 Arial,Helvetica,sans-serif;letter-spacing:0;}
+#page .ag410-koap .ko494-price-meta{font:13px/1.4 Arial,Helvetica,sans-serif;color:#f1e4cd;}
+#page .ag410-koap :is(.ko494-price-value,.ko494-price-meta,.ko478-num,[data-ko479-input]){font-variant-numeric:lining-nums tabular-nums!important;font-feature-settings:"lnum" 1,"tnum" 1,"onum" 0!important;font-kerning:none!important;}
+#page .ag410-koap .ko478-num{font-family:Arial,Helvetica,sans-serif!important;vertical-align:baseline;white-space:nowrap;}
+#page .ag410-koap [data-ko479-input]{min-width:0;max-width:100%;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif!important;font-size:16px!important;}
+#page .ag410-koap [data-ko479-summary] p{overflow-wrap:anywhere;}
+#page .ag410-koap [data-ko479-input][aria-invalid="true"]{outline:2px solid #b84d43;outline-offset:-2px;}
