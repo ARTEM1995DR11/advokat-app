@@ -53750,3 +53750,10 @@ html.ag351-civil-active:has(body.light #page.open>.ag6234.ag6512-other.ag342-cli
 #page .ag6234.ag6512-other.ag342-client .ag342-period>span{min-width:0;white-space:normal;overflow-wrap:break-word;text-align:center;}
 
 #page .ag6234.ag6512-other .ag6503-banner.ag305-banner.ag6503-other{border-radius:24px 6px 24px 6px!important;}
+
+/* 6.513 — keep Other manual steps on the same vertical header anchor as steps 1/2. Result scroll is unchanged. */
+html.ag351-civil-active body #page.open.ag351-civil-page:has(>.ag6234.ag6512-other:not(.ag342-client)),
+html.ag351-civil-active:has(body.light #page.open>.ag6234.ag6512-other:not(.ag342-client)) body.light #page.open.ag351-civil-page:has(>.ag6234.ag6512-other:not(.ag342-client)){
+ padding-top:calc(var(--ag326-top) + 4px)!important;
+ scroll-padding-top:calc(var(--ag326-top) + 4px)!important;
+}
