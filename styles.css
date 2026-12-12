@@ -53214,3 +53214,35 @@ body:not(.light) #page .ag410-koap .ko471-part[aria-pressed="true"]{background:#
 #page.ag351-civil-page:has(.ko410-field[data-ko410-field="article"].ko410-open){overflow-anchor:none;}
 
 html body #page .ag6234.ag410-koap .ko413-value{padding:0!important;margin:0!important;}
+
+
+/* 6.475: iOS safe-area is outside the scrolling viewport; isolate keypad text sizing. */
+html.ag351-civil-active body #page.open.ag351-civil-page:has(>.ag6234.ag410-koap),
+html.ag351-civil-active:has(body.light #page.open>.ag6234.ag410-koap) body.light #page.open.ag351-civil-page:has(>.ag6234.ag410-koap){
+ inset:var(--ag397-top) 0 var(--ag397-bottom)!important;
+ padding:4px 0 12px!important;scroll-padding:4px 0 12px!important;
+ scroll-behavior:auto!important;overflow-anchor:none!important;
+ -webkit-text-size-adjust:100%;text-size-adjust:100%;
+}
+html body #page .ag6234.ag410-koap .ko413-editor,
+html body #page .ag6234.ag410-koap .ko413-editor *{
+ -webkit-text-size-adjust:100%!important;text-size-adjust:100%!important;overflow-anchor:none!important;
+}
+html body #page .ag6234.ag410-koap .ko413-editor :is(.ko413-number,.ko413-key,.ko471-part){
+ -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;
+ translate:none!important;scale:none!important;rotate:none!important;
+ transform:none!important;transition:none!important;animation:none!important;
+}
+html body #page .ag6234.ag410-koap .ko413-value{
+ font:600 19px/26px 'Courier New',monospace!important;
+ font-variant-numeric:tabular-nums lining-nums!important;font-synthesis:none;
+ font-kerning:none;letter-spacing:0!important;
+}
+html body #page .ag6234.ag410-koap .ko413-key{
+ font:600 22px/1 'Courier New',monospace!important;
+ font-variant-numeric:tabular-nums lining-nums!important;font-kerning:none;font-synthesis:none;
+}
+html body #page .ag6234.ag410-koap .ko471-part{
+ font:600 16px/1.1 'Courier New',monospace!important;min-height:44px;
+ font-variant-numeric:tabular-nums lining-nums!important;font-kerning:none;
+}
