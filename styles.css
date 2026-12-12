@@ -53119,7 +53119,7 @@ body:not(.light) #page .ag410-koap .ko412-error{color:#ffb6a8;}
 #page .ag410-koap .ko413-number[aria-pressed="true"]{border-color:#a47728;box-shadow:inset 0 0 0 1px #b78a38;background:#fff3d6;}
 #page .ag410-koap .ko413-label{font:13px/15px Georgia,serif;color:#795b30;white-space:nowrap;}
 #page .ag410-koap .ko413-value{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;font:600 19px/25px 'Courier New',monospace!important;font-variant-numeric:tabular-nums lining-nums;letter-spacing:0;transition:none!important;animation:none!important;transform:none!important;}
-#page .ag410-koap .ko413-value.empty{color:#9a8b73;font-weight:400!important;}
+#page .ag410-koap .ko413-value.ko471-empty{color:#9a8b73;font-weight:400!important;}
 #page .ag410-koap .ko413-pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;}
 #page .ag410-koap .ko413-key{display:grid;place-items:center;min-height:44px;padding:0;box-sizing:border-box;border:1px solid #d5b77b;border-radius:8px;background:linear-gradient(#fff9eb,#fcf0d7);color:#14273a;box-shadow:none;font:600 22px/1 'Courier New',monospace!important;font-variant-numeric:tabular-nums;touch-action:manipulation;transition:none!important;transform:none!important;animation:none!important;}
 #page .ag410-koap .ko413-key.utility{color:#9a681e;background:#f5e5c4;}
@@ -53132,7 +53132,7 @@ body:not(.light) #page .ag410-koap .ko412-error{color:#ffb6a8;}
 body:not(.light) #page .ag410-koap .ko413-number,body:not(.light) #page .ag410-koap .ko413-key,body:not(.light) #page .ag410-koap .ko413-clear{background:#243b4b;color:#f9e9cd;border-color:#967744;}
 body:not(.light) #page .ag410-koap .ko413-number[aria-pressed="true"]{background:#16334a;box-shadow:inset 0 0 0 1px #e5bc66;border-color:#e5bc66;}
 body:not(.light) #page .ag410-koap .ko413-label,body:not(.light) #page .ag410-koap .ko413-key.utility{color:#e5c792;}
-body:not(.light) #page .ag410-koap .ko413-value.empty{color:#b4a58c;}
+body:not(.light) #page .ag410-koap .ko413-value.ko471-empty{color:#b4a58c;}
 
 /* 6.414 — KoAP summary uses the established agreement numeric typography. */
 html body #page .ag6234.ag410-koap .ko410-val .ag311-num {
@@ -53155,3 +53155,62 @@ html body #page .ag6234.ag410-koap .ko410-val .ag311-num {
 #page .ag6234.ag410-koap .ko410-checkrow .ko410-switch:focus-visible{outline:2px solid #b78a38;outline-offset:3px;}
 body:not(.light) #page .ag6234.ag410-koap .ko410-checkrow{border-color:#9c7941;}
 @media(prefers-reduced-motion:reduce){#page .ag6234.ag410-koap .ko410-checkrow .ko410-switch>span{transition:none;}}
+
+/* 6.417 KoAP adaptive pair and editor */
+#page .ag6234.ag410-koap .ko410-fields.ko417-full .ko410-field:is([data-ko410-field=place],[data-ko410-field=mode]){grid-column:1/-1!important;}
+#page .ag6234.ag410-koap .ko410-fields.ko417-full .ko410-field:is([data-ko410-field=place],[data-ko410-field=mode]) .ko410-head{grid-template-columns:30px minmax(0,1fr) 14px;min-height:54px;padding:7px 10px;gap:8px;}
+#page .ag6234.ag410-koap .ko410-fields.ko417-full .ko410-field:is([data-ko410-field=place],[data-ko410-field=mode]) .ko410-cell{width:29px;}
+#page .ag6234.ag410-koap .ko410-fields.ko417-full .ko410-field:is([data-ko410-field=place],[data-ko410-field=mode]) .ko410-lab{font-size:13px;}
+#page .ag6234.ag410-koap .ko410-fields.ko417-full .ko410-field:is([data-ko410-field=place],[data-ko410-field=mode]) .ko410-val{font-size:16px;}
+#page .ag6234.ag410-koap .ko410-fields.ko417-paired .ko410-field:is([data-ko410-field=place],[data-ko410-field=mode]) .ko410-head{grid-template-columns:21px minmax(0,1fr) 12px;gap:7px;padding:8px;min-height:65px;}
+#page .ag6234.ag410-koap .ko417-verify{grid-column:1/-1;font:13px/1.35 Georgia,serif;color:#795b30;margin:4px 0;overflow-wrap:anywhere;}
+#page .ag6234.ag410-koap .ko417-verify:empty{display:none;}
+body:not(.light) #page .ag6234.ag410-koap .ko417-verify{color:#e5c792;}
+#page .ag6234.ag410-koap .ag-subject-footer{margin-top:12px;padding-bottom:max(12px,env(safe-area-inset-bottom));}
+@media(max-width:375px){#page .ag6234.ag410-koap .ko410-fields.ko417-paired .ko410-field:is([data-ko410-field=place],[data-ko410-field=mode]){grid-column:1/-1!important;}}
+
+#page .ag410-koap .ko417-edit-label{margin:0;font:13px/1.3 Georgia,serif;color:#795b30;}body:not(.light) #page .ag410-koap .ko417-edit-label{color:#e5c792;}
+
+/* 6.418 — KoAP editor tools, stable status line and compact field layouts. */
+#page .ag410-koap .ko418-tools{display:flex;gap:6px;flex-wrap:wrap;}
+#page .ag410-koap .ko418-tools .ko413-clear{flex:1 1 62px;min-height:44px;min-width:0;padding:5px;font-size:14px;}
+#page .ag410-koap .ko418-status{margin:0;min-height:3.9em;font:13px/1.3 Georgia,serif;color:#795b30;overflow-wrap:anywhere;}
+body:not(.light) #page .ag410-koap .ko418-status{color:#e5c792;}
+#page .ag410-koap .ko413-value{overflow-wrap:anywhere;min-width:0;}
+#page .ag410-koap .ko410-val{overflow-wrap:anywhere;}
+#page .ag6234.ag410-koap .ko410-fields.ko417-paired .ko410-field:is([data-ko410-field=place],[data-ko410-field=mode]) .ko410-cell{width:21px;}
+
+/* 6.471 — stable numeric geometry and structured KoAP article/part/sanction picker. */
+html body #page .ag6234.ag410-koap .ko413-editor{overflow-anchor:none;min-width:0;gap:8px;}
+html body #page .ag6234.ag410-koap .ko413-fields{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:stretch;}
+html body #page .ag6234.ag410-koap .ko413-number{appearance:none;-webkit-appearance:none;display:grid;grid-template-rows:15px 26px;align-content:center;align-items:center;width:100%;height:58px;min-height:58px;max-height:58px;min-width:0;box-sizing:border-box;margin:0;border-width:1px;padding:5px 10px;transform:none!important;transition:none!important;animation:none!important;}
+html body #page .ag6234.ag410-koap .ko413-value{display:block;width:100%;height:26px;min-height:26px;max-height:26px;box-sizing:border-box;overflow:hidden;white-space:nowrap;overflow-wrap:normal;text-overflow:clip;text-align:left;direction:ltr;font:600 19px/26px ui-monospace,'SFMono-Regular','Menlo','Courier New',monospace!important;font-variant-numeric:tabular-nums lining-nums!important;font-feature-settings:"tnum" 1,"lnum" 1,"onum" 0!important;letter-spacing:0!important;font-style:normal!important;transform:none!important;transition:none!important;animation:none!important;}
+html body #page .ag6234.ag410-koap .ko413-pad{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:44px;align-items:stretch;}
+html body #page .ag6234.ag410-koap .ko413-key{appearance:none;-webkit-appearance:none;display:grid;place-items:center;width:100%;height:44px;min-height:44px;max-height:44px;margin:0;padding:0;border-width:1px;font:600 22px/1 ui-monospace,'SFMono-Regular','Menlo','Courier New',monospace!important;font-variant-numeric:tabular-nums lining-nums!important;font-feature-settings:"tnum" 1,"lnum" 1,"onum" 0!important;letter-spacing:0!important;transform:none!important;transition:none!important;animation:none!important;}
+#page .ag410-koap :is(.ko471-article-info,.ko471-sanction-info)[hidden]{display:none!important;}
+#page .ag410-koap .ko471-article-info{display:grid;gap:7px;min-width:0;}
+#page .ag410-koap .ko471-title{font:700 16px/1.3 Georgia,serif;overflow-wrap:anywhere;}
+#page .ag410-koap .ko471-parthead{display:flex;align-items:center;justify-content:space-between;gap:6px;font:700 14px/1.25 Georgia,serif;color:#795b30;}
+#page .ag410-koap .ko471-parthead span{font:600 13px/1.2 ui-monospace,Menlo,monospace;}
+#page .ag410-koap .ko471-parts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;}
+#page .ag410-koap .ko471-part{appearance:none;min-height:44px;min-width:0;display:grid;place-items:center;border:1px solid #c5a360;border-radius:8px;background:#fff8e9;color:#10243a;font:600 16px/1.1 ui-monospace,Menlo,'Courier New',monospace;letter-spacing:0;padding:4px;box-sizing:border-box;transform:none!important;transition:none!important;}
+#page .ag410-koap .ko471-part[aria-pressed="true"]{background:linear-gradient(#073653,#03213a);color:#fff7e2;border-color:#b78a38;}
+#page .ag410-koap .ko471-sanction-info{display:grid;gap:6px;min-width:0;}
+#page .ag410-koap .ko471-sanction{display:grid;gap:8px;border:1px solid #c5a360;border-radius:9px;padding:10px;background:#fff9eb;min-width:0;}
+#page .ag410-koap .ko471-sanction-list{list-style:none;margin:0;padding:0;display:grid;gap:0;min-width:0;font:14px/1.35 Georgia,serif;overflow-wrap:anywhere;}
+#page .ag410-koap .ko471-sanction-list li{margin:0;padding:7px 0;border-top:1px solid #c5a36055;}
+#page .ag410-koap .ko471-sanction-list li:first-child{border:0;padding-top:0;}
+#page .ag410-koap .ko471-sanction-list li:last-child{padding-bottom:0;}
+#page .ag410-koap :is(.ko471-sub,.ko471-warning){margin:0;font:13px/1.35 Georgia,serif;color:#795b30;overflow-wrap:anywhere;}
+#page .ag410-koap .ko471-warning{color:#9e342b;}
+#page .ag410-koap .ko471-details{font:13px/1.4 Georgia,serif;color:#795b30;overflow-wrap:anywhere;}
+#page .ag410-koap .ko471-details summary{cursor:pointer;padding:6px 0;}
+#page .ag410-koap .ko471-details p{margin:5px 0;}
+body:not(.light) #page .ag410-koap :is(.ko471-parthead,.ko471-sub,.ko471-details){color:#e5c792;}
+body:not(.light) #page .ag410-koap .ko471-warning{color:#ffb6a8;}
+body:not(.light) #page .ag410-koap :is(.ko471-part,.ko471-sanction){background:#243b4b;color:#f9e9cd;border-color:#967744;}
+body:not(.light) #page .ag410-koap .ko471-part[aria-pressed="true"]{background:#16334a;border-color:#e5bc66;color:#fff7e2;}
+@media(max-width:355px){#page .ag410-koap .ko471-parts{grid-template-columns:repeat(3,minmax(0,1fr));}}
+#page.ag351-civil-page:has(.ko410-field[data-ko410-field="article"].ko410-open){overflow-anchor:none;}
+
+html body #page .ag6234.ag410-koap .ko413-value{padding:0!important;margin:0!important;}
