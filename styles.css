@@ -53853,6 +53853,13 @@ body:not(.light) #page .ag6234.ag6512-other:not(.ag342-client) .ag6516-sheet .ag
 }
 #page .ag6234.ag6517-other :is(.ag311-num,.ko478-num){display:inline!important;vertical-align:baseline!important;font-size:inherit!important;font-weight:inherit!important;line-height:inherit!important;white-space:nowrap!important;}
 #page .ag6234.ag6517-other .ag-step-number{font-variant-numeric:lining-nums tabular-nums!important;}
+#page .ag6234.ag6512-other:not(.ag342-client) .ag311-num{
+ font-family:inherit!important;font-size:inherit!important;font-weight:inherit!important;line-height:inherit!important;
+ font-style:inherit!important;font-kerning:none!important;letter-spacing:inherit!important;vertical-align:baseline!important;
+ display:inline!important;white-space:nowrap!important;font-variant-numeric:lining-nums tabular-nums!important;
+ font-feature-settings:"lnum" 1,"tnum" 1,"onum" 0!important;
+}
+
 #page .ag6234.ag6512-other:not(.ag342-client) .ag6516-sheet .ag6514-segment button{
  box-sizing:border-box;align-items:center;justify-content:center;min-width:0;min-height:44px;
  font:700 clamp(12px,3.5vw,15px)/1.2 Georgia,'Times New Roman',serif;
@@ -53889,11 +53896,3 @@ html body #page.open:has(>.ag6234.ag6517-other)::before,html body #page.open:has
 }
 #page.open>.ag6234.ag6517-other .ag-subject-footer{position:static!important;flex-shrink:0;min-height:0;overflow:visible!important;padding-bottom:0!important;}
 #page .ag6234.ag6517-other .ag6516-options{max-height:none!important;overflow:clip!important;}
-
-/* 6.520 — one serif family for every direct selector, digits included. */
-html body #page .ag6234.ag6517-other.ag6512-other:not(.ag342-client) .ag6516-sheet .ag6517-segment-label {
- font-family:inherit!important;
- font-variant-numeric:lining-nums tabular-nums!important;
- font-feature-settings:"lnum" 1,"tnum" 1,"onum" 0!important;
- font-kerning:none!important;letter-spacing:normal!important;line-height:1.2!important;
-}
