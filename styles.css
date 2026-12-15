@@ -53889,3 +53889,12 @@ html body #page.open:has(>.ag6234.ag6517-other)::before,html body #page.open:has
 }
 #page.open>.ag6234.ag6517-other .ag-subject-footer{position:static!important;flex-shrink:0;min-height:0;overflow:visible!important;padding-bottom:0!important;}
 #page .ag6234.ag6517-other .ag6516-options{max-height:none!important;overflow:clip!important;}
+
+/* 6.519 — urgency is a single typographic run; retain fixed selection and existing scroll. */
+html body #page .ag6234.ag6517-other.ag6512-other:not(.ag342-client) .ag6516-sheet [data-ko410-field="urgent"] .ag6517-segment-label,
+html body #page .ag6234.ag6517-other.ag6512-other:not(.ag342-client) .ag6516-sheet [data-ko410-field="urgent"] .ag6517-segment-label .ag311-num {
+ font-family:"Times New Roman",Times,"Liberation Serif",serif!important;
+ font-variant-numeric:lining-nums tabular-nums!important;
+ font-feature-settings:"lnum" 1,"tnum" 1,"onum" 0!important;
+ font-kerning:none!important;letter-spacing:normal!important;line-height:1.2!important;
+}
