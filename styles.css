@@ -53919,3 +53919,6 @@ html body #page .ag6234.ag6517-other.ag342-client :is(.ag342-amount,.ag342-money
  font-feature-settings:"lnum" 1,"tnum" 1,"onum" 0!important;
  font-kerning:none!important;letter-spacing:normal!important;
 }
+
+/* 6.525 — concise tariff condition in the existing urgency field only. */
+#page .ag6234.ag6512-other:not(.ag342-client) .ag6516-sheet .ko410-text .ag6525-urgent-rule{margin:5px 0 0;line-height:1.28;overflow-wrap:normal;}
