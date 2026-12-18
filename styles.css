@@ -53928,23 +53928,7 @@ html body #page .ag6234.ag342-client .ag342-result :is(.ag342-amount,.ag342-mone
 html body #page .ag6234.ag342-client .ag342-result :is(.ag342-amount,.ag342-money){max-width:100%;min-width:0;box-sizing:border-box;overflow-wrap:anywhere;}
 html body #page .ag6234.ag342-client .ag342-result .ag342-next>span{min-width:0;overflow-wrap:break-word;}
 
-/* 6.573 — calculator: clipped safe scrollport, continuous existing canvas. */
-html.ag351-civil-active:has(body #page.open>.ag6234.ag-wizard-scroll) body #page.open.ag351-civil-page:has(>.ag6234.ag-wizard-scroll),
-html.ag351-civil-active:has(body.light #page.open>.ag6234.ag-wizard-scroll) body.light #page.open.ag351-civil-page:has(>.ag6234.ag-wizard-scroll),
-html:has(body #page.open>.ag6234.ag-wizard-scroll) body #page.open:has(>.ag6234.ag-wizard-scroll),
-html:has(body.light #page.open>.ag6234.ag-wizard-scroll) body.light #page.open:has(>.ag6234.ag-wizard-scroll){
- inset:max(var(--ag326-top,32px),env(safe-area-inset-top,0px)) 0 max(var(--ag326-bottom,12px),env(safe-area-inset-bottom,0px)) 0!important;
- height:auto!important;min-height:0!important;max-height:none!important;
- padding:4px 0 16px!important;scroll-padding:4px 0 16px!important;
- overflow-y:auto!important;overflow-x:hidden!important;background:transparent!important;
-}
-html body #page.open>.ag6234.ag-wizard-scroll,
-html body #page.open>.ag6234.ag-wizard-scroll .ag-type-scroll{
- height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;
-}
-html body #page.open>.ag6234.ag-wizard-scroll .ag-subject-footer{
- position:static!important;flex-shrink:0!important;overflow:visible!important;margin-bottom:8px!important;
-}
+/* 6.574: restore 6.572 layout and retain typography only. */
 html body #page.open .ag6234.ag-wizard-scroll :is(.ag311-num,.ko478-num,.ag342-amount,.ag342-money,input[inputmode="numeric"],input[inputmode="decimal"],input[type="number"]){
  font-family:Arial,Helvetica,sans-serif!important;font-variant-numeric:lining-nums tabular-nums!important;
  font-feature-settings:"lnum" 1,"tnum" 1,"onum" 0!important;font-kerning:none!important;letter-spacing:normal!important;
