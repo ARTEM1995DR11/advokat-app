@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.572', APP_BUILD='7173';
+var APP_VERSION='6.573', APP_BUILD='7174';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -16955,8 +16955,8 @@ function ag388Calc(c){
   var sec=company?'7':'6',full=s==='Жалоба и участие в суде'||s==='Возражения на жалобу и участие в суде',response=s.includes('возражений')||s.includes('Возражения'),privateDoc=s.includes('частной'),hasDoc=s!=='Участие в судебном заседании';
   if(hasDoc){if(local&&idx===3&&response&&!publicOrg){doc=company?25000:15000;approved();}else if(idx===3&&company&&response){doc=40000;ref('7.4');r.localEstimate=true;r.notes.push('Надзорные возражения организации: практическая аналогия со ставкой за жалобу, не прямая ставка.');}else{doc=privateDoc?(company?15000:local?7000:10000):idx===1?(company?20000:local?10000:15000):idx===2?(company?25000:local?15000:20000):(company?40000:local?20000:25000);ref(sec+'.'+(privateDoc?1:idx+1));}}
   if(c.hearing){day=idx===1?(company?35000:local?15000:20000):idx===2?(company?35000:local?20000:30000):(company?45000:local?20000:30000);ref(sec+'.'+(idx===3&&!company?6:idx+4));r.rate=day;r.next='Каждый последующий день участия';}
-  r.fee=doc+day;r.period=full?'За документ и 1 день участия':c.hearing?'За 1 день участия':'За подготовку документа';adjust=true;
-  if(!r.manual&&opts.prior){var extra=0;if(full&&c.prior==='Впервые')extra=.25;else if(hasDoc&&!response&&idx<=2&&['Впервые','Участвовал только после первой инстанции'].includes(c.prior))extra=.20;if(extra){var exact=opts.first&&c.first==='Известна сумма'?ag404Basis(c):null,first=exact||(company?90000:70000);r.fee+=first*extra;r.assumedBase=!exact;r.baseFirst=first;ref(sec+'.'+(extra===.25?(company?9:8):(company?8:7)));r.notes.push('Надбавка '+Math.round(extra*100)+'% от '+(exact?'указанной':'справочной')+' базы первой инстанции '+agMoney(first)+'.'+(exact?'':' Фактическая сумма уточняется.'));}if(c.prior==='Пока неизвестно')r.notes.push('Надбавка за вступление нового адвоката пока не учтена.');}
+  r.fee=doc+day;r.reviewDoc=doc;r.reviewDay=day;r.period=full?'За документ и 1 день участия':c.hearing?'За 1 день участия':'За подготовку документа';adjust=true;
+  if(!r.manual&&opts.prior){var extra=0;if(full&&c.prior==='Впервые')extra=.25;else if(hasDoc&&!response&&idx<=2&&['Впервые','Участвовал только после первой инстанции'].includes(c.prior))extra=.20;if(extra){var exact=opts.first&&c.first==='Известна сумма'?ag404Basis(c):null,first=exact||(company?90000:70000);r.reviewExtra=first*extra;r.fee+=r.reviewExtra;r.assumedBase=!exact;r.baseFirst=first;ref(sec+'.'+(extra===.25?(company?9:8):(company?8:7)));r.notes.push('Надбавка '+Math.round(extra*100)+'% от '+(exact?'указанной':'справочной')+' базы первой инстанции '+agMoney(first)+'.'+(exact?'':' Фактическая сумма уточняется.'));}if(c.prior==='Пока неизвестно')r.notes.push('Надбавка за вступление нового адвоката пока не учтена.');}
   if(local&&idx===3&&response&&!c.hearing&&r.kineshmaApproved)adjust=false;if(outside&&adjust)ref(sec+'.'+(company?11:10));if((idx===3||idx===2&&/ВС РФ/.test(c.court||''))&&c.hearing){r.conditionalDay=day;r.notes.push('Участие оплачивается при назначении заседания после передачи жалобы; при непередаче оплачивается только согласованная работа по документу и подготовке.');}
  }else if(idx===4){
   if(s==='Предъявление исполнительного документа в ФССП'){flat(3000,'10.1');r.period='За предъявление одного исполнительного документа';}else if(s==='Получение исполнительного документа'){flat(3000,'13.1');ref('3.9');r.localEstimate=true;r.period='За получение одного документа';r.notes.push('Практическая аналогия с подачей документа; получение не включено в п. 10.1.');}
@@ -16990,6 +16990,7 @@ function ag388Calc(c){
  if(r.manual){r.fee=null;r.rate=0;r.next='';r.period='За согласованный объём помощи';r.notes.push('Отдельная применимая ставка не установлена; вознаграждение определяется индивидуально.');}
  if(!r.manual&&c.client==='Индивидуальный предприниматель'&&idx!==4){r.localEstimate=true;delete r.official;delete r.officialRate;delete r.possibleOfficial;delete r.possibleOfficialRate;r.notes.push('Для ИП в КАС применена практическая аналогия с гражданином; статус предпринимателя сам по себе не означает тариф юридического лица.');}
  if(!r.manual&&tf===2&&!remote&&((c.hearing&&c.mode==='Личное участие')||(!c.hearing&&opts.visit&&c.visit==='Требуется'))&&['Иваново','Другой населённый пункт Ивановской области'].includes(c.place)){r.fee=Math.round(r.fee*.75);r.rate=Math.round(r.rate*.75);if(r.conditionalDay)r.conditionalDay=Math.round(r.conditionalDay*.75);if(r.possibleFee!==undefined){r.possibleFee=Math.round(r.possibleFee*.75);r.possibleRate=Math.round(r.possibleRate*.75);}r.localEstimate=true;r.notes.push('Предлагаемый личный прайс: выезд в пределах Ивановской области ×1,5 вместо ×2 АПИО; не статистика рынка.');}
+ if(!r.manual&&r.reviewDoc!==undefined){r.reviewFactor=(r.reviewDoc+r.reviewDay+(r.reviewExtra||0))?r.fee/(r.reviewDoc+r.reviewDay+(r.reviewExtra||0)):1;r.notes.push('База до коэффициентов: документ '+agMoney(r.reviewDoc)+', первый день '+agMoney(r.reviewDay)+', разовая доплата '+agMoney(r.reviewExtra||0)+'.');}
  if(!r.manual&&r.conditionalDay){r.notes.push('Из общей суммы '+agMoney(r.conditionalDay)+' приходится на условный первый день участия; без него ориентир '+agMoney(Math.max(0,r.fee-r.conditionalDay))+'. Подготовительная работа по самостоятельному поручению согласовывается отдельно.');}
  if(!r.manual&&r.next)r.notes.push('День участия — день фактической работы по поручению, не только заседание (п. 1.7 АПИО).');
  r.total=r.manual||!r.ready?null:r.fee;r.notes.push('Окончательная стоимость определяется соглашением.');return r;
@@ -17060,6 +17061,7 @@ function ag400KasCopy(c,r){
  o.mode&&c.mode==='Пока неизвестен'?'Формат участия и стоимость уточняются.':'',
  o.prior&&c.prior==='Пока неизвестно'?'Доплата за вступление нового адвоката пока не учтена.':'',
  r.assumedBase?'Доплата новому адвокату рассчитана от справочной ставки; фактическая база уточняется.':'',
+ r.reviewDoc!==undefined?'База до коэффициентов: документ '+agMoney(r.reviewDoc)+', первый день '+agMoney(r.reviewDay)+', разовая доплата '+agMoney(r.reviewExtra||0)+'.':'',
  dayOnly?'При непередаче жалобы день участия не оплачивается; фактически выполненная самостоятельная подготовка согласовывается отдельно.':conditional?'Условный день участия — '+agMoney(r.conditionalDay)+'; без него ориентир '+agMoney(Math.max(0,r.fee-r.conditionalDay))+'. Самостоятельная дополнительная подготовка согласовывается отдельно.':'',
  o.order&&c.scope==='Ведение дела в первой инстанции'?(ag392Written(c)?'При переходе к общему порядку стоимость уточняется.':c.order==='Пока неизвестно'||c.order==='Упрощённое (письменное) производство'?'Расчёт по общему порядку; допустимость письменного производства уточняется.':''):'',
  r.possibleFee!==undefined?'Повышение за сложность пока не учтено; при установлении оснований стоимость уточняется.':'',
