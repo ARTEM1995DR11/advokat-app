@@ -53996,3 +53996,16 @@ html body #page .ag6234.ag7180-smart-analysis .ag7181-row b{max-width:100%;min-w
 html body #page .ag6234.ag7180-smart-analysis .ag-type-footer{display:grid!important;grid-template-columns:minmax(0, .86fr) minmax(0,1fr);gap:10px;}
 html body #page .ag6234.ag7180-smart-analysis .ag-type-footer button{width:100%!important;min-width:0;font-size:clamp(15px,4.6vw,20px)!important;}
 html body #page .ag6234.ag7180-smart-analysis .ag-type-footer svg{width:20px;height:20px;vertical-align:middle;}
+
+/* 6.582 — smart result only; preserve existing scroll and entry. */
+html body #page.open .ag6234.ag7180-smart-analysis .ag7181-price .ag7183-amount{font-size:clamp(24px,8.8vw,40px)!important;padding:9px 13px;border-width:2px;min-width:min(44%,100%);white-space:nowrap;}
+html body #page.open .ag6234.ag7180-smart-analysis .ag7181-price .ag7183-pending{font-size:clamp(17px,5.4vw,25px)!important;}
+html body #page.open .ag6234.ag7180-smart-analysis .ag7183-period{display:grid;grid-template-columns:minmax(18px,1fr) minmax(0,auto) minmax(18px,1fr);align-items:center;gap:7px;}
+html body #page.open .ag6234.ag7180-smart-analysis .ag7183-period::before,html body #page.open .ag6234.ag7180-smart-analysis .ag7183-period::after{content:"";height:1px;background:#e6bd65;}
+html body #page.open .ag6234.ag7180-smart-analysis .ag7181-price :is(strong,.ag7181-next b){font-family:system-ui,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif!important;font-variant-numeric:lining-nums tabular-nums!important;font-feature-settings:"lnum" 1,"tnum" 1,"onum" 0!important;font-kerning:none!important;}
+html body #page.open .ag6234.ag7180-smart-analysis .ag7181-row{padding:6px 0;}
+html body #page.open .ag6234.ag7180-smart-analysis .ag-card p{margin:8px 0 0;}
+html body #page.open .ag6234.ag7180-smart-analysis .ag7183-info{width:24px;height:24px;flex:none;fill:none;stroke:#b07a18;stroke-width:1.6;stroke-linecap:round;}
+html body #page.open .ag6234.ag7180-smart-analysis .ag-type-footer .ag-secondary{background:linear-gradient(#fff9eb,#fbefd5)!important;color:#0a1935!important;border-color:#d4ad55!important;}
+html body #page.open .ag6234.ag7180-smart-analysis .ag7183-copy{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;}
+html body #page.open .ag6234.ag7180-smart-analysis .ag7183-copy svg{flex:none;}
