@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.583', APP_BUILD='7184';
+var APP_VERSION='6.584', APP_BUILD='7185';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -17376,16 +17376,24 @@ function ag7181Preview(s){
  if(role)rows.push(['В чьих интересах',AG317_ROLES[role]]);
  if(!s.type)missing.push('Вид дела');if(!s.stage)missing.push('Процессуальная стадия');if(!d.id&&s.type==='criminal')missing.push('Вменяемая статья и часть УК РФ');if(!role&&s.type==='criminal')missing.push('Процессуальный статус клиента');
  var local=/кинeшм|кинешм/.test(t);if(!local)missing.push('Место оказания помощи');else rows.push(['Место рассмотрения дела','Кинешма']);
+ var hint=SmartAgreementCore.hints(t);
+ if(!d.id&&hint.hits.length){
+ if(!s.type&&hint.hits.some(x=>x.id==='injury'||x.id==='threat')&&!hint.negated){rows.unshift(['Тип дела','Предположительно уголовное']);missing=missing.filter(x=>x!=='Вид дела');missing.push('Вменяемая статья и часть УК РФ (если известны)','Процессуальный статус клиента');}
+ hint.hits.forEach(x=>{rows.push(['Характер ситуации',x.label]);missing.push(x.question);});
+ if(hint.hits.some(x=>x.id==='injury'))missing.push('Имелись ли обстоятельства необходимой обороны?');
+ if(hint.negated)rows.push(['Оговорка','В описании есть отрицание; событие не подтверждено']);
+ }
+ if(hint.defense){rows.push(['Обстоятельства защиты','Возможная необходимая оборона требует проверки']);if(!missing.includes('Имелись ли обстоятельства необходимой обороны?'))missing.push('Обстоятельства нападения и защиты');}
  var analysis=SmartAgreementCore.inspect(t);
  var refs=t.match(/(?:ст\.|статья|статьи)\s*\d+/g)||[];
- if(s.type==='criminal'&&s.stage==='inv'&&d.id&&role&&local&&analysis.safeForSingleArticle&&refs.length===1&&/ук\s*рф/.test(t)&&!/(?:не\s+(?:обвин|подозр)|несколько|эпизод|соучаст|срочн|выезд|том|потерпевш|иванов|москв|апелляц|кассац)/.test(t)){
+ if(s.type==='criminal'&&s.stage==='inv'&&d.id&&role&&local&&analysis.safeForSingleArticle&&!hint.defense&&!hint.negated&&hint.hits.length<=1&&refs.length===1&&/ук\s*рф/.test(t)&&!/(?:не\s+(?:обвин|подозр)|несколько|эпизод|соучаст|срочн|выезд|том|потерпевш|иванов|москв|апелляц|кассац)/.test(t)){
  var c=ag305State({stage:'inv'}),parts=d.id.split('/');c.role=role;c.items=[{article:parts[0],part:parts[1],query:'',manual:''}];var o=ag342Offer(c);if(o.ready&&!o.manual&&Number.isFinite(o.amount)){offer=Object.assign({},o,{period:'За первые 2 месяца'});rows.push(['Объём поручения','Защита на предварительном расследовании'],['Объём материалов','Неизвестен (без надбавки)']);}
  }
  if(!offer&&!missing.length)missing.push('Для этого сценария автоматический тариф пока не подключён.');
  return {rows:rows,missing:missing,offer:offer};
 }
 function ag7182Notes(){return 'Базовый ориентир: без надбавок за сложность и срочность. Дополнительные расходы отдельно. Окончательная стоимость определяется соглашением.';}
-function ag7181Result(s,p){var o=p.offer,rows=p.rows.map(function(x){return '<div class="ag7181-row"><span>'+ag7184Digits(x[0])+'</span><b>'+ag7184Digits(x[1])+'</b></div>';}).join('');return '<h3 class="ag7181-title">Результат расчёта</h3><section class="ag7181-price"><h4>'+ag305Icon('coins')+'<span>Предварительная стоимость</span></h4><strong class="'+(o?'ag7183-amount':'ag7183-pending')+'">'+ (o?ag342Money(o.amount):'Требуется уточнение')+'</strong><p class="ag7183-period"><span>'+ag7184Digits(o?o.period:'Недостаточно данных для надёжной оценки')+'</span></p>'+(o&&o.rate?'<div class="ag7181-next">'+esc(o.next)+' <b>'+ag342Money(o.rate)+'</b></div>':'')+'</section>'+agCard('Обстоятельства дела',rows||'<p>Не удалось определить параметры.</p>','doc')+agCard(o?'Особенности расчёта':'Что необходимо уточнить',o?'<p>'+esc(ag7182Notes())+'</p>':'<ul>'+p.missing.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>','doc').replace(/<img class="dc196-form-art"[^>]*>/,'<svg class="ag7183-info" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v1"/></svg>');}
+function ag7181Result(s,p){var o=p.offer,rows=p.rows.map(function(x){return '<div class="ag7181-row"><span>'+ag7184Digits(x[0])+'</span><b>'+ag7184Digits(x[1])+'</b></div>';}).join('');return '<h3 class="ag7181-title">Результат расчёта</h3><section class="ag7181-price"><h4>'+ag305Icon('coins')+'<span>Предварительная стоимость</span></h4><strong class="'+(o?'ag7183-amount':'ag7183-pending')+'">'+ (o?ag342Money(o.amount):'Требуется уточнение')+'</strong><p class="ag7183-period'+(o?'':' ag7185-no-lines')+'"><span>'+ag7184Digits(o?o.period:'Недостаточно данных для надёжной оценки')+'</span></p>'+(o&&o.rate?'<div class="ag7181-next">'+esc(o.next)+' <b>'+ag342Money(o.rate)+'</b></div>':'')+'</section>'+agCard('Обстоятельства дела',rows||'<p>Не удалось определить параметры.</p>','doc')+agCard(o?'Особенности расчёта':'Что необходимо уточнить',o?'<p>'+esc(ag7182Notes())+'</p>':'<ul>'+p.missing.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>','doc').replace(/<img class="dc196-form-art"[^>]*>/,'<svg class="ag7183-info" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v1"/></svg>');}
 function agRender(root,keep){root.classList.remove('ag342-client');var s=root._ag,page=root.parentElement,wasSubject=root.classList.contains('ag-wizard-scroll'),old=wasSubject?page:root.querySelector('.ag-scroll'),top=keep&&old?old.scrollTop:0,h='',footer='',title=s.mode==='smart'?'Умный расчёт':'Калькулятор соглашений';
  if(!s.mode){h='<div class="ag-home-modes">'+agHomeMode('manual','Ручной расчёт','Самостоятельный расчёт стоимости юридической помощи по заданным параметрам.')+agHomeMode('smart','Умный расчёт','Анализ описания ситуации, автоматическое определение параметров и расчёт стоимости.')+'</div>';}
  else if(ag6512Check(s)){const o=ag6512State(s);h=o.result?ag6512Result(o):ag6512Form(o);footer=ag6512Footer(o);}

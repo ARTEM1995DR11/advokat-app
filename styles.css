@@ -54010,6 +54010,10 @@ html body #page.open .ag6234.ag7180-smart-analysis .ag-type-footer .ag-secondary
 html body #page.open .ag6234.ag7180-smart-analysis .ag7183-copy{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;}
 html body #page.open .ag6234.ag7180-smart-analysis .ag7183-copy svg{flex:none;}
 
-/* 6.583: numeric spans and final row, smart mode only. */
+/* 6.584: numeric spans and final row, smart mode only. */
 html body #page.open .ag6234.ag7180-smart-analysis .ag7184-digit,html body #page.open .ag6234.ag7179-smart-entry .ag7179-count{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif!important;font-variant-numeric:lining-nums tabular-nums!important;font-feature-settings:"lnum" 1,"tnum" 1,"onum" 0!important;font-kerning:none!important;}
 #page .ag7180-smart-analysis .ag7181-row:last-child{border-bottom:0;}
+
+/* 6.584: no decorative stubs beside multiline pending message. */
+html body #page.open .ag6234.ag7180-smart-analysis .ag7183-period.ag7185-no-lines{display:block;}
+html body #page.open .ag6234.ag7180-smart-analysis .ag7183-period.ag7185-no-lines::before,html body #page.open .ag6234.ag7180-smart-analysis .ag7183-period.ag7185-no-lines::after{display:none;}
