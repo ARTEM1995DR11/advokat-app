@@ -1,3 +1,6 @@
+6.576 / Build 7177
+Этап 5.1: автономное ядро, контракт правил, подтверждение параметров, вопросы, адаптер расчёта. Пока без юридических правил и нового интерфейса; старый расчёт сохранён.
+
 6.574 / Build 7175
 Восстановлены правила фона, слоёв и прокрутки версии 6.572. Сохранены числовая типографика, декоративные линии и детализация КАС версии 6.573. Проверка iOS требуется.
 
@@ -86,3 +89,5 @@
 6.543: Гражданские дела: защита при отсутствии места, уточнение источника тарифа.
 
 6.575 / Build 7176 — numeric typography only. Native system font, tabular lining figures, consistent ruble glyph and baseline. No background, scrolling, safe-area, tariff or storage changes.
+
+6.577 / 7178 — smart entry UI only, shared manual header, no step indicator, live counter. Existing analysis flow retained pending expert integration.
