@@ -53949,14 +53949,14 @@ html body #page#page.open .ag6234.ag6234 :is(.ag311-num,.ko478-num,.ag342-amount
 html body #page#page.open .ag6234.ag6234 :is(.ag342-amount,.ag342-money) {font-weight:700!important;}
 html body #page#page.open .ag6234.ag6234 :is(.ag311-num,.ko478-num) {font-size:inherit!important;font-weight:inherit!important;line-height:inherit!important;vertical-align:baseline!important;}
 
-/* 6.577: smart entry only; reuse manual header and scroll surface. */
-#page .ag6234.ag7178-smart-entry .ag7178-mode{width:max-content;max-width:100%;height:auto;min-height:36px;padding:7px 22px;margin:14px auto 23px;font-size:clamp(17px,5vw,22px);}
-#page .ag6234.ag7178-smart-entry .ag7178-smart-card{box-sizing:border-box;padding:12px;border:1.5px solid transparent;border-radius:16px;background:var(--ag323-cream);box-shadow:0 2px 4px #9b6b3233;color:#0a1935;}
-#page .ag6234.ag7178-smart-entry .ag7178-smart-card h3{display:flex;align-items:center;gap:12px;margin:0 0 10px;font:700 clamp(16px,4.7vw,21px)/1.2 var(--ag-compact-serif);}
-#page .ag6234.ag7178-smart-entry .ag7178-smart-card h3 svg{width:28px;height:28px;flex:none;color:#b07a18;}
-#page .ag6234.ag7178-smart-entry .ag7178-input{position:relative;background:#fff;border:1px solid #d6d3ce;border-radius:14px;overflow:hidden;}
-#page .ag6234.ag7178-smart-entry textarea.ag-text{display:block;box-sizing:border-box;width:100%;height:clamp(175px,48vw,245px);min-height:0;margin:0;padding:12px 10px 28px;border:0;border-radius:0;background:#fff;color:#0a1935;font:400 16px/1.4 -apple-system,BlinkMacSystemFont,Arial,sans-serif;resize:vertical;box-shadow:none;}
-#page .ag6234.ag7178-smart-entry .ag7178-count{position:absolute;bottom:7px;right:10px;background:#fff;color:#666;font:400 12px/1.2 Arial,sans-serif;font-variant-numeric:tabular-nums;pointer-events:none;}
-#page .ag6234.ag7178-smart-entry .ag7178-hint{display:flex;align-items:center;gap:10px;background:#f9edcf;border-radius:12px;margin-top:12px;padding:10px;color:#0a1935;}
-#page .ag6234.ag7178-smart-entry .ag7178-hint>span{font-size:27px;color:#b07a18;flex:none;}
-#page .ag6234.ag7178-smart-entry .ag7178-hint p{border-left:1px solid #b07a18;padding-left:10px;margin:0;font:400 13px/1.35 -apple-system,BlinkMacSystemFont,Arial,sans-serif;}
+/* 6.578: smart entry only; reuse manual header and scroll surface. */
+#page .ag6234.ag7179-smart-entry .ag7179-mode{width:max-content;max-width:100%;height:auto;min-height:36px;padding:7px 22px;margin:14px auto 23px;font-size:clamp(17px,5vw,22px);}
+#page .ag6234.ag7179-smart-entry .ag7179-smart-card{box-sizing:border-box;padding:12px;border:1.5px solid transparent;border-radius:16px;background:var(--ag323-cream);box-shadow:0 2px 4px #9b6b3233;color:#0a1935;}
+#page .ag6234.ag7179-smart-entry .ag7179-smart-card h3{display:flex;align-items:center;gap:12px;margin:0 0 10px;font:700 clamp(16px,4.7vw,21px)/1.2 var(--ag-compact-serif);}
+#page .ag6234.ag7179-smart-entry .ag7179-smart-card h3 svg{width:28px;height:28px;flex:none;color:#b07a18;}
+#page .ag6234.ag7179-smart-entry .ag7179-input{position:relative;background:#fff;border:1px solid #d6d3ce;border-radius:14px;overflow:hidden;}
+#page .ag6234.ag7179-smart-entry textarea.ag-text{display:block;box-sizing:border-box;width:100%;height:clamp(175px,48vw,245px);min-height:0;margin:0;padding:12px 10px 28px;border:0;border-radius:0;background:#fff;color:#0a1935;font:400 16px/1.4 -apple-system,BlinkMacSystemFont,Arial,sans-serif;resize:vertical;box-shadow:none;}
+#page .ag6234.ag7179-smart-entry .ag7179-count{position:absolute;bottom:7px;right:10px;background:#fff;color:#666;font:400 12px/1.2 Arial,sans-serif;font-variant-numeric:tabular-nums;pointer-events:none;}
+#page .ag6234.ag7179-smart-entry .ag7179-hint{display:flex;align-items:center;gap:10px;background:#f9edcf;border-radius:12px;margin-top:12px;padding:10px;color:#0a1935;}
+#page .ag6234.ag7179-smart-entry .ag7179-hint>span{font-size:27px;color:#b07a18;flex:none;}
+#page .ag6234.ag7179-smart-entry .ag7179-hint p{border-left:1px solid #b07a18;padding-left:10px;margin:0;font:400 13px/1.35 -apple-system,BlinkMacSystemFont,Arial,sans-serif;}
