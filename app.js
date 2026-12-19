@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.574', APP_BUILD='7175';
+var APP_VERSION='6.575', APP_BUILD='7176';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)

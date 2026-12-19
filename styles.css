@@ -53938,3 +53938,13 @@ html body #page.open .ag6234.ag342-client .ag342-result .ag342-period{display:gr
 html body #page.open .ag6234.ag342-client .ag342-result .ag342-period::before,
 html body #page.open .ag6234.ag342-client .ag342-result .ag342-period::after{width:100%;min-width:18px;}
 html body #page.open .ag6234.ag342-client .ag342-result .ag342-period>span{min-width:0;white-space:normal;overflow-wrap:break-word;}
+
+/* 6.575 — calculator numeric typography only; no layout or background changes. */
+html body #page#page.open .ag6234.ag6234 :is(.ag311-num,.ko478-num,.ag342-amount,.ag342-money,.ag388-total>strong,.ag6522-number-text,.ag-step-number,input[inputmode="numeric"],input[inputmode="decimal"],input[type="number"],input[data-c349-fee],input[data-c356-field]) {
+ font-family:system-ui,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif!important;
+ font-variant-numeric:lining-nums tabular-nums!important;
+ font-feature-settings:"lnum" 1,"tnum" 1,"onum" 0!important;
+ font-kerning:none!important;font-style:normal!important;letter-spacing:normal!important;
+}
+html body #page#page.open .ag6234.ag6234 :is(.ag342-amount,.ag342-money) {font-weight:700!important;}
+html body #page#page.open .ag6234.ag6234 :is(.ag311-num,.ko478-num) {font-size:inherit!important;font-weight:inherit!important;line-height:inherit!important;vertical-align:baseline!important;}

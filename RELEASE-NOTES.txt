@@ -84,3 +84,5 @@
 6.542: КоАП: защита от расчёта без вида поручения и объёма исполнения вне Кинешмы/ФССП; УК: подсказка стоимости посещения до заполнения формы.
 
 6.543: Гражданские дела: защита при отсутствии места, уточнение источника тарифа.
+
+6.575 / Build 7176 — numeric typography only. Native system font, tabular lining figures, consistent ruble glyph and baseline. No background, scrolling, safe-area, tariff or storage changes.
