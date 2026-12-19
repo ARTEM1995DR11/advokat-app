@@ -54022,3 +54022,5 @@ html body #page.open .ag6234.ag7180-smart-analysis .ag7183-period.ag7185-no-line
 html body #page.open .ag6234.ag7180-smart-analysis .ag7181-price .ag7199-long-amount{font-size:clamp(17px,6.1vw,30px)!important;white-space:normal;overflow-wrap:anywhere;}
 html body #page.open .ag6234.ag7180-smart-analysis .ag7181-next{min-width:0;}
 html body #page.open .ag6234.ag7180-smart-analysis .ag7181-next b{flex:0 1 auto;min-width:0;white-space:normal;overflow-wrap:anywhere;}
+/* 6.600: consistent smart amount sizing, no changes to scroll container. */
+html body #page.open .ag6234.ag7180-smart-analysis .ag7181-price .ag7183-amount{font-size:clamp(20px,6.1vw,30px)!important;max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:normal;}
