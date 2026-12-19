@@ -1,3 +1,2 @@
-6.582 / 7183 — register smart result actions; result typography, spacing and labels.
-6.581 / 7182 — smart result visual polish, qualification details, explicit edit action and consistent copy notes.
-6.580 / 7181 — smart result screen; limited investigation tariff adapter; other scenarios request clarification.
+6.583 / Build 7184
+Smart result: numeric duration, labels, typography, final divider. Conservative lexical preflight for single-article tariff.
