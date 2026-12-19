@@ -54017,3 +54017,8 @@ html body #page.open .ag6234.ag7180-smart-analysis .ag7184-digit,html body #page
 /* 6.584: no decorative stubs beside multiline pending message. */
 html body #page.open .ag6234.ag7180-smart-analysis .ag7183-period.ag7185-no-lines{display:block;}
 html body #page.open .ag6234.ag7180-smart-analysis .ag7183-period.ag7185-no-lines::before,html body #page.open .ag6234.ag7180-smart-analysis .ag7183-period.ag7185-no-lines::after{display:none;}
+
+/* 6.598: long numerical results only; unchanged scroll, palette and layout. */
+html body #page.open .ag6234.ag7180-smart-analysis .ag7181-price .ag7199-long-amount{font-size:clamp(17px,6.1vw,30px)!important;white-space:normal;overflow-wrap:anywhere;}
+html body #page.open .ag6234.ag7180-smart-analysis .ag7181-next{min-width:0;}
+html body #page.open .ag6234.ag7180-smart-analysis .ag7181-next b{flex:0 1 auto;min-width:0;white-space:normal;overflow-wrap:anywhere;}

@@ -1,2 +1,4 @@
-6.584 / Build 7185
-Lexical hypotheses for injury, threats, theft, fraud and impaired driving; contextual questions; no pending decorative stubs.
+6.598 / Build 7199 — уголовный блок умного расчёта
+Распознавание стадии, статуса, квалификации, объёма, поручений и ВКС. Устранены ложные надбавки и неоднозначное распознавание; общий расчётный движок и ставки сохранены. Суммы и текст копирования используют один результат. Уточнения при неполном описании. Метаданные HTML и контрольные SHA-384 обновлены.
+
+6.597 / 7198: explicit investigation scope; shared appeal VKS quote.
