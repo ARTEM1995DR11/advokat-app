@@ -33701,7 +33701,7 @@ body.light #sc-today .today-next7-group .next7-row{
   font-weight:820!important;
 }
 body.light #sc-today .today-next7-group .today-row-main>b{
-  color:#17344F!important;
+  color:#17345F!important;
   font-weight:780!important;
 }
 body.light #sc-today .today-next7-group .today-kind-context{
@@ -49982,7 +49982,7 @@ body.light #premium-list-modal[data-list-target="gsearch-category143"] .gs148-op
 #premium-list-modal[data-list-target="gsearch-category143"] .gs148-check{display:grid;place-items:center;color:#a47728;width:20px;height:20px}
 #premium-list-modal[data-list-target="gsearch-category143"] .gs148-check .ico{width:18px!important;height:18px!important}
 #sheet.global-search-premium-v166-sheet .gs148-trigger:focus-visible,#premium-list-modal[data-list-target="gsearch-category143"] button:focus-visible{outline:2px solid #a47728;outline-offset:2px}
-body:not(.light) #sheet.global-search-premium-v166-sheet .gs148-trigger{background:#273747;color:#f2e7d2;border-color:#917344;box-shadow:none}
+body:not(.light) #sheet.global-search-premium-v166-sheet .gs148-trigger{background:#273747;color:#f2e7d2;border-color:#917345;box-shadow:none}
 body:not(.light) #sheet.global-search-premium-v166-sheet .gs148-trigger-copy small{color:#b9c9d8}
 body:not(.light) #premium-list-modal[data-list-target="gsearch-category143"] .gs148-option.selected{border-color:#d8b16b!important;background:#493b25!important}
 @media(max-height:540px){#premium-list-modal[data-list-target="gsearch-category143"]{max-height:calc(100dvh - 16px)!important}#premium-list-modal[data-list-target="gsearch-category143"] .premium-list-body{max-height:none!important;flex:1 1 auto!important}}
@@ -50098,7 +50098,7 @@ html body #sheet.matter-filter-premium.withfoot .matter-filter-reset-btn:active{
 }
 html body #sheet.matter-filter-premium.withfoot .matter-filter-reset-btn:focus-visible{outline:2px solid #a87b32;outline-offset:2px;}
 html body:not(.light) #sheet.matter-filter-premium.withfoot .matter-filter-reset-btn{
-  background:linear-gradient(155deg,#26394a,#142635)!important;border-color:#947344!important;color:#f0d9a8!important;
+  background:linear-gradient(155deg,#26394a,#142635)!important;border-color:#947345!important;color:#f0d9a8!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 2px 6px rgba(0,0,0,.2)!important;
 }
 html body:not(.light) #sheet.matter-filter-premium.withfoot .matter-filter-reset-btn:active{background:#304455!important;}
@@ -50187,7 +50187,7 @@ html body:not(.light) #sheet.journal-record-view-sheet:not(.journal-premium-shee
 html body:not(.light) #sheet.journal-record-view-sheet:not(.journal-premium-sheet) .journal-record-view-type{color:#ddc697!important;}
 body:not(.light) .report6785-kicker,body:not(.light) .journal-record6785-kicker{color:#d8b979;}
 html body:not(.light) #page.open:has(>.report6785-shell){background:linear-gradient(150deg,#172b3c,#0d1b29)!important;}
-body:not(.light) #page .report6785-share,body:not(.light) .report6785-back{background:linear-gradient(150deg,#26394a,#142635)!important;border-color:#947344;color:#f0d9a8;box-shadow:none;}
+body:not(.light) #page .report6785-share,body:not(.light) .report6785-back{background:linear-gradient(150deg,#26394a,#142635)!important;border-color:#947345;color:#f0d9a8;box-shadow:none;}
 @media(max-width:355px){.report6785-head{padding-left:12px;padding-right:12px;gap:9px;}.report6785-actions{padding-left:10px;padding-right:10px;}#page .report6785-scroll .report{padding:13px 10px;}.report6785-scroll{padding-left:9px;padding-right:9px;}}
 @media(max-height:475px){.report6785-head{padding-bottom:6px;}.report6785-actions{gap:5px;padding-top:5px;}#page .report6785-actions button{min-height:40px;padding:6px 9px;}}
 }
@@ -53266,7 +53266,7 @@ body:not(.light) #page .ag410-koap .ko478-disposition{background:#243b4b;color:#
 body:not(.light) #page .ag410-koap .ko478-short{color:#e5c792;}
 
 /* 6.494 — КоАП: итоговая цена выше параметров, устойчивые цифры, без изменения общей палитры. */
-#page .ag410-koap .ko494-price{display:grid;gap:4px;box-sizing:border-box;min-width:0;margin:0 0 10px;padding:12px 14px;border:1px solid #b78a38;border-radius:12px;background:linear-gradient(#17344c,#10243a);color:#fff7e2;text-align:left;overflow-wrap:anywhere;}
+#page .ag410-koap .ko494-price{display:grid;gap:4px;box-sizing:border-box;min-width:0;margin:0 0 10px;padding:12px 14px;border:1px solid #b78a38;border-radius:12px;background:linear-gradient(#17345c,#10243a);color:#fff7e2;text-align:left;overflow-wrap:anywhere;}
 #page .ag410-koap .ko494-price-label{font:600 14px/1.3 Georgia,serif;color:#e5c792;}
 #page .ag410-koap .ko494-price-value{font:700 25px/1.25 Arial,Helvetica,sans-serif;letter-spacing:0;}
 #page .ag410-koap .ko494-price-meta{font:13px/1.4 Arial,Helvetica,sans-serif;color:#f1e4cd;}
@@ -53667,7 +53667,7 @@ html body #page .ag6234.ag6512-other .ko413-editor :is(.ko413-value,.ko413-key,.
 #page .ag6512-other .ko478-short{font:12px/1.3 Georgia,serif;color:#795b30;}
 body:not(.light) #page .ag6512-other .ko478-disposition{background:#243b4b;color:#f9e9cd;border-color:#967744;}
 body:not(.light) #page .ag6512-other .ko478-short{color:#e5c792;}
-#page .ag6512-other .ko494-price{display:grid;gap:4px;box-sizing:border-box;min-width:0;margin:0 0 10px;padding:12px 14px;border:1px solid #b78a38;border-radius:12px;background:linear-gradient(#17344c,#10243a);color:#fff7e2;text-align:left;overflow-wrap:anywhere;}
+#page .ag6512-other .ko494-price{display:grid;gap:4px;box-sizing:border-box;min-width:0;margin:0 0 10px;padding:12px 14px;border:1px solid #b78a38;border-radius:12px;background:linear-gradient(#17345c,#10243a);color:#fff7e2;text-align:left;overflow-wrap:anywhere;}
 #page .ag6512-other .ko494-price-label{font:600 14px/1.3 Georgia,serif;color:#e5c792;}
 #page .ag6512-other .ko494-price-value{font:700 25px/1.25 Arial,Helvetica,sans-serif;letter-spacing:0;}
 #page .ag6512-other .ko494-price-meta{font:13px/1.4 Arial,Helvetica,sans-serif;color:#f1e4cd;}
@@ -54024,3 +54024,16 @@ html body #page.open .ag6234.ag7180-smart-analysis .ag7181-next{min-width:0;}
 html body #page.open .ag6234.ag7180-smart-analysis .ag7181-next b{flex:0 1 auto;min-width:0;white-space:normal;overflow-wrap:anywhere;}
 /* 6.600: consistent smart amount sizing, no changes to scroll container. */
 html body #page.open .ag6234.ag7180-smart-analysis .ag7181-price .ag7183-amount{font-size:clamp(20px,6.1vw,30px)!important;max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:normal;}
+
+/* 6.602: smart result only. */
+html body #page.open .ag6234.ag7180-smart-analysis .ag7181-row.ag7202-money{grid-template-columns:minmax(0,1fr) max-content;gap:12px;}
+html body #page.open .ag6234.ag7180-smart-analysis .ag7202-money b{white-space:nowrap;}
+
+/* Keep the existing page scroll; clip its viewport below the status bar. */
+html body #page.open:has(>.ag6234.ag7180-smart-analysis),html:has(body.light #page.open>.ag6234.ag7180-smart-analysis) body.light #page.open:has(>.ag6234.ag7180-smart-analysis){top:max(env(safe-area-inset-top,0px),32px)!important;padding-top:4px!important;scroll-padding-top:4px!important;}
+
+/* 6.612: smart result cards and narrow-screen typography; no scroll changes. */
+#page .ag7180-smart-analysis .ag-card-title .ag305-icon{width:25px;height:25px;flex:none;color:#b07a18;}
+html body #page.open .ag6234.ag7180-smart-analysis .ag7202-money{grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:8px;}
+html body #page.open .ag6234.ag7180-smart-analysis .ag7202-money b{white-space:normal;overflow-wrap:anywhere;}
+html body #page.open .ag6234.ag7180-smart-analysis .ag7181-price .ag7183-amount{overflow-wrap:anywhere;}

@@ -1,2 +1,94 @@
-6.600 / 7201
-Smart criminal estimate: known qualification, category, candidate tariffs, separate investigation action, complexity breakdown, copy and compact notes. Unified amount typography. Safe area remains pending device verification.
+6.744 / 7345: Fallback preserves known role and complexity parameters; consolidated regression checks.
+6.743 / 7344: Pass known first-instance fee to fallback review tariff; preserve clarification for ambiguous fee.
+6.742 / 7343: Conditional reference quote for mixed criminal scope; no automatic summation.
+6.741 / 7342: Review stage recognition.
+6.740 / 7341: Domain routing: explicit negation and historical/current conflict guard. Regression checks.
+6.735 / 7336: First-instance fee parsing rejects contradictory or incomplete repeated amounts; accepts decimal thousands. Recovery from 6.734.
+6.734 / 7335: Unified first-instance fee parsing for review estimates and exact calculations.
+6.733 / 7334: Review complexity: explicit expert examination and participant count.
+6.732 / 7333: Review defendant count uses validated quantity parser.
+6.731 / 7332: Review complexity distinguishes defendants from offences.
+6.730 / 7331: Preserve known crime count in review quotes; distinguish people from crimes.
+6.729 / 7330: Review clarification for low participant counts; expanded count filter.
+6.728 / 7329: Filter irrelevant participant-count questions in fixed and review stages.
+6.727 / 7328: Removed user-managed aliases UI, storage adapter and runtime substitutions. Built-in recognition retained. Existing alias storage is ignored, not deleted.
+6.726 / 7327: Local dictionary panel, preview, confirmation and deletion.
+6.725 / 7326: alias preview and confirmed upsert.
+6.724 / 7325: Local alias dictionary integrated into smart preview; original text preserved; storage failure fallback.
+6.723 / 7324: versioned alias storage adapter; validation, removal, explicit failure handling. Not yet connected to UI.
+6.722 / 7323: validated phrase alias core; no UI or persistence yet.
+6.721 / 7322: stage-aware clarification filtering; punctuation tolerance; 72 targeted tests.
+6.720 / 7321: Filter irrelevant case complexity questions for separate services and sentence execution.
+6.719 / 7320: Справочные обстоятельства не меняют точность рассчитанного тарифа; уточнения сохранены при отсутствии расчёта.
+6.718 / 7319: Historical edition notice is informational; no forced price downgrade or edition question. Invalid references still require clarification.
+6.717 / 7318: Stable clarification prioritization; preserve warnings and tariff logic.
+6.716 / 7317: Final clarification merge across preview paths; territory and prior participation deduplication; 10 targeted tests.
+6.715 / 7316: Merge equivalent preliminary clarification questions; eight targeted tests.
+6.714 / 7315: Separate missing complexity parameters in preliminary criminal quote; eight combinations.
+6.713 / 7314: Deduplicate qualification references and suppress redundant article-only questions; 10 targeted tests.
+6.712 / 7313: Prioritized qualification clarification questions; 10 targeted tests.
+6.711 / 7312: Qualification completeness assessment and estimate row; no probability claims.
+6.710 / 7311: Qualification source labels; distinguish allegation, uncertainty and reported facts.
+6.709 / 7310: Scoped harm denial and affirmative coordinated actions; 10 targeted tests.
+6.708 / 7309: Scoped denial of drug-related actions; 10 targeted tests.
+6.707 / 7308: Extended separate actor handling; 10 targeted tests.
+6.706 / 7307: Conservative separate actor handling; 8 targeted tests.
+6.705 / 7306: Conservative action contrast with a; 9 targeted tests.
+6.704 / 7305: Recognize contrast clauses without mandatory commas; 22 targeted tests.
+6.703 / 7304: Separate contrast clauses to preserve affirmative episodes.
+6.702 / 7303: Preserve valid adverb and narrow unrelated negation guard.
+6.701 / 7302: Shared assignment role resolution.
+6.700 / 7301: Client assignment scope and conflicting roles.
+6.699 / 7300: Plural procedural roles and victim assistance recognition.
+6.698 / 7299: Shared procedural stage rules; targeted consistency checks.
+6.697 / 7298: Shared procedural role rules; 182 regression checks.
+6.696 / 7297: Aligned procedural role vocabulary and grammatical forms; eleven dual-parser tests.
+6.695 / 7296: Conservative missing-letter and duplicate-letter repair; sixteen targeted tests.
+6.694 / 7295: Conservative adjacent-letter transposition repair; thirteen targeted tests.
+6.693 / 7294: Grammatical forms and legal abbreviations; sixteen targeted tests.
+6.692 / 7293: Conservative copied-text normalization; seventeen targeted tests.
+6.691 / 7292: Quantity recognition and uncertainty guard; twelve targeted tests.
+6.690 / 7291: Conversational charge wording and uncertainty guard; ten targeted tests.
+6.689 / 7290: Conversational criminal stage aliases; 14 targeted tests.
+6.688 / 7289: Explicit rejected and requested review stages; eight targeted tests.
+6.687 / 7288: Excluded SIZO visit no longer creates a spurious separate stage; narrow negation guard. Five targeted tests.
+6.686 / 7287: Mixed scope clarification even with only or separate wording.
+6.685 / 7286: Mixed comprehensive and separate service scope requires clarification.
+6.684 / 7285: Conflicting procedural roles after explicit contrast require clarification.
+6.683 / 7284: Explicit review stage contrast; conservative ambiguity handling.
+6.682 / 7283: Current stage and role chronology; conservative ambiguity handling.
+6.681 / 7282: Explicit chronology of criminal proceedings; targeted regression.
+6.680 / 7281: Pre-investigation role recognition and tariff matrix audit.
+6.679 / 7280: Pre-investigation stage recognition and ambiguity guard.
+6.678 / 7279: Execution tariff matrix audit; guard incomplete estimates with prison visits.
+6.677 / 7278: Reject zero service quantity and explicit absence of urgency; audit service tariff matrix.
+6.676: Also recognize limited materials review and reopening on new circumstances.
+6.676 / 7277: Recognize quantified motions and recurring visits; respect explicit non-urgency.
+6.675 / 7276: Guard repeated service quantities against single-service exact pricing.
+6.674 / 7275: Exclude explicitly declined clauses from service candidates; retain conservative pricing guard.
+6.673 / 7274: conservative guard for explicitly declined actions; tariffs unchanged.
+6.672 / 7273: execution scope recognizes advocate participation in court; 40 targeted recognition tests. Tariffs unchanged.
+6.671 / 7272: expanded remote participation recognition; 40 targeted participation and execution assertions. Tariffs unchanged.
+6.670 / 7271: review scope negation and supervisory stage recognition; 672 territorial and 108 review parity cases. Tariffs unchanged.
+6.669 / 7270: expanded explicit venue recognition; 28 venue and criminalFacts assertions. Tariffs unchanged.
+6.668 / 7269: audit-only release; 672 manual/smart comparisons, 336 exact matches, 336 preliminary estimates. No tariff or logic changes.
+6.667 / 7268: audit-only release; 2180 manual/smart comparisons, 2130 exact matches, 50 preliminary estimates. No tariff or logic changes.
+6.666 / 7267: exclude directly negated and explicitly historical charges; 1090 catalog lookup/reference checks and 108 regression checks.
+6.665 / 7266: scoped negation of property offence qualifiers; preserve independent affirmative qualifiers.
+6.664 / 7265: cross-audit negated references and qualifiers.
+6.663 / 7264: audit General Part references and negations; 118 targeted tests.
+6.662 / 7263 — совокупность, альтернативная квалификация, прежняя судимость и рецидив: предварительные предупреждения.
+6.661 / 7262 — предварительное распознавание соучастия, ролей и форм; отделение ст. 32–36 от составов.
+6.660 / 7261 — стадия совершения преступления, ст. 30, 31, 66 УК РФ; ссылки общей части отделены от состава.
+6.659 / 7260
+Необходимая оборона и задержание: условные гипотезы, проверка превышения, запрет автоматической оценки без указанной квалификации.
+
+6.736 / 7337: предварительная маршрутизация по видам производства; конфликт явных признаков блокирует уголовный расчет. Неуголовные тарифы пока не подключены.
+
+6.737 / 7338: provisional subject-matter domain recognition; explicit code precedence; separate mixed tasks require clarification. No tariff changes.
+
+6.738 / 7339: first-instance fee label inflection and conservative approximate/alternative amount guards; 12 isolated parser tests. Tariffs unchanged.
+
+6.739 / 7340: 124 isolated regression cases; correct stale HTML build metadata and versioned resource names. No tariff changes. External test suite.
+
+6.741 / 7342: exclude first-instance fee labels from procedural stage detection; preserve ambiguity of actual multiple stages.
