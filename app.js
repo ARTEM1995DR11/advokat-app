@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.805', APP_BUILD='7406';
+var APP_VERSION='6.813', APP_BUILD='7414';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -18027,6 +18027,21 @@ function ag7181Preview(s){
   const n=Number(courtDays[0][1]);
   if(n>=1&&n<=365){const base=eo.amount,duration=ag7395Duration(base,eo.r.adjustedRate,eo.r.included||5,n);if(!duration)return p;const extra=duration.extra;eo.amount=duration.total;eo.upper=eo.amount;eo.estimate=true;eo.period='За '+n+' дн. судебного участия';eo.smartNote=(eo.smartNote||'')+' Расчёт при указанном количестве оплачиваемых дней; дополнительные расходы отдельно.';p.rows.push(['Дни участия',String(n)],['Базовая стоимость',agMoney(base)],['Дополнительные дни',agMoney(extra)]);}
  }
+ // Preserve independently established facts even when pricing is blocked.
+ if(!p.offer&&SmartAgreementCore.classifyDomain(original).type==='criminal'){
+  const add=(pattern,key,value)=>{if(value&&!p.rows.some(r=>pattern.test(r[0])))p.rows.push([key,value]);};
+  if(f.place&&!f.participation.remote&&f.facts.places.length<=1){const loc=ag310Location(f.place);if(loc){add(/^(Место|Территория)/,'Место',loc.label);p.missing=p.missing.filter(q=>q!=='Укажите место оказания помощи / рассмотрения дела');}}
+  if(f.stage&&f.stageCandidates.length<=1&&!f.mixedScope)add(/^(Стадия|Предполагаемая стадия|Возможные стадии)$/,'Стадия',ag317Title({scenario:f.stage}));
+  const known=refs.filter(r=>r.code==='ук'&&r.part&&r.part!=='0'&&DC207_ARTICLES[r.article+'/'+r.part]);
+  if(known.length)add(/квалификация/i,'Указанная квалификация',[...new Set(known.map(r=>'ч. '+r.part+' ст. '+r.article+' УК РФ'))].join('; '));
+ }
+ // A known base tariff is a concrete amount, not an open-ended range.
+ const bo=p.offer;
+ if(bo?.estimate&&!bo.scenarios&&!bo.manual&&bo.amount>0&&!(bo.upper>bo.amount)&&['inv','check','court'].includes(f.stage||f.stageHint)&&f.place&&f.role&&unique.size===1&&refs.every(x=>x.part&&x.code==="ук")&&!f.mixedScope&&!f.participation.remote&&!p.venueAssumption&&!p.rows.some(x=>/Возможная|Предполагаемая|условно|для оценки/i.test(x[0]+' '+x[1]))&&p.missing.every(q=>/томов|объём материалов|обвиняемых|подсудимых|преступлений|количество лиц|лиц привлекается/i.test(q))&&!/альтернатив|либо|переквалификац/u.test(t)&&!bo.alternatives?.length&&/^(За период до 2 месяцев|За первые [57] дней участия)$/.test(bo.period)){
+  bo.baseDisplay=true;
+  // Optional complexity inputs belong in the editor, not mandatory clarification.
+  p.missing=p.missing.filter(q=>!/томов|объём материалов|обвиняемых|подсудимых|преступлений|количество лиц|лиц привлекается/i.test(q));
+ }
  return p;}finally{s.text=original;}
 }
 function ag7373PreviewBase(s){var domain=SmartAgreementCore.classifyDomain(s.text);var statement=ag7369Statement(s,domain);if(statement)return statement;var quantity=ag7373Quantity(s,domain);if(quantity)return quantity;
@@ -18049,7 +18064,7 @@ function ag7373PreviewBase(s){var domain=SmartAgreementCore.classifyDomain(s.tex
  if(f.stageHint&&p.missing.some(x=>/^Возбуждено ли уголовное дело/.test(x)))p.missing=p.missing.filter(x=>x!=='Уточните одну текущую стадию или отдельное поручение');
  p.missing=SmartAgreementCore.prioritizeClarifications(ag7321RelevantQuestions(p.missing,f.stage||f.stageHint));
  return ag7360Questions(ag7353Finish(s,p,f),SmartAgreementCore.normalize(s.text),f);}
-function ag7200Price(o){if(o.scenarios)return 'Варианты по виду помощи';return o.estimate?(o.upper>o.amount?agMoney(o.amount).replace(/ ₽$/,'')+'–'+agMoney(o.upper):'От '+agMoney(o.amount)):agMoney(o.amount);}
+function ag7200Price(o){if(o.scenarios)return 'Варианты по виду помощи';return o.estimate&&!o.baseDisplay?(o.upper>o.amount?agMoney(o.amount).replace(/ ₽$/,'')+'–'+agMoney(o.upper):'От '+agMoney(o.amount)):agMoney(o.amount);}
 function ag7182Notes(o){if(o&&o.smartNote)return o.smartNote;return (o&&o.r.complex&&(typeof o.r.complex==='number'?o.r.complex:o.r.complex.mult)>1?'Учтено наибольшее повышение за сложность, без суммирования. ':'Без повышения за сложность по известным данным. ')+(o&&o.r.place&&o.r.place.officialTravelMultiplier>1?'Учтён территориальный коэффициент. ':'')+(o&&o.r.urgency===2?'Учтён коэффициент срочности ×2. ':'Срочность не учтена. ')+'Дополнительные расходы отдельно. Окончательная стоимость определяется соглашением.';}
 // Client message is built from a whitelist of pricing fields only.
 function ag7199Copy(p){
@@ -18062,7 +18077,7 @@ function ag7199Copy(p){
  const task=find(/^(?:Поручение для оценки|Поручение|Объём поручения)$/)||find(/^Вопрос$/);
  const note='После изучения материалов и согласования объёма помощи стоимость можно будет уточнить.';
  const at=p.venueAssumption?'Для расчёта принято место СИЗО — '+p.venueAssumption+'. Город оказания помощи уточняется.':assumed?'Расчёт для Кинешмы, место оказания помощи уточняется.':place;
- const lines=[o.estimate||o.scenarios?'Предварительная стоимость юридической помощи':'Стоимость юридической помощи',at,find(/^Формат участия$/)];
+ const lines=[(o.estimate&&!o.baseDisplay)||o.scenarios?'Предварительная стоимость юридической помощи':'Стоимость юридической помощи',at,find(/^Формат участия$/)];
  if(o.scenarios){
   lines.push(ag7200Price(o));
   for(const item of o.scenarios)lines.push('• '+item.title+' — '+ag7200Price(item)+' ('+item.period.toLocaleLowerCase('ru')+')');
@@ -18114,7 +18129,7 @@ function ag7361Note(p){
  if(qualification)parts.push('Квалификация предварительная.');
  if(mixed)parts.push('Показана стоимость одного поручения. Дополнительные действия согласуются отдельно.');
  if(o.smartNote&&/аналогии|подтвердите ставку|индивидуальн|не включен[оа]? в сумму/.test(o.smartNote))parts.push(o.smartNote.split('. ')[0].replace(/\.$/,'')+'.');
- parts.push('Стоимость уточняется после изучения материалов и согласования объёма помощи.');
+ parts.push(o.baseDisplay?'Стоимость рассчитана по известным параметрам. Неизвестные надбавки и расходы не включены.':'Стоимость уточняется после изучения материалов и согласования объёма помощи.');
  return parts.join(' ');
 }
 function ag7181Result(s,p){
@@ -18124,7 +18139,7 @@ function ag7181Result(s,p){
  const lines=(a,money=false)=>a.map(([name,value])=>'<div class="ag7181-row'+(money?' ag7202-money':'')+'"><span>'+digits(name)+'</span><b>'+digits(value)+'</b></div>').join('');
  const card=(title,body,icon)=>agCard(title,body,'doc').replace(/<img class="dc196-form-art"[^>]*>/,ag305Icon(icon));
  const costs=o?.scenarios;
- let hero='<h3 class="ag7181-title">Результат расчёта</h3><section class="ag7181-price"><h4>'+ag305Icon('coins')+'<span>'+(o&&!o.estimate&&!costs?'Стоимость соглашения':'Предварительная стоимость')+'</span></h4>';
+ let hero='<h3 class="ag7181-title">Результат расчёта</h3><section class="ag7181-price"><h4>'+ag305Icon('coins')+'<span>'+(o&&(!o.estimate||o.baseDisplay)&&!costs?'Стоимость соглашения':'Предварительная стоимость')+'</span></h4>';
  if(costs){
   hero+=costs.map(x=>'<div class="ag7361-option"><b>'+esc(x.title)+'</b><strong class="ag7183-amount ag7199-long-amount">'+esc(ag7200Price(x))+'</strong><span>'+digits(x.period)+'</span></div>').join('');
  }else{
@@ -18198,6 +18213,7 @@ function ag7363Fill(s){
  if((!place||f.venueHint)&&s.stage!=='super'){s.smartPlaceUnknown=true;c.away='';}
  const applicable=ag339Service(c)?ag331Label(AG339_ROLES,f.role):ag337Execution(c)?ag331Label(AG337_ROLES,f.role):ag317Roles(c)[f.role];
  if(f.participation.blocked)s.smartCheckConnection=true;
+ if(!f.role&&s.stage==='check'&&!f.negatedIntent&&!f.mixedScope&&f.roleCandidates.length===0&&f.stageHint==='check'){const preview=ag7181Preview({text:s.smartSource});if(preview.rows.some(row=>row[0]==='Предполагаемый статус'&&row[1]==='Проверяемое лицо')){c.role='checked';s.smartRoleSuggested=true;}}
  if(applicable&&f.roleCandidates.length<=1&&!/не (?:потерпевш|обвиняем|подозреваем|свидетел|обвиня|подозрева)/u.test(t))c.role=f.role;
  if(['inv','check','service'].includes(s.stage)&&f.service.urgent)c.urgent='yes';
  if(ag339Service(c)){
@@ -18257,7 +18273,7 @@ function agRender(root,keep){root.classList.remove('ag342-client');var s=root._a
   var c305=ag305State(s);
   h=c305.result?ag305Result(c305):ag305Form(c305);footer=ag305Footer(c305);
   if(s.smartSource&&!c305.result){
-   const note=['Проверьте перенесённые параметры.',s.smartSuggested?'Стадия выбрана предварительно.':'',s.smartCheckConnection&&!c305.judicialMode?'Уточните место подключения по ВКС.':'',s.smartPlaceUnknown&&!c305.away?'Уточните место оказания помощи.':''].filter(Boolean).join(' ');
+   const note=['Проверьте перенесённые параметры.',s.smartSuggested?'Стадия выбрана предварительно.':'',s.smartRoleSuggested?'Статус выбран предварительно.':'',s.smartCheckConnection&&!c305.judicialMode?'Уточните место подключения по ВКС.':'',s.smartPlaceUnknown&&!c305.away?'Уточните место оказания помощи.':''].filter(Boolean).join(' ');
    h='<p class="ag7363-notice">'+esc(note)+'</p>'+h;
   }
  }
@@ -18265,10 +18281,10 @@ function agRender(root,keep){root.classList.remove('ag342-client');var s=root._a
  else if(ag6298ManualSubjects(s)&&s.step===2){h=ag6275Subjects(s);footer=agBtn('back','','Назад','ag-secondary')+agBtn('next','','<span class="ag-subject-next-content"><span class="ag-subject-next-label">Далее</span><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M3 12h24M19 1.7L28 12 19 22.3"/></svg></span>','ag-primary',!agStages(s).includes(s.stage));}
  else if(s.mode==='manual'&&s.step===2){h=agCard('Вопрос 2. Стадия и участие','<h3>На какой стадии и в какой роли участвует адвокат?</h3><h4>Стадия</h4>'+agChoices(s,'stage',agStages(s),AG_STAGES)+(s.stage?'<h4>Роль / вид доверителя</h4>'+agChoices(s,'role',agRoles(s),AG_ROLES):'')+'<p class="ag-muted">Тип дела: '+esc(AG_TYPES[s.type]||'')+'</p>','gavel')+agPreview(s);footer=agBtn('back','','← Назад')+agBtn('next','','Далее →','ag-primary',!s.stage||!s.role);}
  else if(s.mode==='smart'&&s.step===1){h='<section class="ag7179-smart-card"><h3>'+ag305Icon('doc')+'<span>Опишите ситуацию клиента</span></h3><div class="ag7179-input"><textarea class="ag-text" data-ag-field="text" maxlength="5000" autocomplete="off" spellcheck="false" aria-label="Описание ситуации клиента" placeholder="Кратко изложите обстоятельства дела со слов клиента...">'+esc(s.text)+'</textarea><span class="ag7179-count" aria-live="off">'+s.text.length+' / 5000</span></div><div class="ag7179-hint"><span aria-hidden="true">ⓘ</span><p>Опишите суть дела, стадию, статью закона (если известна) и другие важные обстоятельства. Не указывайте персональные данные.</p></div></section>';footer=agBtn('analyse','','<span class="ag-type-next-content"><span>Рассчитать</span><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M3 12h24M19 3l9 9-9 9"/></svg></span>','ag-primary',!s.text.trim());}
- else if(s.mode==='smart'&&s.step===2){var preview=ag7181Preview(s);h=ag7181Result(s,preview);footer=agBtn('smartedit','','Изменить описание','ag-secondary')+agBtn('smartcopy','','<span class="ag7183-copy">'+ag342Icon('copy')+'<span>Скопировать</span></span>','ag-primary',!preview.offer)+agBtn('smartmanual','','Редактировать расчёт','ag-secondary ag7363-manual');}
+ else if(s.mode==='smart'&&s.step===2){var preview=ag7181Preview(s);h=ag7181Result(s,preview);footer=agBtn('smartedit','','Уточнить','ag-secondary')+agBtn('smartcopy','','<span class="ag7183-copy">'+ag342Icon('copy')+'<span>Скопировать</span></span>','ag-primary',!preview.offer)+agBtn('smartmanual','','Редактировать расчёт','ag-secondary ag7363-manual');}
 
  else{h=agCard('Параметры расчёта','<p class="ag-muted">'+esc((AG_TYPES[s.type]||'')+' · '+ag6275SubjectLabel(s)+' · '+(AG_ROLES[s.role]||''))+'</p>'+(ag6298ManualSubjects(s)?agSelect(s,'role','Роль / вид доверителя',agOptions(AG_ROLES,agRoles(s))):'')+(ag6275ManualCr(s)&&s.stage==='service'?agSelect(s,'service','Вид отдельного поручения',agOptions(AG6275_SEPARATE))+'<p class="ag-warning">Автоматический тариф для отдельных поручений пока не реализован.</p>':'')+(ag6298ManualCivil(s)&&s.stage==='service'?agSelect(s,'service','Вид отдельного поручения',agOptions(AG6298_CIVIL_SEPARATE))+'<p class="ag-warning">Автоматический тариф для отдельных поручений пока не реализован.</p>':'')+(ag6299ManualArbitr(s)&&s.stage==='service'?agSelect(s,'service','Вид отдельного поручения',agOptions(AG6299_ARBITR_SEPARATE))+'<p class="ag-warning">Автоматический тариф для отдельных поручений пока не реализован.</p>':'')+(ag6300ManualAdmin(s)&&s.stage==='service'?agSelect(s,'service','Вид отдельного поручения',agOptions(AG6300_ADMIN_SEPARATE))+'<p class="ag-warning">Автоматический тариф для отдельных поручений пока не реализован.</p>':'')+(ag6301ManualKoap(s)?agSelect(s,'koapClient','Вид доверителя',[['person','Физическое лицо'],['ip','ИП'],['company','Юридическое лицо']])+agSelect(s,'koapForum','Орган / суд',ag6406KoapForum(s))+(s.stage==='service'?agSelect(s,'service','Вид отдельного поручения',agOptions(AG6301_KOAP_SEPARATE)):s.stage==='koapExecution'?agSelect(s,'service','Вопрос исполнения',agOptions(AG6406_KOAP_EXECUTION)):'')+'<p class="ag-warning">Автоматические тарифы по новым сценариям будут доступны после проверки рекомендаций АП. Пока сумма не подставляется.</p>':'')+(ag6301ManualKoap(s)?'':agParameters(s)),'gavel')+'<div class="ag-live-result" aria-live="polite">'+agResult(s)+'</div>';footer=agBtn('back','','← Назад')+agBtn('copy','','Скопировать расчёт','ag-primary',!agCompute(s).complete);}
- if(s.smartSource){h='<section class="ag7363-notice"><strong>Умный расчёт · редактирование</strong><details><summary>Исходное описание</summary><p>'+esc(s.smartSource)+'</p></details></section>'+h;}
+ if(s.smartSource){const suggested=ag7181Preview({text:s.smartSource}).rows.filter(row=>/^(Возможная квалификация|Предполагаемая стадия|Предполагаемый статус)$/.test(row[0]));h='<section class="ag7363-notice"><strong>Редактирование расчёта</strong><details><summary>Исходное описание</summary><p>'+esc(s.smartSource)+'</p></details>'+(suggested.length?'<details><summary>Предварительно распознано</summary>'+suggested.map(row=>'<p>'+esc(row[0]+': '+row[1])+'</p>').join('')+'</details>':'')+'</section>'+h;}
  var otherPending=ag6304ManualOther(s)&&s.step===3&&!ag6512Check(s);if(otherPending)h=ag6512Banner(s.stage)+h;
  var steps=s.mode?'<div class="ag-progress" aria-label="Шаг '+s.step+' из 3">'+[1,2,3].map(function(i){return (i>1?'<i class="'+(i<=s.step?'done':'')+'"></i>':'')+'<span class="'+(i<s.step?'done':i===s.step?'current':'')+'" '+(i===s.step?'aria-current="step"':'')+(s.mode==='manual'?' data-ag306-digit="'+i+'" aria-label="'+i+'"':'')+'>'+(s.mode==='manual'?ag306StepDigit(i):(i<s.step?'✓':i))+'</span>';}).join('')+'</div><p class="ag-step">Шаг <span class="ag-step-number">'+s.step+'</span> из <span class="ag-step-number">3</span></p>':'';
  root.classList.toggle('ag-home',!s.mode);root.classList.toggle('ag-wizard-scroll',!!s.mode);
@@ -18286,6 +18302,8 @@ function agRender(root,keep){root.classList.remove('ag342-client');var s=root._a
   Array.from(progress.querySelectorAll('span')).forEach(function(el,j){var n=j+1;el.className=n<s.step?'done':n===s.step?'current':'';if(el.dataset.ag306Digit!==String(n)||!el.querySelector('.ag306-step-digit')){el.dataset.ag306Digit=String(n);el.setAttribute('aria-label',String(n));el.innerHTML=ag306StepDigit(n);}if(n===s.step)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');});
   Array.from(progress.querySelectorAll('i')).forEach(function(el,j){el.classList.toggle('done',j+2<=s.step);});
   sharedHead.querySelector('.ag-step-number').textContent=String(s.step);
+  if(progress.style)progress.style.display=s.smartSource&&s.step===3?'none':'';
+  const stepLabel=sharedHead.querySelector('.ag-step');if(stepLabel&&stepLabel.style)stepLabel.style.display=s.smartSource&&s.step===3?'none':'';
   while(sharedHead.nextSibling)sharedHead.nextSibling.remove();
   sharedHead.insertAdjacentHTML('afterend',h+'<footer class="ag-footer ag-type-footer'+(subjectStep||checkStep||otherPending?' ag-subject-footer':'')+'">'+footer+'</footer>');
   ag6251FitTypography(root);if(subjectStep||checkStep)ag6276FitSubject(root);if(root.classList.contains('ag342-client'))ag348FitRows(root);
