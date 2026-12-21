@@ -1,3 +1,6 @@
+6.752 / 7353: Smart calculator. Independent assignment signals, procedural stages, roles, scope, tentative charges, territorial and conflict handling, manual fee adapters. Base 6.751 / 7352. Tariffs, catalog, storage and design preserved.
+6.746 / 7347: Bounded adjacent-sentence criminal hypotheses and conversational investigation stage.
+6.745 / 7346: Criminal smart calculation: conversational routing, found property and open taking hypotheses, provisional stage and role, venue, scope, clear conflicts. Base 6.744 / 7345. Tariffs, catalog, storage and design preserved.
 6.744 / 7345: Fallback preserves known role and complexity parameters; consolidated regression checks.
 6.743 / 7344: Pass known first-instance fee to fallback review tariff; preserve clarification for ambiguous fee.
 6.742 / 7343: Conditional reference quote for mixed criminal scope; no automatic summation.
@@ -92,3 +95,13 @@
 6.739 / 7340: 124 isolated regression cases; correct stale HTML build metadata and versioned resource names. No tariff changes. External test suite.
 
 6.741 / 7342: exclude first-instance fee labels from procedural stage detection; preserve ambiguity of actual multiple stages.
+
+6.747 / 7348: contextual property offence hypotheses; distinguish future demands, claimed debt, initial fraudulent intent and entrusted property. Tariffs unchanged.
+
+6.748 / 7349: bounded adjacent-sentence violence and fatal outcome hypotheses; no tariff changes.
+
+6.749 / 7350: lay defense, cashier and coercive demand recognition; no tariff changes.
+
+6.750 / 7351: contextual drug hypotheses; targeted recognition tests only.
+
+6.751 / 7352: colloquial drug context and allegation routing; no tariff changes.

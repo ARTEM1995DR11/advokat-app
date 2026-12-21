@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.744', APP_BUILD='7345';
+var APP_VERSION='6.752', APP_BUILD='7353';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -17391,6 +17391,7 @@ function ag7321RelevantQuestions(items,stage){
 }
 // Review complexity uses defendants, not number of offences.
 function ag7335FirstBase(c,t,missing){
+ t=t.replace(/за (?:суд|первую инстанцию) (?:прежнему |прошлому )?адвокату (?:заплатили|заплатил|отдали) (\d+(?: \d{3})* тысяч[аи]?)(?=[.!?;]|$)/gu,'стоимость первой инстанции $1 рублей');
  var label=/(?:стоимость|гонорар) (?:ведения дела (?:в )?|за )?(?:в )?перв(?:ой|ую) инстанци(?:и|ю)/gu;
  var labels=[...t.matchAll(label)]; if(!labels.length)return;
  delete c.appealFirstBase;
@@ -17520,7 +17521,7 @@ function ag7200StrictPreview(s){
 /* Dynamic estimate: candidate categories use the same manual tariff engine. */
 function ag7219ReviewPrior(t,stage){
  if(/участвовал ранее,? но не в первой инстанции/u.test(t))return stage==='super'?'first':'earlier';
- if(/вступает впервые|новый адвокат|не участвовал (?:ранее )?по делу|ранее не участвовал/u.test(t))return 'new';
+ if(/прежнему адвокату заплатил|прошлому адвокату заплатил|вступает впервые|новый адвокат|не участвовал (?:ранее )?по делу|ранее не участвовал/u.test(t))return 'new';
  return 'first';
 }
 function ag7219UnsupportedReview(s,p){
@@ -17550,18 +17551,22 @@ function ag7244HypothesisLabel(h){
  return 'ст. '+h.article+' УК РФ'+(title?' — '+title:'')+(h.part?' (признак ч. '+h.part+'; проверить)':'')+(cats.length?' · '+cats.map(function(cat){return DC207_CATS[cat].toLowerCase();}).join(' / '):'');
 }
 function ag7200Estimate(s,p){
- var t=SmartAgreementCore.normalize(s.text).replace(/задержали да /g,'задержали за '),f=SmartAgreementCore.criminalFacts(t),h=SmartAgreementCore.hints(t),stage=f.stage,role=f.role,rows=p.rows.slice(),missing=p.missing.slice(),d=f.facts;
- if(f.negatedIntent||/не\s+(?:нуж[а-я]*|требуется)\s+(?:адвокат|защит|жалоб|допрос|удо)/u.test(t)||f.refs.some(x=>['коап','гк','гпк','кас','апк'].includes(x.code)))return p;
+ var t=SmartAgreementCore.normalize(s.text).replace(/задержали да /g,'задержали за '),f=SmartAgreementCore.criminalFacts(t),h=SmartAgreementCore.hints(t),stage=f.stage||f.stageHint,role=f.role,rows=p.rows.slice(),missing=p.missing.slice(),d=f.facts;
+ if(f.negatedIntent||/(?<![а-я])не\s+(?:нуж[а-я]*|требуется)\s+(?:адвокат|защит|жалоб|допрос|удо)/u.test(t)||f.refs.some(x=>['коап','гк','гпк','кас','апк'].includes(x.code)))return p;
  var dc=SmartAgreementCore.defenseContext(t);
  if((dc.defense||dc.detention)&&!f.refs.some(x=>x.code==='ук'||!x.code)){if(!rows.some(x=>x[0]==='Обстоятельства защиты'))rows.push(['Обстоятельства защиты',dc.question]);missing.push('Уточните официальную квалификацию; правомерность защиты или задержания не установлена.');return {rows,missing:[...new Set(missing)],offer:null};}
  var hypotheses=SmartAgreementCore.qualificationHints(t),family=hypotheses.length===1?hypotheses[0].article:/наркотик|наркотическ/u.test(t)?'drug':'';
  if(!f.criminal&&!family&&!hypotheses.length&&!h.hits.length&&!/задержал|обвиня|сизо|апелляц|кассац/u.test(t))return p;
  if(!stage){if(/апелляц/u.test(t))stage='appeal';else if(/кассац/u.test(t))stage='cass';else if(/сизо/u.test(t)&&/посет|навест/u.test(t))stage='service';else stage='inv';}
- if(!role&&h.againstClient&&['inv','court'].includes(stage))role='victim';if(!role&&/обвиняют/u.test(t)&&!/не\s+обвиняют/u.test(t)&&stage==='inv')role='accused';if(!role)role=stage==='court'?'defendant':stage==='execution'||['appeal','cass','super'].includes(stage)?'convicted':stage==='check'?'checked':stage==='service'&&f.service.service==='witness'?'witness':'suspect';
+ if(!role&&stage==='service'&&f.roleHint)role=f.roleHint;if(!role&&(h.againstClient||f.roleHint==='victim')&&['inv','court'].includes(stage))role='victim';if(!role&&stage==='check'&&['applicant','injured'].includes(f.roleHint))role=f.roleHint;if(!role&&/обвиняют/u.test(t)&&!/не\s+обвиняют/u.test(t)&&stage==='inv')role='accused';if(!role)role=stage==='court'?'defendant':stage==='execution'||['appeal','cass','super'].includes(stage)?'convicted':stage==='check'?'checked':stage==='service'&&f.service.service==='witness'?'witness':'suspect';
  var c=ag305State({stage:stage});c.role=role;c.away=f.participation.remote?f.participation.venue||f.place||'no':f.place||'no';if(f.participation.remote&&!f.participation.blocked)c.judicialMode=f.participation.mode;
  var refs=f.refs.filter(x=>x.code==='ук'||!x.code),ids=refs.map(x=>x.article+'/'+(x.part||'0')),cats=[];
  cats=ag7221Categories(refs,hypotheses.length>1?'':family,/(?:возможно|предположительно|либо|или\s+(?:ч\.|ст\.)|не\s+вменя|переквалификац|не\s+по\s+(?:ч\.|ст\.))/u.test(t));
- if(!refs.length&&hypotheses.length){var candidateCats=hypotheses.map(ag7244HypothesisCategories);if(candidateCats.every(x=>x.length))cats=Array.from(new Set(candidateCats.flat())).sort();}
+ if(!refs.length&&hypotheses.length){var candidateCats=hypotheses.map(ag7244HypothesisCategories);if(candidateCats.every(x=>x.length)){
+  // Alternatives form a union. Only explicit cumulative charges justify a maximum.
+  const cumulative=f.crimes>=2&&f.crimes===candidateCats.length&&/вменяют одновременно|совокупност[ьи] преступлений/u.test(t)&&!/или|либо|возможно/u.test(t);
+  cats=Array.from(new Set(candidateCats.flat())).filter(k=>!cumulative||candidateCats.every(a=>a.some(x=>Number(x)<=Number(k)))).sort();
+ }}
 
  c.volume=d.volumes===null?'unknown':ag331Appeal(c)?(d.volumes>=3?'medium':'normal'):(d.volumes<=5?'normal':d.volumes<=10?'medium':'high');c.people3=d.people!==null&&d.people>=3;c.crimes3=f.crimes!==null&&f.crimes>=3;
  if(stage==='service'){if(f.serviceCandidates&&f.serviceCandidates.length>1)return ag7208Fallback(s,p);c.singleService=f.service.service||(/сизо/u.test(t)?'sizo':'');if(!c.singleService)return ag7208Fallback(s,p);}
@@ -17572,7 +17577,7 @@ function ag7200Estimate(s,p){
  var quotes=[];for(var cat of cats){var v=Object.assign({},c,{items:[{article:'manual',part:'',manual:cat,manualRef:'Категория для оценки'}]});var o=ag342Offer(v);if(o.ready&&!o.manual&&Number.isFinite(o.amount)&&o.amount>0){var q=ag331Appeal(v)?ag366CriminalQuote(v,o):null;quotes.push(Object.assign({},o,q?{amount:q.amount,rate:q.rate}:{},{category:cat}));}}
  if(!quotes.length)return ag7208Fallback(s,p);
  var lo=Math.min(...quotes.map(x=>x.amount)),hi=Math.max(...quotes.map(x=>x.amount)),base=quotes[0];
- var assumptions=['Оценка: '+ag317Title(c)+'.',!f.place&&!f.participation.venue?'Кинешма — допущение.':'',!f.role?'Статус не установлен.':'','Неизвестные надбавки и расходы не включены.'].filter(Boolean);
+ var assumptions=['Оценка: '+ag317Title(c)+'.',!f.stage?'Стадия не подтверждена; ориентир по вероятному поручению.':'',!f.place&&!f.participation.venue?'Кинешма — допущение.':'',!f.role?'Статус не установлен.':'','Неизвестные надбавки и расходы не включены.'].filter(Boolean);
  if(!rows.some(x=>x[0]==='Тип дела'))rows.unshift(['Тип дела','Предположительно уголовное']);if(!f.stage)rows.push(['Предполагаемая стадия',ag317Title(c)]);if(!f.role&&!rows.some(x=>x[0]==='Предполагаемый статус'))rows.push(['Предполагаемый статус',AG317_ROLES[role]||AG305_ROLES[role]||AG331_ROLES[role]||role]);if(!f.place&&!f.participation.venue)rows.push(['Территория для оценки','Кинешма']);if(hypotheses.length&&!refs.length){
    // Candidates are alternatives, never a statement about charges or guilt.
    rows.push(['Возможная квалификация',hypotheses.map(x=>'ст. '+x.article+' УК РФ').join('; ')+' (не установлена)']);
@@ -17588,22 +17593,22 @@ function ag7200Estimate(s,p){
    if(provisional||cats.length>1)rows.push(['Возможная категория тяжести',cats.map(x=>DC207_CATS[x]).join(' / ')]);
    else if(cats.length===1&&!rows.some(x=>x[0]==='Категория тяжести'))rows.push(['Категория тяжести',DC207_CATS[cats[0]]]);
  }
- var details=quotes.length>1?quotes.map(q=>[(family==='158'&&!refs.length?({'1':'ч. 1 ст. 158 УК РФ','2':'ч. 2 ст. 158 УК РФ','3':'ч. 3 или 4 ст. 158 УК РФ'}[q.category]||DC207_CATS[q.category]):DC207_CATS[q.category]),agMoney(q.amount)]):[[stage==='inv'&&role!=='victim'?'Полная защита на предварительном расследовании':'Базовый расчёт по поручению',agMoney(lo)]]; var alternatives=[];
+ var details=quotes.length>1?quotes.map(q=>[DC207_CATS[q.category],agMoney(q.amount)]):[[stage==='inv'&&role!=='victim'?'Полная защита на предварительном расследовании':'Базовый расчёт по поручению',agMoney(lo)]]; var alternatives=[];
  if(stage==='inv'&&role!=='victim'){var alt=ag305State({stage:'service'});alt.role='suspect';alt.away=c.away;alt.singleService='investigation';alt.urgent=c.urgent;var ao=ag342Offer(alt);if(ao.ready&&!ao.manual)alternatives.push(['Следственное действие (1 день)',agMoney(ao.amount)]);}
 
- var questions=['service','execution'].includes(stage)?[]:SmartAgreementCore.qualificationQuestions(t);if(!f.stage)questions.push('Какая стадия и объём помощи нужны?');if(stage==='inv'&&!SmartAgreementCore.fullInvestigation(t)&&f.stage)questions.push('Полная защита или отдельное действие?');if(!f.place&&!f.participation.venue)questions.push('Где требуется помощь?');if(['inv','court'].includes(stage)&&role!=='victim')questions.push(...SmartAgreementCore.complexityQuestions(d,f.crimes));if(!questions.length)questions=missing.slice(0,3);
- return {rows,missing:SmartAgreementCore.mergeClarifications([...questions,...missing.filter(x=>!/^Укажите вид дела, текущую стадию/.test(x))]),offer:Object.assign({},base,{amount:lo,upper:hi,estimate:true,rate:null,period:stage==='inv'&&role!=='victim'?'За первые 2 месяца':base.period,details:details,alternatives:alternatives,smartNote:assumptions.join(' ')+(!refs.length&&hypotheses.length?' Квалификация и категория предварительные; диапазон только по приведённым гипотезам, не предел гонорара. Возможны иной состав, отсутствие состава или административная ответственность.':'')+(family==='158'&&!refs.length?' Возбуждение уголовного дела не подтверждено; возможны проверка или мелкое хищение. Диапазон относится к полной уголовной защите без неизвестных надбавок.':'')})};
+ var questions=['service','execution'].includes(stage)?[]:SmartAgreementCore.qualificationQuestions(t);if(!f.stage)questions.unshift(f.stageHint==='check'?'Возбуждено ли уголовное дело или пока только проверка? Нужна ли помощь на одном вызове или на всей стадии?':f.stageHint==='inv'?'Возбуждено ли уголовное дело, в каком статусе вызывают клиента и какое поручение требуется?':'Какая стадия и объём помощи нужны?');if(stage==='inv'&&!SmartAgreementCore.fullInvestigation(t)&&f.stage)questions.push('Полная защита или отдельное действие?');if(stage==='check'&&f.stage&&!SmartAgreementCore.fullInvestigation(t)&&!f.role)questions.push('Требуется сопровождение проверки или участие при одном вызове?');if(!f.place&&!f.participation.venue)questions.push('Где требуется помощь?');if(['inv','court'].includes(stage)&&role!=='victim')questions.push(...SmartAgreementCore.complexityQuestions(d,f.crimes));if(!questions.length)questions=missing.slice(0,3);
+ return {rows,missing:SmartAgreementCore.mergeClarifications([...questions,...missing.filter(x=>!/^Укажите вид дела, текущую стадию/.test(x))]),offer:Object.assign({},base,{amount:lo,upper:hi,estimate:true,rate:null,period:base.period,details:details,alternatives:alternatives,smartNote:assumptions.join(' ')+(!refs.length&&hypotheses.length?' Квалификация и категория предварительные; диапазон только по приведённым гипотезам, не предел гонорара. Возможны иной состав, отсутствие состава или административная ответственность.':'')+(family==='158'&&!refs.length&&!f.stage?' Возбуждение уголовного дела не подтверждено; проверьте обстоятельства завладения вещью и основания уголовной ответственности.':'')})};
 }
 /* 7208: comparable local reference quotes when exact criminal scope is unavailable. */
 function ag7208Fallback(s,p){
  var t=SmartAgreementCore.normalize(s.text),f=SmartAgreementCore.criminalFacts(t),h=SmartAgreementCore.hints(t);
- if(f.negatedIntent||/не\s+(?:нуж[а-я]*|требуется)\s+(?:адвокат|защит|жалоб|допрос|удо)/u.test(t)||f.refs.some(x=>['коап','гк','гпк','кас','апк'].includes(x.code))||(!f.criminal&&!h.hits.length&&!/уголовн|задержал|обвиня|сизо|исполнени[яюе] приговора/u.test(t)))return p;
- var stage=f.stage||(/исполнени[яюе] приговора/u.test(t)?'execution':''), specs=[];
+ if(f.negatedIntent||/(?<![а-я])не\s+(?:нуж[а-я]*|требуется)\s+(?:адвокат|защит|жалоб|допрос|удо)/u.test(t)||f.refs.some(x=>['коап','гк','гпк','кас','апк'].includes(x.code))||(!f.criminal&&!h.hits.length&&!/уголовн|задержал|обвиня|сизо|исполнени[яюе] приговора/u.test(t)))return p;
+ var stage=f.stage||f.stageHint||(/исполнени[яюе] приговора/u.test(t)?'execution':''), specs=[];
  if(stage==='execution'&&ag7279ExecutionVisit(t))return {rows:p.rows,missing:[...new Set([...p.missing,'Уточните место и количество посещений осуждённого; требуется отдельный расчёт'])],offer:null};
  if(stage==='execution'){var issues=f.service.issueCandidates||[];if(issues.length)specs=issues.map(id=>['execution',id==='rehabilitation'?'rehabilitated':'convicted',id,f.service.scope||'both']);else specs=[['execution','convicted','udo',f.service.scope||'both'],['execution','convicted','softer',f.service.scope||'both']];}
  else if(stage==='service'&&f.serviceCandidates&&f.serviceCandidates.length>1)specs=f.serviceCandidates.flatMap(id=>AG339_ROLES.filter(x=>ag339Allowed({role:x[0]}).some(y=>y[0]===id)).map(x=>['service',x[0],id]));
  else if(stage==='service')specs=f.service.service?AG339_ROLES.filter(x=>ag339Allowed({role:x[0]}).some(y=>y[0]===f.service.service)).map(x=>['service',x[0],f.service.service]):[['service','suspect','investigation'],['service','suspect','motion'],['service','suspect','review']];
- else if(stage==='check')specs=[['check','checked']];
+ else if(stage==='check')specs=[['check',['applicant','injured'].includes(f.roleHint)?f.roleHint:'checked']];
  else if(stage==='court')specs=[['court','defendant']];
  else if(['appeal','cass','super'].includes(stage))specs=[[stage,'convicted']];
  else specs=[['inv','suspect']];
@@ -17615,7 +17620,7 @@ function ag7208Fallback(s,p){
  return {rows,missing:[...new Set([...p.missing,'Уточните конкретное поручение и условия оплаты'])],offer:Object.assign({},base,{amount:lo,upper:hi,estimate:true,rate:null,details:same.map(q=>[q.rows.find(x=>x[0]==='Вопрос')?.[1]||q.rows.find(x=>x[0]==='Поручение')?.[1]||q.rows.find(x=>x[0]==='Категория тяжести')?.[1]||q.period,agMoney(q.amount)]),alternatives:quotes.filter(q=>q.period!==base.period).map(q=>[q.scope.join('; ')+' — '+q.period,agMoney(q.amount)]),smartNote:'Справочный ориентир по возможному поручению и указанной территории тарифа, не цена установленного поручения. Неизвестные надбавки и расходы не включены.'})};
 }
 function ag7202PreviewBase(s){var p=ag7200StrictPreview(s);var mixed=SmartAgreementCore.criminalFacts(s.text);if(mixed.mixedScope){var question='Уточните, входят ли отдельные действия в комплексное поручение или оплачиваются отдельно';var pending={rows:p.rows,missing:[...new Set([...p.missing,question])],offer:null};if(!mixed.stage||ag7219UnsupportedReview(s,pending))return pending;var ref=ag7208Fallback(s,pending);if(ref.offer){ref.offer=Object.assign({},ref.offer,{estimate:true,smartNote:'Справочный тариф только для одного возможного поручения, не общая стоимость смешанного поручения. Дополнительные действия не суммированы. '+(ref.offer.smartNote||'')});}return ref;}if(p.offer){var r=p.offer.r;if(r&&r.base>0&&r.complex&&r.complex.mult>1&&!r.place.travel&&p.offer.amount===Math.round(r.base*r.complex.mult)){var reasons=(r.complex.reasons||[]).map(x=>x.label+' (+'+Math.round((x.mult-1)*100)+'%)');p.offer.details=[['Базовый тариф',agMoney(r.base)],['Повышение за сложность (+'+Math.round((r.complex.mult-1)*100)+'%)',agMoney(p.offer.amount-r.base)],['Итого',agMoney(p.offer.amount)]];if(reasons.length)p.offer.smartNote=(p.offer.smartNote||'')+' Основания: '+reasons.join('; ')+'. '+(reasons.length>1?'Применено наибольшее повышение, без суммирования.':'');}var f=SmartAgreementCore.criminalFacts(s.text);if(['inv','court','appeal','cass','super'].includes(f.stage)&&f.facts.volumes===null){p.offer.estimate=true;p.offer.upper=p.offer.amount;p.missing=[...new Set([...p.missing,'Каков объём материалов дела?'])];}if(['inv','court'].includes(f.stage)&&f.role!=='victim'&&(f.facts.people===null||f.crimes===null)){p.offer.estimate=true;p.offer.upper=p.offer.amount;p.missing=[...new Set([...p.missing,...(f.facts.people===null?['Сколько обвиняемых / подсудимых по делу?']:[]),...(f.crimes===null?['Сколько самостоятельных преступлений вменено?']:[])])];}return p;}if(ag7219UnsupportedReview(s,p))return p;var e=ag7200Estimate(s,p);return e.offer?e:ag7208Fallback(s,e);}
-function ag7181PreviewRaw(s){var p=ag7202PreviewBase(s),f=SmartAgreementCore.criminalFacts(SmartAgreementCore.normalize(s.text)),d=f.facts,m=f.multiplicity;if(m.label){p.rows.push(['Множественность и судимость',m.label]);if(!p.offer)p.missing=[...new Set([...p.missing,...m.questions])];}if(f.complicity.active){p.rows.push(['Соучастие (предварительно)',f.complicity.label]);if(!p.offer)p.missing=[...new Set([...p.missing,f.complicity.question])];}if(f.completion.kind){p.rows.push(['Стадия совершения деяния',f.completion.label]);if(!p.offer)p.missing=[...new Set([...p.missing,f.completion.question])];}if(!p.offer||!f.criminal&&!p.rows.some(x=>/уголовное/i.test(x[1])))return p;var put=(k,v)=>{var i=p.rows.findIndex(x=>x[0]===k);if(i>=0)p.rows[i][1]=v;else p.rows.push([k,v]);};if(d.volumes!==null)put('Объём материалов',String(d.volumes)+(d.volumes%100>=11&&d.volumes%100<=14?' томов':d.volumes%10===1?' том':d.volumes%10>=2&&d.volumes%10<=4?' тома':' томов'));if(d.people!==null)put('Количество обвиняемых / лиц',String(d.people));if(f.crimes!==null)put('Количество преступлений',String(f.crimes));if(!f.role&&/обвиня/u.test(SmartAgreementCore.normalize(s.text))&&!/не\s+обвиня/u.test(SmartAgreementCore.normalize(s.text)))put('Предполагаемый статус','Обвиняемый');if(p.offer.details&&d.volumes!==null&&d.volumes>5&&d.volumes<=10&&!(d.people>=3)&&!(f.crimes>=3)&&f.stage==='inv')p.offer.details=p.offer.details.map(x=>x[0]==='Повышение за сложность (+50%)'?['Объём материалов (+50%)',x[1]]:x);var exactRefs=f.refs.filter(x=>x.code==='ук'||!x.code);
+function ag7181PreviewRaw(s){var p=ag7202PreviewBase(s),f=SmartAgreementCore.criminalFacts(SmartAgreementCore.normalize(s.text)),d=f.facts,m=f.multiplicity;if(m.label){p.rows.push(['Множественность и судимость',m.label]);if(!p.offer)p.missing=[...new Set([...p.missing,...m.questions])];}if(f.complicity.active){p.rows.push(['Соучастие (предварительно)',f.complicity.label]);if(!p.offer)p.missing=[...new Set([...p.missing,f.complicity.question])];}if(f.completion.kind){p.rows.push(['Стадия совершения деяния',f.completion.label]);if(!p.offer)p.missing=[...new Set([...p.missing,f.completion.question])];}if(!p.offer||!f.criminal&&!p.rows.some(x=>/уголовное/i.test(x[1])))return p;var put=(k,v)=>{var i=p.rows.findIndex(x=>x[0]===k);if(i>=0)p.rows[i][1]=v;else p.rows.push([k,v]);};if(d.volumes!==null)put('Объём материалов',String(d.volumes)+(d.volumes%100>=11&&d.volumes%100<=14?' томов':d.volumes%10===1?' том':d.volumes%10>=2&&d.volumes%10<=4?' тома':' томов'));if(d.people!==null&&!p.rows.some(x=>x[0]==='Количество лиц'))put('Количество обвиняемых / лиц',String(d.people));if(f.crimes!==null&&!p.rows.some(x=>x[0]==='Вменённые преступления'))put('Количество преступлений',String(f.crimes));if(!f.role&&/обвиня/u.test(SmartAgreementCore.normalize(s.text))&&!/не\s+обвиня/u.test(SmartAgreementCore.normalize(s.text)))put('Предполагаемый статус','Обвиняемый');if(p.offer.details&&d.volumes!==null&&d.volumes>5&&d.volumes<=10&&!(d.people>=3)&&!(f.crimes>=3)&&f.stage==='inv')p.offer.details=p.offer.details.map(x=>x[0]==='Повышение за сложность (+50%)'?['Объём материалов (+50%)',x[1]]:x);var exactRefs=f.refs.filter(x=>x.code==='ук'||!x.code);
  if(exactRefs.length===1&&exactRefs[0].part!=='0'&&!['service','execution'].includes(f.stage)){
   var ref=exactRefs[0],statute=SmartAgreementCore.statuteInfo(ref.article,ref.part);
   if(statute){var term=statute.maxImprisonmentYears,caption=term?('до '+term+(term===1?' года':' лет')+' лишения свободы'):'лишение свободы не предусмотрено';
@@ -17627,14 +17632,136 @@ function ag7181PreviewRaw(s){var p=ag7202PreviewBase(s),f=SmartAgreementCore.cri
   put('Справочно','Категория и санкция по редакции УК РФ в справочнике.');
  }
  return p;}
+// Domain-specific requests use the existing manual calculators and their validation.
+function ag7353Other(s,d,rows){
+ const core=SmartAgreementCore,t=core.normalize(s.text),f=core.criminalFacts(t),v=f.facts;
+ let place=core.venue(t);
+ if(!place&&v.places.length===1&&!/живу|прожива|родился|зарегистрирован|вкс|из кинешмы/u.test(t))place=({'Кинешма':'no','Иваново':'ivanovo','Кострома':'outside','Москва':'outside','Тейково':'region'})[v.places[0]];
+ const away=place||'no',local=ag310Location(away),questions=[];
+ if(place)rows.push(['Территория',local.label]);
+ if(v.volumes)rows.push(['Количество томов',String(v.volumes)]);
+ const pending=q=>({rows,missing:[q],offer:null});
+ if(d.status==='conflict')return pending('Какое из указанных производств относится к текущему поручению?');
+ const stages=[['appeal',/апелляц/],['cass',/кассац/],['super',/надзорн/],['execution',/исполнительн|пристав/],['court',/первой инстанции|первая инстанция/]].filter(x=>x[1].test(t));
+ if(stages.length===1)rows.push(['Стадия',({appeal:'Апелляция',cass:'Кассация',super:'Надзор',execution:'Исполнение',court:'Первая инстанция'})[stages[0][0]]]);
+ if(!d.type)return pending('Какое дело и какая помощь нужны?');
+ if(/без (?:подготовки|составления) (?:иска|заявления)|иск не нужен/u.test(t))return pending('Подготовка иска исключена. Уточните объём участия в суде.');
+ if(stages.length>1||/(?<![а-я])не (?:нуж|надо|хочу|требуется|пода|состав)|без адвоката|либо| или /u.test(t))return pending('Подтвердите одно текущее поручение.');
+ if(!place&&v.places.length>1)return pending('В каком городе оказывается помощь?');
+ if(!place)questions.push('Где требуется помощь? Для ориентира принята Кинешма.');
+ const company=/(?:^| )ооо |организаци[яи]|юридическое лицо/u.test(t),client=company?'company':/(?:^| )ип(?![а-я])/u.test(t)?'ip':'person';
+ const quote=(o,label,who,note='')=>{
+  rows.push(['Поручение для оценки',label],['В чьих интересах (предварительно)',who]);
+  if(!o.ready||o.manual||!(o.amount>0))return pending(o.reason||'Необходимо индивидуально согласовать стоимость и объём помощи.');
+  if(!place)rows.push(['Территория для оценки',local.label]);
+  return {rows,missing:questions,offer:{amount:o.amount,estimate:true,period:o.period,rate:o.next?o.rate:0,next:o.next,details:[[label,agMoney(o.amount)]],smartNote:[note,'Ориентир по ручному расчёту. Расходы и неподтверждённые надбавки не включены.'].filter(Boolean).join(' ')}};
+ };
+ const draft=/(?:написать|подготов[а-я]*|состав[а-я]*|оформить) (?:мне |для меня )?(?:административн[а-я]* )?иск/u.test(t);
+ if(d.type==='civil'&&stages[0]?.[0]==='execution'){
+  const debtor=/должник|в отношении меня/u.test(t),creditor=/взыскател/u.test(t);
+  if(debtor&&creditor)return pending('Уточните, чьи интересы представляет адвокат.');
+  const c=Object.assign(ag374State({}),{client,away,role:debtor?'debtor':'creditor',mode:/вкс из кинешмы/u.test(t)?'remoteLocal':'personal'});
+  const ids=[['filing',/(?:предъяв|переда|подать|отнести)[^.;]{0,40}исполнительн/],['complaint',/жалоб[а-я]* на (?:судебного )?пристава/],['full',/сопровожден|вести исполнительное/],['actions',/участи[ея] в исполнительных действиях/],['document',/подготов[а-я]* (?:процессуальный )?документ/],['hearing',/участи[ея] в суд/]].filter(x=>x[1].test(t)).map(x=>x[0]);
+  c.scope=ids.length===2&&ids.includes('document')&&ids.includes('hearing')?'docHearing':ids.length===1?ids[0]:'';
+  if(!c.scope||debtor&&c.scope==='filing')return pending('Уточните поручение. Предъявление исполнительного документа доступно взыскателю.');
+  if(!debtor&&!creditor)questions.push('Подтвердите, что помощь нужна взыскателю.');
+  return quote(ag374Calc(c),ag349Label(AG374_SCOPES,c.scope),debtor?'Должник':'Взыскатель');
+ }
+ if(stages.some(x=>['appeal','cass','super'].includes(x[0])))return pending('Уточните вид жалобы, участие в заседании и участие адвоката ранее.');
+ if(d.type==='civil'){
+  const order=/судебн[а-я]* приказ/u.test(t),oppose=/отмен|возражени/u.test(t),full=/под ключ|вести дело|ведение дела|вести спор/u.test(t);
+  if(!full&&!order&&!draft&&/участи[ея] в суд|только консультац|только совет/u.test(t))return pending('Уточните, какая помощь требуется по делу.');
+  if((order&&full)||/встречн|ответчик|обжалова|апелляц/u.test(t))return pending('Уточните сторону и объём поручения.');
+  if(order||draft||full||/взыскать (?:алименты|долг|задолженность)/u.test(t)){
+   const c=Object.assign(ag349State({}),{client,away,role:order?(oppose?'debtor':'creditor'):'plaintiff',scope:order?'orderdoc':full?'full':'claim',court:/мирово/u.test(t)?'world':/областн/u.test(t)?'region':'district',mode:/вкс из кинешмы/u.test(t)?'remoteLocal':'personal'});
+   if(full&&!/мирово|областн|городск|районн/u.test(t))questions.push('Подтвердите уровень суда. Для оценки принят районный суд.');
+   if(!full&&!draft&&!order)questions.push('Нужны заявление о выдаче приказа, иск или ведение дела? Показана только подготовка иска.');
+   return quote(ag349Calc(c),ag349Label(ag377FirstScopes(c),c.scope),ag349Label(AG377_FIRST_ROLES,c.role),'Категория доверителя — '+ag349Label(AG349_CLIENTS,c.client)+'.');
+  }
+ }
+ if(d.type==='admin'&&draft&&client==='person'){
+  const c=ag388State({stage:'court'});c.scope='Подготовка административного иска';ag388Fields(c);c.place=away==='region'?'Другой населённый пункт Ивановской области':local.label;ag388Fields(c);
+  const o=ag388Calc(c);return quote({...o,amount:o.total},c.scope,c.role,'Оценка для физического лица.');
+ }
+ if(d.type==='arbitr'&&draft&&['ivanovo','outside'].includes(place)){
+  const c=Object.assign(ag378State({stage:'service'}),{scope:'claim',role:'plaintiff',client,away});
+  return quote(ag378Calc(c),'Составление искового заявления','Истец',ag349Label(AG349_CLIENTS,client));
+ }
+ if(d.type==='koap'&&/при составлении протокола/u.test(t)&&client==='person'&&away==='no'&&!/потерпевш/u.test(t)){
+  const a={stage:'koapStart'},c=ag410State(a);c.scope='Участие при составлении протокола';ag410Form(a);const r=ag6479Totals(a,c);
+  return quote({ready:ag6494CanCopy(r),amount:r.total,period:'За один день участия'},c.scope,c.role,r.q.reason);
+ }
+ return pending('Уточните предмет соглашения и процессуальный статус. Для этого сочетания доступен ручной расчёт.');
+}
+function ag7353Finish(s,p,f){
+ const t=SmartAgreementCore.normalize(s.text),stage=f.stage||f.stageHint,a=f.signals;
+ const block=q=>{p.offer=null;p.missing=[q,...p.missing.filter(m=>m!==q)];return p};
+ if(f.participation.remote){
+  if(f.participation.blocked||!['court','appeal','cass','super','execution'].includes(stage))return block('Подтвердите место суда и один город подключения по ВКС.');
+  if(!p.rows.some(x=>/ВКС|видеоконференц/iu.test(x[1])))p.rows.push(['Формат участия',f.participation.mode==='remoteLocal'?'ВКС из Кинешмы':'ВКС из другого города']);
+ }
+ if(f.negatedIntent||/адвокат (?:пока )?не нужен|не нужно защищать|отказываюсь от адвоката/u.test(t))return block('Подтвердите, какая помощь всё ещё требуется.');
+ if(f.roleCandidates.length>1)return block('В чьих интересах действует адвокат? Указано несколько статусов.');
+ if(!f.place&&f.facts.places.length>1&&!f.participation.remote)return block('Уточните город оказания помощи.');
+ if(stage==='service'&&!p.offer&&f.service.service==='investigation'&&f.place&&f.place!=='no'&&!f.mixedScope){
+  p.rows.push(['Тариф','В указанном городе ставка согласуется индивидуально']);
+  return block('Уточните согласованную ставку за следственное действие. Тариф Кинешмы не применён.');
+ }
+ if(stage==='inv'&&/на все следствие|на весь период следствия|на все время следствия/u.test(t)){
+  p.rows.push(['Объём поручения','Ведение дела на стадии расследования']);
+  p.missing=p.missing.filter(q=>!/^Полная защита или отдельное действие/u.test(q));
+ }
+ if(a.appeal){
+  p.missing=p.missing.filter(x=>!/Уточните одну текущую стадию|Какая стадия и объём/u.test(x));
+  p.missing.unshift('Подтвердите апелляцию и участие адвоката в первой инстанции.');
+  const c={};ag7335FirstBase(c,t,[]);
+  if(c.appealFirstBase){p.rows.push(['Стоимость первой инстанции для оценки',agMoney(Number(c.appealFirstBase))]);p.missing.unshift('Подтвердите, что оплата за суд относится ко всей первой инстанции.');}
+ }
+ if(stage==='execution'&&f.service.issue&&p.offer&&p.offer.estimate){
+  const key=f.service.issue;
+  const title=({udo:'Условно-досрочное освобождение',softer:'Замена наказания более мягким','conviction-remove':'Снятие судимости'})[key];
+  if(title&&!p.rows.some(x=>x[0]==='Вопрос'))p.rows.push(['Вопрос',title]);
+  if(title&&p.offer.upper===p.offer.amount)p.offer.details=[[title,agMoney(p.offer.amount)]];
+ }
+ if(a.issues.length>1)p.missing.unshift('Выберите УДО или замену наказания. Варианты не суммируются.');
+ if(f.facts.episodes!==null&&!p.rows.some(r=>/эпизод/i.test(r[0]))&&/эпизод/u.test(t))p.rows.push(['Указано эпизодов',String(f.facts.episodes)]);
+ if(/из (?:двух|трех|четырех|пяти|\d+) магазинов|несколько эпизодов|разные эпизоды/u.test(t)&&!f.crimes){
+  p.rows.push(['Возможны отдельные события','Число преступлений не установлено']);p.missing.unshift('Сколько самостоятельных преступлений вменяют? Количество эпизодов само по себе надбавку не определяет.');
+ }
+ if(/не (?:брал|крал|забирал|совершал|признаю|признает)/u.test(t)&&!p.rows.some(r=>/Позиция клиента/.test(r[0])))p.rows.push(['Позиция клиента','Действие или вина оспариваются']);
+ if(stage==='service'&&f.service.service==='investigation'&&p.offer&&!p.rows.some(r=>r[0]==='Поручение'))p.rows.push(['Поручение','Отдельное следственное действие']);
+ if(p.offer&&p.offer.estimate&&p.offer.details)p.offer.details=p.offer.details.filter((r,i,all)=>all.findIndex(x=>x[0]===r[0]&&x[1]===r[1])===i);
+ if(p.offer&&stage==='service'&&f.service.service==='investigation'&&!f.role)p.missing.unshift('В каком статусе вызывают на следственное действие?');
+ if(p.offer&&stage==='service'&&f.service.service==='investigation'){
+  p.missing=p.missing.filter(x=>!/Укажите статус клиента|Уточните текущий процессуальный статус/u.test(x));
+  if(p.offer.estimate&&p.offer.amount===p.offer.upper)p.offer.details=[['Следственное действие за день',agMoney(p.offer.amount)]];
+ }
+ if(p.missing.includes('Уточните текущий процессуальный статус клиента'))p.missing=p.missing.filter(q=>q!=='Укажите статус клиента');
+ if(p.missing.includes('Какая стадия и объём помощи нужны?'))p.missing=p.missing.filter(q=>q!=='Уточните одну текущую стадию или отдельное поручение');
+ p.missing=[...new Set(p.missing)];
+ return p;
+}
+
 function ag7181Preview(s){var domain=SmartAgreementCore.classifyDomain(s.text);
  if(domain.type!=='criminal'){
   s.type=domain.type;s.stage='';s.role='';
   var rows=domain.type?[['Тип дела (предварительно)',AG_TYPES[domain.type]]]:[];
   if(domain.status==='conflict')rows.push(['Возможные виды дела',domain.candidates.map(x=>AG_TYPES[x]).join(', ')]);
-  return {rows:rows,missing:[domain.status==='conflict'?'Уточните, какое производство относится к поручению адвоката':domain.type?'Уточните стадию и поручение; автоматический тариф для этого вида дела пока не подключён':'Укажите вид дела, текущую стадию и поручение адвоката'],offer:null};
+  return ag7353Other(s,domain,rows);
  }
- var p=ag7181PreviewRaw(s);p.missing=SmartAgreementCore.prioritizeClarifications(ag7321RelevantQuestions(p.missing,SmartAgreementCore.criminalFacts(s.text).stage));return p;}
+ var f=SmartAgreementCore.criminalFacts(s.text),p=ag7181PreviewRaw(s);
+ if(f.stageCandidates&&f.stageCandidates.length>1&&!f.mixedScope){
+  p.offer=null;p.rows=p.rows.filter(x=>!['Предполагаемая стадия','Предполагаемый статус','Справочное поручение','Территория справочного тарифа'].includes(x[0]));
+  p.rows.push(['Возможные стадии',f.stageCandidates.map(x=>ag317Title({scenario:x})).join(' / ')]);
+  p.missing.unshift('Какое из указанных производств или стадий относится к текущему поручению?');
+ }
+ if(domain.status==='inferred'&&!f.refs.some(x=>x.code==='ук'))p.rows=p.rows.map(x=>x[0]==='Тип дела'?['Тип дела (предварительно)','Уголовное дело']:x);
+ var candidateAmounts=SmartAgreementCore.qualificationHints(s.text);
+ if(candidateAmounts.length===1&&Number.isFinite(candidateAmounts[0].reportedAmount)&&!p.rows.some(x=>x[0]==='Стоимость имущества (со слов клиента)'))p.rows.push(['Стоимость имущества (со слов клиента)',agMoney(candidateAmounts[0].reportedAmount)]);
+ if(!p.rows.some(x=>x[0]==='Возможная квалификация'||x[0]==='Указанная квалификация')&&!f.refs.length){var h=SmartAgreementCore.qualificationHints(s.text);if(h.length){p.rows.push(['Возможная квалификация',h.map(x=>'ст. '+x.article+' УК РФ').join('; ')+' (не установлена)']);p.missing.push(...SmartAgreementCore.qualificationQuestions(s.text));}}
+ if(f.stageHint&&p.missing.some(x=>/^Возбуждено ли уголовное дело/.test(x)))p.missing=p.missing.filter(x=>x!=='Уточните одну текущую стадию или отдельное поручение');
+ p.missing=SmartAgreementCore.prioritizeClarifications(ag7321RelevantQuestions(p.missing,f.stage||f.stageHint));
+ return ag7353Finish(s,p,f);}
 function ag7200Price(o){return o.estimate?(o.upper>o.amount?agMoney(o.amount).replace(/ ₽$/,'')+'–'+agMoney(o.upper):'От '+agMoney(o.amount)):agMoney(o.amount);}
 function ag7182Notes(o){if(o&&o.smartNote)return o.smartNote;return (o&&o.r.complex&&(typeof o.r.complex==='number'?o.r.complex:o.r.complex.mult)>1?'Учтено наибольшее повышение за сложность, без суммирования. ':'Без повышения за сложность по известным данным. ')+(o&&o.r.place.travel?'Учтён территориальный коэффициент. ':'')+'Срочность не учтена. Дополнительные расходы отдельно. Окончательная стоимость определяется соглашением.';}
 function ag7199Copy(p){var o=p.offer;return o?['Предварительная стоимость: '+ag7200Price(o),o.period,o.rate?o.next+': '+agMoney(o.rate):'',...p.rows.map(x=>x.join(': ')),...(o.details||[]).map(x=>x.join(': ')),...(o.alternatives||[]).map(x=>'Отдельное поручение: '+x.join(': ')),ag7182Notes(o),...p.missing.map(x=>'Уточнить: '+x)].filter(Boolean).join('\n'):'';}
@@ -17748,3 +17875,4 @@ function agAction(a,v){
  var shared=a==='next'&&ag6298ManualSubjects(s)&&s.step===1;
  ag295Navigate(root,1,!shared,function(){ag295ActionNow(a,v);});
 }
+
