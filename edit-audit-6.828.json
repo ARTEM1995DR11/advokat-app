@@ -1,0 +1,46 @@
+[
+  {
+    "name": "initial",
+    "pass": true
+  },
+  {
+    "name": "source",
+    "pass": true
+  },
+  {
+    "name": "part 2",
+    "pass": true
+  },
+  {
+    "name": "part 3",
+    "pass": true
+  },
+  {
+    "name": "7 volumes",
+    "pass": true
+  },
+  {
+    "name": "12 volumes",
+    "pass": true
+  },
+  {
+    "name": "Ivanovo",
+    "pass": true
+  },
+  {
+    "name": "Kineshma",
+    "pass": true
+  },
+  {
+    "name": "save",
+    "pass": true
+  },
+  {
+    "name": "reopen",
+    "pass": true
+  },
+  {
+    "name": "cancel edits",
+    "pass": true
+  }
+]
