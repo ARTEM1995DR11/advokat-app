@@ -5,7 +5,7 @@
 'use strict';
 
 /* Version of the actual executing script. */
-var APP_VERSION='6.813', APP_BUILD='7414';
+var APP_VERSION='6.822', APP_BUILD='7423';
 
 /* ------------------------- state + encrypted local storage ------------------------- */
 var KEY = 'advokat_pro_v1'; // legacy localStorage key (migration only)
@@ -18114,7 +18114,13 @@ function ag7361InfoRows(p){
   rows.push([k==='Стоимость имущества (со слов клиента)'?'Стоимость имущества':k,v]);
  }
  if(o?.scenarios&&rows.some(r=>r[0]==='Для оценки'))more.push(['Проверить','Условия необходимой обороны, характер посягательства и заключение о вреде. Превышение пределов обороны не предполагается.']);
- return {rows,more};
+ // Presentation-only normalization; preserve uncertain qualifications and territory labels.
+ const labels={'Место':'Место оказания помощи','Указанная квалификация':'Квалификация','Санкция УК РФ (максимум)':'Максимальный срок лишения свободы'};
+ const normalize=([k,v])=>[labels[k]||k,k==='Объём материалов'&&v==='Неизвестен (без надбавки)'?'Пока неизвестен':k==='Объём поручения'&&v==='Ведение дела на стадии расследования'?'Ведение дела на всей стадии':v];
+ const order=['Тип дела','Тип дела (предварительно)','Стадия','Предполагаемая стадия','В чьих интересах','Предполагаемый статус','Квалификация','Возможная квалификация','Категория тяжести','Возможная категория тяжести','Место оказания помощи','Территория','Объём материалов','Объём поручения'];
+ const rank=k=>order.includes(k)?order.indexOf(k):order.length;
+ const unique=a=>a.map(normalize).filter((r,i,all)=>all.findIndex(x=>x[0]===r[0]&&x[1]===r[1])===i);
+ return {rows:unique(rows).sort((a,b)=>rank(a[0])-rank(b[0])),more:unique(more)};
 }
 function ag7361Note(p){
  const o=p.offer;
@@ -18129,7 +18135,7 @@ function ag7361Note(p){
  if(qualification)parts.push('Квалификация предварительная.');
  if(mixed)parts.push('Показана стоимость одного поручения. Дополнительные действия согласуются отдельно.');
  if(o.smartNote&&/аналогии|подтвердите ставку|индивидуальн|не включен[оа]? в сумму/.test(o.smartNote))parts.push(o.smartNote.split('. ')[0].replace(/\.$/,'')+'.');
- parts.push(o.baseDisplay?'Стоимость рассчитана по известным параметрам. Неизвестные надбавки и расходы не включены.':'Стоимость уточняется после изучения материалов и согласования объёма помощи.');
+ parts.push(o.baseDisplay?'Расчёт выполнен по известным параметрам. Неизвестные надбавки и дополнительные расходы не учтены.':'Стоимость уточняется после изучения материалов и согласования объёма помощи.');
  return parts.join(' ');
 }
 function ag7181Result(s,p){
@@ -18146,17 +18152,17 @@ function ag7181Result(s,p){
   hero+='<strong class="'+(o?'ag7183-amount'+(o.amount>=10000000||o.estimate?' ag7199-long-amount':''):'ag7183-pending')+'">'+(o?esc(ag7200Price(o)):'Требуется уточнение')+'</strong>';
  }
  if(o)hero+='<p class="ag7183-period"><span>'+digits(o.period)+'</span></p>';
- if(o?.rate)hero+='<div class="ag7181-next">'+digits(o.next)+' <b>'+ag342Money(o.rate)+'</b></div>';
+ if(o?.rate)hero+='<div class="ag7181-next">'+'<span class="ag7181-next-label">'+digits(o.next.replace(/(\d+)-(го|й|я|му)/g,'$1\u2011$2'))+'</span> <b>'+ag342Money(o.rate)+'</b></div>';
  hero+='</section>';
  let output=hero;
  if(rows.length)output+=card('Предмет соглашения',lines(rows),'doccheck');
- if(!costs&&o?.details?.length&&(o.details.length>0)){
+ if(!costs&&o?.details?.length&&!(o.details.length===1&&o.baseDisplay&&String(o.details[0][1]).replace(/\s/g,'')===agMoney(o.amount).replace(/\s/g,''))){
   output+=card(o.estimate?'Варианты расчёта':'Расчёт стоимости',lines(o.details,true),'calculator');
  }
  if(o?.alternatives?.length)output+=card('Отдельное поручение',lines(o.alternatives,true),'briefcase');
  const limit=o?3:p.missing.length;
  const main=p.missing.slice(0,limit),others=p.missing.slice(limit);
- const extended=o?ag7182Notes(o):'';
+ const extended=o?ag7182Notes(o).replace(/Предварительный ориентир по выбранным параметрам\.\s*/g,'').replace(/Дополнительные расходы и окончательное вознаграждение определяются соглашением\.\s*/g,'').replace(/Оценка: Первая инстанция\. Неизвестные надбавки и расходы не включены\.\s*/g,'').trim():'';
  let body=info?'<p>'+digits(info)+'</p>':'';
  if(main.length)body+=(o?'<h4>Что уточнить</h4>':'')+list(main);
  if(more.length||others.length||extended&&extended!==info){
@@ -18284,12 +18290,12 @@ function agRender(root,keep){root.classList.remove('ag342-client');var s=root._a
  else if(s.mode==='smart'&&s.step===2){var preview=ag7181Preview(s);h=ag7181Result(s,preview);footer=agBtn('smartedit','','Уточнить','ag-secondary')+agBtn('smartcopy','','<span class="ag7183-copy">'+ag342Icon('copy')+'<span>Скопировать</span></span>','ag-primary',!preview.offer)+agBtn('smartmanual','','Редактировать расчёт','ag-secondary ag7363-manual');}
 
  else{h=agCard('Параметры расчёта','<p class="ag-muted">'+esc((AG_TYPES[s.type]||'')+' · '+ag6275SubjectLabel(s)+' · '+(AG_ROLES[s.role]||''))+'</p>'+(ag6298ManualSubjects(s)?agSelect(s,'role','Роль / вид доверителя',agOptions(AG_ROLES,agRoles(s))):'')+(ag6275ManualCr(s)&&s.stage==='service'?agSelect(s,'service','Вид отдельного поручения',agOptions(AG6275_SEPARATE))+'<p class="ag-warning">Автоматический тариф для отдельных поручений пока не реализован.</p>':'')+(ag6298ManualCivil(s)&&s.stage==='service'?agSelect(s,'service','Вид отдельного поручения',agOptions(AG6298_CIVIL_SEPARATE))+'<p class="ag-warning">Автоматический тариф для отдельных поручений пока не реализован.</p>':'')+(ag6299ManualArbitr(s)&&s.stage==='service'?agSelect(s,'service','Вид отдельного поручения',agOptions(AG6299_ARBITR_SEPARATE))+'<p class="ag-warning">Автоматический тариф для отдельных поручений пока не реализован.</p>':'')+(ag6300ManualAdmin(s)&&s.stage==='service'?agSelect(s,'service','Вид отдельного поручения',agOptions(AG6300_ADMIN_SEPARATE))+'<p class="ag-warning">Автоматический тариф для отдельных поручений пока не реализован.</p>':'')+(ag6301ManualKoap(s)?agSelect(s,'koapClient','Вид доверителя',[['person','Физическое лицо'],['ip','ИП'],['company','Юридическое лицо']])+agSelect(s,'koapForum','Орган / суд',ag6406KoapForum(s))+(s.stage==='service'?agSelect(s,'service','Вид отдельного поручения',agOptions(AG6301_KOAP_SEPARATE)):s.stage==='koapExecution'?agSelect(s,'service','Вопрос исполнения',agOptions(AG6406_KOAP_EXECUTION)):'')+'<p class="ag-warning">Автоматические тарифы по новым сценариям будут доступны после проверки рекомендаций АП. Пока сумма не подставляется.</p>':'')+(ag6301ManualKoap(s)?'':agParameters(s)),'gavel')+'<div class="ag-live-result" aria-live="polite">'+agResult(s)+'</div>';footer=agBtn('back','','← Назад')+agBtn('copy','','Скопировать расчёт','ag-primary',!agCompute(s).complete);}
- if(s.smartSource){const suggested=ag7181Preview({text:s.smartSource}).rows.filter(row=>/^(Возможная квалификация|Предполагаемая стадия|Предполагаемый статус)$/.test(row[0]));h='<section class="ag7363-notice"><strong>Редактирование расчёта</strong><details><summary>Исходное описание</summary><p>'+esc(s.smartSource)+'</p></details>'+(suggested.length?'<details><summary>Предварительно распознано</summary>'+suggested.map(row=>'<p>'+esc(row[0]+': '+row[1])+'</p>').join('')+'</details>':'')+'</section>'+h;}
+ if(s.smartSource){const suggested=ag7181Preview({text:s.smartSource}).rows.filter(row=>/^(Возможная квалификация|Предполагаемая стадия|Предполагаемый статус)$/.test(row[0]));h='<section class="ag7363-notice"><details class="ag7420-source"><summary>Исходное описание</summary><p>'+esc(s.smartSource)+'</p></details>'+(suggested.length?'<details class="ag7420-source"><summary>Предварительно распознано</summary>'+suggested.map(row=>'<p>'+esc(row[0]+': '+row[1])+'</p>').join('')+'</details>':'')+'</section>'+h;}
  var otherPending=ag6304ManualOther(s)&&s.step===3&&!ag6512Check(s);if(otherPending)h=ag6512Banner(s.stage)+h;
  var steps=s.mode?'<div class="ag-progress" aria-label="Шаг '+s.step+' из 3">'+[1,2,3].map(function(i){return (i>1?'<i class="'+(i<=s.step?'done':'')+'"></i>':'')+'<span class="'+(i<s.step?'done':i===s.step?'current':'')+'" '+(i===s.step?'aria-current="step"':'')+(s.mode==='manual'?' data-ag306-digit="'+i+'" aria-label="'+i+'"':'')+'>'+(s.mode==='manual'?ag306StepDigit(i):(i<s.step?'✓':i))+'</span>';}).join('')+'</div><p class="ag-step">Шаг <span class="ag-step-number">'+s.step+'</span> из <span class="ag-step-number">3</span></p>':'';
  root.classList.toggle('ag-home',!s.mode);root.classList.toggle('ag-wizard-scroll',!!s.mode);
  var typeStep=s.mode==='manual'&&s.step===1,subjectStep=(ag6298ManualSubjects(s)&&s.step===2),civilStep=ag6512Check(s)||ag410Check(s)||ag388Check(s)||ag378Check(s)||ag349Check(s)||ag359Check(s)||ag361Check(s)||ag372Check(s)||ag374Check(s)||ag375Check(s),checkStep=ag305Check(s)||civilStep;root.classList.toggle('ag372-super',ag372Check(s));root.classList.toggle('ag374-execution',ag374Check(s));root.classList.toggle('ag375-service',ag375Check(s));root.classList.toggle('ag349-civil',civilStep);root.classList.toggle('ag379-arbitr',ag378Check(s));root.classList.toggle('ag410-koap',ag410Check(s));root.classList.toggle('ag6512-other',ag6512Check(s));root.classList.toggle('ag6517-other',ag6304ManualOther(s)&&s.step>=2);root.classList.toggle('ag388-kas',ag388Check(s));page.classList.toggle('ag389-kas-page',ag388Check(s));page.classList.toggle('ag351-civil-page',civilStep);if(civilStep)root.dataset.build=APP_BUILD;else delete root.dataset.build;document.documentElement.classList.toggle('ag351-civil-active',civilStep);root.classList.toggle('ag305-check',checkStep);root.classList.toggle('ag317-inv',checkStep&&['inv','court','appeal','cass','super','execution','service'].includes(s.stage));root.classList.toggle('ag370-check',ag305Check(s)&&s.stage==='check');root.classList.toggle('ag-type-step',typeStep||subjectStep||checkStep||otherPending);root.classList.toggle('ag-subject-step',subjectStep||checkStep||otherPending);root.classList.toggle('ag-civil-subject',subjectStep&&ag6298ManualCivil(s));root.classList.toggle('ag-arbitr-subject',subjectStep&&ag6299ManualArbitr(s));root.classList.toggle('ag-admin-subject',subjectStep&&ag6300ManualAdmin(s));root.classList.toggle('ag-koap-subject',subjectStep&&ag6301ManualKoap(s));root.classList.toggle('ag-other-subject',subjectStep&&ag6304ManualOther(s));
- var smartEntry=s.mode==='smart'&&s.step===1,smartAnalysis=s.mode==='smart'&&s.step===2;root.classList.toggle('ag-smart-page',smartEntry||smartAnalysis);root.classList.toggle('ag7179-smart-entry',smartEntry);root.classList.toggle('ag7180-smart-analysis',smartAnalysis);
+ var smartEntry=s.mode==='smart'&&s.step===1,smartAnalysis=s.mode==='smart'&&s.step===2;root.classList.toggle('ag-smart-editor',!!s.smartSource&&s.mode==='manual'&&s.step===3);root.classList.toggle('ag-smart-page',smartEntry||smartAnalysis);root.classList.toggle('ag7179-smart-entry',smartEntry);root.classList.toggle('ag7180-smart-analysis',smartAnalysis);
  if(smartEntry||smartAnalysis){root.classList.add('ag-type-step');root.innerHTML='<div class="ag-scroll ag-type-scroll"><header class="ag-head ag-type-head">'+agBtn('back','',dc193BackIcon(),'ag-back')+'<img src="'+AG6250_ART.emblem+'" alt=""><h2>Калькулятор соглашений</h2><p class="ag-step ag7179-mode">Умный расчёт</p></header>'+h+'<footer class="ag-footer ag-type-footer">'+footer+'</footer></div>';ag6251FitTypography(root);ag7354PageStart(root,page,keep,top);return;}
  if(typeStep||subjectStep||checkStep||otherPending){
   var sharedScroll=root.querySelector('.ag-type-scroll'),sharedHead=sharedScroll&&sharedScroll.querySelector('.ag-type-head');
