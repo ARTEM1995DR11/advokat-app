@@ -47585,7 +47585,7 @@ body.matter-actions-open #scrim.open{
 
 /* 5.0.1210 — checklist for safe close/archive, not a decorative warning. */
 .matter-pending-work{padding:13px;margin:12px 0;border:1px solid #d7b889;border-radius:16px;background:#fff9ed;color:#4c3d31}
-.matter-pending-work>b{color:#735020}
+.matter-pending-work>b{color:#735120}
 .matter-pending-work p{font-size:13px;line-height:1.45;margin:7px 0}
 .matter-pending-work ul{padding-left:20px;margin:9px 0;max-height:195px;overflow:auto}
 .matter-pending-work li{margin:5px 0;font-size:13px;overflow-wrap:anywhere;line-height:1.4}
@@ -54029,11 +54029,75 @@ html body #page.open .ag6234.ag7180-smart-analysis .ag7181-price .ag7183-amount{
 html body #page.open .ag6234.ag7180-smart-analysis .ag7181-row.ag7202-money{grid-template-columns:minmax(0,1fr) max-content;gap:12px;}
 html body #page.open .ag6234.ag7180-smart-analysis .ag7202-money b{white-space:nowrap;}
 
-/* Keep the existing page scroll; clip its viewport below the status bar. */
-html body #page.open:has(>.ag6234.ag7180-smart-analysis),html:has(body.light #page.open>.ag6234.ag7180-smart-analysis) body.light #page.open:has(>.ag6234.ag7180-smart-analysis){top:max(env(safe-area-inset-top,0px),32px)!important;padding-top:4px!important;scroll-padding-top:4px!important;}
-
 /* 6.612: smart result cards and narrow-screen typography; no scroll changes. */
 #page .ag7180-smart-analysis .ag-card-title .ag305-icon{width:25px;height:25px;flex:none;color:#b07a18;}
 html body #page.open .ag6234.ag7180-smart-analysis .ag7202-money{grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:8px;}
 html body #page.open .ag6234.ag7180-smart-analysis .ag7202-money b{white-space:normal;overflow-wrap:anywhere;}
 html body #page.open .ag6234.ag7180-smart-analysis .ag7181-price .ag7183-amount{overflow-wrap:anywhere;}
+
+
+/* Smart steps use the existing full-page scroller (6.326).
+   Like courts76-home-sheet, insets belong to the content padding. */
+html body #page.open:has(>.ag6234.ag-wizard-scroll.ag-smart-page),
+html:has(body.light #page.open>.ag6234.ag-wizard-scroll.ag-smart-page) body.light #page.open:has(>.ag6234.ag-wizard-scroll.ag-smart-page){
+ inset:0!important;
+ padding:calc(var(--ag326-top) + 9px) 0 calc(var(--ag326-bottom) + 12px)!important;
+ scroll-padding:calc(var(--ag326-top) + 9px) 0 calc(var(--ag326-bottom) + 12px)!important;
+ scroll-behavior:auto!important;
+ overflow-anchor:none!important;
+}
+#page.open>.ag6234.ag-smart-page.ag-wizard-scroll,
+#page.open>.ag6234.ag-smart-page.ag-wizard-scroll>.ag-type-scroll{
+ height:auto!important;max-height:none!important;overflow:visible!important;
+}
+html:has(#page.open>.ag6234.ag-smart-page) body > :is(#app,#tabbar,#fab,#pill){
+ visibility:hidden!important;pointer-events:none!important;
+}
+html:has(#page.open>.ag6234.ag-smart-page) body > #scrim.open{
+ background-color:var(--ag326-canvas)!important;background-image:var(--ag326-surface)!important;
+ background-size:100% 100%!important;background-position:center top!important;
+}
+
+/* Keep the existing calculator palette, typography and normal page flow. */
+#page .ag7180-smart-analysis .ag7361-option{
+ display:grid;place-items:center;gap:6px;border-top:1px solid #c9a35b;padding:12px 0 8px;min-width:0;
+}
+#page .ag7180-smart-analysis .ag7361-option>b{font:700 clamp(16px,4.6vw,20px)/1.2 var(--ag-compact-serif);color:#fff4d6;}
+#page .ag7180-smart-analysis .ag7361-option>span{font:400 15px/1.3 var(--ag-compact-serif);color:#f6d47e;}
+#page .ag7180-smart-analysis .ag7361-details{margin-top:10px;border-top:1px solid #d9cdb6;color:#0a1935;}
+#page .ag7180-smart-analysis .ag7361-details summary{cursor:pointer;min-height:44px;box-sizing:border-box;padding:12px 0 8px;color:#805617;font:700 16px/1.3 var(--ag-compact-serif);}
+#page .ag7180-smart-analysis .ag7361-details summary:focus-visible{outline:2px solid #b68a32;outline-offset:2px;}
+html body #page.open .ag6234.ag7180-smart-analysis .ag7181-row>*{min-width:0;overflow-wrap:anywhere;}
+html body #page.open .ag6234.ag7180-smart-analysis .ag7181-row.ag7202-money{grid-template-columns:minmax(0,1fr) minmax(0,auto);}
+@media(max-width:350px){
+ html body #page.open .ag6234.ag7180-smart-analysis .ag7181-row:not(.ag7202-money){grid-template-columns:1fr;gap:3px;}
+ html body #page.open .ag6234.ag7180-smart-analysis .ag7181-row:not(.ag7202-money)>b{text-align:left;}
+ html body #page.open .ag6234.ag7180-smart-analysis .ag7183-copy svg{display:none;}
+}
+
+html body #page.open .ag6234.ag7180-smart-analysis .ag-type-footer .ag7363-manual{
+ grid-column:1/-1;min-height:44px;height:auto;white-space:normal;padding:10px 8px;line-height:1.2;
+}
+#page .ag6234.ag305-check .ag7363-notice{margin:8px 0 12px;text-align:center;font:400 15px/1.35 var(--ag-compact-serif);color:inherit;}
+
+/* 6.815: keep the complete next-payment label in a single flex item. */
+html body #page.open .ag6234.ag7180-smart-analysis .ag7181-next-label{flex:1 1 auto;min-width:0;display:block;text-align:left;}
+html body #page.open .ag6234.ag7180-smart-analysis .ag7181-next b{flex:0 0 auto;white-space:nowrap;overflow-wrap:normal;}
+
+/* 6.816: stable lining figures, consistent prose runs; smart screens only. */
+html body #page.open .ag6234:is(.ag7180-smart-analysis,.ag7179-smart-entry,.ag-smart-editor){font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"lnum" 1,"tnum" 1,"onum" 0;}
+html body #page.open .ag6234.ag7180-smart-analysis .ag7184-digit{font-family:inherit!important;font-size:inherit!important;font-weight:inherit!important;line-height:inherit!important;vertical-align:baseline!important;display:inline!important;letter-spacing:inherit!important;}
+html body #page.open .ag6234.ag7180-smart-analysis :is(.ag7181-row,.ag7183-period,.ag7181-next-label,.ag-card p,.ag-card li),html body #page.open .ag6234.ag-smart-editor .ag7363-notice p{font-family:"Times New Roman",Times,"Liberation Serif",serif!important;font-variant-numeric:lining-nums tabular-nums!important;font-feature-settings:"lnum" 1,"tnum" 1,"onum" 0!important;}
+html body #page.open .ag6234.ag7180-smart-analysis .ag7181-row:not(.ag7202-money)>b{font-family:inherit!important;}
+html body #page.open .ag6234.ag7180-smart-analysis :is(.ag7202-money>b,.ag7181-price strong,.ag7181-next b),html body #page.open .ag6234.ag7179-smart-entry :is(textarea,.ag7179-count),html body #page.open .ag6234.ag-smart-editor :is(input[type="number"],input[inputmode="numeric"],input[inputmode="decimal"]){font-family:system-ui,-apple-system,BlinkMacSystemFont,Arial,sans-serif!important;font-variant-numeric:lining-nums tabular-nums!important;font-feature-settings:"lnum" 1,"tnum" 1,"onum" 0!important;}
+
+/* 6.819: compact editor source card; no scroll or tariff changes. */
+html body #page.open .ag6234.ag-smart-editor .ag7363-notice{box-sizing:border-box;margin:8px 0 12px;padding:4px 12px;border:1px solid #c9a35b;border-radius:12px;background:#fcf2df;color:#10243d;text-align:left!important;min-width:0;}
+html body #page.open .ag6234.ag-smart-editor .ag7420-source{margin:0;padding:0;text-align:left!important;}
+html body #page.open .ag6234.ag-smart-editor .ag7420-source+details{border-top:1px solid #d5c6a9;}
+html body #page.open .ag6234.ag-smart-editor .ag7420-source summary{cursor:pointer;box-sizing:border-box;min-height:44px;padding:12px 0;font:700 16px/1.3 var(--ag-compact-serif);color:#805617;text-align:left;}
+html body #page.open .ag6234.ag-smart-editor .ag7420-source p{margin:0 0 10px!important;padding:0!important;text-align:left!important;font:400 15px/1.45 "Times New Roman",Times,serif!important;white-space:pre-wrap;overflow-wrap:anywhere;letter-spacing:normal!important;color:#10243d;}
+html body #page.open .ag6234.ag-smart-editor .ag7420-source summary:focus-visible{outline:2px solid #b68a32;outline-offset:2px;}
+
+/* 6.823: compact editor heading; no source duplication. */
+html body #page.open .ag6234.ag-smart-editor .ag7424-editor-title{display:table;box-sizing:border-box;width:max-content;max-width:100%;min-height:36px;margin:0 auto 23px;padding:7px 22px;border:1px solid #d5b16a;border-radius:999px;background:linear-gradient(180deg,#fffaf0,#fbefd5);box-shadow:0 2px 4px #9b6b3240;color:#10243d;text-align:center;font:700 clamp(17px,5vw,22px)/1.3 var(--ag-compact-serif);}
