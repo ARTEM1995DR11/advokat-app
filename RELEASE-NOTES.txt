@@ -1,3 +1,7 @@
+6.882 / 7489 — исправление повреждённой иконки КоАП во всех состояниях.
+
+6.881 / 7488 — расширение классификации юридических обстоятельств без изменения тарифов.
+
 6.828 / 7429 — контрольная сборка для iPhone, повторный аудит без изменения формул.
 
 6.827 / 7428 — возврат из повторного редактора сохраняет последний подтверждённый расчёт.
@@ -242,3 +246,11 @@
 6.771 / 7372: explicit correction of excluded individual action to full investigation; original input preserved. Eight targeted Chromium cases.
 
 6.772 / 7373: explicit correction of excluded individual action to full investigation; original input preserved. Eight targeted Chromium cases.
+
+6.878 / 7485: optional forecast quantities; base package terms; optional complexity and default locality questions; blank KoAP estimate uses included days.
+
+6.879 / 7486: expanded recognition of speculative package quantities; agreed quantities preserved.
+
+6.880 / 7487: explicit total paid days vs additional days and included package limit.
+
+6.883 / 7490: восстановлена исходная иконка КоАП из app-6997.js; тарифы не изменены.
