@@ -268,3 +268,40 @@
 6.889 / build 7496: исправлено распознавание объёма апелляции и кассации, поручений КоАП, явного арбитражного префикса, предъявления исполнительного листа; блокировка двух конфликтующих сочетаний; необязательные вопросы сложности уголовного пакета убраны. Тарифы и ресурсы оформления сохранены.
 
 6.890 / build 7497: раздельная оценка самостоятельных поручений; передача параметров в ручную форму; исправлены параметры административного иска; новые жизненные формулировки и защита от ошибочной территориальной подстановки. Тарифы и оформление сохранены.
+
+6.891 / 7498: explicit independent billing list aliases; no tariff changes.
+
+6.892 / 7499: bounded compound service recognition and inclusion clarification; tariffs unchanged.
+
+6.893 / 7500: explicit venue conflict and residence separation; tariffs unchanged.
+
+6.894 / 7501: additional provisional life-situation subject clues; no tariff changes.
+
+6.895: conversational classification and current-task context.
+
+6.896: explicit task boundaries and corrections.
+
+6.897 / 7504: explicit drafting-only scope aliases, shared preview/manual input.
+
+6.898 / 7505: standalone document and enforcement scope aliases, shared preview/manual input.
+
+6.899 / 7506: criminal scope aliases, shared preview/manual input.
+
+6.900 / 7507: domain regression and procedural classification fixes.
+
+6.901 / 7508: восстановление расчёта иска с раздельными городами проживания и суда; самостоятельные поручения используют полную цепочку распознавания; сохранение роли и явной границы текущего поручения; предметные вопросы для незавершённых запросов. Тарифы и графические ресурсы неизменны.
+Не применяется гражданский тариф физического лица к неполному описанию спора между ООО; уточняется объём арбитражного поручения.
+
+6.902 Build 7509: explicit single hearing on detention measures; preserve scope and territory.
+
+6.903 Build 7510: remove irrelevant review questions; preserve prices and manual routing.
+
+6.904 Build 7511: resolve explicit KDN and МВД scope aliases.
+
+6.905 Build 7512: resolve explicit arbitration claim drafting aliases.
+
+6.905 Build 7512: resolve explicit arbitration claim drafting aliases.
+
+6.906 Build 7513: recognize explicit current task after newline.
+
+6.907 Build 7514: bounded conversational task and negative scope recognition.
