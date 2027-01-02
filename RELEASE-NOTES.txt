@@ -305,3 +305,5 @@
 6.906 Build 7513: recognize explicit current task after newline.
 
 6.907 Build 7514: bounded conversational task and negative scope recognition.
+
+6.974 / 7581 CLEAN: remove historical build copies; no tariff or UI changes.
